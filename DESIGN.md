@@ -127,6 +127,12 @@ proceeds; new entries are appended in the version order they were fixed.
 - Confirmed EVO_TREE stone branches showed `?` on their chain arrow instead of the stone's name (slug vs. name mismatch in `isEdgeConfirmed()`) — fixed v0.47, see Evolution Chain Visual
 - Species cap released regional forms / Unown letters when a base-form copy triggered the check (pool decided from one side only) — fixed v0.49.1
 - Dex Pages Completed only counted each species' base-form page — fixed v0.49.1 (every seen form page, shown completed / seen)
+- Live shiny auto-catch never counted at its location (Wander "lowest catches" kept the same target) and skipped the species/shiny cap check; offline did both — fixed v0.50
+- Offline wipe recovery never set `aide.wipeRecallLocation`, so the v0.44 no-immediate-gym-rematch block and gym-push avoidance didn't apply during catch-up — fixed v0.50
+- Live wipe recovery only healed if the return spot was a heal location (offline always healed), so a wipe back to a non-heal spot wiped again next tick — fixed v0.50
+- Offline gym loss with a Wander re-route advanced travel one extra step (live doesn't) — fixed v0.50
+- Espurr / Bergmite: the flat `pokedex.js` edge fired ahead of their EVO_TREE branches, so every Espurr became male Meowstic and Hisuian Avalugg could never happen (reachable via cheats) — fixed v0.50
+- iPad split-screen slowdown: the Party panel rebuilt every aide section, sprite and party card every tick on every tab — fixed v0.50, see "Render Performance"
 - Hide Fully Researched hid families/grid cells whose regional form still had research left (only the base form was checked; seen on Galarian Weezing) — fixed v0.49
 - On iPhone, pop-ups capped with `vh` ran under the browser's bottom bar; the mission screen's Cancel/Dispatch couldn't be tapped (page sprang back on release) — fixed v0.48.1, see "Pop-up Sizing on Phones"
 - Wander could target and route through undiscovered locations, so a new game's first pick could be far off-map, and a wipe sent the aide back toward the same unreachable target forever (Diglett's Cave / Route 18 reports) — fixed v0.48, see "Wander v0.48"
@@ -324,6 +330,19 @@ that section, rather than left as a second source of truth.
   be explicitly added to both, or it will silently only work live (or
   only offline). See Resolved Bug Index for three past incidents of this
   exact gap (shiny, potion-heal, revive).
+- **v0.50 — the four outcome steps that must match on both paths** (checked
+  in the v0.50 audit): (1) every catch, shiny auto-catch included,
+  increments `locationEncounterLog[loc][key].caught` and calls
+  `checkSpeciesCap()`; (2) a party wipe always fully heals at the return
+  spot **and** sets `aide.wipeRecallLocation` (live `endMission('faint')`,
+  offline wipe block in `processAideOfflineTime()`); a deliberate recall
+  still only heals at a heal location; (3) a gym loss that Wander
+  re-routes does **not** also advance travel — `runGymEncounterSilent()`
+  returns `true` when it re-routed, and the offline loop skips
+  `advanceTravelPath()` then, same as live `runGymEncounter()`;
+  (4) evolution edge order (see "Per-Form Edge Resolution").
+- Accepted difference: offline income uses the catch total from the start
+  of the catch-up (income rises 1¢ per 100 catches) — fractions of a cent.
 
 ### Render Focus-Guard (SETTLED — v0.41)
 - `render()` is a single choke point every tick-driven redraw already
@@ -352,6 +371,9 @@ that section, rather than left as a second source of truth.
 - **Baseline that motivated this (v0.46, 1,755-Pokémon box, desktop jsdom; ms per `renderDex()` call, which ran every 1-second tick on every tab):** chooser ~2.5 · Your→Grid ~466 · Your→Families ~7,479 · Your→All Catches ~10,486 · Official→Families ~2,607 · Official→Species ~2,955. Whole `gameTick()` with the Dex on the chooser: ~27–32 ms. The v0.47 test suite re-measures at 200 / 1,755 / 3,500 boxed Pokémon, before/after, Dex visible and hidden.
 - `professorAutoTestEvolutions()` is unchanged; it benefits from the faster `getPokemonEntry()` only.
 - **v0.48 — All Catches updates in place.** While the All Catches view is open, `renderDexViewAll()` still runs every tick, but only touches the DOM for what changed: it computes the filtered/sorted list first (cheap JS), then (1) if the row order and membership match what's on screen, rewrites only the rows whose displayed values changed (each row carries a small signature of what it shows: name/nickname, rarity badge, types, level, gender, HP, BST, friendship, holder/Day Care status); (2) otherwise rebuilds the list as before. Filters, search, sort and Hide Fully Researched all feed the order check, so any change to them still rebuilds. The row markup itself is unchanged. Each row is stamped with its catch id (`data-view-all-id`); the in-place path only runs if every row on screen carries the expected stamp, so a list another Dex view drew into `#dex-list` in between always triggers a full rebuild.
+- **v0.50 — the Party panel draws only while visible, and only what changed.** `renderParty()` returns immediately unless `#panel-party` is `active` and `document.hidden` is false (same gate-inside-the-function rule as `renderDex()`, so every direct call site is covered); `switchTab('party')` activates the panel then calls `renderParty()`, so opening the tab is never stale. When it does draw, the aide-section shell, each sprite row and each party list are written through `setHtmlIfChanged(el, html)`, which caches the exact string last written on the element (`el.__ppHtml`) and skips the write when it matches — an idle tick costs a string compare, not a DOM rebuild and sprite reload. Party cards are built as one string (same markup; the card's click is an inline `onclick="showPokemonDetail(id)"`).
+- **Implementation Note:** with write-if-changed, anything that edits these elements directly (outside the builder functions) will **not** be undone on the next tick. All Party-panel changes must go through the builders. A rebuilt parent creates fresh children with no cache, so children always redraw after their parent changes. Live elements the shell holds (`#aide-location-N`, Skip, Battle Gym, mission buttons) are still updated every tick by `updateAideLocationDisplay()`.
+- Motivation (1,755 box, TurboMode, desktop): `render()` ~1.3 ms per tick, nearly all `renderParty()` — small on desktop, but on iPad in split screen alongside another game the per-second DOM/sprite churn on a hidden tab was the likely cause of the slowdown. The ~1.4 MB save every 30 s is unchanged this version.
 - No `SAVE_VERSION` impact.
 
 ---
@@ -1508,6 +1530,7 @@ Two structural gaps existed once `use-move`/`in-party` became real, functional m
 - **New rule — edge selection is per node, keyed by `(dexId, formName)`, not per dexId alone:**
   - A node drawn as form F shows only EVO_TREE edges whose `fromFormName` equals F (`null`/blank = base form).
   - The flat `pokedex.js` edge is used for the base-form node **only when** it has a real `evolveMethod` **and** EVO_TREE has zero `fromFormName:null` rows for that dexId. A half-cleared flat row (method blank, `evolvesIntoId` still set, or vice versa) draws nothing — treated as absent, not as a dangling edge.
+  - **v0.50 — the same rule now governs actual evolution, not just display/research.** `checkEvolution()` and `applyEvolutionSilent()` skip the flat edge for a base-form individual whenever EVO_TREE has any `fromFormName:null` row for its dexId (`flatEdgeSuperseded(p)`). Today only Espurr (Male/Female Meowstic by `requiredGender`) and Bergmite (Avalugg / Hisuian Avalugg by nickname) have both; male Meowstic is the null-form row, so a male Espurr evolves to `formName: null`.
   - This scopes the old v0.35 "EVO_TREE wins outright" rule down to the matching form only — EVO_TREE having *a* row for the species no longer suppresses the *base* form's own flat row if that row is a genuinely different, unrelated form's branch.
 - **Discovery gating, new axis orthogonal to "confirmed":** a node — base form included — only renders once that exact `(dexId, formName)` pair has been individually discovered, tracked by the new `state.formsDiscovered` record (see Versioning, SAVE_VERSION 31). This is separate from and stricter than the existing dexId-level `seenDexIds` used elsewhere (Pokédex grid, etc.) — `seenDexIds` doesn't distinguish forms, so it can't tell "regular Raichu seen" from "Alolan Raichu seen." Owning one form of a species never reveals a different form of that same species, in either direction — this is symmetric (regular Raichu doesn't reveal Alolan Raichu; Alolan Raichu doesn't reveal regular Raichu) and applies to branch targets too, so Pikachu's chain gives no hint that alternate Raichu forms exist until each is separately discovered.
 - **Separate lines per source form, gated as a unit:** each distinct `fromFormName` among a species' EVO_TREE rows (plus the base flat edge, if eligible above) renders as its own row under the species' entry — same multi-root layout `renderEvolutionChainVisual()` already uses for true structural roots (Nidoran ♀/♂). A line appears at all only once **at least one form within that line** has been discovered; a line with zero discovered forms is omitted entirely — **no floating `?` placeholder for a wholly-undiscovered line.** This differs from the existing "unconfirmed branch" `???` treatment (still used, unchanged, for a discovered-but-not-yet-evolved node within a line that is already showing) — discovery gates whether the *line* appears at all; confirmation gates what a *visible* node inside that line looks like.
@@ -2389,11 +2412,12 @@ Every item shipped in these versions has been relocated to its topical section �
 | v0.48.1 | 1 | Pop-up Sizing on Phones + Pinned Mission Buttons (new — `dvh` caps + `overscroll-behavior:contain` on every pop-up; sticky Cancel/Dispatch) |
 | v0.49 | 3 | Hide Fully Researched (forms count), Living Dex Toggle (new — per-form grid, badge row, clickable progress-bar filters, obtainable-form total), Shiny Cap + Caps Count Every Held Copy (new; reverses v0.38 box-only counting), Versioning (SAVE_VERSION 36) |
 | v0.49.1 | 2 | Species cap pools symmetric (Permanent/Cosmetic forms always their own pool), Dex Pages Completed counts every form page as completed / seen |
+| v0.50 | 3 | Render Performance (Party draws only while visible, write-if-changed), Live/Offline Parity (shiny location count + cap, wipe heal + marker both paths, no extra offline travel step after a re-routed gym loss), Per-Form Edge Resolution (branch data wins over the flat edge in actual evolution — Espurr/Bergmite) |
 
 
 *Note: the v0.45.7 row above shipped to players as **v0.46** (renamed at the last moment before release; there is no live v0.45.7).*
 
-`SAVE_VERSION`: 27→28 (v0.40), stays on 28 (v0.41–v0.43), reaches 30 across two bumps (v0.44), no bump (v0.44.1–v0.44.4), 30→31 (v0.45), no bump (v0.45.1–v0.45.3), 31→32 (v0.45.4), 32→33 (v0.45.5), no bump (v0.45.6 — display-only), no bump (v0.45.7/v0.46 — bugfixes + UI-only, no schema change), 33→34 (v0.47 — research cleanup migration only), no bump (v0.47.1 — sign-in only), 34→35 (v0.48 — `visitedLocations`), no bump (v0.48.1 — display-only), 35→36 (v0.49 — shiny cap), no bump (v0.49.1).
+`SAVE_VERSION`: 27→28 (v0.40), stays on 28 (v0.41–v0.43), reaches 30 across two bumps (v0.44), no bump (v0.44.1–v0.44.4), 30→31 (v0.45), no bump (v0.45.1–v0.45.3), 31→32 (v0.45.4), 32→33 (v0.45.5), no bump (v0.45.6 — display-only), no bump (v0.45.7/v0.46 — bugfixes + UI-only, no schema change), 33→34 (v0.47 — research cleanup migration only), no bump (v0.47.1 — sign-in only), 34→35 (v0.48 — `visitedLocations`), no bump (v0.48.1 — display-only), 35→36 (v0.49 — shiny cap), no bump (v0.49.1), no bump (v0.50).
 
 ---
 

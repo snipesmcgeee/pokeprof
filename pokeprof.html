@@ -603,7 +603,7 @@ const ENC_INTERVAL_CLOSED = 30;
 // string independently, with nothing forcing them to agree — v0.44.3's delivery updated one and
 // missed the other. Both now render FROM this constant at boot (see init()) — bumping a version
 // is a one-line edit here, and the two displays can no longer drift apart.
-const GAME_VERSION = '0.49.1';
+const GAME_VERSION = '0.50';
 const FRIENDSHIP_THRESHOLD = 220;
 // v0.22 — highest level-based evolution across the whole franchise is Zweilous->Hydreigon
 // at level 64; 65 clears it with the minimum safe margin. Used to rule out 'level' as a
@@ -1738,16 +1738,17 @@ function runGymEncounterSilent(trainerId,tier,summary,idx=0){
     healPartyBeforeGymBattle(idx);
     const result=runOneGymBattleSilent(buildEnemyTeam(trainerId,tier),idx);
     if(result.winner==='player'){ summary.gymWins++; awardGymWinSilent(trainerId,tier,summary,idx); }
-    else { summary.gymLosses++; wanderAfterGymLoss(idx,true); } // v0.48
-    return;
+    else { summary.gymLosses++; return wanderAfterGymLoss(idx,true); } // v0.48; v0.50 returns re-route flag
+    return false;
   }
   for(let leg=1;leg<=5;leg++){
     healPartyFullBeforeGauntletLeg(idx);
     const result=runOneGymBattleSilent(buildEnemyTeam(trainerId,tier,leg),idx);
-    if(result.winner!=='player'){ summary.gymLosses++; wanderAfterGymLoss(idx,true); return; } // v0.48
+    if(result.winner!=='player'){ summary.gymLosses++; return wanderAfterGymLoss(idx,true); } // v0.48; v0.50 returns re-route flag
   }
   summary.gymWins++;
   awardGymWinSilent(trainerId,tier,summary,idx);
+  return false;
 }
 
 // ── WATCHED GYM BATTLE — Aide Card Trigger (v0.29) ──
@@ -2637,12 +2638,21 @@ function selectEvolutionBranch(p,branches){
   }
   return branches[Math.floor(Math.random()*branches.length)];
 }
+// v0.50 — true when a base-form individual's species has EVO_TREE rows with no fromFormName, so the
+// flat pokedex.js edge must not fire ahead of them (it made every Espurr a male Meowstic and blocked
+// Hisuian Avalugg). Same rule getFormEvolutionEdges() already uses for display/research.
+function flatEdgeSuperseded(p){
+  if(p.formName) return false;
+  return getEvolutions(p.pokedexId).some(b=>!b.fromFormName&&b.toDexId);
+}
 function checkEvolution(p){
   if(p.evolveBlocked) return; // v0.20 — per-individual block, skip entirely regardless of path
   // Path 1: dexId-based lookup — simple linear (single-target) evolutions from pokedex.js.
   // Must resolve by p.pokedexId, never by p.species name — some names (Nidoran M/F) map to
   // multiple distinct database rows with different evolution targets.
-  const s=getPokemonEntry(p.pokedexId);
+  // v0.50 — branch data wins: if EVO_TREE has base-form rows for this species, skip the flat edge
+  // (Per-Form Edge Resolution). Only Espurr + Bergmite have both today.
+  const s=flatEdgeSuperseded(p)?null:getPokemonEntry(p.pokedexId);
   if(s&&s.evolveMethod==='level'&&s.evolvesIntoId&&p.level>=s.evolveLevel){
     const newEntry=getPokemonEntry(s.evolvesIntoId);
     if(newEntry){
@@ -2880,7 +2890,7 @@ function giveExpSilent(p,amount,idx=0){
 // offline batch simulation to avoid log spam over long away periods.
 function applyEvolutionSilent(p){
   if(p.evolveBlocked) return;
-  const s=getPokemonEntry(p.pokedexId);
+  const s=flatEdgeSuperseded(p)?null:getPokemonEntry(p.pokedexId); // v0.50 — same rule as checkEvolution()
   const tryApply=(toDexId,method,toFormName)=>{
     const ne=getPokemonEntry(toDexId,toFormName);
     if(!ne) return false;
@@ -3064,6 +3074,7 @@ function processAideOfflineTime(idx,secsAway,summary){
       const returnLocId=aide.lastHealLocation||aide.missionOrigin||'palletTown';
       aide.party.forEach(p=>{ p.currentHP=p.maxHP; });
       aide.currentLocation=returnLocId;
+      aide.wipeRecallLocation=returnLocId; // v0.50 — offline parity with endMission('faint') (v0.44 gym-rematch block + gym-push avoidance)
       if(state.visitedLocations) state.visitedLocations.add(returnLocId); // v0.48
       if(wanderRepickAfterWipe(aide,returnLocId,true,effectiveDestination,wipedAt)){
         // v0.48 — Wander re-picks after a wipe (Live/Offline Parity with endMission()).
@@ -3091,7 +3102,8 @@ function processAideOfflineTime(idx,secsAway,summary){
     // oversight — gym battles are full team-vs-team fights using the live turn-based engine,
     // unlike the wild-encounter offline path's simplified one-hit formula). Now routes through
     // the real battle engine silently (no per-instance log/DOM writes), tallied into summary.
-    if(enc&&enc.type==='gym'){ runGymEncounterSilent(enc.trainerId,enc.tier,summary,idx); advanceTravelPath(idx); continue; }
+    // v0.50 — a loss that Wander re-routed returns true: skip the advance, matching live runGymEncounter().
+    if(enc&&enc.type==='gym'){ if(!runGymEncounterSilent(enc.trainerId,enc.tier,summary,idx)) advanceTravelPath(idx); continue; }
     if(enc){
       // Write seen to encounter log
       const encLocKey=aide.currentLocation;
@@ -3776,6 +3788,16 @@ function resolveEncounterStep(idx=0){
     distributeExp(lead,exp,idx,false);
     recordCapture(caught.pokedexId,enc.species,caught.formName);
     logCaptureRarity(caught,false);
+    // v0.50 — live parity with the offline shiny path: count the catch at this location (Wander's
+    // "lowest catches" reads this) and run the species/shiny cap check.
+    if(!state.locationEncounterLog[aide.currentLocation]) state.locationEncounterLog[aide.currentLocation]={};
+    const shLid=parseInt(caught.pokedexId)||0;
+    if(shLid){
+      const shKey=encLogKey(shLid,caught.formName);
+      if(!state.locationEncounterLog[aide.currentLocation][shKey]) state.locationEncounterLog[aide.currentLocation][shKey]={seen:0,caught:0};
+      state.locationEncounterLog[aide.currentLocation][shKey].caught++;
+    }
+    checkSpeciesCap(caught,idx);
     addLog(aide.emoji+' '+aide.name+': ✨ SHINY '+getDisplayName(caught)+' caught automatically! ✨','evolve','catches',aide.id);
     document.getElementById('total-catches').textContent=state.totalCatches;
     document.getElementById('total-sightings').textContent=state.totalSightings;
@@ -5009,7 +5031,9 @@ function endMission(reason='faint',idx=0){
   // clears). A deliberate 'recall' isn't a wipe and doesn't set this — the aide chose to stop,
   // there's no risk of an unwanted immediate re-fight to guard against.
   if(reason==='faint') aide.wipeRecallLocation=returnLocId;
-  if(isHealLocation(returnLocId)){
+  // v0.50 — a wipe recovery always fully heals (offline parity: processAideOfflineTime always has).
+  // Before, a wipe back to a non-heal spot left the party fainted, so it wiped again next tick.
+  if(reason==='faint'||isHealLocation(returnLocId)){
     const needsHeal=aide.party.some(p=>p.currentHP<p.maxHP||p.currentHP<=0);
     if(needsHeal){
       aide.party.forEach(p=>{ p.currentHP=p.maxHP; });
@@ -6506,10 +6530,23 @@ function toggleAideCollapse(idx){
   renderParty();
 }
 
+// v0.50 — write-if-changed. Caches the exact string last written on the element itself, so an
+// unchanged panel costs a string compare instead of a DOM rebuild + sprite reload. A freshly
+// rebuilt parent creates new child elements with no cache, so children always redraw after it.
+function setHtmlIfChanged(el,html){
+  if(el.__ppHtml===html) return false;
+  el.innerHTML=html; el.__ppHtml=html; return true;
+}
+// v0.50 — Render Performance (iPad split-screen slowdown): the Party panel used to rebuild every
+// aide section, sprite and party card every tick on every tab. Now it skips entirely while the
+// Party tab isn't showing (or the page is hidden), and when showing, only rewrites what changed.
+// switchTab('party') calls this right after activating the panel, so opening the tab is never stale.
 function renderParty(){
   const container=document.getElementById('aide-roster');
   if(!container) return;
-  container.innerHTML=state.aides.map((aide,idx)=>renderAideSectionHtml(aide,idx)).join('');
+  const partyPanel=document.getElementById('panel-party');
+  if(document.hidden||(partyPanel&&!partyPanel.classList.contains('active'))) return;
+  setHtmlIfChanged(container,state.aides.map((aide,idx)=>renderAideSectionHtml(aide,idx)).join(''));
   state.aides.forEach((aide,idx)=>{
     renderAidePartySprites(aide,idx); // always — collapsed sections must still show party, per spec
     if(!collapsedAides.has(idx)) renderAidePartyDetail(aide,idx);
@@ -6627,17 +6664,17 @@ function toggleExpShare(idx){
 function renderAidePartySprites(aide,idx){
   const spritesRow=document.getElementById('aide-party-sprites-row-'+idx);
   if(!spritesRow) return;
-  spritesRow.innerHTML='<div class="aide-party-sprites">'+aide.party.map(p=>{
+  setHtmlIfChanged(spritesRow,'<div class="aide-party-sprites">'+aide.party.map(p=>{
     const spriteUrl=getSpriteUrl(p.pokedexId,p.species,p.isShiny||false,p.formName);
     const fainted=p.currentHP<=0;
     return '<img src="'+spriteUrl+'" class="aide-sprite-mini" style="opacity:'+(fainted?'0.3':'1')+';image-rendering:pixelated;" onerror="this.style.display=\'none\'">';
-  }).join('')+'</div>';
+  }).join('')+'</div>');
 }
 
 function renderAidePartyDetail(aide,idx){
   const c=document.getElementById('party-list-'+idx); if(!c) return;
-  c.innerHTML='';
-  aide.party.forEach(p=>{
+  // v0.50 — built as one string (same markup) so it can be skipped when nothing changed.
+  setHtmlIfChanged(c,aide.party.map(p=>{
     const hpPct=Math.max(0,(p.currentHP/p.maxHP)*100);
     const hpColor=hpPct>50?'#2ecc71':hpPct>20?'#f4d03f':'#e74c3c';
     const s=SPECIES[p.species+'|'+(p.formName||'')]||SPECIES[p.species];
@@ -6646,13 +6683,9 @@ function renderAidePartyDetail(aide,idx){
     const curExp=expToLevel(p.level,gr);
     const ePct=nextExp>curExp?Math.min(100,Math.floor(((p.exp-curExp)/(nextExp-curExp))*100)):100;
     const fainted=p.currentHP<=0;
-    const d=document.createElement('div');
-    d.className='party-slot'+(fainted?' fainted':'');
     const spriteUrl=getSpriteUrl(p.pokedexId,p.species,p.isShiny||false,p.formName);
-    d.innerHTML='<div style="display:flex;align-items:flex-start;gap:8px;"><img src="'+spriteUrl+'" class="party-sprite" onerror="this.style.display=\'none\'"><div style="flex:1;"><div class="poke-name">'+(fainted?'💀 ':'')+getDisplayName(p)+' #'+p.id+(getRarityBadge(p)?'<span class="shiny-badge">'+getRarityBadge(p)+'</span>':'')+'</div><div class="poke-level">Lv '+p.level+' · '+p.gender+(p.ability?' · '+p.ability:'')+'</div><div style="color:var(--main-text-muted);font-size:10px;">❤ '+(p.friendship||0)+' friendship</div><div class="hp-bar-wrap"><div class="hp-bar" style="width:'+hpPct+'%;background:'+hpColor+';"></div></div><div class="hp-text">HP: '+p.currentHP+'/'+p.maxHP+'</div><div class="exp-bar-wrap"><div class="exp-bar" style="width:'+ePct+'%;"></div></div></div></div>'+getMoveSlotsHtml(p,true);
-    d.onclick=()=>showPokemonDetail(p.id);
-    c.appendChild(d);
-  });
+    return '<div class="party-slot'+(fainted?' fainted':'')+'" onclick="showPokemonDetail('+p.id+')">'+'<div style="display:flex;align-items:flex-start;gap:8px;"><img src="'+spriteUrl+'" class="party-sprite" onerror="this.style.display=\'none\'"><div style="flex:1;"><div class="poke-name">'+(fainted?'💀 ':'')+getDisplayName(p)+' #'+p.id+(getRarityBadge(p)?'<span class="shiny-badge">'+getRarityBadge(p)+'</span>':'')+'</div><div class="poke-level">Lv '+p.level+' · '+p.gender+(p.ability?' · '+p.ability:'')+'</div><div style="color:var(--main-text-muted);font-size:10px;">❤ '+(p.friendship||0)+' friendship</div><div class="hp-bar-wrap"><div class="hp-bar" style="width:'+hpPct+'%;background:'+hpColor+';"></div></div><div class="hp-text">HP: '+p.currentHP+'/'+p.maxHP+'</div><div class="exp-bar-wrap"><div class="exp-bar" style="width:'+ePct+'%;"></div></div></div></div>'+getMoveSlotsHtml(p,true)+'</div>';
+  }).join(''));
 }
 
 // ── DEX STATE ──
@@ -8006,6 +8039,7 @@ function switchTab(name){
   document.getElementById('tab-'+name).classList.add('active');
   if(name==='map') renderMap();
   if(name==='dex') renderDex();
+  if(name==='party') renderParty(); // v0.50 — Party only draws while visible; refresh on open
 }
 
 // v0.33 — Log tab Full/Condensed sub-tabs. Transient UI-only, not persisted (resets to 'full'

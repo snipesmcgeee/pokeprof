@@ -400,6 +400,7 @@ that section, rather than left as a second source of truth.
 - **Replace this device's save (import, cloud load, restore):** validate → store the current save as `files.backup` → store the incoming string as `files.pending` → `window._resetting=true` → reload. Boot step (1) loads it through the normal `loadGame()` migrations and offline catch-up, then writes records. (Replaces writing straight to `SAVE_KEY`.)
 - **Reset:** clears `localStorage` and deletes the `pokeprof` database (closing this page's connection first), then reloads.
 - **Storage readout** (Save & Cloud screen): "This site's storage on this device", from `navigator.storage.estimate()` where the browser supports it, plus the save's own size. If the iPad growth comes back, this number shows it.
+- **Measured at release (1,755 box, jsdom):** 3,000 played ticks with Route 1 catching (≈1 catch per 11 ticks) averaged ~57 KB written per 2-minute flush vs the 1.13 MB full save, so ~1.7 MB/hour vs roughly 500 MB/hour before (30 s timer + a full save per catch). Migration + boot ~140 ms at 1,755 and ~250 ms at 3,500; reboot from records ~100 ms; a one-change flush 1–8 ms.
 - **Implementation Note:** never write a whole-save string on a timer or per-event again. Any new saved field goes into `buildSaveObject()` like before; it lands in `core` automatically. If a field ever grows large (thousands of entries), give it its own per-entry records like `dex`/`researchLog`, or every flush rewrites it.
 
 ### Local Save — v0.47–v0.50 (historical)

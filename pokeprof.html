@@ -603,7 +603,7 @@ const ENC_INTERVAL_CLOSED = 30;
 // string independently, with nothing forcing them to agree — v0.44.3's delivery updated one and
 // missed the other. Both now render FROM this constant at boot (see init()) — bumping a version
 // is a one-line edit here, and the two displays can no longer drift apart.
-const GAME_VERSION = '0.50';
+const GAME_VERSION = '0.51';
 const FRIENDSHIP_THRESHOLD = 220;
 // v0.22 — highest level-based evolution across the whole franchise is Zweilous->Hydreigon
 // at level 64; 65 clears it with the minimum safe margin. Used to rule out 'level' as a
@@ -1658,9 +1658,9 @@ function runGymEncounter(trainerId,tier,idx=0){
     }
     aide.currentEncounter=null;
     checkLocationHeal(idx); // v0.44.2 — immediately, not on the next tick (see closeWatchedBattle())
-    if(result.winner!=='player'&&wanderAfterGymLoss(idx,false)){ saveGame(); return; } // v0.48
+    if(result.winner!=='player'&&wanderAfterGymLoss(idx,false)){ requestSave(); /* v0.51 batched */ return; } // v0.48
     advanceTravelPath(idx);
-    saveGame();
+    requestSave(); /* v0.51 batched */
     return;
   }
 
@@ -1677,7 +1677,7 @@ function runGymEncounter(trainerId,tier,idx=0){
       checkLocationHeal(idx); // v0.44.2
       wanderAfterGymLoss(idx,false); // v0.48
       advanceTravelPath(idx);
-      saveGame();
+      requestSave(); /* v0.51 batched */
       return;
     }
     addLog('⚔ Gauntlet leg '+leg+'/5 defeated!','win','gymBadges',aide.id);
@@ -1688,7 +1688,7 @@ function runGymEncounter(trainerId,tier,idx=0){
   aide.currentEncounter=null;
   checkLocationHeal(idx); // v0.44.2
   advanceTravelPath(idx);
-  saveGame();
+  requestSave(); /* v0.51 batched */
 }
 
 // v0.26 — silent variant of runOneGymBattle() for offline simulation: identical battle logic,
@@ -2823,7 +2823,7 @@ function applyExpBatched(pokemon,amount,idx,totals){
       const om=pokemon.maxHP; recalcStats(pokemon);
       pokemon.currentHP=Math.min(pokemon.maxHP,pokemon.currentHP+(pokemon.maxHP-om));
       addLog(getDisplayName(pokemon)+' #'+pokemon.id+' -> Lv'+pokemon.level+'!','evolve','levelExp',(state.aides.find(a=>a.name===pokemon.holder)||{}).id||'general');
-      checkEvolution(pokemon); saveGame();
+      checkEvolution(pokemon); requestSave(); /* v0.51 batched */
       checkMethodRuleOut(pokemon.pokedexId,pokemon.level,pokemon.friendship,pokemon.formName);
     } else break;
   }
@@ -2864,7 +2864,7 @@ function giveExp(pokemon,amount,idx=0){
       const om=pokemon.maxHP; recalcStats(pokemon);
       pokemon.currentHP=Math.min(pokemon.maxHP,pokemon.currentHP+(pokemon.maxHP-om));
       addLog(getDisplayName(pokemon)+' #'+pokemon.id+' -> Lv'+pokemon.level+'!','evolve','levelExp',(state.aides.find(a=>a.name===pokemon.holder)||{}).id||'general');
-      checkEvolution(pokemon); saveGame();
+      checkEvolution(pokemon); requestSave(); /* v0.51 batched */
       checkMethodRuleOut(pokemon.pokedexId,pokemon.level,pokemon.friendship,pokemon.formName);
     } else break;
   }
@@ -3802,7 +3802,7 @@ function resolveEncounterStep(idx=0){
     document.getElementById('total-catches').textContent=state.totalCatches;
     document.getElementById('total-sightings').textContent=state.totalSightings;
     document.getElementById('enc-body').textContent='✨ SHINY '+enc.species+' caught!';
-    aide.currentEncounter=null; advanceTravelPath(idx); saveGame(); return;
+    aide.currentEncounter=null; advanceTravelPath(idx); requestSave(); /* v0.51 batched */ return;
   }
 
   // v0.44.3 — revive (all fainted, not just one) and potion-heal-to-full now happen
@@ -3973,7 +3973,7 @@ function runWildEncounterLoop(lead,enc,idx=0){
       addLog(aide.emoji+' '+aide.name+': Won vs '+enc.species+' Lv'+enc.level+'! +'+exp+' EXP','win','wildEncounters',aide.id);
       aide.currentEncounter=null; advanceTravelPath(idx);
       document.getElementById('enc-body').textContent='Won vs '+enc.species+' Lv'+enc.level+'.';
-      saveGame();
+      requestSave(); /* v0.51 batched */
       return;
     }
     if(leadFainted){
@@ -4020,7 +4020,7 @@ function catchPokemon(lead,enc,isShiny,idx=0){
   aide.currentEncounter=null;
   advanceTravelPath(idx);
   document.getElementById('enc-body').textContent='Caught '+enc.species+' Lv'+enc.level+(isShiny?' ✨ SHINY!':'!');
-  saveGame();
+  requestSave(); /* v0.51 batched */
 }
 
 // ── INCOME ──
@@ -5060,7 +5060,7 @@ function endMission(reason='faint',idx=0){
   }
   aide.nextEncounterIn=getEncounterInterval(true);
   showFindingsReport();
-  updateAllAideLocations(); render(); saveGame();
+  updateAllAideLocations(); render(); requestSave(); /* v0.51 batched */
 }
 
 // v0.28 — total encounter-cycles remaining until reaching the final destination, not just the
@@ -8280,14 +8280,14 @@ const SAVE_KEY='pokeprof_save';
 // batch-evolve prompt, offline friendship parity, dual-root family breeding, Ditto
 // breeding-placeholder fix, Family IV Inheritance pool fix) is a bug fix or UI/logic-only, no
 // additional schema impact.
-const SAVE_VERSION=36; // v0.49 — shinyCap + shinyCapOverrides. Previously 35: v0.48 — state.visitedLocations (Wander unexplored priority). Previously 34: v0.47 — one-time research cleanup (Same-Method Multi-Branch Completeness) + Shedinja backfill; no new fields. Previously 33: v0.45.5 — state.locationEncounterLog re-keyed from bare dexId to dexId+'|'+(formName||'') (see migrateLocationEncounterLogKeys(), "Wild Encounter Form Resolution" in DESIGN.md)
+const SAVE_VERSION=37; // v0.51 — storage moved to per-record IndexedDB, no new fields. Previously 36: v0.49 — shinyCap + shinyCapOverrides. Previously 35: v0.48 — state.visitedLocations (Wander unexplored priority). Previously 34: v0.47 — one-time research cleanup (Same-Method Multi-Branch Completeness) + Shedinja backfill; no new fields. Previously 33: v0.45.5 — state.locationEncounterLog re-keyed from bare dexId to dexId+'|'+(formName||'') (see migrateLocationEncounterLogKeys(), "Wild Encounter Form Resolution" in DESIGN.md)
 // v0.45.4 — state.researchLog re-keyed from bare dexId to dexId+'|'+(formName||'') (per-form research identity; see "Research Log — Per-Form Identity" in DESIGN.md)
 let saveTimer=0;
 
-function saveGame(){
-  if(window._resetting) return;
-  try{
-    localStorage.setItem(SAVE_KEY,JSON.stringify({
+// v0.51 — builds the save object (identical shape to what v0.47–v0.50 wrote to localStorage).
+// Storage is handled by flushSave() below; see DESIGN.md "Local Save — Per-Record Storage".
+function buildSaveObject(){
+    return {
       version:SAVE_VERSION, savedAt:Date.now(),
       state:{
         funds:state.funds, totalCatches:state.totalCatches, totalSightings:state.totalSightings,
@@ -8313,16 +8313,211 @@ function saveGame(){
         significantLog:(state.significantLog||[]).slice(0,50), // v0.33/v0.35
         logCustomFilters:state.logCustomFilters||{categories:{},aides:{}} // v0.43
       }
-    }));
-    setSaveIndicator('✔ Saved','saving');
-    setTimeout(()=>setSaveIndicator('⬤ Auto-save on',''),2000);
-  } catch(e){ setSaveIndicator('✘ Failed','error'); }
+    };
 }
 
-function loadGame(){
+// ── v0.51 SAVE STORAGE — per-record IndexedDB (see DESIGN.md "Local Save — Per-Record Storage") ──
+// The live save is split into small records (one per box Pokémon, one per research page, one
+// "core" record for everything else) and only records whose JSON string changed are rewritten, in
+// one transaction. Automatic events only mark the save dirty (requestSave); a flush happens at most
+// every SAVE_FLUSH_MS, plus immediately on the player's own actions (saveGame) and when the page is
+// hidden. Replaces rewriting the whole ~1.4 MB save to localStorage every 30 s and on every catch,
+// which grew iPad Safari's site data to ~15 GB between restarts.
+const SAVE_DB_NAME='pokeprof', SAVE_DB_VERSION=1;
+const SAVE_FLUSH_MS=2*60*1000;
+const LEGACY_SAVE_DELETE_AT='0.54'; // legacy localStorage save kept frozen until this version (or 1.0)
+let _saveDb=null;          // open IDBDatabase, or null
+let storageMode='ls';      // 'idb' once records are live; 'ls' = fallback single localStorage save
+let _recCache=new Map();   // record key -> exact JSON string last written
+let _saveDirty=false, _lastFlushAt=Date.now(), _flushing=null, _flushAgain=false;
+let _hasBackup=false, _lastSaveChars=0;
+
+function versionAtLeast(v,min){
+  const a=String(v).split('.').map(Number), b=String(min).split('.').map(Number);
+  for(let i=0;i<Math.max(a.length,b.length);i++){ const x=a[i]||0, y=b[i]||0; if(x!==y) return x>y; }
+  return true;
+}
+function idbOpen(){
+  return new Promise((res,rej)=>{
+    if(typeof indexedDB==='undefined'||!indexedDB) return rej(new Error('IndexedDB unavailable'));
+    let req;
+    try{ req=indexedDB.open(SAVE_DB_NAME,SAVE_DB_VERSION); }catch(e){ return rej(e); }
+    req.onupgradeneeded=()=>{
+      const db=req.result;
+      if(!db.objectStoreNames.contains('records')) db.createObjectStore('records');
+      if(!db.objectStoreNames.contains('files')) db.createObjectStore('files');
+    };
+    req.onsuccess=()=>{
+      const db=req.result;
+      // Another tab is resetting (deleting the database): let go, and stop saving from this now-
+      // stale tab so it can't write the old game back.
+      db.onversionchange=()=>{
+        try{ db.close(); }catch(e){}
+        if(_saveDb===db){ _saveDb=null; window._resetting=true; try{ setSaveIndicator('⟳ Reload — save changed in another tab','error'); }catch(e){} }
+      };
+      res(db);
+    };
+    req.onerror=()=>rej(req.error);
+    req.onblocked=()=>rej(new Error('IndexedDB blocked'));
+  });
+}
+function idbReq(r){ return new Promise((res,rej)=>{ r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }); }
+function idbDone(tx){ return new Promise((res,rej)=>{ tx.oncomplete=()=>res(); tx.onerror=()=>rej(tx.error); tx.onabort=()=>rej(tx.error||new Error('save transaction aborted')); }); }
+async function idbGetAllRecords(){
+  const st=_saveDb.transaction('records','readonly').objectStore('records');
+  const [keys,vals]=await Promise.all([idbReq(st.getAllKeys()),idbReq(st.getAll())]); // both in key order
+  const m=new Map(); keys.forEach((k,i)=>m.set(k,vals[i])); return m;
+}
+async function idbFileGet(name){ return idbReq(_saveDb.transaction('files','readonly').objectStore('files').get(name)); }
+async function idbFilePut(name,val){
+  const tx=_saveDb.transaction('files','readwrite'); const st=tx.objectStore('files');
+  if(val==null) st.delete(name); else st.put(val,name);
+  await idbDone(tx);
+}
+
+// Save object -> Map(recordKey -> JSON string). dexOrder/researchOrder keep box order and research
+// key order so assembleSave() rebuilds exactly the same content.
+function splitSave(data){
+  const m=new Map(), st=data.state, core={};
+  for(const k in st){ if(k!=='dex'&&k!=='researchLog') core[k]=st[k]; }
+  const used=new Set(), dexOrder=[];
+  (st.dex||[]).forEach(p=>{
+    let k='mon:'+(p&&p.id);
+    if(used.has(k)){ let n=2; while(used.has(k+'#'+n)) n++; k=k+'#'+n; } // duplicate ids never collide
+    used.add(k); dexOrder.push(k); m.set(k,JSON.stringify(p));
+  });
+  const rl=st.researchLog||{}, researchOrder=Object.keys(rl);
+  researchOrder.forEach(rk=>m.set('res:'+rk,JSON.stringify(rl[rk])));
+  core.dexOrder=dexOrder; core.researchOrder=researchOrder;
+  m.set('core',JSON.stringify(core));
+  m.set('meta',JSON.stringify({version:data.version,savedAt:data.savedAt}));
+  return m;
+}
+// Map(recordKey -> JSON string) -> save object. Throws if a referenced record is missing.
+function assembleSave(recs){
+  if(!recs.has('meta')||!recs.has('core')) return null;
+  const meta=JSON.parse(recs.get('meta')), core=JSON.parse(recs.get('core'));
+  const dexOrder=core.dexOrder||[], researchOrder=core.researchOrder||[];
+  delete core.dexOrder; delete core.researchOrder;
+  const dex=dexOrder.map(k=>{ const v=recs.get(k); if(v==null) throw new Error('save record missing: '+k); return JSON.parse(v); });
+  const researchLog={};
+  researchOrder.forEach(rk=>{ const v=recs.get('res:'+rk); if(v==null) throw new Error('save record missing: res:'+rk); researchLog[rk]=JSON.parse(v); });
+  core.dex=dex; core.researchLog=researchLog;
+  return {version:meta.version,savedAt:meta.savedAt,state:core};
+}
+function sameRecordMaps(a,b){
+  if(a.size!==b.size) return false;
+  for(const [k,v] of a) if(b.get(k)!==v) return false;
+  return true;
+}
+// Rewrites every record from the live state, reads them back and checks them. Used for the
+// one-time migration and after loading a staged (imported/cloud/restored) save.
+async function writeAllRecordsVerified(){
+  const m=splitSave(buildSaveObject());
+  const tx=_saveDb.transaction('records','readwrite'); const st=tx.objectStore('records');
+  st.clear(); m.forEach((v,k)=>st.put(v,k));
+  await idbDone(tx);
+  const back=await idbGetAllRecords();
+  if(!sameRecordMaps(m,back)) throw new Error('read-back mismatch');
+  if(!sameRecordMaps(m,splitSave(assembleSave(back)))) throw new Error('reassembly mismatch');
+  _recCache=m; storageMode='idb';
+  _lastSaveChars=[...m.values()].reduce((a,v)=>a+v.length,0);
+}
+
+// Automatic events: mark dirty only. autoSaveTick() flushes at most every SAVE_FLUSH_MS.
+function requestSave(){ _saveDirty=true; }
+// Player actions, page hide, export/cloud: flush now. Returns a promise.
+function saveGame(){
+  if(window._resetting||!window._booted) return Promise.resolve();
+  return flushSave();
+}
+async function flushSave(){
+  if(window._resetting||!window._booted) return;
+  if(_flushing){ _flushAgain=true; return _flushing; }
+  _saveDirty=false; _lastFlushAt=Date.now();
+  _flushing=(async()=>{
+    try{
+      const data=buildSaveObject();
+      if(storageMode==='idb'&&_saveDb){
+        const m=splitSave(data);
+        const tx=_saveDb.transaction('records','readwrite'); const st=tx.objectStore('records');
+        let chars=0;
+        m.forEach((v,k)=>{ chars+=v.length; if(_recCache.get(k)!==v) st.put(v,k); });
+        _recCache.forEach((v,k)=>{ if(!m.has(k)) st.delete(k); });
+        await idbDone(tx);
+        _recCache=m; _lastSaveChars=chars;
+      } else {
+        const str=JSON.stringify(data);
+        localStorage.setItem(SAVE_KEY,str);
+        _lastSaveChars=str.length;
+      }
+      setSaveIndicator('✔ Saved','saving');
+      setTimeout(()=>setSaveIndicator('⬤ Auto-save on',''),2000);
+    }catch(e){ _saveDirty=true; setSaveIndicator('✘ Failed','error'); }
+  })();
+  try{ await _flushing; } finally{ _flushing=null; }
+  if(_flushAgain){ _flushAgain=false; return flushSave(); }
+}
+
+// Boot step 1: find the save to load. Staged (pending) save wins; otherwise the newer of the
+// IndexedDB records and the legacy localStorage save (the legacy one is frozen after migration, so
+// records win from then on; if a session ever fell back to localStorage, its newer save wins and is
+// migrated again).
+async function readSaveForBoot(){
+  try{ _saveDb=await idbOpen(); }catch(e){ _saveDb=null; }
+  let recData=null, recs=null;
+  if(_saveDb){
+    try{
+      const pending=await idbFileGet('pending');
+      if(pending){
+        try{ return {data:JSON.parse(pending),source:'pending'}; }
+        catch(e){ await idbFilePut('pending',null); }
+      }
+      recs=await idbGetAllRecords();
+      if(recs.size) recData=assembleSave(recs);
+    }catch(e){
+      recData=null;
+      try{ alert('PokeProf could not read this device\'s save data ('+(e&&e.message?e.message:e)+'). Loading the older backup copy if there is one.'); }catch(e2){}
+    }
+  }
+  let lsData=null;
+  try{ const raw=localStorage.getItem(SAVE_KEY); if(raw) lsData=JSON.parse(raw); }catch(e){ lsData=null; }
+  if(recData&&(!lsData||(recData.savedAt||0)>=(lsData.savedAt||0))){
+    _recCache=recs; storageMode='idb';
+    _lastSaveChars=[...recs.values()].reduce((a,v)=>a+v.length,0);
+    return {data:recData,source:'idb'};
+  }
+  if(lsData) return {data:lsData,source:'legacy'};
+  return {data:null,source:'none'};
+}
+// Boot step 2 (after loadGame/new game): get the records live, clean up staged/legacy copies.
+async function finishStorageBoot(source){
+  if(!_saveDb){ storageMode='ls'; _hasBackup=!!localStorage.getItem(SAVE_BACKUP_KEY); return; }
   try{
-    const raw=localStorage.getItem(SAVE_KEY); if(!raw) return false;
-    const data=JSON.parse(raw);
+    if(source==='pending'||source==='legacy'||source==='none'){
+      await writeAllRecordsVerified(); // 'none' = new game: also clears any unreadable leftovers
+      if(source==='pending') await idbFilePut('pending',null);
+      if(source==='legacy'&&!(await idbFileGet('backup'))){
+        const lsBackup=localStorage.getItem(SAVE_BACKUP_KEY);
+        if(lsBackup) await idbFilePut('backup',lsBackup);
+      }
+    }
+    _hasBackup=!!(await idbFileGet('backup'));
+    if(storageMode==='idb'&&versionAtLeast(GAME_VERSION,LEGACY_SAVE_DELETE_AT)){
+      try{ localStorage.removeItem(SAVE_KEY); localStorage.removeItem(SAVE_BACKUP_KEY); }catch(e){}
+    }
+  }catch(e){
+    // Records couldn't be written/verified: keep playing on the single localStorage save this
+    // session; next boot loads whichever copy is newer and tries again.
+    storageMode='ls';
+    if(source==='pending'){ try{ localStorage.setItem(SAVE_KEY,JSON.stringify(buildSaveObject())); await idbFilePut('pending',null); }catch(e2){} }
+    _hasBackup=!!localStorage.getItem(SAVE_BACKUP_KEY);
+  }
+}
+
+
+function loadGame(data){ // v0.51 — takes the parsed save object; storage is read by readSaveForBoot()
+  try{
     if(!data) return false;
 
     // ── SAVE_VERSION 34 MIGRATION ──
@@ -8333,7 +8528,7 @@ function loadGame(){
     // genuine v0.45.4 save (version 32) would have been rejected outright on load. Same mechanical
     // gap this comment's own migration-history model is supposed to prevent — see rule 17/19 in
     // workflow.md (grep the old version string, confirm zero unintended hits) — added `!==32` below.
-    if(data.version!==SAVE_VERSION&&data.version!==35&&data.version!==34&&data.version!==33&&data.version!==32&&data.version!==31&&data.version!==30&&data.version!==29&&data.version!==28&&data.version!==27&&data.version!==26&&data.version!==25&&data.version!==24&&data.version!==23&&data.version!==22&&data.version!==21&&data.version!==20&&data.version!==19&&data.version!==18&&data.version!==17&&data.version!==16&&data.version!==15&&data.version!==14&&data.version!==13&&data.version!==12&&data.version!==11) return false;
+    if(data.version!==SAVE_VERSION&&data.version!==36&&data.version!==35&&data.version!==34&&data.version!==33&&data.version!==32&&data.version!==31&&data.version!==30&&data.version!==29&&data.version!==28&&data.version!==27&&data.version!==26&&data.version!==25&&data.version!==24&&data.version!==23&&data.version!==22&&data.version!==21&&data.version!==20&&data.version!==19&&data.version!==18&&data.version!==17&&data.version!==16&&data.version!==15&&data.version!==14&&data.version!==13&&data.version!==12&&data.version!==11) return false;
     const s=data.state;
     // v0.39.1 — aide-owned fields (party/dex/trainerBag/currentLocation/mission-and-travel/
     // gymProgress/lastHealLocation/wanderMode) now live in state.aides[]. A pre-v26 save has them
@@ -8774,12 +8969,18 @@ function loadGame(){
   } catch(e){ setSaveIndicator('✘ Load error','error'); return false; }
 }
 
-function resetGame(){
+async function resetGame(){
   if(!confirm('Wipe ALL progress? This cannot be undone.')) return;
   clearInterval(window._gameTickInterval);
   clearInterval(window._autoSaveInterval);
   window._resetting=true;
-  localStorage.clear();
+  try{ localStorage.clear(); }catch(e){}
+  // v0.51 — the save now lives in IndexedDB too: close this page's connection, then delete it.
+  if(_saveDb){ try{ _saveDb.close(); }catch(e){} _saveDb=null; }
+  await new Promise(res=>{
+    try{ const r=indexedDB.deleteDatabase(SAVE_DB_NAME); r.onsuccess=r.onerror=r.onblocked=()=>res(); }
+    catch(e){ res(); }
+  });
   location.reload();
 }
 
@@ -8789,7 +8990,8 @@ function setSaveIndicator(msg,cls){
 }
 
 function autoSaveTick(){
-  saveTimer++; if(saveTimer>=30){ saveTimer=0; saveGame(); }
+  saveTimer++; if(saveTimer>=30){ saveTimer=0; requestSave(); } // v0.51 — marks dirty; flush is batched below
+  if(_saveDirty&&Date.now()-_lastFlushAt>=SAVE_FLUSH_MS) flushSave();
   cloudTimer++; if(cloudTimer>=60){ cloudTimer=0; cloudAutoCheck(); } // v0.47 — daily cloud backup check, once a minute
 }
 
@@ -8826,7 +9028,7 @@ let _cloudNewerChecked=false; // auto-upload waits until the newer-save check ha
 // savedAt of the local save as it was when this page loaded — BEFORE any autosave rewrites it.
 // That's the right "how recent is this device's progress" value to compare against the cloud copy;
 // the live savedAt is bumped to "now" every 30 s and would always look newer.
-const _bootLocalSavedAt=(()=>{ try{ const d=JSON.parse(localStorage.getItem(SAVE_KEY)||'null'); return (d&&d.savedAt)||0; }catch(e){ return 0; } })();
+let _bootLocalSavedAt=0; // v0.51 — set by bootGame() from the loaded save's savedAt
 
 function getCloudMeta(){ try{ return JSON.parse(localStorage.getItem(CLOUD_META_KEY)||'{}')||{}; }catch(e){ return {}; } }
 function setCloudMeta(patch){ try{ localStorage.setItem(CLOUD_META_KEY,JSON.stringify(Object.assign(getCloudMeta(),patch))); }catch(e){} }
@@ -8882,13 +9084,20 @@ function validateSaveString(str){
 // The one shared "replace this device's save" path (import, cloud load, restore previous).
 // window._resetting must be set BEFORE the reload: saveGame() returns early on it, otherwise the
 // hide-tab save during the reload would overwrite the just-written incoming save.
-function replaceLocalSave(str,keepBackup){
+// v0.51 — IndexedDB mode stages the incoming save as files.pending; bootGame() loads it after the
+// reload and rewrites the records from it. localStorage fallback mode keeps the v0.47 behavior.
+async function replaceLocalSave(str,keepBackup){
   try{
-    if(keepBackup!==false){
-      const cur=localStorage.getItem(SAVE_KEY);
-      if(cur) localStorage.setItem(SAVE_BACKUP_KEY,cur);
+    if(_saveDb){ // staged even in a fallback session, so boot's "pending wins" rule always applies
+      if(keepBackup!==false) await idbFilePut('backup',JSON.stringify(buildSaveObject()));
+      await idbFilePut('pending',str);
+    } else {
+      if(keepBackup!==false){
+        const cur=window._booted?JSON.stringify(buildSaveObject()):localStorage.getItem(SAVE_KEY);
+        if(cur) localStorage.setItem(SAVE_BACKUP_KEY,cur);
+      }
+      localStorage.setItem(SAVE_KEY,str);
     }
-    localStorage.setItem(SAVE_KEY,str);
   }catch(e){ alert('Could not write the save on this device: '+(e&&e.message?e.message:e)); return false; }
   window._resetting=true;
   location.reload();
@@ -8898,8 +9107,7 @@ function replaceLocalSave(str,keepBackup){
 // ── Export / Import (no account, works offline) ──
 function exportSaveFile(){
   saveGame();
-  const raw=localStorage.getItem(SAVE_KEY);
-  if(!raw){ alert('No save found to export yet.'); return; }
+  const raw=JSON.stringify(buildSaveObject()); // v0.51 — built from live state, same content as the stored save
   const d=new Date();
   const name='pokeprof-save-'+d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+'.json';
   const url=URL.createObjectURL(new Blob([raw],{type:'application/json'}));
@@ -8924,13 +9132,14 @@ function importSaveFile(){
   };
   input.click();
 }
-function restorePreviousSave(){
-  const prev=localStorage.getItem(SAVE_BACKUP_KEY);
+async function restorePreviousSave(){
+  let prev=null;
+  try{ prev=_saveDb?((await idbFileGet('backup'))||localStorage.getItem(SAVE_BACKUP_KEY)):localStorage.getItem(SAVE_BACKUP_KEY); }catch(e){ prev=null; }
   if(!prev){ alert('No previous save stored on this device.'); return; }
   const v=validateSaveString(prev);
   if(!v.ok){ alert(v.reason); return; }
   if(!confirm('Swap back to the previous save from '+formatWhen(v.data.savedAt)+'?\n\nThe current save becomes the new backup, so you can swap again.')) return;
-  replaceLocalSave(prev,true);
+  return replaceLocalSave(prev,true);
 }
 
 // ── Cloud ──
@@ -8947,7 +9156,7 @@ function isStorageBlockedAuthError(e){
   return code==='auth/web-storage-unsupported'||code==='auth/missing-initial-state'||/missing initial state|sessionStorage/i.test(msg);
 }
 async function cloudSignInRedirect(fb){
-  saveGame();
+  await saveGame(); // v0.51 — async now; finish before leaving the page
   try{ localStorage.setItem(AUTH_REDIRECT_FLAG_KEY,String(Date.now())); }catch(e){}
   await fb.authM.signInWithRedirect(fb.auth,new fb.authM.GoogleAuthProvider());
 }
@@ -9006,8 +9215,8 @@ async function cloudUpload(isAuto){
     const fb=await loadFirebase(); const u=fb.auth.currentUser;
     if(!u) return false;
     saveGame();
-    const raw=localStorage.getItem(SAVE_KEY); if(!raw) return false;
-    const data=JSON.parse(raw);
+    const data=buildSaveObject(); // v0.51 — built from live state
+    const raw=JSON.stringify(data);
     let bytes=await gzipString(raw), encoding='gzip';
     if(!bytes){ bytes=new TextEncoder().encode(raw); encoding='none'; }
     const n=Math.max(1,Math.ceil(bytes.length/CLOUD_CHUNK_BYTES));
@@ -9104,8 +9313,7 @@ function renderCloudPanelIfOpen(msg){
 function renderCloudPanel(){
   const modal=document.getElementById('info-modal'); if(!modal) return;
   const meta=getCloudMeta();
-  const localRaw=localStorage.getItem(SAVE_KEY)||'';
-  const hasBackup=!!localStorage.getItem(SAVE_BACKUP_KEY);
+  const hasBackup=_hasBackup; // v0.51 — tracked at boot (backup lives in IndexedDB)
   const btn='display:block;width:100%;margin-bottom:6px;padding:9px;text-align:left;font-size:11px;';
   const signedIn=!!cloudUser;
   const accountLine=signedIn
@@ -9128,7 +9336,8 @@ function renderCloudPanel(){
     +'<button onclick="importSaveFile()" style="'+btn+'">📂 Import save file</button>'
     +(hasBackup?'<button onclick="restorePreviousSave()" style="'+btn+'">↩ Restore previous save</button>':'')
     +'<div style="font-size:10px;color:var(--main-text-secondary);line-height:1.7;margin-top:10px;padding-top:8px;border-top:1px solid var(--main-border);">'
-    +'Local save: '+formatBytes(localRaw.length)+'<br>'
+    +'Local save: '+formatBytes(_lastSaveChars)+(storageMode==='idb'?' (saved in pieces — only changes are written)':' (single-file fallback)')+'<br>'
+    +'This site\'s storage on this device: <span id="storage-estimate">'+(navigator.storage&&navigator.storage.estimate?'checking…':'not reported by this browser')+'</span><br>'
     +'Cloud save: '+(meta.lastCloudSavedAt?formatBytes(meta.lastCloudBytes)+' (compressed) · '+formatWhen(meta.lastCloudSavedAt):'—')+'<br>'
     +'Last upload from this device: '+formatWhen(meta.lastUploadAt)+'<br>'
     +(signedIn?'Automatic backup: once a day while the game is open':'')
@@ -9136,6 +9345,12 @@ function renderCloudPanel(){
     +'<div style="font-size:9px;color:var(--main-text-muted);margin-top:10px;line-height:1.5;">Signing in stores your save under your Google account in Firebase. Nothing else is collected.</div>'
     +'</div>';
   _cloudPanelMsg='';
+  // v0.51 — browser's own estimate of everything this site stores; watches for storage growth.
+  try{
+    if(navigator.storage&&navigator.storage.estimate) navigator.storage.estimate().then(est=>{
+      const el=document.getElementById('storage-estimate'); if(el) el.textContent=formatBytes(est.usage||0);
+    }).catch(()=>{});
+  }catch(e){}
 }
 function openCloudPanel(){
   renderCloudPanel();
@@ -9155,7 +9370,14 @@ function init(){
 }
 
 // ── BOOT ──
-const hasSave=loadGame();
+// v0.51 — async: the save is read from IndexedDB (readSaveForBoot), so everything that used to run
+// here synchronously now runs inside bootGame(), and the game loop/autosave timers start only after
+// the save has loaded (startGameLoop). window._booted gates saveGame()/flushSave() until then, so a
+// hide-event during boot can never write the empty default state over the real save.
+async function bootGame(){
+const boot=await readSaveForBoot();
+const hasSave=loadGame(boot.data);
+_bootLocalSavedAt=hasSave&&boot.data?(boot.data.savedAt||0):0;
 if(!hasSave){
   const initDiscovered=new Set(['palletTown']);
   if(typeof CONNECTIONS_DATA!=='undefined'){
@@ -9193,6 +9415,10 @@ if(!hasSave){
   showPreambleModal(); // v0.27 — new-save only, no state flag (gated on !hasSave itself)
 } else {
   render();
+}
+window._booted=true;
+await finishStorageBoot(hasSave?boot.source:'none');
+startGameLoop();
 }
 
 // ── MAP SYSTEM ──
@@ -9717,16 +9943,23 @@ document.title='PokeProf v'+GAME_VERSION;
   const verSpan=document.getElementById('game-version-display');
   if(verSpan) verSpan.textContent='v'+GAME_VERSION;
 }
-window._autoSaveInterval=setInterval(autoSaveTick,1000);
-window._gameTickInterval=setInterval(gameTick,1000);
-// v0.47 — if this device was signed in to cloud save last time, reconnect in the background so the
-// newer-save check and daily backup can run. Guests never load Firebase at all.
-// v0.47.1 — or finish a redirect sign-in started on the previous page-load.
-if((()=>{ try{ return !!localStorage.getItem(AUTH_REDIRECT_FLAG_KEY); }catch(e){ return false; } })()) cloudFinishRedirectSignIn();
-else if(getCloudMeta().signedIn) loadFirebase().catch(()=>{});
+// v0.51 — started by bootGame() once the save has loaded (was top-level, synchronous).
+function startGameLoop(){
+  _lastFlushAt=Date.now();
+  window._autoSaveInterval=setInterval(autoSaveTick,1000);
+  window._gameTickInterval=setInterval(gameTick,1000);
+  // v0.47 — if this device was signed in to cloud save last time, reconnect in the background so the
+  // newer-save check and daily backup can run. Guests never load Firebase at all.
+  // v0.47.1 — or finish a redirect sign-in started on the previous page-load.
+  if((()=>{ try{ return !!localStorage.getItem(AUTH_REDIRECT_FLAG_KEY); }catch(e){ return false; } })()) cloudFinishRedirectSignIn();
+  else if(getCloudMeta().signedIn) loadFirebase().catch(()=>{});
+}
+window._bootPromise=bootGame();
 
 let _hiddenAt=null;
+window.addEventListener('pagehide',()=>{ saveGame(); }); // v0.51 — flush on close/navigate away
 document.addEventListener('visibilitychange',()=>{
+  if(!window._booted) return; // v0.51 — nothing loaded yet
   if(document.hidden){
     _hiddenAt=Date.now();
     saveGame();
@@ -9736,7 +9969,7 @@ document.addEventListener('visibilitychange',()=>{
       if(secsAway>5){
         const summary=processOfflineTime(secsAway);
         if(summary&&(summary.encounters>0||summary.income>0)) showOfflineBanner(secsAway,summary);
-        render(); saveGame();
+        render(); requestSave(); /* v0.51 batched */
       }
     }
     _hiddenAt=null;

@@ -603,7 +603,7 @@ const ENC_INTERVAL_CLOSED = 30;
 // string independently, with nothing forcing them to agree — v0.44.3's delivery updated one and
 // missed the other. Both now render FROM this constant at boot (see init()) — bumping a version
 // is a one-line edit here, and the two displays can no longer drift apart.
-const GAME_VERSION = '0.53.1';
+const GAME_VERSION = '0.53.2';
 const FRIENDSHIP_THRESHOLD = 220;
 // v0.22 — highest level-based evolution across the whole franchise is Zweilous->Hydreigon
 // at level 64; 65 clears it with the minimum safe margin. Used to rule out 'level' as a
@@ -4300,6 +4300,20 @@ function pickWanderTarget(reachable,metric,trainerBag){
 // (the after-wipe rule; if that leaves nothing, the pick is retried without it); opts.gymBlockedAt —
 // the aide's wipeRecallLocation: gym battles can't happen there until the aide leaves (v0.44), so gym
 // push must not target it or the aide would sit there forever without ever fighting.
+// v0.53.2 — Wander never targets a place whose Encounter Methods panel has every wild method unchecked
+// (Jack). Reads the saved checkboxes exactly like pickMethodForLocation(): a wild method usable now but
+// never offered as a toggle when the panel was last saved (a rod or Surf bought since) counts as checked,
+// so the place rejoins Wander by itself. Only Wander skips it — passing through or a deliberate dispatch
+// still rolls encounters there (an all-unchecked panel still rolls every method). The gym box is ignored;
+// gym push has its own rule (isGymBattleEnabledAt()).
+function isWanderSkipped(locId,trainerBag){
+  const prefs=state.locationMethodPrefs[locId];
+  if(!prefs||!prefs.methods) return false;
+  const wild=[...new Set(buildRouteTable(locId,trainerBag).map(e=>e.method))];
+  if(!wild.length) return false;
+  const known=prefs.knownMethods||prefs.methods||[];
+  return !wild.some(m=>known.includes(m)?prefs.methods.includes(m):true);
+}
 // Returns {loc, exploring, gymPush} or null when nothing qualifies.
 function chooseWanderDestination(fromLoc,metric,trainerBag,opts){
   opts=opts||{};
@@ -4312,8 +4326,9 @@ function chooseWanderDestination(fromLoc,metric,trainerBag,opts){
   const visited=state.visitedLocations||new Set();
   const isUnexplored=l=>l!==fromLoc&&!visited.has(l);
   const hasEncounters=l=>buildRouteTable(l,trainerBag).length>0;
+  const wanderOk=l=>!isWanderSkipped(l,trainerBag); // v0.53.2 — every wild box unchecked: never a Wander target
   if(metric==='random'){
-    const cands=pool.filter(l=>hasEncounters(l)||isUnexplored(l));
+    const cands=pool.filter(l=>(hasEncounters(l)||isUnexplored(l))&&wanderOk(l));
     if(!cands.length) return null;
     const loc=cands[Math.floor(Math.random()*cands.length)];
     return {loc,exploring:isUnexplored(loc)};
@@ -4334,7 +4349,7 @@ function chooseWanderDestination(fromLoc,metric,trainerBag,opts){
       return {loc:gyms[0],exploring:false,gymPush:true};
     }
   }
-  const unexplored=pool.filter(isUnexplored);
+  const unexplored=pool.filter(l=>isUnexplored(l)&&wanderOk(l));
   if(unexplored.length){
     unexplored.sort((a,b)=>{
       if(d(a)!==d(b)) return d(a)-d(b);
@@ -4345,7 +4360,7 @@ function chooseWanderDestination(fromLoc,metric,trainerBag,opts){
     });
     return {loc:unexplored[0],exploring:true};
   }
-  const cands=pool.filter(hasEncounters);
+  const cands=pool.filter(l=>hasEncounters(l)&&wanderOk(l));
   if(!cands.length) return null;
   return {loc:pickWanderTarget(cands,metric,trainerBag),exploring:false};
 }

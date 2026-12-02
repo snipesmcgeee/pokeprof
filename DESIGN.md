@@ -141,6 +141,7 @@ proceeds; new entries are appended in the version order they were fixed.
 - Total Sightings ("Seen") counted every live catch twice and skipped offline encounters that didn't end in a catch — found by the v0.52 regression run; fixed v0.52 (one count per encounter, both paths; see Stats)
 - Shedinja creation recorded no research, no `dexHistory`, and never happened offline, so Nincada's page could never complete — fixed v0.47, see "Same-Method Multi-Branch Completeness" under Evolution Method Rule-Out
 - Mission modal disabled a whole method when any one of its rows needed an item the aide lacked (Grass on Routes 12/16 without the Poké Flute, Route 36 without the SquirtBottle) — fixed v0.53.1
+- Two gym moves had a power but no type or category, so the battle code dropped them: Misty's tier-8 ace Tentacruel never attacked, Koga's tier-7 Venomoth lost a move — fixed v0.53.2 (Tentacruel: Water Special 100, Poison Physical 75, Ice Special 90, its tier-10 types; Venomoth: Poison Special 60)
 
 ---
 
@@ -225,7 +226,7 @@ There is no survival element. Aides do not need food, sleep, or anything like th
 - The `<h1>` tag always shows the current version (e.g. `PokeProf v0.18`)
 - Increment the version on every deployed change
 - `SAVE_VERSION` in `pokeprof.html` must be incremented whenever `state` structure changes
-- **Current save version: 38** (v0.52; unchanged in v0.53 and v0.53.1). *(This line had drifted twice — it read 36 while the code was on 38 since v0.52; corrected v0.53. Earlier it read "31 … v0.45.4 requires 32" while the code was already on 33; corrected v0.47.)*
+- **Current save version: 38** (v0.52; unchanged in v0.53, v0.53.1 and v0.53.2). *(This line had drifted twice — it read 36 while the code was on 38 since v0.52; corrected v0.53. Earlier it read "31 … v0.45.4 requires 32" while the code was already on 33; corrected v0.47.)*
 
 ### SAVE_VERSION History
 
@@ -530,6 +531,7 @@ Each destination button's idle border color is derived the same way `getMapNodeS
     - **A gym loss counts as a wipe for Wander.** Gym battles heal the party first, and a lost gym battle doesn't faint the party out, so no wipe ever happens. Without this, gym push would just lose to the same gym forever (*found in testing:* 1,250 straight losses in 12 hours). Now any lost gym battle or gauntlet leg, live or offline, runs the same after-wipe re-pick for a Wandering aide (that one pick can't be the gym city), so the aide goes somewhere else and comes back. Helper `wanderAfterGymLoss(idx, silent)`. If the party can't win at its cap, it keeps alternating gym attempts with stops elsewhere until it does (or the player changes the team).
 - **Random — re-pick on arrival and on wipe.** Random draws uniformly from the pool filtered to locations that have wild encounters (`buildRouteTable(locId).length>0`) **or** are unexplored — no nearest-first priority, it's random by design. Unexplored no-encounter places (towns) must be included: otherwise, with the visible-only pool, a Random aide could never step into a frontier town, so nothing beyond it would ever be discovered (new game: Route 1 → Viridian City is a town → Random bounces on Route 1 forever). Already-visited no-encounter places stay excluded, since standing there produces nothing. It already re-rolls on the stable-at-destination check (i.e. on arrival); **new:** a party wipe also re-rolls — after recovering at the heal location, a Random aide picks a fresh random target from there instead of resuming toward the old one. Implemented once in a shared helper used by both live `endMission('faint')` and the offline wipe path in `processAideOfflineTime()` (Live/Offline Parity).
 - **Initial pick** (`selectWanderMode()`) uses the same rules, so the first destination and every later re-evaluation agree.
+- **Wander skips "all unchecked" places (SETTLED — v0.53.2, Jack).** A location whose Encounter Methods panel has **every wild method unchecked** is never a Wander target, for all three metrics (unexplored-first, lowest-metric and Random picks alike; `isWanderSkipped()` inside `chooseWanderDestination()`). It uses the same reading of the saved checkboxes as `pickMethodForLocation()`: a wild method the aide can use now but that was never offered as a toggle when the panel was last saved (a newly bought rod, Surf) counts as checked, so the place rejoins Wander by itself. Only Wander skips it: passing through, or sending an aide there on purpose, still gives encounters (an all-unchecked panel still rolls every method there, as before). The Gym Battle box doesn't count — gym push has its own rule above. A Repel-style "no encounters here" option is a separate idea for later.
 - **Log wording:** an unexplored pick logs `"🧭 <Aide> changes course — exploring: <name>."`; metric picks keep their existing wording.
 - **New persisted field → SAVE_VERSION 35.** `state.visitedLocations` is saved as an array (same pattern as `discoveredLocations`). One-time backfill for older saves (`data.version<35`): every aide's current location, last heal location and mission origin; every location with any `locationEncounterLog` entry; and every discovered location whose connection-graph neighbours are all already discovered (it was almost certainly stood in). Worst case of the heuristic is one extra revisit of an old area — harmless.
 - **Old saves mid-route through undiscovered territory:** if a wipe-recovery rebuild can't find a discovered-only path, the existing fallback applies (research at the heal location); the next Wander check then picks from the visible pool.
@@ -2516,6 +2518,51 @@ A dedicated per-aide flag, `aide.wipeRecallLocation`, is set **only** by an actu
 
 ---
 
+## Gym Building Guide — New Regions (SETTLED — v0.53.2, from a study of Kanto's `trainers.js`)
+
+How Kanto's gyms are built, written as rules so every new region's gyms match. Johto's decisions follow.
+
+### How Kanto's gyms are built
+- **One gym per gym city, 8 per region, plus one League location** (Elite Four + Champion as one 5-leg gauntlet under a single `trainerId`, `gauntletOrder` 1–5).
+- **Every gym has a roster for every tier 1–8, plus tier 10.** The tier is forced from the aide's badge count (badges + 1), so gyms can be beaten in any order and every leader scales to the player. The League has tiers 9 and 10.
+- **Tier N copies the N-th gym of the region's first game — the same levels and team size at every gym.** All 8 Kanto gyms share one level template, and it is Red/Blue's gym order:
+
+| Tier | Team | Slot levels | From |
+|---|---|---|---|
+| 1 | 2 | 12, 14 | Brock |
+| 2 | 2 | 18, 21 | Misty |
+| 3 | 3 | 21, 18, 24 | Lt. Surge |
+| 4 | 3 | 29, 24, 29 | Erika |
+| 5 | 4 | 37, 39, 37, 43 | Koga |
+| 6 | 4 | 38, 37, 38, 43 | Sabrina |
+| 7 | 4 | 42, 40, 42, 47 | Blaine |
+| 8 | 5 | 45, 42, 43, 45, 50 | Giovanni |
+| 10 | 6 | all 75 | postgame |
+
+- **Species.** The leader's own type. Early tiers use basic forms that evolve as the tiers climb (Geodude → Graveler → Golem); a new member joins at tiers 3, 5 and 8. The tier-8 ace (last slot, highest level) is a signature Pokémon, often from a later game (Aerodactyl, Magmar, Crobat, Espeon). Tier 10 is six fully evolved Pokémon and may use later-generation evolutions of the same families (Rhyperior, Tangrowth, Magnezone, Electivire, Kingdra, Steelix) plus the matching Eeveelution (Flareon, Jolteon, Espeon).
+- **Moves** (every move needs `moveNType`, `moveNCategory` and `moveNPower`; a move missing its type or category is silently dropped by `buildEnemyTeam()`):
+
+| Tiers | Moves per Pokémon | Power |
+|---|---|---|
+| 1–3 | 2 | 40–60 |
+| 4–5 | 2 | up to 75 |
+| 6 | 2–3 | up to 90 |
+| 7 | 3 | 60–110 |
+| 8 | 3–4 | up to 120 |
+| 10 | 4 | 70–150 |
+
+  About half the moves match the Pokémon's own type (about 40% at tier 10, which leans on coverage). Physical and Special are split about evenly.
+- **League.** Tier 9 (first clear, watched only) uses the first game's Elite Four and Champion levels — Kanto: Lorelei 51–54, Bruno 51–56, Agatha 53–58, Lance 54–60, Blue 57–63 — 5 Pokémon each, 6 for the Champion. Tier 10: 6 each at Lv 80, the Champion at 85.
+- **Rewards.** One badge per gym on the first win (watched battle only), plus 1 TM per gym; the Champion badge for the League. Level cap 15 + 10 per badge, 100 once the Champion is beaten.
+
+### Decisions for regions after Kanto (Jack, Dec 2026)
+- **Badges count globally.** Every region's gyms join one pool: the forced tier is the aide's total badges + 1, held at 8 for regular gyms until the Champion is beaten, then 10 everywhere. The level cap stops at 95 until the Champion, then 100. (Code note for the first build with more than 8 gyms: clamp both — today's formulas assume at most 8 badges.)
+- **The League opens at any 8 badges**, from any region.
+- **The aide's badge row shows the first 8 badges that aide earned**, in the order earned, plus a way to **view all badges** (and trophies).
+- **Johto shares Indigo Plateau and Kanto's Elite Four.** No Johto Elite Four is built. Plan for **each region's Elite Four to get its own Champion icon** when a region gets its own League.
+- **Johto gyms mirror Kanto as closely as possible:** the same tier level template and team sizes above, with Johto's leaders and types — Falkner (Violet, Flying), Bugsy (Azalea, Bug), Whitney (Goldenrod, Normal), Morty (Ecruteak, Ghost), Chuck (Cianwood, Fighting), Jasmine (Olivine, Steel), Pryce (Mahogany, Ice), Clair (Blackthorn, Dragon) — each leader's signature Pokémon as the tier-8 ace.
+- **Red at Mt. Silver's Summit**, built like the League: unlocked by the Champion trophy from any region. Tier 9 is the first clear (watched only) at about Lv 85 (HG/SS's team: Pikachu, Espeon, Snorlax, Venusaur, Charizard, Blastoise); tier 10 is the rematch at about Lv 95–100. First win gives a trophy shown in the view-all-badges area — Red's hat icon.
+
 ## Onboarding — New Player Preamble Modal (SETTLED — v0.27, NEW)
 
 - Triggers exactly once: only when `!hasSave` on boot (i.e. a brand-new save is being created), using the existing boot logic. No new `state` field, no SAVE_VERSION impact.
@@ -2942,11 +2989,12 @@ Every item shipped in these versions has been relocated to its topical section �
 | v0.52 | 7 | Wild Encounter Table Rules (new — formulas, levels, gating, added species, Johto decisions, floor mapping from game map files, table set = the game's, Mt. Ember mapping; Kanto/Sevii rebuilt from exact game data by `tools/encounter_builder.py`; Mt. Ember outside Rock Smash added), Data Pipeline (repo data files are the source of truth; Excel and `converter.html` retired), Shop UI (HM Fly removed; HM Whirlpool and SquirtBottle added), Versioning (SAVE_VERSION 38 — Fly refund, `dexListPrefs`), Tech Stack, All Catches View (Hide Lv 100 filter; sort/direction/filters remembered), Stats + Resolved Bug Index (Total Sightings counted once per encounter) |
 | v0.53 | 8 | Johto Region (new — 95 locations, 109 links, gates, heals/shops, travel times, floor matching, added species), Wild Encounter Table Rules (Johto built: Gold/Silver/Crystal + HG/SS sources, legendary tiers, Kanto legendaries retiered), Travel & Location System + Map System (two-item gates via `hasGateItems()`), Shop UI (HM Rock Climb, Rainbow Wing, Johto Safari Pass; Kanto Safari Pass renamed; 21 key items), Versioning (no SAVE_VERSION bump) |
 | v0.53.1 | 2 | Mission Modal — Method Selection (a method is disabled only when none of its rows are open to the aide), Wild Encounter Table Rules (Mew removed from the Poké Flute tables) |
+| v0.53.2 | 3 | Wander v0.48 (skips places with every wild method unchecked), Gym Building Guide — New Regions (new), Resolved Bug Index (two untyped gym moves) |
 
 
 *Note: the v0.45.7 row above shipped to players as **v0.46** (renamed at the last moment before release; there is no live v0.45.7).*
 
-`SAVE_VERSION`: 27→28 (v0.40), stays on 28 (v0.41–v0.43), reaches 30 across two bumps (v0.44), no bump (v0.44.1–v0.44.4), 30→31 (v0.45), no bump (v0.45.1–v0.45.3), 31→32 (v0.45.4), 32→33 (v0.45.5), no bump (v0.45.6 — display-only), no bump (v0.45.7/v0.46 — bugfixes + UI-only, no schema change), 33→34 (v0.47 — research cleanup migration only), no bump (v0.47.1 — sign-in only), 34→35 (v0.48 — `visitedLocations`), no bump (v0.48.1 — display-only), 35→36 (v0.49 — shiny cap), no bump (v0.49.1), no bump (v0.50), 36→37 (v0.51 — storage move, no new fields), 37→38 (v0.52 — Fly refund cleanup; additive `dexListPrefs`), no bump (v0.53 — Johto data, two-item gates), no bump (v0.53.1).
+`SAVE_VERSION`: 27→28 (v0.40), stays on 28 (v0.41–v0.43), reaches 30 across two bumps (v0.44), no bump (v0.44.1–v0.44.4), 30→31 (v0.45), no bump (v0.45.1–v0.45.3), 31→32 (v0.45.4), 32→33 (v0.45.5), no bump (v0.45.6 — display-only), no bump (v0.45.7/v0.46 — bugfixes + UI-only, no schema change), 33→34 (v0.47 — research cleanup migration only), no bump (v0.47.1 — sign-in only), 34→35 (v0.48 — `visitedLocations`), no bump (v0.48.1 — display-only), 35→36 (v0.49 — shiny cap), no bump (v0.49.1), no bump (v0.50), 36→37 (v0.51 — storage move, no new fields), 37→38 (v0.52 — Fly refund cleanup; additive `dexListPrefs`), no bump (v0.53 — Johto data, two-item gates), no bump (v0.53.1), no bump (v0.53.2).
 
 ---
 

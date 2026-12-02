@@ -8934,12 +8934,6 @@
      "minLevel": 30,
      "maxLevel": 30,
      "encounterRate": 2
-    },
-    {
-     "dexId": 151,
-     "minLevel": 5,
-     "maxLevel": 50,
-     "encounterRate": 0.0001
     }
    ]
   },
@@ -8953,12 +8947,6 @@
      "minLevel": 30,
      "maxLevel": 30,
      "encounterRate": 2
-    },
-    {
-     "dexId": 151,
-     "minLevel": 5,
-     "maxLevel": 50,
-     "encounterRate": 0.0001
     }
    ]
   },

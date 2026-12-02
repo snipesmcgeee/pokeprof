@@ -603,7 +603,7 @@ const ENC_INTERVAL_CLOSED = 30;
 // string independently, with nothing forcing them to agree — v0.44.3's delivery updated one and
 // missed the other. Both now render FROM this constant at boot (see init()) — bumping a version
 // is a one-line edit here, and the two displays can no longer drift apart.
-const GAME_VERSION = '0.53';
+const GAME_VERSION = '0.53.1';
 const FRIENDSHIP_THRESHOLD = 220;
 // v0.22 — highest level-based evolution across the whole franchise is Zweilous->Hydreigon
 // at level 64; 65 clears it with the minimum safe margin. Used to rule out 'level' as a
@@ -4797,7 +4797,7 @@ function selectMissionDest(locId){
 
 // Build method checkboxes for the selected destination.
 // Methods not present in encounter table = invisible.
-// Methods present but requiresItem not owned by aide = disabled.
+// Methods present but none of their rows open to the aide (every row needs an item it lacks) = disabled (v0.53.1).
 function renderMethodPrefs(locId){
   const el=document.getElementById('method-prefs'); if(!el) return;
   // v0.44 — Day Care Research Mode lives in the Encounter Methods panel, scoped to when the Day
@@ -4823,12 +4823,15 @@ function renderMethodPrefs(locId){
 
   // Methods present at this location (fishing split into per-rod-tier sub-methods — v0.21 scoped fix)
   const allMethods=[...new Set(allEncs.map(e=>getEncounterSubMethod(e.encounterMethod||'grass',e.requiresItem)))];
-  // Which methods are locked (requiresItem not owned)
-  const lockedMethods=new Set();
-  allEncs.forEach(e=>{
-    const m=getEncounterSubMethod(e.encounterMethod||'grass',e.requiresItem);
-    if(e.requiresItem&&!(state.aides[missionModalAideIndex].trainerBag[e.requiresItem]>0)) lockedMethods.add(m);
-  });
+  // Which methods are locked: v0.53.1 — only when NONE of the method's rows are open to this aide
+  // (no item needed, or the item is owned). Before, a single item-gated row locked the whole method:
+  // Snorlax's Poké Flute rows on Routes 12/16 and Sudowoodo's SquirtBottle row on Route 36 disabled
+  // Grass there, though buildRouteTable() already rolls the other rows and just skips the gated ones.
+  const methodBag=state.aides[missionModalAideIndex].trainerBag;
+  const openMethods=new Set(allEncs
+    .filter(e=>!e.requiresItem||(methodBag&&methodBag[e.requiresItem]>0))
+    .map(e=>getEncounterSubMethod(e.encounterMethod||'grass',e.requiresItem)));
+  const lockedMethods=new Set(allMethods.filter(m=>!openMethods.has(m)));
   // Available (non-locked) methods
   const availMethods=allMethods.filter(m=>!lockedMethods.has(m));
   if(gymTrainerIds.length){ allMethods.push('gym'); availMethods.push('gym'); }

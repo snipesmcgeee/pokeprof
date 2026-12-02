@@ -603,7 +603,7 @@ const ENC_INTERVAL_CLOSED = 30;
 // string independently, with nothing forcing them to agree — v0.44.3's delivery updated one and
 // missed the other. Both now render FROM this constant at boot (see init()) — bumping a version
 // is a one-line edit here, and the two displays can no longer drift apart.
-const GAME_VERSION = '0.51';
+const GAME_VERSION = '0.52';
 const FRIENDSHIP_THRESHOLD = 220;
 // v0.22 — highest level-based evolution across the whole franchise is Zweilous->Hydreigon
 // at level 64; 65 clears it with the minimum safe margin. Used to rule out 'level' as a
@@ -3105,6 +3105,7 @@ function processAideOfflineTime(idx,secsAway,summary){
     // v0.50 — a loss that Wander re-routed returns true: skip the advance, matching live runGymEncounter().
     if(enc&&enc.type==='gym'){ if(!runGymEncounterSilent(enc.trainerId,enc.tier,summary,idx)) advanceTravelPath(idx); continue; }
     if(enc){
+      state.totalSightings++; // v0.52 — one count per offline encounter, at appearance (was: only on a catch)
       // Write seen to encounter log
       const encLocKey=aide.currentLocation;
       if(!state.locationEncounterLog[encLocKey]) state.locationEncounterLog[encLocKey]={};
@@ -3125,7 +3126,7 @@ function processAideOfflineTime(idx,secsAway,summary){
       if(Math.random()<(1/4096)){
         const caught=makePokemon(enc.species,enc.level,enc.gender,null,enc.pokedexId,enc.formName);
         caught.isShiny=true;
-        state.dex.push(caught); state.totalCatches++; state.totalSightings++;
+        state.dex.push(caught); state.totalCatches++; // v0.52 — sighting already counted at appearance
         summary.catches++; summary.shinies=(summary.shinies||0)+1;
         state.dexHistory[caught.pokedexId]=(state.dexHistory[caught.pokedexId]||0)+1;
         recordFormDiscovered(caught.pokedexId,caught.formName); // v0.45
@@ -3182,7 +3183,7 @@ function runWildEncounterLoopSilent(lead,enc,summary,encLocKey,encDexKey,idx=0){
       useItemFromBag(throwDecision.ballId,null);
       if(Math.random()<throwDecision.prob){
         const caught=makePokemon(enc.species,enc.level,enc.gender,null,enc.pokedexId,enc.formName);
-        state.dex.push(caught); state.totalCatches++; state.totalSightings++;
+        state.dex.push(caught); state.totalCatches++; // v0.52 — sighting already counted at appearance
         summary.catches++;
         state.dexHistory[caught.pokedexId]=(state.dexHistory[caught.pokedexId]||0)+1;
         recordFormDiscovered(caught.pokedexId,caught.formName); // v0.45
@@ -3778,7 +3779,7 @@ function resolveEncounterStep(idx=0){
     const lead=getLeadPokemon(idx); if(!lead){ endMission('faint',idx); return; }
     const caught=makePokemon(enc.species,enc.level,enc.gender,null,enc.pokedexId,enc.formName);
     caught.isShiny=true;
-    state.dex.push(caught); state.totalCatches++; state.totalSightings++;
+    state.dex.push(caught); state.totalCatches++; // v0.52 — sighting already counted when it appeared (processAideTick)
     state.dexHistory[caught.pokedexId]=(state.dexHistory[caught.pokedexId]||0)+1;
     recordFormDiscovered(caught.pokedexId,caught.formName); // v0.45
     recordAbilityObserved(caught.pokedexId,caught.ability,caught.formName);
@@ -3989,7 +3990,7 @@ function catchPokemon(lead,enc,isShiny,idx=0){
   const aide=state.aides[idx];
   const caught=makePokemon(enc.species,enc.level,enc.gender,null,enc.pokedexId,enc.formName);
   caught.isShiny=isShiny;
-  state.dex.push(caught); state.totalCatches++; state.totalSightings++;
+  state.dex.push(caught); state.totalCatches++; // v0.52 — sighting already counted when it appeared (processAideTick)
   state.dexHistory[caught.pokedexId]=(state.dexHistory[caught.pokedexId]||0)+1;
   recordFormDiscovered(caught.pokedexId,caught.formName); // v0.45
   recordAbilityObserved(caught.pokedexId,caught.ability,caught.formName);
@@ -6819,9 +6820,10 @@ function renderDexHideResearchedBtn(){
     btn.style.cssText='padding:5px 10px;font-size:10px;border-color:#555;color:#777;';
   }
 }
-// v0.37 — All Catches sort/filter/search state (transient, not persisted, same convention as the old sort-select/filter-select)
+// v0.37 — All Catches sort/filter/search state. v0.52 — sort, direction and filters are saved in the
+// save file (dexListPrefs, see buildDexListPrefs()/applyDexListPrefs()); the search box stays transient.
 let dexCatchesSort='id';
-let dexCatchesFilters={all:true,unassigned:false,assigned:false,shiny:false,perfect:false,hasNickname:false,type:null,moveType:null};
+let dexCatchesFilters={all:true,unassigned:false,assigned:false,shiny:false,perfect:false,hasNickname:false,hideLv100:false,type:null,moveType:null}; // v0.52 — hideLv100
 let dexCatchesSearch='';
 // v0.37 — Species tab (Official Pokédex only) sort/filter/search state
 let dexSpeciesSort='dexid';
@@ -6833,6 +6835,30 @@ let dexSpeciesSearch='';
 const DEX_SORT_DEFAULT_DIR={id:'asc',dexid:'asc',family:'asc',level:'desc',stats:'desc',bst:'desc',ivtotal:'desc',total:'desc',hp:'desc',atk:'desc',def:'desc',spatk:'desc',spdef:'desc',spd:'desc'};
 let dexCatchesSortDir=DEX_SORT_DEFAULT_DIR[dexCatchesSort];
 let dexSpeciesSortDir=DEX_SORT_DEFAULT_DIR[dexSpeciesSort];
+// v0.52 — the two lists' sort field, direction and filters, saved with the game (search excluded).
+function buildDexListPrefs(){
+  return {catchesSort:dexCatchesSort, catchesSortDir:dexCatchesSortDir, catchesFilters:{...dexCatchesFilters},
+          speciesSort:dexSpeciesSort, speciesSortDir:dexSpeciesSortDir, speciesFilters:{...dexSpeciesFilters}};
+}
+// Restores saved prefs onto today's defaults: unknown keys are dropped, missing keys keep their
+// default, and a sort field/direction is only accepted if it's one the game knows — so an old save
+// (no dexListPrefs) or a stale value behaves exactly like before.
+function applyDexListPrefs(p){
+  if(!p||typeof p!=='object') return;
+  const mergeFilters=(target,saved)=>{
+    if(!saved||typeof saved!=='object') return;
+    Object.keys(target).forEach(k=>{
+      if(!(k in saved)) return;
+      if(k==='type'||k==='moveType') target[k]=(typeof saved[k]==='string'&&saved[k])?saved[k]:null;
+      else target[k]=!!saved[k];
+    });
+  };
+  const okDir=d=>d==='asc'||d==='desc';
+  if(DEX_SORT_DEFAULT_DIR[p.catchesSort]!==undefined){ dexCatchesSort=p.catchesSort; dexCatchesSortDir=okDir(p.catchesSortDir)?p.catchesSortDir:DEX_SORT_DEFAULT_DIR[dexCatchesSort]; }
+  if(DEX_SORT_DEFAULT_DIR[p.speciesSort]!==undefined){ dexSpeciesSort=p.speciesSort; dexSpeciesSortDir=okDir(p.speciesSortDir)?p.speciesSortDir:DEX_SORT_DEFAULT_DIR[dexSpeciesSort]; }
+  mergeFilters(dexCatchesFilters,p.catchesFilters);
+  mergeFilters(dexSpeciesFilters,p.speciesFilters);
+}
 
 // v0.37 — device-local "last destination" (mode + top-level sub-tab), outside the save file, same
 // pattern as the Theming System. Overwritten on every top-level navigation. First-ever visit (no
@@ -7785,6 +7811,7 @@ function onDexListControlsChange(){
   }
   renderDexListControls();
   renderDex();
+  requestSave(); // v0.52 — sort is saved (dexListPrefs)
 }
 // v0.43 — flips the ACTIVE view's direction only; does not touch the other view's state.
 function toggleDexSortDir(){
@@ -7792,6 +7819,7 @@ function toggleDexSortDir(){
   else if(dexView==='officialSpeciesList') dexSpeciesSortDir=dexSpeciesSortDir==='asc'?'desc':'asc';
   renderDexListControls();
   renderDex();
+  requestSave(); // v0.52 — direction is saved (dexListPrefs)
 }
 
 // ── FILTER POPUP (v0.37) ── shared by All Catches and the Official Species tab, branched by dexView.
@@ -7820,6 +7848,7 @@ function renderDexFilterPopupContent(){
     rows+=cb('shiny','✨ Shiny');
     rows+=cb('perfect','💥 Perfect IV');
     rows+=cb('hasNickname','🏷️ Has Nickname'); // v0.44 — simple boolean, not a has/doesn't-have pair
+    rows+=cb('hideLv100','💯 Hide Lv 100'); // v0.52 — same rules as the others (inert while All is checked)
   }
   rows+='<div style="'+dim+'padding:6px 0;"><button onclick="openDexTypePicker(\'type\')" style="width:100%;font-size:11px;text-align:left;">Type: '+(f.type||'Any')+'</button></div>';
   rows+='<div style="'+dim+'padding:6px 0;"><button onclick="openDexTypePicker(\'moveType\')" style="width:100%;font-size:11px;text-align:left;">Move Type: '+(f.moveType||'Any')+'</button></div>';
@@ -7834,6 +7863,7 @@ function toggleDexFilterCheckbox(key){
   else { f[key]=!f[key]; }
   renderDexFilterPopupContent();
   renderDex();
+  requestSave(); // v0.52 — filters are saved (dexListPrefs)
 }
 // v0.37 — single-select type/move-type picker, using the same colored-rectangle swatches as
 // typeBadgeHtml(), reused by both All Catches and the Official Species tab.
@@ -7857,6 +7887,7 @@ function pickDexFilterType(kind,typeName){
   const tp=document.getElementById('dex-typepicker-modal'); if(tp) tp.remove();
   renderDexFilterPopupContent();
   renderDex();
+  requestSave(); // v0.52 — filters are saved (dexListPrefs)
 }
 
 // v0.37 — cross-category AND, same-category OR (Assigned/Unassigned are mutually exclusive
@@ -7870,6 +7901,7 @@ function matchesCatchesFilters(p,f){
   if(f.shiny&&!p.isShiny) return false;
   if(f.perfect&&!isPerfectIV(p)) return false;
   if(f.hasNickname&&!p.nickname) return false; // v0.44
+  if(f.hideLv100&&p.level>=100) return false; // v0.52
   if(f.type){
     const entry=getPokemonEntry(p.pokedexId,p.formName);
     if(!entry||(entry.type1!==f.type&&entry.type2!==f.type)) return false;
@@ -8280,7 +8312,7 @@ const SAVE_KEY='pokeprof_save';
 // batch-evolve prompt, offline friendship parity, dual-root family breeding, Ditto
 // breeding-placeholder fix, Family IV Inheritance pool fix) is a bug fix or UI/logic-only, no
 // additional schema impact.
-const SAVE_VERSION=37; // v0.51 — storage moved to per-record IndexedDB, no new fields. Previously 36: v0.49 — shinyCap + shinyCapOverrides. Previously 35: v0.48 — state.visitedLocations (Wander unexplored priority). Previously 34: v0.47 — one-time research cleanup (Same-Method Multi-Branch Completeness) + Shedinja backfill; no new fields. Previously 33: v0.45.5 — state.locationEncounterLog re-keyed from bare dexId to dexId+'|'+(formName||'') (see migrateLocationEncounterLogKeys(), "Wild Encounter Form Resolution" in DESIGN.md)
+const SAVE_VERSION=38; // v0.52 — one-time cleanup: HM Fly (removed from items.js) taken out of every aide's bag and refunded; no new fields. Previously 37: v0.51 — storage moved to per-record IndexedDB, no new fields. Previously 36: v0.49 — shinyCap + shinyCapOverrides. Previously 35: v0.48 — state.visitedLocations (Wander unexplored priority). Previously 34: v0.47 — one-time research cleanup (Same-Method Multi-Branch Completeness) + Shedinja backfill; no new fields. Previously 33: v0.45.5 — state.locationEncounterLog re-keyed from bare dexId to dexId+'|'+(formName||'') (see migrateLocationEncounterLogKeys(), "Wild Encounter Form Resolution" in DESIGN.md)
 // v0.45.4 — state.researchLog re-keyed from bare dexId to dexId+'|'+(formName||'') (per-form research identity; see "Research Log — Per-Form Identity" in DESIGN.md)
 let saveTimer=0;
 
@@ -8307,6 +8339,7 @@ function buildSaveObject(){
         visitedLocations:[...(state.visitedLocations||[])], // v0.48
         locationEncounterLog:state.locationEncounterLog||{},
         locationMethodPrefs:state.locationMethodPrefs||{},
+        dexListPrefs:buildDexListPrefs(), // v0.52 — All Catches/Species sort, direction, filters
         dexHistory:state.dexHistory||{},
         formsDiscovered:state.formsDiscovered||{}, // v0.45
         freeSkipsRemaining:state.freeSkipsRemaining||0,
@@ -8522,13 +8555,14 @@ function loadGame(data){ // v0.51 — takes the parsed save object; storage is r
 
     // ── SAVE_VERSION 34 MIGRATION ──
     // Accepts v11-v33 saves (v0.47 — 33 added to the explicit list, same rule as the v0.45.5 fix below) and migrates them; rejects anything older.
+    // v0.52 — 37 added to the explicit list (SAVE_VERSION is now 38), same rule.
     // v0.45.5 FIX — this explicit list previously jumped straight from the dynamic `!==SAVE_VERSION`
     // check to `!==31`, silently skipping 32 entirely. That was invisible while SAVE_VERSION itself
     // was 32 (the dynamic check covered it), but the moment SAVE_VERSION bumped to 33 here, every
     // genuine v0.45.4 save (version 32) would have been rejected outright on load. Same mechanical
     // gap this comment's own migration-history model is supposed to prevent — see rule 17/19 in
     // workflow.md (grep the old version string, confirm zero unintended hits) — added `!==32` below.
-    if(data.version!==SAVE_VERSION&&data.version!==36&&data.version!==35&&data.version!==34&&data.version!==33&&data.version!==32&&data.version!==31&&data.version!==30&&data.version!==29&&data.version!==28&&data.version!==27&&data.version!==26&&data.version!==25&&data.version!==24&&data.version!==23&&data.version!==22&&data.version!==21&&data.version!==20&&data.version!==19&&data.version!==18&&data.version!==17&&data.version!==16&&data.version!==15&&data.version!==14&&data.version!==13&&data.version!==12&&data.version!==11) return false;
+    if(data.version!==SAVE_VERSION&&data.version!==37&&data.version!==36&&data.version!==35&&data.version!==34&&data.version!==33&&data.version!==32&&data.version!==31&&data.version!==30&&data.version!==29&&data.version!==28&&data.version!==27&&data.version!==26&&data.version!==25&&data.version!==24&&data.version!==23&&data.version!==22&&data.version!==21&&data.version!==20&&data.version!==19&&data.version!==18&&data.version!==17&&data.version!==16&&data.version!==15&&data.version!==14&&data.version!==13&&data.version!==12&&data.version!==11) return false;
     const s=data.state;
     // v0.39.1 — aide-owned fields (party/dex/trainerBag/currentLocation/mission-and-travel/
     // gymProgress/lastHealLocation/wanderMode) now live in state.aides[]. A pre-v26 save has them
@@ -8922,6 +8956,20 @@ function loadGame(data){ // v0.51 — takes the parsed save object; storage is r
         aide.party=aide.party.map(pp=>state.dex.find(d=>d.id===pp.id)||pp);
       });
     }
+    // ── SAVE_VERSION 38 MIGRATION (v0.52) ── HM Fly was removed from items.js (it never did
+    // anything — no code ever read it). Any aide that bought it gets it taken out of their bag and
+    // the 100 it cost refunded, so the bag doesn't show a leftover raw "hm-fly" line. Gated on
+    // data.version<38 so it runs exactly once per save. Runs after the aide wrap above so every
+    // aide's bag is covered, not just Carl Oak's.
+    if(data.version<38){
+      const FLY_PRICE=100; // hm-fly's shopPrice in every shop before v0.52 (the item row no longer exists to read it from)
+      state.aides.forEach(aide=>{
+        const bag=aide.trainerBag;
+        if(!bag||!bag['hm-fly']) return;
+        state.funds=Math.round((state.funds+FLY_PRICE*bag['hm-fly'])*100)/100;
+        delete bag['hm-fly'];
+      });
+    }
     // v0.45.1 fix — the actual bug: state.formsDiscovered was only ever assigned inside the
     // backfill block below, which is guarded to skip any save that already HAS the field. That
     // meant a normal reload of an already-v0.45 save never restored it at all — it silently sat
@@ -8929,6 +8977,7 @@ function loadGame(data){ // v0.51 — takes the parsed save object; storage is r
     // even once before this was caught, the save FILE itself got overwritten with that empty
     // object too. This line is the actual fix: always restore whatever the save has, unconditionally.
     state.formsDiscovered=s.formsDiscovered||{};
+    applyDexListPrefs(s.dexListPrefs); // v0.52 — absent on older saves: defaults kept
     // v0.45 -> v0.45.1 — backfill trigger broadened from "field is missing" to "field is missing
     // OR empty". A save already damaged by the bug above has a *present* but empty object, which
     // needs the exact same recovery as a genuinely pre-v0.45 save — dexHistory and state.dex are

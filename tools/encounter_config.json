@@ -1,0 +1,5817 @@
+{
+ "about": "Hand-maintained inputs for tools/encounter_builder.py. See DESIGN.md \"Wild Encounter Table Rules\".",
+ "sources": {
+  "pokered": "1982c0c7c5fee5ce28c6e3406cca1f4dc6b2b9c7",
+  "pokeyellow": "b452f2ab07185075140061c5084ab866d5e4a794",
+  "pokefirered": "ce6406d8c2eaf46d543c8a2606de0c3cb1951982"
+ },
+ "regions": {
+  "Kanto": {
+   "weights": {
+    "red": 1,
+    "blue": 1,
+    "yellow": 1,
+    "firered": 0.5,
+    "leafgreen": 0.5
+   }
+  },
+  "Sevii Islands": {
+   "weights": {
+    "firered": 1,
+    "leafgreen": 1
+   }
+  }
+ },
+ "locations": {
+  "route24": {
+   "region": "Kanto",
+   "sources": {
+    "gen1": [
+     "Route24",
+     "ROUTE_24"
+    ],
+    "frlg": [
+     "MAP_ROUTE24"
+    ]
+   },
+   "tables": [
+    {
+     "method": "grass",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    }
+   ]
+  },
+  "viridianForest": {
+   "region": "Kanto",
+   "sources": {
+    "gen1": [
+     "ViridianForest",
+     null
+    ],
+    "frlg": [
+     "MAP_VIRIDIAN_FOREST"
+    ]
+   },
+   "tables": [
+    {
+     "method": "grass",
+     "requiresItem": null,
+     "kind": "land"
+    }
+   ]
+  },
+  "pokemonMansion": {
+   "region": "Kanto",
+   "sources": {
+    "gen1": [
+     "PokemonMansion1F",
+     null
+    ],
+    "frlg": [
+     "MAP_POKEMON_MANSION_1F"
+    ]
+   },
+   "tables": [
+    {
+     "method": "cave",
+     "requiresItem": null,
+     "kind": "land"
+    }
+   ]
+  },
+  "seafoamIslandsE": {
+   "region": "Kanto",
+   "sources": {
+    "gen1": [
+     "SeafoamIslands1F",
+     null
+    ],
+    "frlg": [
+     "MAP_SEAFOAM_ISLANDS_1F"
+    ]
+   },
+   "tables": [
+    {
+     "method": "cave",
+     "requiresItem": null,
+     "kind": "land"
+    }
+   ]
+  },
+  "seafoamIslandsW": {
+   "region": "Kanto",
+   "sources": {
+    "gen1": [
+     "SeafoamIslands1F",
+     null
+    ],
+    "frlg": [
+     "MAP_SEAFOAM_ISLANDS_1F"
+    ]
+   },
+   "tables": [
+    {
+     "method": "cave",
+     "requiresItem": null,
+     "kind": "land"
+    }
+   ]
+  },
+  "vermillionCity": {
+   "region": "Kanto",
+   "sources": {
+    "gen1": [
+     null,
+     "VERMILION_CITY"
+    ],
+    "frlg": [
+     "MAP_VERMILION_CITY"
+    ]
+   },
+   "tables": [
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    }
+   ]
+  },
+  "route25": {
+   "region": "Kanto",
+   "sources": {
+    "gen1": [
+     "Route25",
+     "ROUTE_25"
+    ],
+    "frlg": [
+     "MAP_ROUTE25"
+    ]
+   },
+   "tables": [
+    {
+     "method": "grass",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    },
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    }
+   ]
+  },
+  "route2N": {
+   "region": "Kanto",
+   "sources": {
+    "gen1": [
+     "Route2",
+     "ROUTE_2"
+    ],
+    "frlg": [
+     "MAP_ROUTE2"
+    ]
+   },
+   "tables": [
+    {
+     "method": "grass",
+     "requiresItem": null,
+     "kind": "land"
+    }
+   ]
+  },
+  "route2S": {
+   "region": "Kanto",
+   "sources": {
+    "gen1": [
+     "Route2",
+     "ROUTE_2"
+    ],
+    "frlg": [
+     "MAP_ROUTE2"
+    ]
+   },
+   "tables": [
+    {
+     "method": "grass",
+     "requiresItem": null,
+     "kind": "land"
+    }
+   ]
+  },
+  "route1": {
+   "region": "Kanto",
+   "sources": {
+    "gen1": [
+     "Route1",
+     "ROUTE_1"
+    ],
+    "frlg": [
+     "MAP_ROUTE1"
+    ]
+   },
+   "tables": [
+    {
+     "method": "grass",
+     "requiresItem": null,
+     "kind": "land"
+    }
+   ]
+  },
+  "route11": {
+   "region": "Kanto",
+   "sources": {
+    "gen1": [
+     "Route11",
+     "ROUTE_11"
+    ],
+    "frlg": [
+     "MAP_ROUTE11"
+    ]
+   },
+   "tables": [
+    {
+     "method": "grass",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    }
+   ]
+  },
+  "route12": {
+   "region": "Kanto",
+   "sources": {
+    "gen1": [
+     "Route12",
+     "ROUTE_12"
+    ],
+    "frlg": [
+     "MAP_ROUTE12"
+    ]
+   },
+   "tables": [
+    {
+     "method": "grass",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    }
+   ]
+  },
+  "route13": {
+   "region": "Kanto",
+   "sources": {
+    "gen1": [
+     "Route13",
+     "ROUTE_13"
+    ],
+    "frlg": [
+     "MAP_ROUTE13"
+    ]
+   },
+   "tables": [
+    {
+     "method": "grass",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    }
+   ]
+  },
+  "route14": {
+   "region": "Kanto",
+   "sources": {
+    "gen1": [
+     "Route14",
+     "ROUTE_14"
+    ],
+    "frlg": [
+     "MAP_ROUTE14"
+    ]
+   },
+   "tables": [
+    {
+     "method": "grass",
+     "requiresItem": null,
+     "kind": "land"
+    }
+   ]
+  },
+  "route15": {
+   "region": "Kanto",
+   "sources": {
+    "gen1": [
+     "Route15",
+     "ROUTE_15"
+    ],
+    "frlg": [
+     "MAP_ROUTE15"
+    ]
+   },
+   "tables": [
+    {
+     "method": "grass",
+     "requiresItem": null,
+     "kind": "land"
+    }
+   ]
+  },
+  "route21": {
+   "region": "Kanto",
+   "sources": {
+    "gen1": [
+     "Route21",
+     "ROUTE_21"
+    ],
+    "frlg": [
+     "MAP_ROUTE21_NORTH",
+     "MAP_ROUTE21_SOUTH"
+    ]
+   },
+   "tables": [
+    {
+     "method": "grass",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    }
+   ]
+  },
+  "route3": {
+   "region": "Kanto",
+   "sources": {
+    "gen1": [
+     "Route3",
+     "ROUTE_3"
+    ],
+    "frlg": [
+     "MAP_ROUTE3"
+    ]
+   },
+   "tables": [
+    {
+     "method": "grass",
+     "requiresItem": null,
+     "kind": "land"
+    }
+   ]
+  },
+  "route5": {
+   "region": "Kanto",
+   "sources": {
+    "gen1": [
+     "Route5",
+     "ROUTE_5"
+    ],
+    "frlg": [
+     "MAP_ROUTE5"
+    ]
+   },
+   "tables": [
+    {
+     "method": "grass",
+     "requiresItem": null,
+     "kind": "land"
+    }
+   ]
+  },
+  "route6": {
+   "region": "Kanto",
+   "sources": {
+    "gen1": [
+     "Route6",
+     "ROUTE_6"
+    ],
+    "frlg": [
+     "MAP_ROUTE6"
+    ]
+   },
+   "tables": [
+    {
+     "method": "grass",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    },
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    }
+   ]
+  },
+  "route7": {
+   "region": "Kanto",
+   "sources": {
+    "gen1": [
+     "Route7",
+     "ROUTE_7"
+    ],
+    "frlg": [
+     "MAP_ROUTE7"
+    ]
+   },
+   "tables": [
+    {
+     "method": "grass",
+     "requiresItem": null,
+     "kind": "land"
+    }
+   ]
+  },
+  "route8": {
+   "region": "Kanto",
+   "sources": {
+    "gen1": [
+     "Route8",
+     "ROUTE_8"
+    ],
+    "frlg": [
+     "MAP_ROUTE8"
+    ]
+   },
+   "tables": [
+    {
+     "method": "grass",
+     "requiresItem": "hm-cut",
+     "kind": "land"
+    }
+   ]
+  },
+  "pokemonMansion2F": {
+   "region": "Kanto",
+   "sources": {
+    "gen1": [
+     "PokemonMansion2F",
+     null
+    ],
+    "frlg": [
+     "MAP_POKEMON_MANSION_2F"
+    ]
+   },
+   "tables": [
+    {
+     "method": "cave",
+     "requiresItem": null,
+     "kind": "land"
+    }
+   ]
+  },
+  "pokemonMansion3F": {
+   "region": "Kanto",
+   "sources": {
+    "gen1": [
+     "PokemonMansion3F",
+     null
+    ],
+    "frlg": [
+     "MAP_POKEMON_MANSION_3F"
+    ]
+   },
+   "tables": [
+    {
+     "method": "cave",
+     "requiresItem": null,
+     "kind": "land"
+    }
+   ]
+  },
+  "pokemonMansionB1F": {
+   "region": "Kanto",
+   "sources": {
+    "gen1": [
+     "PokemonMansionB1F",
+     null
+    ],
+    "frlg": [
+     "MAP_POKEMON_MANSION_B1F"
+    ]
+   },
+   "tables": [
+    {
+     "method": "cave",
+     "requiresItem": null,
+     "kind": "land"
+    }
+   ]
+  },
+  "route10N": {
+   "region": "Kanto",
+   "sources": {
+    "gen1": [
+     "Route10",
+     "ROUTE_10"
+    ],
+    "frlg": [
+     "MAP_ROUTE10"
+    ]
+   },
+   "tables": [
+    {
+     "method": "grass",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    }
+   ]
+  },
+  "route16": {
+   "region": "Kanto",
+   "sources": {
+    "gen1": [
+     "Route16",
+     "ROUTE_16"
+    ],
+    "frlg": [
+     "MAP_ROUTE16"
+    ]
+   },
+   "tables": [
+    {
+     "method": "grass",
+     "requiresItem": null,
+     "kind": "land"
+    }
+   ]
+  },
+  "route17": {
+   "region": "Kanto",
+   "sources": {
+    "gen1": [
+     "Route17",
+     "ROUTE_17"
+    ],
+    "frlg": [
+     "MAP_ROUTE17"
+    ]
+   },
+   "tables": [
+    {
+     "method": "grass",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    }
+   ]
+  },
+  "route18": {
+   "region": "Kanto",
+   "sources": {
+    "gen1": [
+     "Route18",
+     "ROUTE_18"
+    ],
+    "frlg": [
+     "MAP_ROUTE18"
+    ]
+   },
+   "tables": [
+    {
+     "method": "grass",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    }
+   ]
+  },
+  "route22": {
+   "region": "Kanto",
+   "sources": {
+    "gen1": [
+     "Route22",
+     "ROUTE_22"
+    ],
+    "frlg": [
+     "MAP_ROUTE22"
+    ]
+   },
+   "tables": [
+    {
+     "method": "grass",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    },
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    }
+   ]
+  },
+  "route4": {
+   "region": "Kanto",
+   "sources": {
+    "gen1": [
+     "Route4",
+     "ROUTE_4"
+    ],
+    "frlg": [
+     "MAP_ROUTE4"
+    ]
+   },
+   "tables": [
+    {
+     "method": "grass",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    },
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    }
+   ]
+  },
+  "route9": {
+   "region": "Kanto",
+   "sources": {
+    "gen1": [
+     "Route9",
+     "ROUTE_9"
+    ],
+    "frlg": [
+     "MAP_ROUTE9"
+    ]
+   },
+   "tables": [
+    {
+     "method": "grass",
+     "requiresItem": null,
+     "kind": "land"
+    }
+   ]
+  },
+  "route23": {
+   "region": "Kanto",
+   "sources": {
+    "gen1": [
+     "Route23",
+     "ROUTE_23"
+    ],
+    "frlg": [
+     "MAP_ROUTE23"
+    ]
+   },
+   "tables": [
+    {
+     "method": "grass",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    },
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    }
+   ]
+  },
+  "ceruleanCave": {
+   "region": "Kanto",
+   "sources": {
+    "gen1": [
+     "CeruleanCave1F",
+     "CERULEAN_CAVE_1F"
+    ],
+    "frlg": [
+     "MAP_CERULEAN_CAVE_1F"
+    ]
+   },
+   "tables": [
+    {
+     "method": "cave",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    },
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "rock-smash",
+     "requiresItem": "hm-rockSmash",
+     "kind": "rock"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    }
+   ]
+  },
+  "ceruleanCaveB1F": {
+   "region": "Kanto",
+   "sources": {
+    "gen1": [
+     "CeruleanCaveB1F",
+     "CERULEAN_CAVE_B1F"
+    ],
+    "frlg": [
+     "MAP_CERULEAN_CAVE_B1F"
+    ]
+   },
+   "tables": [
+    {
+     "method": "cave",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    },
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "rock-smash",
+     "requiresItem": "hm-rockSmash",
+     "kind": "rock"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    }
+   ]
+  },
+  "victoryRoad": {
+   "region": "Kanto",
+   "sources": {
+    "gen1": [
+     "VictoryRoad1F",
+     null
+    ],
+    "frlg": [
+     "MAP_VICTORY_ROAD_1F"
+    ]
+   },
+   "tables": [
+    {
+     "method": "cave",
+     "requiresItem": null,
+     "kind": "land"
+    }
+   ]
+  },
+  "victoryRoad2F": {
+   "region": "Kanto",
+   "sources": {
+    "gen1": [
+     "VictoryRoad2F",
+     null
+    ],
+    "frlg": [
+     "MAP_VICTORY_ROAD_2F"
+    ]
+   },
+   "tables": [
+    {
+     "method": "cave",
+     "requiresItem": null,
+     "kind": "land"
+    }
+   ]
+  },
+  "victoryRoad3F": {
+   "region": "Kanto",
+   "sources": {
+    "gen1": [
+     "VictoryRoad3F",
+     null
+    ],
+    "frlg": [
+     "MAP_VICTORY_ROAD_3F"
+    ]
+   },
+   "tables": [
+    {
+     "method": "cave",
+     "requiresItem": null,
+     "kind": "land"
+    }
+   ]
+  },
+  "powerPlant": {
+   "region": "Kanto",
+   "sources": {
+    "gen1": [
+     "PowerPlant",
+     null
+    ],
+    "frlg": [
+     "MAP_POWER_PLANT"
+    ]
+   },
+   "tables": [
+    {
+     "method": "cave",
+     "requiresItem": null,
+     "kind": "land"
+    }
+   ]
+  },
+  "mtMoon": {
+   "region": "Kanto",
+   "sources": {
+    "gen1": [
+     "MtMoon1F",
+     null
+    ],
+    "frlg": [
+     "MAP_MT_MOON_1F"
+    ]
+   },
+   "tables": [
+    {
+     "method": "cave",
+     "requiresItem": null,
+     "kind": "land"
+    }
+   ]
+  },
+  "ceruleanCave2F": {
+   "region": "Kanto",
+   "sources": {
+    "gen1": [
+     "CeruleanCave2F",
+     "CERULEAN_CAVE_2F"
+    ],
+    "frlg": [
+     "MAP_CERULEAN_CAVE_2F"
+    ]
+   },
+   "tables": [
+    {
+     "method": "cave",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "rock-smash",
+     "requiresItem": "hm-rockSmash",
+     "kind": "rock"
+    }
+   ]
+  },
+  "safariZone1": {
+   "region": "Kanto",
+   "sources": {
+    "gen1": [
+     "SafariZoneCenter",
+     "SAFARI_ZONE_CENTER"
+    ],
+    "frlg": [
+     "MAP_SAFARI_ZONE_CENTER"
+    ]
+   },
+   "tables": [
+    {
+     "method": "grass",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    },
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    }
+   ]
+  },
+  "safariZone2": {
+   "region": "Kanto",
+   "sources": {
+    "gen1": [
+     "SafariZoneEast",
+     "SAFARI_ZONE_EAST"
+    ],
+    "frlg": [
+     "MAP_SAFARI_ZONE_EAST"
+    ]
+   },
+   "tables": [
+    {
+     "method": "grass",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    },
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    }
+   ]
+  },
+  "safariZone3": {
+   "region": "Kanto",
+   "sources": {
+    "gen1": [
+     "SafariZoneNorth",
+     "SAFARI_ZONE_NORTH"
+    ],
+    "frlg": [
+     "MAP_SAFARI_ZONE_NORTH"
+    ]
+   },
+   "tables": [
+    {
+     "method": "grass",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    },
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    }
+   ]
+  },
+  "safariZone4": {
+   "region": "Kanto",
+   "sources": {
+    "gen1": [
+     "SafariZoneWest",
+     "SAFARI_ZONE_WEST"
+    ],
+    "frlg": [
+     "MAP_SAFARI_ZONE_WEST"
+    ]
+   },
+   "tables": [
+    {
+     "method": "grass",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    },
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    }
+   ]
+  },
+  "mtMoonB1F": {
+   "region": "Kanto",
+   "sources": {
+    "gen1": [
+     "MtMoonB1F",
+     null
+    ],
+    "frlg": [
+     "MAP_MT_MOON_B1F"
+    ]
+   },
+   "tables": [
+    {
+     "method": "cave",
+     "requiresItem": null,
+     "kind": "land"
+    }
+   ]
+  },
+  "mtMoonB2F": {
+   "region": "Kanto",
+   "sources": {
+    "gen1": [
+     "MtMoonB2F",
+     null
+    ],
+    "frlg": [
+     "MAP_MT_MOON_B2F"
+    ]
+   },
+   "tables": [
+    {
+     "method": "cave",
+     "requiresItem": null,
+     "kind": "land"
+    }
+   ]
+  },
+  "rockTunnel": {
+   "region": "Kanto",
+   "sources": {
+    "gen1": [
+     "RockTunnel1F",
+     null
+    ],
+    "frlg": [
+     "MAP_ROCK_TUNNEL_1F"
+    ]
+   },
+   "tables": [
+    {
+     "method": "cave",
+     "requiresItem": null,
+     "kind": "land"
+    }
+   ]
+  },
+  "rockTunnel1FS": {
+   "region": "Kanto",
+   "sources": {
+    "gen1": [
+     "RockTunnel1F",
+     null
+    ],
+    "frlg": [
+     "MAP_ROCK_TUNNEL_1F"
+    ]
+   },
+   "tables": [
+    {
+     "method": "cave",
+     "requiresItem": null,
+     "kind": "land"
+    }
+   ]
+  },
+  "rockTunnel1FW": {
+   "region": "Kanto",
+   "sources": {
+    "gen1": [
+     "RockTunnel1F",
+     null
+    ],
+    "frlg": [
+     "MAP_ROCK_TUNNEL_1F"
+    ]
+   },
+   "tables": [
+    {
+     "method": "cave",
+     "requiresItem": null,
+     "kind": "land"
+    }
+   ]
+  },
+  "rockTunnelB1FE": {
+   "region": "Kanto",
+   "sources": {
+    "gen1": [
+     "RockTunnelB1F",
+     null
+    ],
+    "frlg": [
+     "MAP_ROCK_TUNNEL_B1F"
+    ]
+   },
+   "tables": [
+    {
+     "method": "cave",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "rock-smash",
+     "requiresItem": "hm-rockSmash",
+     "kind": "rock"
+    }
+   ]
+  },
+  "rockTunnelB1FW": {
+   "region": "Kanto",
+   "sources": {
+    "gen1": [
+     "RockTunnelB1F",
+     null
+    ],
+    "frlg": [
+     "MAP_ROCK_TUNNEL_B1F"
+    ]
+   },
+   "tables": [
+    {
+     "method": "cave",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "rock-smash",
+     "requiresItem": "hm-rockSmash",
+     "kind": "rock"
+    }
+   ]
+  },
+  "seafoamIslandsB1FE": {
+   "region": "Kanto",
+   "sources": {
+    "gen1": [
+     "SeafoamIslandsB1F",
+     null
+    ],
+    "frlg": [
+     "MAP_SEAFOAM_ISLANDS_B1F"
+    ]
+   },
+   "tables": [
+    {
+     "method": "cave",
+     "requiresItem": null,
+     "kind": "land"
+    }
+   ]
+  },
+  "seafoamIslandsB1FW": {
+   "region": "Kanto",
+   "sources": {
+    "gen1": [
+     "SeafoamIslandsB1F",
+     null
+    ],
+    "frlg": [
+     "MAP_SEAFOAM_ISLANDS_B1F"
+    ]
+   },
+   "tables": [
+    {
+     "method": "cave",
+     "requiresItem": null,
+     "kind": "land"
+    }
+   ]
+  },
+  "seafoamIslandsB2FE": {
+   "region": "Kanto",
+   "sources": {
+    "gen1": [
+     "SeafoamIslandsB2F",
+     null
+    ],
+    "frlg": [
+     "MAP_SEAFOAM_ISLANDS_B2F"
+    ]
+   },
+   "tables": [
+    {
+     "method": "cave",
+     "requiresItem": null,
+     "kind": "land"
+    }
+   ]
+  },
+  "seafoamIslandsB2FW": {
+   "region": "Kanto",
+   "sources": {
+    "gen1": [
+     "SeafoamIslandsB2F",
+     null
+    ],
+    "frlg": [
+     "MAP_SEAFOAM_ISLANDS_B2F"
+    ]
+   },
+   "tables": [
+    {
+     "method": "cave",
+     "requiresItem": null,
+     "kind": "land"
+    }
+   ]
+  },
+  "seafoamIslandsB3FE": {
+   "region": "Kanto",
+   "sources": {
+    "gen1": [
+     "SeafoamIslandsB3F",
+     "SEAFOAM_ISLANDS_B3F"
+    ],
+    "frlg": [
+     "MAP_SEAFOAM_ISLANDS_B3F"
+    ]
+   },
+   "tables": [
+    {
+     "method": "cave",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    },
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    }
+   ]
+  },
+  "seafoamIslandsB3FW": {
+   "region": "Kanto",
+   "sources": {
+    "gen1": [
+     "SeafoamIslandsB3F",
+     "SEAFOAM_ISLANDS_B3F"
+    ],
+    "frlg": [
+     "MAP_SEAFOAM_ISLANDS_B3F"
+    ]
+   },
+   "tables": [
+    {
+     "method": "cave",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    },
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    }
+   ]
+  },
+  "seafoamIslandsB4F": {
+   "region": "Kanto",
+   "sources": {
+    "gen1": [
+     "SeafoamIslandsB4F",
+     "SEAFOAM_ISLANDS_B4F"
+    ],
+    "frlg": [
+     "MAP_SEAFOAM_ISLANDS_B4F"
+    ]
+   },
+   "tables": [
+    {
+     "method": "cave",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    },
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    }
+   ]
+  },
+  "diglettsCaveB1F": {
+   "region": "Kanto",
+   "sources": {
+    "gen1": [
+     "DiglettsCave",
+     null
+    ],
+    "frlg": [
+     "MAP_DIGLETTS_CAVE_B1F"
+    ]
+   },
+   "tables": [
+    {
+     "method": "cave",
+     "requiresItem": null,
+     "kind": "land"
+    }
+   ]
+  },
+  "diglettsCaveN": {
+   "region": "Kanto",
+   "sources": {
+    "gen1": [
+     "DiglettsCave",
+     null
+    ],
+    "frlg": [
+     "MAP_DIGLETTS_CAVE_B1F"
+    ]
+   },
+   "tables": [
+    {
+     "method": "cave",
+     "requiresItem": null,
+     "kind": "land"
+    }
+   ]
+  },
+  "diglettsCaveS": {
+   "region": "Kanto",
+   "sources": {
+    "gen1": [
+     "DiglettsCave",
+     null
+    ],
+    "frlg": [
+     "MAP_DIGLETTS_CAVE_B1F"
+    ]
+   },
+   "tables": [
+    {
+     "method": "cave",
+     "requiresItem": null,
+     "kind": "land"
+    }
+   ]
+  },
+  "ceruleanCity": {
+   "region": "Kanto",
+   "sources": {
+    "gen1": [
+     null,
+     "CERULEAN_CITY"
+    ],
+    "frlg": [
+     "MAP_CERULEAN_CITY"
+    ]
+   },
+   "tables": [
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    }
+   ]
+  },
+  "cinnabarIsland": {
+   "region": "Kanto",
+   "sources": {
+    "gen1": [
+     null,
+     "CINNABAR_ISLAND"
+    ],
+    "frlg": [
+     "MAP_CINNABAR_ISLAND"
+    ]
+   },
+   "tables": [
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    }
+   ]
+  },
+  "fuchsiaCity": {
+   "region": "Kanto",
+   "sources": {
+    "gen1": [
+     null,
+     "FUCHSIA_CITY"
+    ],
+    "frlg": [
+     "MAP_FUCHSIA_CITY"
+    ]
+   },
+   "tables": [
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    },
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    }
+   ]
+  },
+  "palletTown": {
+   "region": "Kanto",
+   "sources": {
+    "gen1": [
+     null,
+     "PALLET_TOWN"
+    ],
+    "frlg": [
+     "MAP_PALLET_TOWN"
+    ]
+   },
+   "tables": [
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    }
+   ]
+  },
+  "route19": {
+   "region": "Kanto",
+   "sources": {
+    "gen1": [
+     "SeaRoutes",
+     "ROUTE_19"
+    ],
+    "gen1y": [
+     "Route19",
+     "ROUTE_19"
+    ],
+    "frlg": [
+     "MAP_ROUTE19"
+    ]
+   },
+   "tables": [
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    }
+   ]
+  },
+  "route20E": {
+   "region": "Kanto",
+   "sources": {
+    "gen1": [
+     "SeaRoutes",
+     "ROUTE_20"
+    ],
+    "gen1y": [
+     "Route20",
+     "ROUTE_20"
+    ],
+    "frlg": [
+     "MAP_ROUTE20"
+    ]
+   },
+   "tables": [
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    }
+   ]
+  },
+  "route20W": {
+   "region": "Kanto",
+   "sources": {
+    "gen1": [
+     "SeaRoutes",
+     "ROUTE_20"
+    ],
+    "gen1y": [
+     "Route20",
+     "ROUTE_20"
+    ],
+    "frlg": [
+     "MAP_ROUTE20"
+    ]
+   },
+   "tables": [
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    }
+   ]
+  },
+  "viridianCity": {
+   "region": "Kanto",
+   "sources": {
+    "gen1": [
+     null,
+     "VIRIDIAN_CITY"
+    ],
+    "frlg": [
+     "MAP_VIRIDIAN_CITY"
+    ]
+   },
+   "tables": [
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    },
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    }
+   ]
+  },
+  "celadonCity": {
+   "region": "Kanto",
+   "sources": {
+    "gen1": [
+     null,
+     "CELADON_CITY"
+    ],
+    "frlg": [
+     "MAP_CELADON_CITY"
+    ]
+   },
+   "tables": [
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    }
+   ]
+  },
+  "pokemonTower3F": {
+   "region": "Kanto",
+   "sources": {
+    "gen1": [
+     "PokemonTower3F",
+     null
+    ],
+    "frlg": [
+     "MAP_POKEMON_TOWER_3F"
+    ]
+   },
+   "tables": [
+    {
+     "method": "cave",
+     "requiresItem": null,
+     "kind": "land"
+    }
+   ]
+  },
+  "pokemonTower4F": {
+   "region": "Kanto",
+   "sources": {
+    "gen1": [
+     "PokemonTower4F",
+     null
+    ],
+    "frlg": [
+     "MAP_POKEMON_TOWER_4F"
+    ]
+   },
+   "tables": [
+    {
+     "method": "cave",
+     "requiresItem": null,
+     "kind": "land"
+    }
+   ]
+  },
+  "pokemonTower5F": {
+   "region": "Kanto",
+   "sources": {
+    "gen1": [
+     "PokemonTower5F",
+     null
+    ],
+    "frlg": [
+     "MAP_POKEMON_TOWER_5F"
+    ]
+   },
+   "tables": [
+    {
+     "method": "cave",
+     "requiresItem": null,
+     "kind": "land"
+    }
+   ]
+  },
+  "pokemonTower6F": {
+   "region": "Kanto",
+   "sources": {
+    "gen1": [
+     "PokemonTower6F",
+     null
+    ],
+    "frlg": [
+     "MAP_POKEMON_TOWER_6F"
+    ]
+   },
+   "tables": [
+    {
+     "method": "cave",
+     "requiresItem": null,
+     "kind": "land"
+    }
+   ]
+  },
+  "pokemonTower7F": {
+   "region": "Kanto",
+   "sources": {
+    "gen1": [
+     "PokemonTower7F",
+     null
+    ],
+    "frlg": [
+     "MAP_POKEMON_TOWER_7F"
+    ]
+   },
+   "tables": [
+    {
+     "method": "cave",
+     "requiresItem": null,
+     "kind": "land"
+    }
+   ]
+  },
+  "oneIsland": {
+   "region": "Sevii Islands",
+   "sources": {
+    "frlg": [
+     "MAP_ONE_ISLAND"
+    ]
+   },
+   "tables": [
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    }
+   ]
+  },
+  "treasureBeach": {
+   "region": "Sevii Islands",
+   "sources": {
+    "frlg": [
+     "MAP_ONE_ISLAND_TREASURE_BEACH"
+    ]
+   },
+   "tables": [
+    {
+     "method": "grass",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    }
+   ]
+  },
+  "kindleRoad": {
+   "region": "Sevii Islands",
+   "sources": {
+    "frlg": [
+     "MAP_ONE_ISLAND_KINDLE_ROAD"
+    ]
+   },
+   "tables": [
+    {
+     "method": "grass",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "rock-smash",
+     "requiresItem": "hm-rockSmash",
+     "kind": "rock"
+    },
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    }
+   ]
+  },
+  "mtEmber": {
+   "region": "Sevii Islands",
+   "sources": {
+    "frlg": [
+     "MAP_MT_EMBER_EXTERIOR"
+    ]
+   },
+   "tables": [
+    {
+     "method": "grass",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "rock-smash",
+     "requiresItem": "hm-rockSmash",
+     "kind": "rock"
+    }
+   ]
+  },
+  "summitPath1F": {
+   "region": "Sevii Islands",
+   "sources": {
+    "frlg": [
+     "MAP_MT_EMBER_SUMMIT_PATH_1F"
+    ]
+   },
+   "tables": [
+    {
+     "method": "cave",
+     "requiresItem": null,
+     "kind": "land"
+    }
+   ]
+  },
+  "summitPath2F": {
+   "region": "Sevii Islands",
+   "sources": {
+    "frlg": [
+     "MAP_MT_EMBER_SUMMIT_PATH_2F"
+    ]
+   },
+   "tables": [
+    {
+     "method": "cave",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "rock-smash",
+     "requiresItem": "hm-rockSmash",
+     "kind": "rock"
+    }
+   ]
+  },
+  "summitPath3F": {
+   "region": "Sevii Islands",
+   "sources": {
+    "frlg": [
+     "MAP_MT_EMBER_SUMMIT_PATH_3F"
+    ]
+   },
+   "tables": [
+    {
+     "method": "cave",
+     "requiresItem": null,
+     "kind": "land"
+    }
+   ]
+  },
+  "rubyPath": {
+   "region": "Sevii Islands",
+   "sources": {
+    "frlg": [
+     "MAP_MT_EMBER_RUBY_PATH_1F"
+    ]
+   },
+   "tables": [
+    {
+     "method": "cave",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "rock-smash",
+     "requiresItem": "hm-rockSmash",
+     "kind": "rock"
+    }
+   ]
+  },
+  "rubyPathB1F": {
+   "region": "Sevii Islands",
+   "sources": {
+    "frlg": [
+     "MAP_MT_EMBER_RUBY_PATH_B1F"
+    ]
+   },
+   "tables": [
+    {
+     "method": "cave",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "rock-smash",
+     "requiresItem": "hm-rockSmash",
+     "kind": "rock"
+    }
+   ]
+  },
+  "rubyPathB2F": {
+   "region": "Sevii Islands",
+   "sources": {
+    "frlg": [
+     "MAP_MT_EMBER_RUBY_PATH_B2F"
+    ]
+   },
+   "tables": [
+    {
+     "method": "cave",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "rock-smash",
+     "requiresItem": "hm-rockSmash",
+     "kind": "rock"
+    }
+   ]
+  },
+  "rubyPathB3F": {
+   "region": "Sevii Islands",
+   "sources": {
+    "frlg": [
+     "MAP_MT_EMBER_RUBY_PATH_B3F"
+    ]
+   },
+   "tables": [
+    {
+     "method": "cave",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "rock-smash",
+     "requiresItem": "hm-rockSmash",
+     "kind": "rock"
+    }
+   ]
+  },
+  "rubyPathB4F": {
+   "region": "Sevii Islands",
+   "sources": {
+    "frlg": [
+     "MAP_MT_EMBER_RUBY_PATH_B2F_STAIRS"
+    ]
+   },
+   "tables": [
+    {
+     "method": "cave",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "rock-smash",
+     "requiresItem": "hm-rockSmash",
+     "kind": "rock"
+    }
+   ]
+  },
+  "rubyPathB5F": {
+   "region": "Sevii Islands",
+   "sources": {
+    "frlg": [
+     "MAP_MT_EMBER_RUBY_PATH_B1F_STAIRS"
+    ]
+   },
+   "tables": [
+    {
+     "method": "cave",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "rock-smash",
+     "requiresItem": "hm-rockSmash",
+     "kind": "rock"
+    }
+   ]
+  },
+  "capeBrink": {
+   "region": "Sevii Islands",
+   "sources": {
+    "frlg": [
+     "MAP_TWO_ISLAND_CAPE_BRINK"
+    ]
+   },
+   "tables": [
+    {
+     "method": "grass",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    }
+   ]
+  },
+  "threeIslePort": {
+   "region": "Sevii Islands",
+   "sources": {
+    "frlg": [
+     "MAP_THREE_ISLAND_PORT"
+    ]
+   },
+   "tables": [
+    {
+     "method": "grass",
+     "requiresItem": "hm-surf",
+     "kind": "land"
+    }
+   ]
+  },
+  "bondBridge": {
+   "region": "Sevii Islands",
+   "sources": {
+    "frlg": [
+     "MAP_THREE_ISLAND_BOND_BRIDGE"
+    ]
+   },
+   "tables": [
+    {
+     "method": "grass",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    }
+   ]
+  },
+  "berryForest": {
+   "region": "Sevii Islands",
+   "sources": {
+    "frlg": [
+     "MAP_THREE_ISLAND_BERRY_FOREST"
+    ]
+   },
+   "tables": [
+    {
+     "method": "grass",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    }
+   ]
+  },
+  "fourIsland": {
+   "region": "Sevii Islands",
+   "sources": {
+    "frlg": [
+     "MAP_FOUR_ISLAND"
+    ]
+   },
+   "tables": [
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    }
+   ]
+  },
+  "icefallCave": {
+   "region": "Sevii Islands",
+   "sources": {
+    "frlg": [
+     "MAP_FOUR_ISLAND_ICEFALL_CAVE_ENTRANCE"
+    ]
+   },
+   "tables": [
+    {
+     "method": "cave",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    }
+   ]
+  },
+  "icefallCave1F2": {
+   "region": "Sevii Islands",
+   "sources": {
+    "frlg": [
+     "MAP_FOUR_ISLAND_ICEFALL_CAVE_1F"
+    ]
+   },
+   "tables": [
+    {
+     "method": "cave",
+     "requiresItem": null,
+     "kind": "land"
+    }
+   ]
+  },
+  "icefallCave1F3": {
+   "region": "Sevii Islands",
+   "sources": {
+    "frlg": [
+     "MAP_FOUR_ISLAND_ICEFALL_CAVE_BACK"
+    ]
+   },
+   "tables": [
+    {
+     "method": "cave",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    }
+   ]
+  },
+  "icefallCaveB1F": {
+   "region": "Sevii Islands",
+   "sources": {
+    "frlg": [
+     "MAP_FOUR_ISLAND_ICEFALL_CAVE_B1F"
+    ]
+   },
+   "tables": [
+    {
+     "method": "cave",
+     "requiresItem": null,
+     "kind": "land"
+    }
+   ]
+  },
+  "fiveIsland": {
+   "region": "Sevii Islands",
+   "sources": {
+    "frlg": [
+     "MAP_FIVE_ISLAND"
+    ]
+   },
+   "tables": [
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    }
+   ]
+  },
+  "fiveIslandMeadow": {
+   "region": "Sevii Islands",
+   "sources": {
+    "frlg": [
+     "MAP_FIVE_ISLAND_MEADOW"
+    ]
+   },
+   "tables": [
+    {
+     "method": "grass",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    }
+   ]
+  },
+  "memorialPillar": {
+   "region": "Sevii Islands",
+   "sources": {
+    "frlg": [
+     "MAP_FIVE_ISLAND_MEMORIAL_PILLAR"
+    ]
+   },
+   "tables": [
+    {
+     "method": "grass",
+     "requiresItem": "hm-surf",
+     "kind": "land"
+    },
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    }
+   ]
+  },
+  "waterLabyrinth": {
+   "region": "Sevii Islands",
+   "sources": {
+    "frlg": [
+     "MAP_FIVE_ISLAND_WATER_LABYRINTH"
+    ]
+   },
+   "tables": [
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    }
+   ]
+  },
+  "resortGorgeous": {
+   "region": "Sevii Islands",
+   "sources": {
+    "frlg": [
+     "MAP_FIVE_ISLAND_RESORT_GORGEOUS"
+    ]
+   },
+   "tables": [
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    }
+   ]
+  },
+  "lostCave": {
+   "region": "Sevii Islands",
+   "sources": {
+    "frlg": [
+     "MAP_FIVE_ISLAND_LOST_CAVE_ROOM1",
+     "MAP_FIVE_ISLAND_LOST_CAVE_ROOM2",
+     "MAP_FIVE_ISLAND_LOST_CAVE_ROOM3",
+     "MAP_FIVE_ISLAND_LOST_CAVE_ROOM4",
+     "MAP_FIVE_ISLAND_LOST_CAVE_ROOM5",
+     "MAP_FIVE_ISLAND_LOST_CAVE_ROOM6",
+     "MAP_FIVE_ISLAND_LOST_CAVE_ROOM7",
+     "MAP_FIVE_ISLAND_LOST_CAVE_ROOM8",
+     "MAP_FIVE_ISLAND_LOST_CAVE_ROOM9",
+     "MAP_FIVE_ISLAND_LOST_CAVE_ROOM10"
+    ]
+   },
+   "tables": [
+    {
+     "method": "cave",
+     "requiresItem": null,
+     "kind": "land"
+    }
+   ]
+  },
+  "lostCaveDepths": {
+   "region": "Sevii Islands",
+   "sources": {
+    "frlg": [
+     "MAP_FIVE_ISLAND_LOST_CAVE_ROOM11",
+     "MAP_FIVE_ISLAND_LOST_CAVE_ROOM12",
+     "MAP_FIVE_ISLAND_LOST_CAVE_ROOM13",
+     "MAP_FIVE_ISLAND_LOST_CAVE_ROOM14"
+    ]
+   },
+   "tables": [
+    {
+     "method": "cave",
+     "requiresItem": null,
+     "kind": "land"
+    }
+   ]
+  },
+  "waterPath": {
+   "region": "Sevii Islands",
+   "sources": {
+    "frlg": [
+     "MAP_SIX_ISLAND_WATER_PATH"
+    ]
+   },
+   "tables": [
+    {
+     "method": "grass",
+     "requiresItem": "hm-surf",
+     "kind": "land"
+    },
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    }
+   ]
+  },
+  "ruinValley": {
+   "region": "Sevii Islands",
+   "sources": {
+    "frlg": [
+     "MAP_SIX_ISLAND_RUIN_VALLEY"
+    ]
+   },
+   "tables": [
+    {
+     "method": "grass",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    }
+   ]
+  },
+  "greenPath": {
+   "region": "Sevii Islands",
+   "sources": {
+    "frlg": [
+     "MAP_SIX_ISLAND_GREEN_PATH"
+    ]
+   },
+   "tables": [
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    }
+   ]
+  },
+  "patternBush": {
+   "region": "Sevii Islands",
+   "sources": {
+    "frlg": [
+     "MAP_SIX_ISLAND_PATTERN_BUSH"
+    ]
+   },
+   "tables": [
+    {
+     "method": "grass",
+     "requiresItem": null,
+     "kind": "land"
+    }
+   ]
+  },
+  "outcastIsland": {
+   "region": "Sevii Islands",
+   "sources": {
+    "frlg": [
+     "MAP_SIX_ISLAND_OUTCAST_ISLAND"
+    ]
+   },
+   "tables": [
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    }
+   ]
+  },
+  "trainerTower": {
+   "region": "Sevii Islands",
+   "sources": {
+    "frlg": [
+     "MAP_SEVEN_ISLAND_TRAINER_TOWER"
+    ]
+   },
+   "tables": [
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    }
+   ]
+  },
+  "canyonEntrance": {
+   "region": "Sevii Islands",
+   "sources": {
+    "frlg": [
+     "MAP_SEVEN_ISLAND_SEVAULT_CANYON_ENTRANCE"
+    ]
+   },
+   "tables": [
+    {
+     "method": "grass",
+     "requiresItem": null,
+     "kind": "land"
+    }
+   ]
+  },
+  "seavaultCanyon": {
+   "region": "Sevii Islands",
+   "sources": {
+    "frlg": [
+     "MAP_SEVEN_ISLAND_SEVAULT_CANYON"
+    ]
+   },
+   "tables": [
+    {
+     "method": "grass",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "rock-smash",
+     "requiresItem": "hm-rockSmash",
+     "kind": "rock"
+    }
+   ]
+  },
+  "tanobyRuins": {
+   "region": "Sevii Islands",
+   "sources": {
+    "frlg": [
+     "MAP_SEVEN_ISLAND_TANOBY_RUINS"
+    ]
+   },
+   "tables": [
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    }
+   ]
+  }
+ },
+ "added": [
+  {
+   "locationId": "route24",
+   "dexId": 1,
+   "minLevel": 5,
+   "maxLevel": 10,
+   "encounterRate": 3,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "route24",
+   "dexId": 4,
+   "minLevel": 5,
+   "maxLevel": 10,
+   "encounterRate": 3,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "route24",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.01755,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "viridianForest",
+   "dexId": 1,
+   "minLevel": 5,
+   "maxLevel": 5,
+   "encounterRate": 3,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "viridianForest",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.02015,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "pokemonMansion",
+   "dexId": 4,
+   "minLevel": 5,
+   "maxLevel": 15,
+   "encounterRate": 2.55319149,
+   "encounterMethod": "cave",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "pokemonMansion",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.01570213,
+   "encounterMethod": "cave",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "seafoamIslandsE",
+   "dexId": 7,
+   "minLevel": 5,
+   "maxLevel": 15,
+   "encounterRate": 3.15789474,
+   "encounterMethod": "cave",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "seafoamIslandsE",
+   "dexId": 124,
+   "minLevel": 39,
+   "maxLevel": 44,
+   "encounterRate": 14.73684211,
+   "encounterMethod": "cave",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "seafoamIslandsE",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.02015789,
+   "encounterMethod": "cave",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "seafoamIslandsW",
+   "dexId": 7,
+   "minLevel": 5,
+   "maxLevel": 15,
+   "encounterRate": 3.15789474,
+   "encounterMethod": "cave",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "seafoamIslandsW",
+   "dexId": 124,
+   "minLevel": 39,
+   "maxLevel": 44,
+   "encounterRate": 14.73684211,
+   "encounterMethod": "cave",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "seafoamIslandsW",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.02305263,
+   "encounterMethod": "cave",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "vermillionCity",
+   "dexId": 7,
+   "minLevel": 5,
+   "maxLevel": 10,
+   "encounterRate": 1,
+   "encounterMethod": "surf",
+   "requiresItem": "hm-surf",
+   "formName": null
+  },
+  {
+   "locationId": "vermillionCity",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.01005,
+   "encounterMethod": "surf",
+   "requiresItem": "hm-surf",
+   "formName": null
+  },
+  {
+   "locationId": "route25",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.02064683,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "route2N",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.02,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "route2S",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.02,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "route1",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.02000025,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "route11",
+   "dexId": 122,
+   "minLevel": 13,
+   "maxLevel": 18,
+   "encounterRate": 5,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "route11",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.01905,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "route12",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.0195,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "route13",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.02,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "route14",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.01880952,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "route15",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.02153846,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "route21",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.01405,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "route3",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.022,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "route5",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.019375,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "route6",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.02,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "route7",
+   "dexId": 133,
+   "minLevel": 5,
+   "maxLevel": 25,
+   "encounterRate": 3,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "route7",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.02015,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "route8",
+   "dexId": 133,
+   "minLevel": 5,
+   "maxLevel": 25,
+   "encounterRate": 3.2,
+   "encounterMethod": "grass",
+   "requiresItem": "hm-cut",
+   "formName": null
+  },
+  {
+   "locationId": "route8",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.03472,
+   "encounterMethod": "grass",
+   "requiresItem": "hm-cut",
+   "formName": null
+  },
+  {
+   "locationId": "pokemonMansion2F",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.02102564,
+   "encounterMethod": "cave",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "pokemonMansion3F",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.01987179,
+   "encounterMethod": "cave",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "pokemonMansionB1F",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.01768707,
+   "encounterMethod": "cave",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "route10N",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.01675,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "route16",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.01490196,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "route17",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.021125,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "route18",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.021,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "route22",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.01756436,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "route4",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.02025641,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "route9",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.02,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "route23",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.02025641,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "ceruleanCave",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.01874359,
+   "encounterMethod": "cave",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "ceruleanCaveB1F",
+   "dexId": 150,
+   "minLevel": 70,
+   "maxLevel": 70,
+   "encounterRate": 2,
+   "encounterMethod": "cave",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "ceruleanCaveB1F",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.01655,
+   "encounterMethod": "cave",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "victoryRoad",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.0161,
+   "encounterMethod": "cave",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "victoryRoad2F",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.0205,
+   "encounterMethod": "cave",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "victoryRoad3F",
+   "dexId": 146,
+   "minLevel": 50,
+   "maxLevel": 50,
+   "encounterRate": 3,
+   "encounterMethod": "cave",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "victoryRoad3F",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.0203,
+   "encounterMethod": "cave",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "powerPlant",
+   "dexId": 101,
+   "minLevel": 34,
+   "maxLevel": 34,
+   "encounterRate": 5,
+   "encounterMethod": "cave",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "powerPlant",
+   "dexId": 145,
+   "minLevel": 50,
+   "maxLevel": 50,
+   "encounterRate": 1,
+   "encounterMethod": "cave",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "powerPlant",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.0323,
+   "encounterMethod": "cave",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "mtMoon",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.01625,
+   "encounterMethod": "cave",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "ceruleanCave2F",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.02276923,
+   "encounterMethod": "cave",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "safariZone1",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.02563415,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "safariZone2",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.025225,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "safariZone2",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.003375,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "safariZone3",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.01968831,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "safariZone4",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.01896104,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "mtMoonB1F",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.0144,
+   "encounterMethod": "cave",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "mtMoonB2F",
+   "dexId": 138,
+   "minLevel": 10,
+   "maxLevel": 14,
+   "encounterRate": 3,
+   "encounterMethod": "cave",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "mtMoonB2F",
+   "dexId": 140,
+   "minLevel": 10,
+   "maxLevel": 14,
+   "encounterRate": 3,
+   "encounterMethod": "cave",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "mtMoonB2F",
+   "dexId": 142,
+   "minLevel": 12,
+   "maxLevel": 16,
+   "encounterRate": 2,
+   "encounterMethod": "cave",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "mtMoonB2F",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.0228,
+   "encounterMethod": "cave",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "rockTunnel",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.01619753,
+   "encounterMethod": "cave",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "rockTunnel1FS",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.01604938,
+   "encounterMethod": "cave",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "rockTunnel1FW",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.01604938,
+   "encounterMethod": "cave",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "rockTunnelB1FE",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.048,
+   "encounterMethod": "cave",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "rockTunnelB1FW",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.048,
+   "encounterMethod": "cave",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "seafoamIslandsB1FE",
+   "dexId": 124,
+   "minLevel": 39,
+   "maxLevel": 44,
+   "encounterRate": 16,
+   "encounterMethod": "cave",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "seafoamIslandsB1FE",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.02,
+   "encounterMethod": "cave",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "seafoamIslandsB1FW",
+   "dexId": 124,
+   "minLevel": 39,
+   "maxLevel": 44,
+   "encounterRate": 16,
+   "encounterMethod": "cave",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "seafoamIslandsB1FW",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.02108571,
+   "encounterMethod": "cave",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "seafoamIslandsB2FE",
+   "dexId": 124,
+   "minLevel": 39,
+   "maxLevel": 44,
+   "encounterRate": 14,
+   "encounterMethod": "cave",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "seafoamIslandsB2FE",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.02,
+   "encounterMethod": "cave",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "seafoamIslandsB2FW",
+   "dexId": 124,
+   "minLevel": 39,
+   "maxLevel": 44,
+   "encounterRate": 14,
+   "encounterMethod": "cave",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "seafoamIslandsB2FW",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.0186,
+   "encounterMethod": "cave",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "seafoamIslandsB3FE",
+   "dexId": 124,
+   "minLevel": 39,
+   "maxLevel": 44,
+   "encounterRate": 14,
+   "encounterMethod": "cave",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "seafoamIslandsB3FE",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.01745,
+   "encounterMethod": "cave",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "seafoamIslandsB3FW",
+   "dexId": 124,
+   "minLevel": 39,
+   "maxLevel": 44,
+   "encounterRate": 14,
+   "encounterMethod": "cave",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "seafoamIslandsB3FW",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.0192,
+   "encounterMethod": "cave",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "seafoamIslandsB4F",
+   "dexId": 124,
+   "minLevel": 39,
+   "maxLevel": 44,
+   "encounterRate": 14,
+   "encounterMethod": "cave",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "seafoamIslandsB4F",
+   "dexId": 144,
+   "minLevel": 50,
+   "maxLevel": 50,
+   "encounterRate": 1,
+   "encounterMethod": "cave",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "seafoamIslandsB4F",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.0191,
+   "encounterMethod": "cave",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "diglettsCaveB1F",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.02,
+   "encounterMethod": "cave",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "diglettsCaveN",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.025,
+   "encounterMethod": "cave",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "diglettsCaveS",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.02,
+   "encounterMethod": "cave",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "ceruleanCave",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.031125,
+   "encounterMethod": "fish",
+   "requiresItem": "superRod",
+   "formName": null
+  },
+  {
+   "locationId": "ceruleanCaveB1F",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.036375,
+   "encounterMethod": "fish",
+   "requiresItem": "superRod",
+   "formName": null
+  },
+  {
+   "locationId": "ceruleanCity",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.04616162,
+   "encounterMethod": "fish",
+   "requiresItem": "superRod",
+   "formName": null
+  },
+  {
+   "locationId": "cinnabarIsland",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.0244902,
+   "encounterMethod": "fish",
+   "requiresItem": "superRod",
+   "formName": null
+  },
+  {
+   "locationId": "fuchsiaCity",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.026,
+   "encounterMethod": "fish",
+   "requiresItem": "superRod",
+   "formName": null
+  },
+  {
+   "locationId": "palletTown",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.03158,
+   "encounterMethod": "fish",
+   "requiresItem": "superRod",
+   "formName": null
+  },
+  {
+   "locationId": "route10N",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.00927374,
+   "encounterMethod": "fish",
+   "requiresItem": "superRod",
+   "formName": null
+  },
+  {
+   "locationId": "route11",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.019625,
+   "encounterMethod": "fish",
+   "requiresItem": "superRod",
+   "formName": null
+  },
+  {
+   "locationId": "route12",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.04882609,
+   "encounterMethod": "fish",
+   "requiresItem": "superRod",
+   "formName": null
+  },
+  {
+   "locationId": "route13",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.047,
+   "encounterMethod": "fish",
+   "requiresItem": "superRod",
+   "formName": null
+  },
+  {
+   "locationId": "route19",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.05194286,
+   "encounterMethod": "fish",
+   "requiresItem": "superRod",
+   "formName": null
+  },
+  {
+   "locationId": "route20E",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.04514286,
+   "encounterMethod": "fish",
+   "requiresItem": "superRod",
+   "formName": null
+  },
+  {
+   "locationId": "route20W",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.04514286,
+   "encounterMethod": "fish",
+   "requiresItem": "superRod",
+   "formName": null
+  },
+  {
+   "locationId": "route21",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.0429,
+   "encounterMethod": "fish",
+   "requiresItem": "superRod",
+   "formName": null
+  },
+  {
+   "locationId": "route22",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.02675,
+   "encounterMethod": "fish",
+   "requiresItem": "superRod",
+   "formName": null
+  },
+  {
+   "locationId": "route23",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.0314,
+   "encounterMethod": "fish",
+   "requiresItem": "superRod",
+   "formName": null
+  },
+  {
+   "locationId": "route24",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.01348806,
+   "encounterMethod": "fish",
+   "requiresItem": "superRod",
+   "formName": null
+  },
+  {
+   "locationId": "route25",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.0352439,
+   "encounterMethod": "fish",
+   "requiresItem": "superRod",
+   "formName": null
+  },
+  {
+   "locationId": "route4",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.02162162,
+   "encounterMethod": "fish",
+   "requiresItem": "superRod",
+   "formName": null
+  },
+  {
+   "locationId": "route6",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.0381,
+   "encounterMethod": "fish",
+   "requiresItem": "superRod",
+   "formName": null
+  },
+  {
+   "locationId": "safariZone1",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.04616915,
+   "encounterMethod": "fish",
+   "requiresItem": "superRod",
+   "formName": null
+  },
+  {
+   "locationId": "safariZone2",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.0259,
+   "encounterMethod": "fish",
+   "requiresItem": "superRod",
+   "formName": null
+  },
+  {
+   "locationId": "safariZone3",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.0248,
+   "encounterMethod": "fish",
+   "requiresItem": "superRod",
+   "formName": null
+  },
+  {
+   "locationId": "safariZone4",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.0248,
+   "encounterMethod": "fish",
+   "requiresItem": "superRod",
+   "formName": null
+  },
+  {
+   "locationId": "seafoamIslandsB3FE",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.01896774,
+   "encounterMethod": "fish",
+   "requiresItem": "superRod",
+   "formName": null
+  },
+  {
+   "locationId": "seafoamIslandsB3FW",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.01890323,
+   "encounterMethod": "fish",
+   "requiresItem": "superRod",
+   "formName": null
+  },
+  {
+   "locationId": "seafoamIslandsB4F",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.013,
+   "encounterMethod": "fish",
+   "requiresItem": "superRod",
+   "formName": null
+  },
+  {
+   "locationId": "vermillionCity",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.01834395,
+   "encounterMethod": "fish",
+   "requiresItem": "superRod",
+   "formName": null
+  },
+  {
+   "locationId": "viridianCity",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.018301,
+   "encounterMethod": "fish",
+   "requiresItem": "superRod",
+   "formName": null
+  },
+  {
+   "locationId": "celadonCity",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.0053,
+   "encounterMethod": "surf",
+   "requiresItem": "hm-surf",
+   "formName": null
+  },
+  {
+   "locationId": "ceruleanCave",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.001525,
+   "encounterMethod": "surf",
+   "requiresItem": "hm-surf",
+   "formName": null
+  },
+  {
+   "locationId": "ceruleanCaveB1F",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.003625,
+   "encounterMethod": "surf",
+   "requiresItem": "hm-surf",
+   "formName": null
+  },
+  {
+   "locationId": "fuchsiaCity",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 5e-05,
+   "encounterMethod": "surf",
+   "requiresItem": "hm-surf",
+   "formName": null
+  },
+  {
+   "locationId": "route22",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.005,
+   "encounterMethod": "surf",
+   "requiresItem": "hm-surf",
+   "formName": null
+  },
+  {
+   "locationId": "route23",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 5e-05,
+   "encounterMethod": "surf",
+   "requiresItem": "hm-surf",
+   "formName": null
+  },
+  {
+   "locationId": "route25",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.001675,
+   "encounterMethod": "surf",
+   "requiresItem": "hm-surf",
+   "formName": null
+  },
+  {
+   "locationId": "route6",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.003675,
+   "encounterMethod": "surf",
+   "requiresItem": "hm-surf",
+   "formName": null
+  },
+  {
+   "locationId": "safariZone1",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.00025,
+   "encounterMethod": "surf",
+   "requiresItem": "hm-surf",
+   "formName": null
+  },
+  {
+   "locationId": "safariZone2",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.0052,
+   "encounterMethod": "surf",
+   "requiresItem": "hm-surf",
+   "formName": null
+  },
+  {
+   "locationId": "safariZone3",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.0052,
+   "encounterMethod": "surf",
+   "requiresItem": "hm-surf",
+   "formName": null
+  },
+  {
+   "locationId": "safariZone4",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.0052,
+   "encounterMethod": "surf",
+   "requiresItem": "hm-surf",
+   "formName": null
+  },
+  {
+   "locationId": "seafoamIslandsB3FE",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.0282,
+   "encounterMethod": "surf",
+   "requiresItem": "hm-surf",
+   "formName": null
+  },
+  {
+   "locationId": "seafoamIslandsB3FW",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.0282,
+   "encounterMethod": "surf",
+   "requiresItem": "hm-surf",
+   "formName": null
+  },
+  {
+   "locationId": "seafoamIslandsB4F",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.0258,
+   "encounterMethod": "surf",
+   "requiresItem": "hm-surf",
+   "formName": null
+  },
+  {
+   "locationId": "viridianCity",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.000251,
+   "encounterMethod": "surf",
+   "requiresItem": "hm-surf",
+   "formName": null
+  },
+  {
+   "locationId": "celadonCity",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.035,
+   "encounterMethod": "fish",
+   "requiresItem": "goodRod",
+   "formName": null
+  },
+  {
+   "locationId": "ceruleanCave",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.034,
+   "encounterMethod": "fish",
+   "requiresItem": "goodRod",
+   "formName": null
+  },
+  {
+   "locationId": "ceruleanCaveB1F",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.024,
+   "encounterMethod": "fish",
+   "requiresItem": "goodRod",
+   "formName": null
+  },
+  {
+   "locationId": "ceruleanCity",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.03813333,
+   "encounterMethod": "fish",
+   "requiresItem": "goodRod",
+   "formName": null
+  },
+  {
+   "locationId": "cinnabarIsland",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.0385,
+   "encounterMethod": "fish",
+   "requiresItem": "goodRod",
+   "formName": null
+  },
+  {
+   "locationId": "fuchsiaCity",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.03,
+   "encounterMethod": "fish",
+   "requiresItem": "goodRod",
+   "formName": null
+  },
+  {
+   "locationId": "palletTown",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.025276,
+   "encounterMethod": "fish",
+   "requiresItem": "goodRod",
+   "formName": null
+  },
+  {
+   "locationId": "route10N",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.0405,
+   "encounterMethod": "fish",
+   "requiresItem": "goodRod",
+   "formName": null
+  },
+  {
+   "locationId": "route11",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.0427,
+   "encounterMethod": "fish",
+   "requiresItem": "goodRod",
+   "formName": null
+  },
+  {
+   "locationId": "route12",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.0332766,
+   "encounterMethod": "fish",
+   "requiresItem": "goodRod",
+   "formName": null
+  },
+  {
+   "locationId": "route13",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.02910638,
+   "encounterMethod": "fish",
+   "requiresItem": "goodRod",
+   "formName": null
+  },
+  {
+   "locationId": "route17",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.01,
+   "encounterMethod": "fish",
+   "requiresItem": "goodRod",
+   "formName": null
+  },
+  {
+   "locationId": "route18",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.01,
+   "encounterMethod": "fish",
+   "requiresItem": "goodRod",
+   "formName": null
+  },
+  {
+   "locationId": "route19",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.0351,
+   "encounterMethod": "fish",
+   "requiresItem": "goodRod",
+   "formName": null
+  },
+  {
+   "locationId": "route20E",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.034,
+   "encounterMethod": "fish",
+   "requiresItem": "goodRod",
+   "formName": null
+  },
+  {
+   "locationId": "route20W",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.034,
+   "encounterMethod": "fish",
+   "requiresItem": "goodRod",
+   "formName": null
+  },
+  {
+   "locationId": "route21",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.0345,
+   "encounterMethod": "fish",
+   "requiresItem": "goodRod",
+   "formName": null
+  },
+  {
+   "locationId": "route22",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.0405,
+   "encounterMethod": "fish",
+   "requiresItem": "goodRod",
+   "formName": null
+  },
+  {
+   "locationId": "route23",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.03,
+   "encounterMethod": "fish",
+   "requiresItem": "goodRod",
+   "formName": null
+  },
+  {
+   "locationId": "route24",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.03035,
+   "encounterMethod": "fish",
+   "requiresItem": "goodRod",
+   "formName": null
+  },
+  {
+   "locationId": "route25",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.0308,
+   "encounterMethod": "fish",
+   "requiresItem": "goodRod",
+   "formName": null
+  },
+  {
+   "locationId": "route6",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.0305,
+   "encounterMethod": "fish",
+   "requiresItem": "goodRod",
+   "formName": null
+  },
+  {
+   "locationId": "safariZone1",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.0175,
+   "encounterMethod": "fish",
+   "requiresItem": "goodRod",
+   "formName": null
+  },
+  {
+   "locationId": "safariZone2",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.0305,
+   "encounterMethod": "fish",
+   "requiresItem": "goodRod",
+   "formName": null
+  },
+  {
+   "locationId": "safariZone3",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.0305,
+   "encounterMethod": "fish",
+   "requiresItem": "goodRod",
+   "formName": null
+  },
+  {
+   "locationId": "safariZone4",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.0305,
+   "encounterMethod": "fish",
+   "requiresItem": "goodRod",
+   "formName": null
+  },
+  {
+   "locationId": "seafoamIslandsB3FE",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.0315,
+   "encounterMethod": "fish",
+   "requiresItem": "goodRod",
+   "formName": null
+  },
+  {
+   "locationId": "seafoamIslandsB3FW",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.0315,
+   "encounterMethod": "fish",
+   "requiresItem": "goodRod",
+   "formName": null
+  },
+  {
+   "locationId": "seafoamIslandsB4F",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.03475,
+   "encounterMethod": "fish",
+   "requiresItem": "goodRod",
+   "formName": null
+  },
+  {
+   "locationId": "vermillionCity",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.0362,
+   "encounterMethod": "fish",
+   "requiresItem": "goodRod",
+   "formName": null
+  },
+  {
+   "locationId": "viridianCity",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.032501,
+   "encounterMethod": "fish",
+   "requiresItem": "goodRod",
+   "formName": null
+  },
+  {
+   "locationId": "celadonCity",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.020225,
+   "encounterMethod": "fish",
+   "requiresItem": "superRod",
+   "formName": null
+  },
+  {
+   "locationId": "route17",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.0321,
+   "encounterMethod": "fish",
+   "requiresItem": "superRod",
+   "formName": null
+  },
+  {
+   "locationId": "route18",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.0325,
+   "encounterMethod": "fish",
+   "requiresItem": "superRod",
+   "formName": null
+  },
+  {
+   "locationId": "cinnabarIsland",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.003,
+   "encounterMethod": "surf",
+   "requiresItem": "hm-surf",
+   "formName": null
+  },
+  {
+   "locationId": "palletTown",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.00700095,
+   "encounterMethod": "surf",
+   "requiresItem": "hm-surf",
+   "formName": null
+  },
+  {
+   "locationId": "route10N",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.0045,
+   "encounterMethod": "surf",
+   "requiresItem": "hm-surf",
+   "formName": null
+  },
+  {
+   "locationId": "route11",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.0045,
+   "encounterMethod": "surf",
+   "requiresItem": "hm-surf",
+   "formName": null
+  },
+  {
+   "locationId": "route12",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.010125,
+   "encounterMethod": "surf",
+   "requiresItem": "hm-surf",
+   "formName": null
+  },
+  {
+   "locationId": "route13",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.002775,
+   "encounterMethod": "surf",
+   "requiresItem": "hm-surf",
+   "formName": null
+  },
+  {
+   "locationId": "route19",
+   "dexId": 131,
+   "minLevel": 37,
+   "maxLevel": 44,
+   "encounterRate": 1,
+   "encounterMethod": "surf",
+   "requiresItem": "hm-surf",
+   "formName": null
+  },
+  {
+   "locationId": "route19",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.006,
+   "encounterMethod": "surf",
+   "requiresItem": "hm-surf",
+   "formName": null
+  },
+  {
+   "locationId": "route20E",
+   "dexId": 131,
+   "minLevel": 37,
+   "maxLevel": 44,
+   "encounterRate": 1,
+   "encounterMethod": "surf",
+   "requiresItem": "hm-surf",
+   "formName": null
+  },
+  {
+   "locationId": "route20E",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.003,
+   "encounterMethod": "surf",
+   "requiresItem": "hm-surf",
+   "formName": null
+  },
+  {
+   "locationId": "route20W",
+   "dexId": 131,
+   "minLevel": 37,
+   "maxLevel": 44,
+   "encounterRate": 1,
+   "encounterMethod": "surf",
+   "requiresItem": "hm-surf",
+   "formName": null
+  },
+  {
+   "locationId": "route20W",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.003,
+   "encounterMethod": "surf",
+   "requiresItem": "hm-surf",
+   "formName": null
+  },
+  {
+   "locationId": "route21",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.002,
+   "encounterMethod": "surf",
+   "requiresItem": "hm-surf",
+   "formName": null
+  },
+  {
+   "locationId": "route24",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.0025,
+   "encounterMethod": "surf",
+   "requiresItem": "hm-surf",
+   "formName": null
+  },
+  {
+   "locationId": "route4",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.005,
+   "encounterMethod": "surf",
+   "requiresItem": "hm-surf",
+   "formName": null
+  },
+  {
+   "locationId": "ceruleanCave",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.0065,
+   "encounterMethod": "rock-smash",
+   "requiresItem": "hm-rockSmash",
+   "formName": null
+  },
+  {
+   "locationId": "ceruleanCave2F",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.004,
+   "encounterMethod": "rock-smash",
+   "requiresItem": "hm-rockSmash",
+   "formName": null
+  },
+  {
+   "locationId": "ceruleanCaveB1F",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.004,
+   "encounterMethod": "rock-smash",
+   "requiresItem": "hm-rockSmash",
+   "formName": null
+  },
+  {
+   "locationId": "rockTunnelB1FE",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.005,
+   "encounterMethod": "rock-smash",
+   "requiresItem": "hm-rockSmash",
+   "formName": null
+  },
+  {
+   "locationId": "rockTunnelB1FW",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.002,
+   "encounterMethod": "rock-smash",
+   "requiresItem": "hm-rockSmash",
+   "formName": null
+  },
+  {
+   "locationId": "pokemonTower3F",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.02475,
+   "encounterMethod": "cave",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "pokemonTower4F",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.02,
+   "encounterMethod": "cave",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "pokemonTower5F",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.02,
+   "encounterMethod": "cave",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "pokemonTower6F",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.02,
+   "encounterMethod": "cave",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "pokemonTower7F",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.02,
+   "encounterMethod": "cave",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "route4",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.028,
+   "encounterMethod": "fish",
+   "requiresItem": "goodRod",
+   "formName": null
+  },
+  {
+   "locationId": "celadonCity",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.001,
+   "encounterMethod": "fish",
+   "requiresItem": "oldRod",
+   "formName": null
+  },
+  {
+   "locationId": "ceruleanCave",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.001,
+   "encounterMethod": "fish",
+   "requiresItem": "oldRod",
+   "formName": null
+  },
+  {
+   "locationId": "ceruleanCaveB1F",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.001,
+   "encounterMethod": "fish",
+   "requiresItem": "oldRod",
+   "formName": null
+  },
+  {
+   "locationId": "ceruleanCity",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.00266667,
+   "encounterMethod": "fish",
+   "requiresItem": "oldRod",
+   "formName": null
+  },
+  {
+   "locationId": "cinnabarIsland",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.001,
+   "encounterMethod": "fish",
+   "requiresItem": "oldRod",
+   "formName": null
+  },
+  {
+   "locationId": "fuchsiaCity",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.0025,
+   "encounterMethod": "fish",
+   "requiresItem": "oldRod",
+   "formName": null
+  },
+  {
+   "locationId": "palletTown",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.0012,
+   "encounterMethod": "fish",
+   "requiresItem": "oldRod",
+   "formName": null
+  },
+  {
+   "locationId": "route10N",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.001,
+   "encounterMethod": "fish",
+   "requiresItem": "oldRod",
+   "formName": null
+  },
+  {
+   "locationId": "route11",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.001,
+   "encounterMethod": "fish",
+   "requiresItem": "oldRod",
+   "formName": null
+  },
+  {
+   "locationId": "route12",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.00495,
+   "encounterMethod": "fish",
+   "requiresItem": "oldRod",
+   "formName": null
+  },
+  {
+   "locationId": "route13",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.001,
+   "encounterMethod": "fish",
+   "requiresItem": "oldRod",
+   "formName": null
+  },
+  {
+   "locationId": "route17",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.001,
+   "encounterMethod": "fish",
+   "requiresItem": "oldRod",
+   "formName": null
+  },
+  {
+   "locationId": "route18",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.0025,
+   "encounterMethod": "fish",
+   "requiresItem": "oldRod",
+   "formName": null
+  },
+  {
+   "locationId": "route19",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.0045,
+   "encounterMethod": "fish",
+   "requiresItem": "oldRod",
+   "formName": null
+  },
+  {
+   "locationId": "route20E",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.001,
+   "encounterMethod": "fish",
+   "requiresItem": "oldRod",
+   "formName": null
+  },
+  {
+   "locationId": "route20W",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.001,
+   "encounterMethod": "fish",
+   "requiresItem": "oldRod",
+   "formName": null
+  },
+  {
+   "locationId": "route21",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.001,
+   "encounterMethod": "fish",
+   "requiresItem": "oldRod",
+   "formName": null
+  },
+  {
+   "locationId": "route22",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.001,
+   "encounterMethod": "fish",
+   "requiresItem": "oldRod",
+   "formName": null
+  },
+  {
+   "locationId": "route23",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.001,
+   "encounterMethod": "fish",
+   "requiresItem": "oldRod",
+   "formName": null
+  },
+  {
+   "locationId": "route24",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.0005,
+   "encounterMethod": "fish",
+   "requiresItem": "oldRod",
+   "formName": null
+  },
+  {
+   "locationId": "route25",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.015,
+   "encounterMethod": "fish",
+   "requiresItem": "oldRod",
+   "formName": null
+  },
+  {
+   "locationId": "route4",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.004,
+   "encounterMethod": "fish",
+   "requiresItem": "oldRod",
+   "formName": null
+  },
+  {
+   "locationId": "route6",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.001,
+   "encounterMethod": "fish",
+   "requiresItem": "oldRod",
+   "formName": null
+  },
+  {
+   "locationId": "safariZone1",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.001,
+   "encounterMethod": "fish",
+   "requiresItem": "oldRod",
+   "formName": null
+  },
+  {
+   "locationId": "safariZone2",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.0035,
+   "encounterMethod": "fish",
+   "requiresItem": "oldRod",
+   "formName": null
+  },
+  {
+   "locationId": "safariZone3",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.0045,
+   "encounterMethod": "fish",
+   "requiresItem": "oldRod",
+   "formName": null
+  },
+  {
+   "locationId": "safariZone4",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.0045,
+   "encounterMethod": "fish",
+   "requiresItem": "oldRod",
+   "formName": null
+  },
+  {
+   "locationId": "seafoamIslandsB3FE",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.001,
+   "encounterMethod": "fish",
+   "requiresItem": "oldRod",
+   "formName": null
+  },
+  {
+   "locationId": "seafoamIslandsB3FW",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.001,
+   "encounterMethod": "fish",
+   "requiresItem": "oldRod",
+   "formName": null
+  },
+  {
+   "locationId": "seafoamIslandsB4F",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.001,
+   "encounterMethod": "fish",
+   "requiresItem": "oldRod",
+   "formName": null
+  },
+  {
+   "locationId": "vermillionCity",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.001,
+   "encounterMethod": "fish",
+   "requiresItem": "oldRod",
+   "formName": null
+  },
+  {
+   "locationId": "viridianCity",
+   "dexId": 151,
+   "minLevel": 5,
+   "maxLevel": 50,
+   "encounterRate": 0.001001,
+   "encounterMethod": "fish",
+   "requiresItem": "oldRod",
+   "formName": null
+  },
+  {
+   "locationId": "waterLabyrinth",
+   "dexId": 175,
+   "minLevel": 5,
+   "maxLevel": 5,
+   "encounterRate": 2,
+   "encounterMethod": "surf",
+   "requiresItem": "hm-surf",
+   "formName": null
+  }
+ ],
+ "manualTables": [
+  {
+   "locationId": "gameCorner",
+   "method": "cave",
+   "requiresItem": "coinCase",
+   "rows": [
+    {
+     "dexId": 30,
+     "minLevel": 17,
+     "maxLevel": 17,
+     "encounterRate": 35
+    },
+    {
+     "dexId": 33,
+     "minLevel": 17,
+     "maxLevel": 17,
+     "encounterRate": 35
+    },
+    {
+     "dexId": 35,
+     "minLevel": 12,
+     "maxLevel": 18,
+     "encounterRate": 80
+    },
+    {
+     "dexId": 37,
+     "minLevel": 18,
+     "maxLevel": 18,
+     "encounterRate": 50
+    },
+    {
+     "dexId": 40,
+     "minLevel": 22,
+     "maxLevel": 22,
+     "encounterRate": 15
+    },
+    {
+     "dexId": 63,
+     "minLevel": 6,
+     "maxLevel": 15,
+     "encounterRate": 225
+    },
+    {
+     "dexId": 123,
+     "minLevel": 20,
+     "maxLevel": 30,
+     "encounterRate": 10
+    },
+    {
+     "dexId": 127,
+     "minLevel": 20,
+     "maxLevel": 30,
+     "encounterRate": 10
+    },
+    {
+     "dexId": 137,
+     "minLevel": 18,
+     "maxLevel": 26,
+     "encounterRate": 3
+    },
+    {
+     "dexId": 147,
+     "minLevel": 24,
+     "maxLevel": 24,
+     "encounterRate": 3
+    },
+    {
+     "dexId": 151,
+     "minLevel": 5,
+     "maxLevel": 50,
+     "encounterRate": 0.016800000000000002
+    }
+   ]
+  },
+  {
+   "locationId": "fightingDojo",
+   "method": "cave",
+   "requiresItem": null,
+   "rows": [
+    {
+     "dexId": 56,
+     "minLevel": 5,
+     "maxLevel": 18,
+     "encounterRate": 55
+    },
+    {
+     "dexId": 66,
+     "minLevel": 5,
+     "maxLevel": 18,
+     "encounterRate": 35
+    },
+    {
+     "dexId": 106,
+     "minLevel": 30,
+     "maxLevel": 30,
+     "encounterRate": 5
+    },
+    {
+     "dexId": 107,
+     "minLevel": 30,
+     "maxLevel": 30,
+     "encounterRate": 5
+    },
+    {
+     "dexId": 151,
+     "minLevel": 5,
+     "maxLevel": 50,
+     "encounterRate": 0.00625
+    }
+   ]
+  },
+  {
+   "locationId": "route12",
+   "method": "grass",
+   "requiresItem": "pokeFlute",
+   "rows": [
+    {
+     "dexId": 143,
+     "minLevel": 30,
+     "maxLevel": 30,
+     "encounterRate": 2
+    },
+    {
+     "dexId": 151,
+     "minLevel": 5,
+     "maxLevel": 50,
+     "encounterRate": 0.0001
+    }
+   ]
+  },
+  {
+   "locationId": "route16",
+   "method": "grass",
+   "requiresItem": "pokeFlute",
+   "rows": [
+    {
+     "dexId": 143,
+     "minLevel": 30,
+     "maxLevel": 30,
+     "encounterRate": 2
+    },
+    {
+     "dexId": 151,
+     "minLevel": 5,
+     "maxLevel": 50,
+     "encounterRate": 0.0001
+    }
+   ]
+  },
+  {
+   "locationId": "summit",
+   "method": "cave",
+   "requiresItem": null,
+   "rows": [
+    {
+     "dexId": 66,
+     "minLevel": 30,
+     "maxLevel": 40,
+     "encounterRate": 14
+    },
+    {
+     "dexId": 67,
+     "minLevel": 35,
+     "maxLevel": 50,
+     "encounterRate": 85
+    },
+    {
+     "dexId": 74,
+     "minLevel": 30,
+     "maxLevel": 40,
+     "encounterRate": 15
+    },
+    {
+     "dexId": 75,
+     "minLevel": 35,
+     "maxLevel": 50,
+     "encounterRate": 85
+    },
+    {
+     "dexId": 146,
+     "minLevel": 50,
+     "maxLevel": 50,
+     "encounterRate": 2
+    }
+   ]
+  },
+  {
+   "locationId": "alteringCave",
+   "method": "cave",
+   "requiresItem": null,
+   "rows": [
+    {
+     "dexId": 41,
+     "minLevel": 6,
+     "maxLevel": 16,
+     "encounterRate": 1
+    },
+    {
+     "dexId": 179,
+     "minLevel": 3,
+     "maxLevel": 13,
+     "encounterRate": 1
+    },
+    {
+     "dexId": 204,
+     "minLevel": 19,
+     "maxLevel": 29,
+     "encounterRate": 1
+    },
+    {
+     "dexId": 228,
+     "minLevel": 12,
+     "maxLevel": 20,
+     "encounterRate": 1
+    },
+    {
+     "dexId": 216,
+     "minLevel": 18,
+     "maxLevel": 28,
+     "encounterRate": 1
+    },
+    {
+     "dexId": 190,
+     "minLevel": 18,
+     "maxLevel": 28,
+     "encounterRate": 1
+    },
+    {
+     "dexId": 213,
+     "minLevel": 18,
+     "maxLevel": 28,
+     "encounterRate": 1
+    },
+    {
+     "dexId": 234,
+     "minLevel": 18,
+     "maxLevel": 28,
+     "encounterRate": 1
+    },
+    {
+     "dexId": 235,
+     "minLevel": 18,
+     "maxLevel": 28,
+     "encounterRate": 1
+    }
+   ]
+  },
+  {
+   "locationId": "moneanChamber",
+   "method": "cave",
+   "requiresItem": null,
+   "rows": [
+    {
+     "dexId": 201,
+     "minLevel": 25,
+     "maxLevel": 25,
+     "encounterRate": 99,
+     "formName": "A"
+    },
+    {
+     "dexId": 201,
+     "minLevel": 25,
+     "maxLevel": 25,
+     "encounterRate": 1,
+     "formName": "?"
+    }
+   ]
+  },
+  {
+   "locationId": "liptooChamber",
+   "method": "cave",
+   "requiresItem": null,
+   "rows": [
+    {
+     "dexId": 201,
+     "minLevel": 25,
+     "maxLevel": 25,
+     "encounterRate": 50,
+     "formName": "C"
+    },
+    {
+     "dexId": 201,
+     "minLevel": 25,
+     "maxLevel": 25,
+     "encounterRate": 30,
+     "formName": "D"
+    },
+    {
+     "dexId": 201,
+     "minLevel": 25,
+     "maxLevel": 25,
+     "encounterRate": 14,
+     "formName": "H"
+    },
+    {
+     "dexId": 201,
+     "minLevel": 25,
+     "maxLevel": 25,
+     "encounterRate": 5,
+     "formName": "U"
+    },
+    {
+     "dexId": 201,
+     "minLevel": 25,
+     "maxLevel": 25,
+     "encounterRate": 1,
+     "formName": "O"
+    }
+   ]
+  },
+  {
+   "locationId": "weepethChamber",
+   "method": "cave",
+   "requiresItem": null,
+   "rows": [
+    {
+     "dexId": 201,
+     "minLevel": 25,
+     "maxLevel": 25,
+     "encounterRate": 60,
+     "formName": "N"
+    },
+    {
+     "dexId": 201,
+     "minLevel": 25,
+     "maxLevel": 25,
+     "encounterRate": 30,
+     "formName": "S"
+    },
+    {
+     "dexId": 201,
+     "minLevel": 25,
+     "maxLevel": 25,
+     "encounterRate": 8,
+     "formName": "I"
+    },
+    {
+     "dexId": 201,
+     "minLevel": 25,
+     "maxLevel": 25,
+     "encounterRate": 2,
+     "formName": "E"
+    }
+   ]
+  },
+  {
+   "locationId": "dilfordChamber",
+   "method": "cave",
+   "requiresItem": null,
+   "rows": [
+    {
+     "dexId": 201,
+     "minLevel": 25,
+     "maxLevel": 25,
+     "encounterRate": 40,
+     "formName": "P"
+    },
+    {
+     "dexId": 201,
+     "minLevel": 25,
+     "maxLevel": 25,
+     "encounterRate": 20,
+     "formName": "J"
+    },
+    {
+     "dexId": 201,
+     "minLevel": 25,
+     "maxLevel": 25,
+     "encounterRate": 20,
+     "formName": "L"
+    },
+    {
+     "dexId": 201,
+     "minLevel": 25,
+     "maxLevel": 25,
+     "encounterRate": 14,
+     "formName": "R"
+    },
+    {
+     "dexId": 201,
+     "minLevel": 25,
+     "maxLevel": 25,
+     "encounterRate": 6,
+     "formName": "Q"
+    }
+   ]
+  },
+  {
+   "locationId": "scufibChamber",
+   "method": "cave",
+   "requiresItem": null,
+   "rows": [
+    {
+     "dexId": 201,
+     "minLevel": 25,
+     "maxLevel": 25,
+     "encounterRate": 40,
+     "formName": "Y"
+    },
+    {
+     "dexId": 201,
+     "minLevel": 25,
+     "maxLevel": 25,
+     "encounterRate": 25,
+     "formName": "G"
+    },
+    {
+     "dexId": 201,
+     "minLevel": 25,
+     "maxLevel": 25,
+     "encounterRate": 20,
+     "formName": "T"
+    },
+    {
+     "dexId": 201,
+     "minLevel": 25,
+     "maxLevel": 25,
+     "encounterRate": 13,
+     "formName": "F"
+    },
+    {
+     "dexId": 201,
+     "minLevel": 25,
+     "maxLevel": 25,
+     "encounterRate": 2,
+     "formName": "K"
+    }
+   ]
+  },
+  {
+   "locationId": "rixyChamber",
+   "method": "cave",
+   "requiresItem": null,
+   "rows": [
+    {
+     "dexId": 201,
+     "minLevel": 25,
+     "maxLevel": 25,
+     "encounterRate": 50,
+     "formName": "V"
+    },
+    {
+     "dexId": 201,
+     "minLevel": 25,
+     "maxLevel": 25,
+     "encounterRate": 30,
+     "formName": "W"
+    },
+    {
+     "dexId": 201,
+     "minLevel": 25,
+     "maxLevel": 25,
+     "encounterRate": 10,
+     "formName": "X"
+    },
+    {
+     "dexId": 201,
+     "minLevel": 25,
+     "maxLevel": 25,
+     "encounterRate": 8,
+     "formName": "M"
+    },
+    {
+     "dexId": 201,
+     "minLevel": 25,
+     "maxLevel": 25,
+     "encounterRate": 2,
+     "formName": "B"
+    }
+   ]
+  },
+  {
+   "locationId": "viapoisChamber",
+   "method": "cave",
+   "requiresItem": null,
+   "rows": [
+    {
+     "dexId": 201,
+     "minLevel": 25,
+     "maxLevel": 25,
+     "encounterRate": 99,
+     "formName": "Z"
+    },
+    {
+     "dexId": 201,
+     "minLevel": 25,
+     "maxLevel": 25,
+     "encounterRate": 1,
+     "formName": "!"
+    }
+   ]
+  }
+ ]
+}

@@ -1,6 +1,6 @@
 // PokeProf — Connections Database
 // Auto-generated: 9/26/2026, 9:06:20 PM
-// Connections: 558
+// Connections: 586
 
 // Flat array with full data (used for requiresItem checks)
 const CONNECTIONS_DATA = [
@@ -1352,13 +1352,13 @@ const CONNECTIONS_DATA = [
     "fromLocationId": "sSAnne",
     "toLocationId": "oneIsland",
     "requiresItem": "sSTicket",
-    "travelTime": null
+    "travelTime": 13
   },
   {
     "fromLocationId": "oneIsland",
     "toLocationId": "sSAnne",
     "requiresItem": "sSTicket",
-    "travelTime": null
+    "travelTime": 13
   },
   {
     "fromLocationId": "oneIsland",
@@ -1532,25 +1532,25 @@ const CONNECTIONS_DATA = [
     "fromLocationId": "twoIsland",
     "toLocationId": "sSAnne",
     "requiresItem": "sSTicket",
-    "travelTime": null
+    "travelTime": 9
   },
   {
     "fromLocationId": "sSAnne",
     "toLocationId": "twoIsland",
     "requiresItem": "sSTicket",
-    "travelTime": null
+    "travelTime": 9
   },
   {
     "fromLocationId": "threeIslePort",
     "toLocationId": "sSAnne",
     "requiresItem": "sSTicket",
-    "travelTime": null
+    "travelTime": 10
   },
   {
     "fromLocationId": "sSAnne",
     "toLocationId": "threeIslePort",
     "requiresItem": "sSTicket",
-    "travelTime": null
+    "travelTime": 10
   },
   {
     "fromLocationId": "threeIslePort",
@@ -1592,13 +1592,13 @@ const CONNECTIONS_DATA = [
     "fromLocationId": "sSAnne",
     "toLocationId": "fourIsland",
     "requiresItem": "sSTicket",
-    "travelTime": null
+    "travelTime": 16
   },
   {
     "fromLocationId": "fourIsland",
     "toLocationId": "sSAnne",
     "requiresItem": "sSTicket",
-    "travelTime": null
+    "travelTime": 16
   },
   {
     "fromLocationId": "fourIsland",
@@ -1652,13 +1652,13 @@ const CONNECTIONS_DATA = [
     "fromLocationId": "sSAnne",
     "toLocationId": "fiveIsland",
     "requiresItem": "sSTicket",
-    "travelTime": null
+    "travelTime": 13
   },
   {
     "fromLocationId": "fiveIsland",
     "toLocationId": "sSAnne",
     "requiresItem": "sSTicket",
-    "travelTime": null
+    "travelTime": 13
   },
   {
     "fromLocationId": "fiveIsland",
@@ -1736,13 +1736,13 @@ const CONNECTIONS_DATA = [
     "fromLocationId": "sSAnne",
     "toLocationId": "sixIsland",
     "requiresItem": "sSTicket",
-    "travelTime": null
+    "travelTime": 16
   },
   {
     "fromLocationId": "sixIsland",
     "toLocationId": "sSAnne",
     "requiresItem": "sSTicket",
-    "travelTime": null
+    "travelTime": 16
   },
   {
     "fromLocationId": "sixIsland",
@@ -1820,13 +1820,13 @@ const CONNECTIONS_DATA = [
     "fromLocationId": "sSAnne",
     "toLocationId": "sevenIsland",
     "requiresItem": "sSTicket",
-    "travelTime": null
+    "travelTime": 17
   },
   {
     "fromLocationId": "sevenIsland",
     "toLocationId": "sSAnne",
     "requiresItem": "sSTicket",
-    "travelTime": null
+    "travelTime": 17
   },
   {
     "fromLocationId": "sevenIsland",
@@ -1958,90 +1958,6 @@ const CONNECTIONS_DATA = [
     "fromLocationId": "viapoisChamber",
     "toLocationId": "tanobyRuins",
     "requiresItem": "hm-surf",
-    "travelTime": null
-  },
-  {
-    "fromLocationId": "oneIsland",
-    "toLocationId": "seviiTransitHub",
-    "requiresItem": "sSTicket",
-    "travelTime": null
-  },
-  {
-    "fromLocationId": "seviiTransitHub",
-    "toLocationId": "oneIsland",
-    "requiresItem": "sSTicket",
-    "travelTime": null
-  },
-  {
-    "fromLocationId": "twoIsland",
-    "toLocationId": "seviiTransitHub",
-    "requiresItem": "sSTicket",
-    "travelTime": null
-  },
-  {
-    "fromLocationId": "seviiTransitHub",
-    "toLocationId": "twoIsland",
-    "requiresItem": "sSTicket",
-    "travelTime": null
-  },
-  {
-    "fromLocationId": "threeIslePort",
-    "toLocationId": "seviiTransitHub",
-    "requiresItem": "sSTicket",
-    "travelTime": null
-  },
-  {
-    "fromLocationId": "seviiTransitHub",
-    "toLocationId": "threeIslePort",
-    "requiresItem": "sSTicket",
-    "travelTime": null
-  },
-  {
-    "fromLocationId": "fourIsland",
-    "toLocationId": "seviiTransitHub",
-    "requiresItem": "sSTicket",
-    "travelTime": null
-  },
-  {
-    "fromLocationId": "seviiTransitHub",
-    "toLocationId": "fourIsland",
-    "requiresItem": "sSTicket",
-    "travelTime": null
-  },
-  {
-    "fromLocationId": "fiveIsland",
-    "toLocationId": "seviiTransitHub",
-    "requiresItem": "sSTicket",
-    "travelTime": null
-  },
-  {
-    "fromLocationId": "seviiTransitHub",
-    "toLocationId": "fiveIsland",
-    "requiresItem": "sSTicket",
-    "travelTime": null
-  },
-  {
-    "fromLocationId": "sixIsland",
-    "toLocationId": "seviiTransitHub",
-    "requiresItem": "sSTicket",
-    "travelTime": null
-  },
-  {
-    "fromLocationId": "seviiTransitHub",
-    "toLocationId": "sixIsland",
-    "requiresItem": "sSTicket",
-    "travelTime": null
-  },
-  {
-    "fromLocationId": "sevenIsland",
-    "toLocationId": "seviiTransitHub",
-    "requiresItem": "sSTicket",
-    "travelTime": null
-  },
-  {
-    "fromLocationId": "seviiTransitHub",
-    "toLocationId": "sevenIsland",
-    "requiresItem": "sSTicket",
     "travelTime": null
   },
   {
@@ -3371,13 +3287,265 @@ const CONNECTIONS_DATA = [
     "fromLocationId": "sSAqua",
     "toLocationId": "sSAnne",
     "requiresItem": "sSTicket",
-    "travelTime": null
+    "travelTime": 29
   },
   {
     "fromLocationId": "sSAnne",
     "toLocationId": "sSAqua",
     "requiresItem": "sSTicket",
-    "travelTime": null
+    "travelTime": 29
+  },
+  {
+    "fromLocationId": "oneIsland",
+    "toLocationId": "twoIsland",
+    "requiresItem": "sSTicket",
+    "travelTime": 6
+  },
+  {
+    "fromLocationId": "oneIsland",
+    "toLocationId": "threeIslePort",
+    "requiresItem": "sSTicket",
+    "travelTime": 13
+  },
+  {
+    "fromLocationId": "oneIsland",
+    "toLocationId": "fourIsland",
+    "requiresItem": "sSTicket",
+    "travelTime": 5
+  },
+  {
+    "fromLocationId": "oneIsland",
+    "toLocationId": "fiveIsland",
+    "requiresItem": "sSTicket",
+    "travelTime": 10
+  },
+  {
+    "fromLocationId": "oneIsland",
+    "toLocationId": "sixIsland",
+    "requiresItem": "sSTicket",
+    "travelTime": 12
+  },
+  {
+    "fromLocationId": "oneIsland",
+    "toLocationId": "sevenIsland",
+    "requiresItem": "sSTicket",
+    "travelTime": 9
+  },
+  {
+    "fromLocationId": "twoIsland",
+    "toLocationId": "oneIsland",
+    "requiresItem": "sSTicket",
+    "travelTime": 6
+  },
+  {
+    "fromLocationId": "twoIsland",
+    "toLocationId": "threeIslePort",
+    "requiresItem": "sSTicket",
+    "travelTime": 7
+  },
+  {
+    "fromLocationId": "twoIsland",
+    "toLocationId": "fourIsland",
+    "requiresItem": "sSTicket",
+    "travelTime": 7
+  },
+  {
+    "fromLocationId": "twoIsland",
+    "toLocationId": "fiveIsland",
+    "requiresItem": "sSTicket",
+    "travelTime": 5
+  },
+  {
+    "fromLocationId": "twoIsland",
+    "toLocationId": "sixIsland",
+    "requiresItem": "sSTicket",
+    "travelTime": 8
+  },
+  {
+    "fromLocationId": "twoIsland",
+    "toLocationId": "sevenIsland",
+    "requiresItem": "sSTicket",
+    "travelTime": 9
+  },
+  {
+    "fromLocationId": "threeIslePort",
+    "toLocationId": "oneIsland",
+    "requiresItem": "sSTicket",
+    "travelTime": 13
+  },
+  {
+    "fromLocationId": "threeIslePort",
+    "toLocationId": "twoIsland",
+    "requiresItem": "sSTicket",
+    "travelTime": 7
+  },
+  {
+    "fromLocationId": "threeIslePort",
+    "toLocationId": "fourIsland",
+    "requiresItem": "sSTicket",
+    "travelTime": 13
+  },
+  {
+    "fromLocationId": "threeIslePort",
+    "toLocationId": "fiveIsland",
+    "requiresItem": "sSTicket",
+    "travelTime": 6
+  },
+  {
+    "fromLocationId": "threeIslePort",
+    "toLocationId": "sixIsland",
+    "requiresItem": "sSTicket",
+    "travelTime": 9
+  },
+  {
+    "fromLocationId": "threeIslePort",
+    "toLocationId": "sevenIsland",
+    "requiresItem": "sSTicket",
+    "travelTime": 13
+  },
+  {
+    "fromLocationId": "fourIsland",
+    "toLocationId": "oneIsland",
+    "requiresItem": "sSTicket",
+    "travelTime": 5
+  },
+  {
+    "fromLocationId": "fourIsland",
+    "toLocationId": "twoIsland",
+    "requiresItem": "sSTicket",
+    "travelTime": 7
+  },
+  {
+    "fromLocationId": "fourIsland",
+    "toLocationId": "threeIslePort",
+    "requiresItem": "sSTicket",
+    "travelTime": 13
+  },
+  {
+    "fromLocationId": "fourIsland",
+    "toLocationId": "fiveIsland",
+    "requiresItem": "sSTicket",
+    "travelTime": 9
+  },
+  {
+    "fromLocationId": "fourIsland",
+    "toLocationId": "sixIsland",
+    "requiresItem": "sSTicket",
+    "travelTime": 10
+  },
+  {
+    "fromLocationId": "fourIsland",
+    "toLocationId": "sevenIsland",
+    "requiresItem": "sSTicket",
+    "travelTime": 4
+  },
+  {
+    "fromLocationId": "fiveIsland",
+    "toLocationId": "oneIsland",
+    "requiresItem": "sSTicket",
+    "travelTime": 10
+  },
+  {
+    "fromLocationId": "fiveIsland",
+    "toLocationId": "twoIsland",
+    "requiresItem": "sSTicket",
+    "travelTime": 5
+  },
+  {
+    "fromLocationId": "fiveIsland",
+    "toLocationId": "threeIslePort",
+    "requiresItem": "sSTicket",
+    "travelTime": 6
+  },
+  {
+    "fromLocationId": "fiveIsland",
+    "toLocationId": "fourIsland",
+    "requiresItem": "sSTicket",
+    "travelTime": 9
+  },
+  {
+    "fromLocationId": "fiveIsland",
+    "toLocationId": "sixIsland",
+    "requiresItem": "sSTicket",
+    "travelTime": 3
+  },
+  {
+    "fromLocationId": "fiveIsland",
+    "toLocationId": "sevenIsland",
+    "requiresItem": "sSTicket",
+    "travelTime": 8
+  },
+  {
+    "fromLocationId": "sixIsland",
+    "toLocationId": "oneIsland",
+    "requiresItem": "sSTicket",
+    "travelTime": 12
+  },
+  {
+    "fromLocationId": "sixIsland",
+    "toLocationId": "twoIsland",
+    "requiresItem": "sSTicket",
+    "travelTime": 8
+  },
+  {
+    "fromLocationId": "sixIsland",
+    "toLocationId": "threeIslePort",
+    "requiresItem": "sSTicket",
+    "travelTime": 9
+  },
+  {
+    "fromLocationId": "sixIsland",
+    "toLocationId": "fourIsland",
+    "requiresItem": "sSTicket",
+    "travelTime": 10
+  },
+  {
+    "fromLocationId": "sixIsland",
+    "toLocationId": "fiveIsland",
+    "requiresItem": "sSTicket",
+    "travelTime": 3
+  },
+  {
+    "fromLocationId": "sixIsland",
+    "toLocationId": "sevenIsland",
+    "requiresItem": "sSTicket",
+    "travelTime": 8
+  },
+  {
+    "fromLocationId": "sevenIsland",
+    "toLocationId": "oneIsland",
+    "requiresItem": "sSTicket",
+    "travelTime": 9
+  },
+  {
+    "fromLocationId": "sevenIsland",
+    "toLocationId": "twoIsland",
+    "requiresItem": "sSTicket",
+    "travelTime": 9
+  },
+  {
+    "fromLocationId": "sevenIsland",
+    "toLocationId": "threeIslePort",
+    "requiresItem": "sSTicket",
+    "travelTime": 13
+  },
+  {
+    "fromLocationId": "sevenIsland",
+    "toLocationId": "fourIsland",
+    "requiresItem": "sSTicket",
+    "travelTime": 4
+  },
+  {
+    "fromLocationId": "sevenIsland",
+    "toLocationId": "fiveIsland",
+    "requiresItem": "sSTicket",
+    "travelTime": 8
+  },
+  {
+    "fromLocationId": "sevenIsland",
+    "toLocationId": "sixIsland",
+    "requiresItem": "sSTicket",
+    "travelTime": 8
   }
 ];
 
@@ -3827,7 +3995,12 @@ const CONNECTIONS = {
     "sSAnne",
     "treasureBeach",
     "kindleRoad",
-    "seviiTransitHub"
+    "twoIsland",
+    "threeIslePort",
+    "fourIsland",
+    "fiveIsland",
+    "sixIsland",
+    "sevenIsland"
   ],
   "treasureBeach": [
     "oneIsland"
@@ -3882,7 +4055,12 @@ const CONNECTIONS = {
   "twoIsland": [
     "capeBrink",
     "sSAnne",
-    "seviiTransitHub"
+    "oneIsland",
+    "threeIslePort",
+    "fourIsland",
+    "fiveIsland",
+    "sixIsland",
+    "sevenIsland"
   ],
   "capeBrink": [
     "twoIsland"
@@ -3890,7 +4068,12 @@ const CONNECTIONS = {
   "threeIslePort": [
     "sSAnne",
     "threeIsland",
-    "seviiTransitHub"
+    "oneIsland",
+    "twoIsland",
+    "fourIsland",
+    "fiveIsland",
+    "sixIsland",
+    "sevenIsland"
   ],
   "threeIsland": [
     "threeIslePort",
@@ -3906,7 +4089,12 @@ const CONNECTIONS = {
   "fourIsland": [
     "sSAnne",
     "icefallCave",
-    "seviiTransitHub"
+    "oneIsland",
+    "twoIsland",
+    "threeIslePort",
+    "fiveIsland",
+    "sixIsland",
+    "sevenIsland"
   ],
   "icefallCave": [
     "fourIsland",
@@ -3927,7 +4115,12 @@ const CONNECTIONS = {
     "sSAnne",
     "fiveIslandMeadow",
     "waterLabyrinth",
-    "seviiTransitHub"
+    "oneIsland",
+    "twoIsland",
+    "threeIslePort",
+    "fourIsland",
+    "sixIsland",
+    "sevenIsland"
   ],
   "fiveIslandMeadow": [
     "fiveIsland",
@@ -3954,7 +4147,12 @@ const CONNECTIONS = {
   "sixIsland": [
     "sSAnne",
     "waterPath",
-    "seviiTransitHub"
+    "oneIsland",
+    "twoIsland",
+    "threeIslePort",
+    "fourIsland",
+    "fiveIsland",
+    "sevenIsland"
   ],
   "waterPath": [
     "sixIsland",
@@ -3983,7 +4181,12 @@ const CONNECTIONS = {
     "sSAnne",
     "trainerTower",
     "canyonEntrance",
-    "seviiTransitHub"
+    "oneIsland",
+    "twoIsland",
+    "threeIslePort",
+    "fourIsland",
+    "fiveIsland",
+    "sixIsland"
   ],
   "trainerTower": [
     "sevenIsland"
@@ -4026,15 +4229,6 @@ const CONNECTIONS = {
   ],
   "viapoisChamber": [
     "tanobyRuins"
-  ],
-  "seviiTransitHub": [
-    "oneIsland",
-    "twoIsland",
-    "threeIslePort",
-    "fourIsland",
-    "fiveIsland",
-    "sixIsland",
-    "sevenIsland"
   ],
   "lakeOfRage": [
     "route43"
@@ -4441,6 +4635,176 @@ const CONNECTIONS = {
     "safariZoneWetland",
     "safariZoneForest"
   ]
+};
+
+// v0.54 — Sea lanes for the map only (hand-placed on the map grid; [mapCol, mapRow]).
+// Ship connections aren't drawn as lines; renderMap() draws the lane pieces each discovered
+// ship connection uses (shortest way through this little network). Sailing TIME is not taken
+// from these lanes — it's the connection's travelTime (sea distance; see DESIGN.md "Ships").
+const MAP_SEA_LANES = {
+  "nodes": {
+    "anne": [
+      120,
+      101
+    ],
+    "j1": [
+      120,
+      106.5
+    ],
+    "j2": [
+      108.5,
+      106.5
+    ],
+    "aquaW": [
+      87.5,
+      106.5
+    ],
+    "aquaN": [
+      87.5,
+      93
+    ],
+    "aqua": [
+      94,
+      93
+    ],
+    "w1": [
+      108.5,
+      111
+    ],
+    "w2": [
+      108.5,
+      116
+    ],
+    "w3": [
+      108.5,
+      120
+    ],
+    "e1": [
+      120,
+      111
+    ],
+    "e2": [
+      120,
+      116
+    ],
+    "e3": [
+      120,
+      120
+    ],
+    "one": [
+      110,
+      111
+    ],
+    "two": [
+      117,
+      111
+    ],
+    "three": [
+      125,
+      111
+    ],
+    "four": [
+      110,
+      116
+    ],
+    "five": [
+      121,
+      116
+    ],
+    "six": [
+      121,
+      120
+    ],
+    "seven": [
+      112,
+      120
+    ]
+  },
+  "pieces": [
+    [
+      "anne",
+      "j1"
+    ],
+    [
+      "j1",
+      "j2"
+    ],
+    [
+      "j2",
+      "aquaW"
+    ],
+    [
+      "aquaW",
+      "aquaN"
+    ],
+    [
+      "aquaN",
+      "aqua"
+    ],
+    [
+      "j2",
+      "w1"
+    ],
+    [
+      "w1",
+      "one"
+    ],
+    [
+      "w1",
+      "w2"
+    ],
+    [
+      "w2",
+      "four"
+    ],
+    [
+      "w2",
+      "w3"
+    ],
+    [
+      "w3",
+      "seven"
+    ],
+    [
+      "j1",
+      "e1"
+    ],
+    [
+      "e1",
+      "two"
+    ],
+    [
+      "e1",
+      "three"
+    ],
+    [
+      "e1",
+      "e2"
+    ],
+    [
+      "e2",
+      "five"
+    ],
+    [
+      "e2",
+      "e3"
+    ],
+    [
+      "e3",
+      "six"
+    ]
+  ],
+  "stops": {
+    "sSAnne": "anne",
+    "sSAqua": "aqua",
+    "oneIsland": "one",
+    "twoIsland": "two",
+    "threeIslePort": "three",
+    "fourIsland": "four",
+    "fiveIsland": "five",
+    "sixIsland": "six",
+    "sevenIsland": "seven"
+  }
 };
 
 function getConnectedLocations(locationId) {

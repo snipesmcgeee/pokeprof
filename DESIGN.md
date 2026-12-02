@@ -142,6 +142,7 @@ proceeds; new entries are appended in the version order they were fixed.
 - Shedinja creation recorded no research, no `dexHistory`, and never happened offline, so Nincada's page could never complete — fixed v0.47, see "Same-Method Multi-Branch Completeness" under Evolution Method Rule-Out
 - Mission modal disabled a whole method when any one of its rows needed an item the aide lacked (Grass on Routes 12/16 without the Poké Flute, Route 36 without the SquirtBottle) — fixed v0.53.1
 - Two gym moves had a power but no type or category, so the battle code dropped them: Misty's tier-8 ace Tentacruel never attacked, Koga's tier-7 Venomoth lost a move — fixed v0.53.2 (Tentacruel: Water Special 100, Poison Physical 75, Ice Special 90, its tier-10 types; Venomoth: Poison Special 60)
+- 38 gym and Elite Four moves broke the species' move caps: 19 used a type and category the species can't learn at all (e.g. Blaine's Ponyta/Rapidash with special Psychic moves), 14 were over the species' cap (Brock's tier-5 Omanyte at 200 against 120), 5 were over the 120 ceiling — fixed v0.54 (swapped to a type the species has in the same category, or lowered to the cap; see Gym Building Guide → Move caps)
 
 ---
 
@@ -226,7 +227,7 @@ There is no survival element. Aides do not need food, sleep, or anything like th
 - The `<h1>` tag always shows the current version (e.g. `PokeProf v0.18`)
 - Increment the version on every deployed change
 - `SAVE_VERSION` in `pokeprof.html` must be incremented whenever `state` structure changes
-- **Current save version: 38** (v0.52; unchanged in v0.53, v0.53.1 and v0.53.2). *(This line had drifted twice — it read 36 while the code was on 38 since v0.52; corrected v0.53. Earlier it read "31 … v0.45.4 requires 32" while the code was already on 33; corrected v0.47.)*
+- **Current save version: 39** (v0.54; was 38 from v0.52 through v0.53.2). *(This line had drifted twice — it read 36 while the code was on 38 since v0.52; corrected v0.53. Earlier it read "31 … v0.45.4 requires 32" while the code was already on 33; corrected v0.47.)*
 
 ### SAVE_VERSION History
 
@@ -271,6 +272,7 @@ in that row's Change column are independent of each other.
 | v0.45.5 | 32→33 | `state.locationEncounterLog` re-keyed from bare `dexId` to `dexId+'\|'+(formName\|\|'')`, same convention as the v0.45.4 `researchLog` re-key, needed for Tanoby Ruins' per-letter Unown sightings. See "Wild Encounter Form Resolution" under Research & Pokédex | New `migrateLocationEncounterLogKeys()`, same pattern as `migrateResearchLogKeys()`: every existing `{[dexId]: {seen,caught}}` entry renames to the base-form key `dexId+'\|'` — no data loss, existing seen/caught counts carry over unchanged as that dexId's base-form record. | Must run before the existing v11→v12 flat-count-to-`{seen,caught}` shape migration reads the same object, same ordering constraint `migrateResearchLogKeys()` has relative to its downstream consumers |
 | v0.51 | 36→37 | No new fields. Marks the move of the local save from one `localStorage` string to per-record IndexedDB (see "Local Save — Per-Record Storage") | None to the data. Storage migration runs at boot after `loadGame()`: records written, read back and compared before switching | Storage migration runs after all data migrations and offline catch-up |
 | v0.52 | 37→38 | One-time cleanup: HM Fly removed from `items.js` (it never did anything). New additive field `dexListPrefs` (All Catches/Species sort, direction, filters) | Gated on `data.version<38`: every aide's `trainerBag` loses `hm-fly` and `state.funds` gets 100 back per copy (Fly's old price, hardcoded since the item row no longer exists). `dexListPrefs` absent → today's defaults via `applyDexListPrefs()` | After the v0.39.1 aide wrap near the end of `loadGame()`, so every aide's bag is covered, not just Carl Oak's |
+| v0.54 | 38→39 | New per-aide field `badgeOrder` (badge `itemId`s in the order that aide earned them) — powers the aide card's first-8 badge row. The Sevii Transit Hub (`seviiTransitHub`) is removed from the data | Gated on `data.version<39`: each aide's `badgeOrder` is filled from the badges it already holds, in gym data order. Any aide standing at, heading to or routing through the hub is moved to Five Island (`fiveIsland`, the nearest stop) with its travel cleared, researching there; the hub is dropped from `discoveredLocations`, `visitedLocations`, `locationEncounterLog` and any saved per-location method choices | Badge order fill and hub cleanup are independent |
 | v0.49 | 35→36 | `shinyCap` (default 6), `shinyCapOverrides` (`{}`) | Defaulted on load; no sweep of existing shinies | — |
 | v0.48 | 34→35 | `state.visitedLocations` (array of locationIds, like `discoveredLocations`) — powers Wander's unexplored priority | Gated on `data.version<35`: backfill from every aide's `currentLocation`/`lastHealLocation`/`missionOrigin`, every `locationEncounterLog` key, and every discovered location whose neighbours are all discovered. New games start with the starting location. | Independent of the 34 cleanup; runs after the state object is assembled |
 | v0.47 | 33→34 | No new fields. One-time `testedMethods` cleanup for Same-Method Multi-Branch Completeness (see that section under Evolution Method Rule-Out) | Gated on `data.version<34`. For every `researchLog` entry: for each non-item method in `testedMethods` (`level`, `friendship`, `friendship-day`, `friendship-night`, `use-move`, `in-party`, `shed`), if that form has at least one real evolution edge using that method (`getFormEvolutionEdges(dexId, formName)`) that is missing from `confirmedBranches`, remove the method from `testedMethods`. Then the Shedinja backfill: if `state.dex` holds any Shedinja, confirm Nincada's `shed` branch and raise `dexHistory[292]` to at least the number held (see "Same-Method Multi-Branch Completeness" → Nincada/Shedinja). Otherwise `confirmedBranches` is never touched. Affected pages (e.g. Tyrogue with only Hitmonlee confirmed) correctly drop back to not-complete. | Must run after `migrateResearchLogKeys()` (needs compound keys) and before the v0.22 load-time rule-out sweep, which must apply the new rule itself so it can't immediately re-add what this removed |
@@ -465,6 +467,35 @@ that section, rather than left as a second source of truth.
 - Rationale: enforcing travel time for a location you're already going to makes no sense
 - Implementation: `arriveAtLocation()` sets `state.travelCyclesRemaining = Math.max(1, travelTime)`. `advanceTravelPath()` decrements it each encounter cycle; when it reaches 0, the next waypoint is entered.
 - **Choosing the values (v0.53):** Kanto/Sevii values were set by eye. New regions use walking distance through the game maps plus named adjustments, checked against Jack's Kanto values — see Johto Region → Travel Times.
+- **Ship legs (v0.54):** walking time stays on places. A ship connection also carries its own `travelTime` — the sailing cycles for that leg — and only ship connections do. See "Ships — Sailing Time by Sea Distance" below.
+
+### Ships — Sailing Time by Sea Distance (SETTLED — v0.54, NEW)
+- **Walking stays per place; ships are timed by distance.** A ship connection's `travelTime` in `connections.js` is the sailing time for that leg, in encounter cycles. Ordinary connections keep `travelTime: null`.
+- **Ship connections (all need the S.S. Ticket):** S.S. Anne ↔ each Sevii island (One, Two, Three Isle Port, Four, Five, Six, Seven); every island ↔ every other island (direct ferries, 42 rows); S.S. Anne ↔ S.S. Aqua. Boarding links (Vermilion ↔ S.S. Anne, Olivine ↔ S.S. Aqua) stay ordinary links.
+- **The Sevii Transit Hub is removed** (v0.54). It had no wild Pokémon; the direct ferries replace it. Saves are moved off it (SAVE_VERSION 39).
+- **Boarding:** S.S. Anne and S.S. Aqua `travelTime` 1 (down from 10 and 20) — the sailing is now on the ship leg itself.
+- **How distance is measured (computed offline, written into `connections.js`):**
+  - The map grid is the world. A square is **land** if a place sits in it or a land road line crosses it; every other square is open sea, including past the map's edges.
+  - **Waterways are sea too:** Kanto Routes 19, 20 (East and West) and 21; Johto Routes 40 and 41; Sevii's Water Labyrinth, Resort Gorgeous, Green Path, Outcast Island, Trainer Tower area and Tanoby Ruins (routes whose wild tables are water only — Route 21 counts because its "grass" is seaweed out in the water). Road lines that touch a waterway are sea as well. Not waterways: inland water (Lake of Rage, Dragon's Den) and Cliff Edge Gate (a building).
+  - **The S.S. Anne's harbor:** the three squares of the Route 14–15 line just south of Vermilion are open sea — otherwise the S.S. Anne is boxed in by that drawn line.
+  - **Ports:** a ship may leave or arrive through its home port's square (S.S. Aqua ↔ Olivine, S.S. Anne ↔ Vermilion).
+  - **Shortest path:** straight lines through open squares (any-angle search), never cutting a corner between two land squares.
+- **Scale:** Vermilion → Two Island = 10 cycles total (1 to board the S.S. Anne + 9 sailing), so sailing cycles = round(distance × 9 ÷ 10.63), never below 1.
+- **Resulting times** (from Vermilion = 1 boarding + sailing): Two 10, Three Isle Port 11, One 14, Five 14, Four 17, Six 17, Seven 18. Vermilion → Olivine 31 (S.S. Anne 1 + sailing 29 + S.S. Aqua 1). Walking that trip takes 92. The S.S. Aqua's computed route runs east: down the Route 40/41 waters past the Whirl Islands, along Johto's south coast and below Kanto's southwest islands to the harbor.
+
+  | Ferry | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+  |---|---|---|---|---|---|---|---|
+  | 1 One | – | 6 | 13 | 5 | 10 | 12 | 9 |
+  | 2 Two | 6 | – | 7 | 7 | 5 | 8 | 9 |
+  | 3 Three Isle Port | 13 | 7 | – | 13 | 6 | 9 | 13 |
+  | 4 Four | 5 | 7 | 13 | – | 9 | 10 | 4 |
+  | 5 Five | 10 | 5 | 6 | 9 | – | 3 | 8 |
+  | 6 Six | 12 | 8 | 9 | 10 | 3 | – | 8 |
+  | 7 Seven | 9 | 9 | 13 | 4 | 8 | 8 | – |
+
+- **During a voyage the aide stays at the stop it sailed from**, researching there — the same way the S.S. Anne's old 10 cycles were spent aboard. In code: the sailing cycles are added to the departure stop's wait (`arriveAtLocation()` adds the next leg's sailing time); a voyage straight from the aide's starting spot is a departure wait (`travelPathIndex=-1`), like Wander's redirect.
+- **The map drawing is separate** — hand-placed sea lanes for the player (see Map System → Full World Map). The drawing is not the route the math uses, by design (Jack, Dec 2026).
+- **Recompute** if a ship stop, a waterway or a coastline place moves.
 
 ### Discovery (SETTLED)
 - On arrival at any location, ALL adjacent locations in `CONNECTIONS_DATA` are added to `state.discoveredLocations` — **regardless of `requiresItem`**
@@ -521,7 +552,7 @@ Each destination button's idle border color is derived the same way `getMapNodeS
 ### Wander v0.48 — Visible-Only Pool, Unexplored Priority, Random Re-Pick (SETTLED — v0.48, supersedes parts of v0.43/v0.44/v0.45 above)
 - **Why:** v0.43 let Wander target and route through **undiscovered** locations. On a new game every location sits at 0 encounters, so Wander could pick something far off-map (Diglett's Cave on turn one), route through areas far too strong for the party, wipe, return to the last heal spot, and head for the **same** target again — forever (reported: an aide stuck trying to reach Route 18).
 - **Candidate pool (all three metrics):** locations that are **visible and accessible on the map** — `getReachableDiscoveredLocations(currentLoc, trainerBag)`, the same discovered-only, item-gated BFS manual dispatch uses. Every Wander path is built with `buildTravelPath(..., ignoreDiscovery=false)` — Wander never walks through an undiscovered waypoint again. `getWanderReachableLocations()` and the `ignoreDiscovery=true` Wander calls are retired (the `ignoreDiscovery` parameter itself stays on `buildTravelPath()`, default `false`).
-- **Encounters & Catches — unexplored first.** New persisted set `state.visitedLocations` (every location the aide has actually stood in, marked in `arriveAtLocation()` and on a new game's starting spot). A location in the pool that is discovered but **not** in `visitedLocations` is **unexplored**. While any unexplored location is in the pool, Wander targets the **nearest** one (fewest connection hops from the aide's current location; ties: same max-level-then-name tie-break as v0.44) — **even if it has no wild encounters** (towns, Day Care, etc.), because visiting it is what reveals the next ring of the map. Only when nothing visible is unexplored does Wander fall back to the existing metric logic (lowest encounters / lowest catches, v0.44 3-key tie-break) over the pool filtered to `buildRouteTable(locId).length>0`.
+- **Encounters & Catches — unexplored first.** New persisted set `state.visitedLocations` (every location the aide has actually stood in, marked in `arriveAtLocation()` and on a new game's starting spot). A location in the pool that is discovered but **not** in `visitedLocations` is **unexplored**. While any unexplored location is in the pool, Wander targets the **nearest** one (fewest connection hops from the aide's current location — v0.54: fewest encounter cycles, see Pathfinding; ties: same max-level-then-name tie-break as v0.44) — **even if it has no wild encounters** (towns, Day Care, etc.), because visiting it is what reveals the next ring of the map. Only when nothing visible is unexplored does Wander fall back to the existing metric logic (lowest encounters / lowest catches, v0.44 3-key tie-break) over the pool filtered to `buildRouteTable(locId).length>0`.
   - Arriving at an unexplored target marks it visited; the next stable-at-destination check (same trigger as before) then picks the next-nearest unexplored location from there, so the map expands outward one ring at a time.
   - **After a wipe — one-pick exclusion (Encounters/Catches).** After recovering at the last heal location, the aide picks again from there instead of resuming toward the same target, and **that one pick may not be the place it was heading to or the place the party wiped**. Later picks are unrestricted, so a hard spot gets retried after the aide has been somewhere else first. If nothing else qualifies, the exclusion is dropped for that pick. *Found in the v0.48 harness run before this rule existed:* a one-Pokémon party targeting Mt. Moon B1F wiped inside Mt. Moon for 46 straight simulated hours while Route 22 (easier, also unexplored) was never tried.
   - **Gym push — level cap reached (Encounters/Catches only).** When the aide's **highest-level** party member is at or above its level cap (`getLevelCap(trainerBag)`, 15 + 10 per badge), Wander targets the **nearest** visible, reachable location that has a gym the aide can battle (`isGymAccessible()`) and whose badge the aide doesn't hold yet — this overrides the unexplored priority and the metric pick. The aide stays there; gym battles roll passively at a gym city exactly as they already do (v0.40). Highest-level, not lead, by Jack's call: some Pokémon (early Weedle) almost never level because they faint so fast, so waiting for the lowest-level lead to cap could take forever. Earning the badge raises the cap and Wander goes back to normal; EXP banked while capped turns into levels as usual. No visible unbeaten gym → normal exploring continues until one shows up on the map. After a gym wipe, the one-pick exclusion above sends the aide somewhere else first — which is also what lets the v0.44 Post-Wipe Gym Exclusion (no immediate rematch at the wipe-recall spot until the aide leaves) clear — and the following pick brings it back to the gym. Log: `"🧭 <Aide> heads to <city> to challenge the gym — level cap reached."`
@@ -575,6 +606,7 @@ Each destination button's idle border color is derived the same way `getMapNodeS
 - `buildTravelPath()` restricts its BFS traversal to nodes in `state.discoveredLocations`.
 - `getReachableDiscoveredLocations()`'s BFS no longer pre-seeds `visited` with the current location (v0.26) — see "Current location is now a valid destination" above.
 - **Implementation Note:** `getReachableDiscoveredLocations()` (which decides what the destination picker shows) and `buildTravelPath()` (which actually walks the path) must apply the identical discovery-gate check on every intermediate node, not just the endpoint — `if(!state.discoveredLocations.has(c.toLocationId)) return false;` alongside the existing `requiresItem` check, in both functions. If the two ever diverge, the picker can offer a destination reachable only through an undiscovered waypoint, which `buildTravelPath()` correctly refuses to walk — the mission confirms but produces an empty path and the aide never moves.
+- **Fewest encounters, not fewest stops (v0.54, Jack's call):** `buildTravelPath()` is a cheapest-path search (Dijkstra) over the same gated, discovery-restricted graph. A trip's cost = every waypoint's wait (start free, destination excluded — the travelTime rule) + every ship leg's sailing time. Ties go to fewer stops. `computeMissionDistance()`, the travel HUD (`computeTotalEncLeftToDestination()`) and Wander's nearest-unexplored pick (`getDiscoveredHopDistances()`, now cycle distances) use the same costs. Why: on v0.53's data, fewest stops was 5+ cycles slower than the fastest route on 14,918 of 62,250 trips (9,025 of them by ship — e.g. Olivine → Route 26 sailed to Vermilion and walked back, 92 cycles, against 33 walking). A connection index is built once so the search stays fast.
 
 ### Offline Wipe & Auto-Repeat (SETTLED — v0.20, mandatory as of v0.26)
 - On a wipe during offline simulation: heal the party at `state.lastHealLocation`, rebuild `state.travelPath` from `lastHealLocation` → the mission destination, reset `travelPathIndex` to 0, set `currentLocation` to `lastHealLocation`, and continue the loop — mirrors live `endMission()`'s relocate-heal-resume path, with no time cost for the heal/redispatch itself.
@@ -753,7 +785,7 @@ None open.
 
 **Decided with Jack (Dec 2026):** Bell Tower stays one location — every wild floor has the same table in all five games (Gold/Silver/Crystal 2F–9F, HG/SS 2F–10F), the same reason Sprout Tower is one location; Burned Tower stays one location (its two floors differ by one species, kept anyway by averaging). Mt. Mortar 1F-3 keeps its high value (24, the slowest spot in the game). Team Rocket HQ 1 per floor; Safari areas 5.
 
-**Ships (settled):** S.S. Aqua `travelTime` 20, twice the S.S. Anne's 10. A ship's time is charged when an aide passes through it, never when it is the destination: Olivine ↔ Vermilion 30, Olivine ↔ any Sevii island 30, Vermilion ↔ Sevii 10 (unchanged), plus the usual departure time of the starting town. May need adjusting when more regions are added.
+*(Superseded v0.54 — ships are now timed by sea distance; see Travel & Location System → Ships. S.S. Aqua and S.S. Anne `travelTime` are 1.)* ~~**Ships (settled):** S.S. Aqua `travelTime` 20, twice the S.S. Anne's 10. A ship's time is charged when an aide passes through it, never when it is the destination: Olivine ↔ Vermilion 30, Olivine ↔ any Sevii island 30, Vermilion ↔ Sevii 10 (unchanged), plus the usual departure time of the starting town. May need adjusting when more regions are added.~~
 
 | `locationId` | Name | Steps | Grass/cave · surf · plain steps | `travelTime` | Flags |
 |---|---|---|---|---|---|
@@ -782,7 +814,7 @@ None open.
 | `pokeathlonDome` | Pokéathlon Dome | – | – | 1 | building |
 | `burnedTower` | Burned Tower | 32 | 32/0/0 | 2 | dead end ×0.8; building floors: 2 (1 per floor); formula 5 |
 | `bellTower` | Bell Tower | 280 | 275/0/5 | 9 | dead end ×0.8; building floors: 9 (1 per floor); formula 44 |
-| `sSAqua` | S.S. Aqua | – | – | 20 | ship (settled) |
+| `sSAqua` | S.S. Aqua | – | – | 1 | ship — boarding only since v0.54 (was 20) |
 | `battleFrontier` | Battle Frontier | – | – | 1 | town |
 | `whirlIslands` | Whirl Islands 1F | 4 | 4/0/0 | 1 |  |
 | `whirlIslandsB1F` | Whirl Islands - B1F | 65 | 65/0/0 | 13 |  |
@@ -900,6 +932,8 @@ Each location's game maps, matched by warps (Gold/Silver/Crystal: pret pokecryst
 - **Sudowoodo:** Route 36 grass table with `requiresItem: squirtBottle`, so only aides holding the SquirtBottle meet it — the same way Snorlax works with the Poké Flute (about 1 in 200 with the item, Lv 20). Route 36's links have no gate.
 - **Celebi, Raikou/Entei/Suicune and the radio/swarm/Headbutt species:** per Wild Encounter Table Rules (legendary tiers; radio/swarm/Headbutt = weight 3, about 1 in 133 encounters with that method).
 - **Left out:** Kyogre, Groudon and Rayquaza (left for Hoenn), Latios/Latias (roam Kanto in HG/SS), the Sinjoh Ruins event legendaries.
+- **Bug-Catching Contest (v0.54, Jack: "like radio/swarm"):** every contest species not already in the National Park table gets a 0.75% row there (weight 3): from Gold/Silver/Crystal (and HG/SS before the National Dex) Butterfree, Beedrill, Paras, Scyther, Pinsir; from HG/SS after the National Dex (Thursday/Saturday contests) Wurmple, Silcoon, Cascoon, Beautifly, Dustox, Nincada, Volbeat, Illumise, Kricketot, Kricketune, Combee.
+- **Gifts get the rare rate where the games give them (v0.54, Jack):** the Johto gifts whose family isn't catchable in Johto, at weight 3: **Eevee** (Bill, Goldenrod — no wild table there, so Routes 34 and 35 next door, like Kanto's Eevee on Routes 7 and 8), **Tyrogue** (Kiyo, Mt. Mortar B1F), **Togepi** (the egg from Elm's aide in Violet — Route 32 only, the way out of Violet toward the next gym; Kanto's Togepi is also in one place), **Pichu** and **Elekid** (Crystal's Odd Egg, Route 34 by the Day Care).
 
 ### Delivery Notes (v0.53 build)
 - `GAME_VERSION` 0.53. `SAVE_VERSION` unchanged (38): new locations, links and items need no migration — saves hold location and item ids, which only grew.
@@ -2181,10 +2215,21 @@ Two structural gaps existed once `use-move`/`in-party` became real, functional m
   1. Leaving and re-entering the Map tab.
   2. Any `renderMap()` redraw triggered by a newly discovered location.
   3. Switching region tabs (see "Region Tabs" below).
+  - v0.54: these now re-fit to the chosen region (see Full World Map); every other redraw keeps the current zoom/pan.
 - **Hit-testing unaffected:** `handleMapClick(event)` and node click targets resolve correctly at any zoom level — the transform applies to the SVG's coordinate space; existing element coordinates and click handlers need no change.
 - Display/interaction-only — no `state` schema change, no SAVE_VERSION impact.
 
-### Region Tabs (SETTLED — v0.45, NEW)
+### Full World Map (SETTLED — v0.54, NEW; supersedes Region Tabs' per-region scoping and stubs)
+- **The map always draws every discovered place from every region** on the shared grid; the fit-all view is the whole discovered world.
+- **Region buttons** (one per region, auto-derived from `LOCATIONS` as before, plus **All**) zoom and pan to fit that region's discovered places. Opening the map shows the selected aide's region. An undiscovered region's button stays grayed out. A newly discovered place, a region switch or re-entering the tab redraws and re-fits the chosen view.
+- **Labels thin out when zoomed far:** below 1.6× the fit-all scale only town labels (places that heal) show — plus the place an aide is standing and the selected place; zoom in and every label returns. A gym badge icon follows its label.
+- **The view is kept across other redraws** (an aide arriving, tapping a place) — only the three re-fit triggers above reset it. Before v0.54 every redraw snapped back to fit-all.
+- **Cross-region links are real lines** (Route 23 ↔ Routes 26/28). The edge stubs are gone.
+- **Ship connections are not drawn as lines.** Instead the map draws dashed sea lanes, hand-placed in `connections.js` (`MAP_SEA_LANES`): a harbor lane south from the S.S. Anne; a trunk west along the open sea below Kanto, up Johto's west side and across to the S.S. Aqua; a west Sevii lane (Islands 1, 4, 7) and an east lane (2, 3, 5, 6). A lane piece shows once some ship connection that uses it has both ends discovered. Lanes are one sea-blue color — the S.S. Ticket gate is still enforced, but not colored per aide. The lanes are the player's picture, not the calculation path (see Ships). The west trunk runs 1½ squares off Johto's west edge so it never runs alongside a drawn road; no lane sits on top of another line.
+- **Zoom limit** raised from 6× to 8× fit-all, since the base view is now the whole world.
+- Display only — no `state` change.
+
+### Region Tabs (SETTLED — v0.45, NEW; per-region scoping and edge stubs superseded v0.54 — see Full World Map)
 - **Motivation:** `renderMap()`'s viewBox auto-fit previously spanned every discovered location regardless of `region` (a field that already existed on `LOCATIONS` but was previously display-only, shown in `showMapDetail()` and nowhere else). Once Sevii Islands locations receive real `mapCol`/`mapRow` values, a single shared grid would stretch across two geographically separate landmasses — the Kanto view would distort to accommodate Sevii coordinates far outside its own extent.
 - **Tabs are auto-derived, never hardcoded:** one tab per distinct `region` value present in `LOCATIONS`, ordered by first appearance in that file. A future third region needs a data change only — no code change.
 - **Enabled/disabled:** a tab is enabled once `state.discoveredLocations` contains at least one location in that region; otherwise it renders grayed out and non-interactive. Tabs for every region always render, discovered or not.
@@ -2213,6 +2258,13 @@ Two structural gaps existed once `use-move`/`in-party` became real, functional m
   - `champion-badge` has no real-game sprite (it's a PokeProf-original item) — renders as a 🏆 emoji fallback instead of an image.
 - The `#aide-bag-items` "Aide bag: ..." text row is **removed as of v0.30** — see "Party Tab — Bag Summary & Full Inventory Modal" below.
 - The `🎖 Badges: X/8 · Level Cap: X` summary line is unchanged, unaffected by this display change.
+- **v0.54 — first 8 badges + View All, every region:**
+  - The badge row shows the **first 8 gym badges the aide earned, in the order earned** (`aide.badgeOrder`, SAVE_VERSION 39). Johto's badges use the same PokeAPI folder: `9.png`–`16.png` = Zephyr, Hive, Plain, Fog, Storm, Mineral, Glacier, Rising.
+  - A small **🏅 All** chip after the row (shown once the aide holds any badge or trophy) opens **View All Badges**: every gym badge grouped by region (earned bright, not yet earned dimmed), then **Trophies** — the Champion Badge (🏆) and Red's **Legend Ribbon** (PokeAPI `ribbons/generation-iv/legend-ribbon.png`; HG/SS's reward for beating Red). Tapping the chip doesn't collapse the card.
+  - The Champion Badge moves from the badge row to Trophies.
+  - The readout reads `🎖 Badges: X · Level Cap: Y` — a total across regions, no "/8".
+- **v0.54 — collapsed card shows location:** a collapsed aide card shows the same 📍 line as the open card (where the aide is, where it's headed with encounters left or "Researching", and the next-encounter timer). The skip button, gym button and mission buttons stay open-card only.
+- **v0.54 — Johto and Red portraits:** `TRAINER_SPRITE_MAP` gains the eight Johto leaders and Red, from Bulbagarden Archives' HG/SS sprite set (`Spr_HGSS_<Name>.png`), with the usual 🧑 fallback.
 - **v0.29 addition:** a new `TRAINER_SPRITE_MAP` (trainerName → portrait image URL) follows the exact same hardcoded-map pattern as `BADGE_SPRITE_MAP` above. All 13 entries (8 gym leaders + 4 Elite Four + Champion) sourced from Bulbagarden Archives' **FRLG** trainer sprite set — chosen for a single consistent era across all 13, since Agatha and Lorelei have no HGSS sprites at all (HGSS's Kanto post-game rematch reuses Johto's own Elite Four — Will/Koga/Bruno/Karen — not a Lorelei/Agatha reunion). Falls back to a 🧑 emoji if a URL ever breaks, same pattern as the Champion badge's 🏆 fallback. Used by the new Watched Gym Battle screen (see "Gym / Trainer Battle System") to show the opposing trainer's name + portrait briefly before battle. No Excel/converter change — code-side only, same as badges.
 
 ### Party Tab — Bag Summary & Full Inventory Modal (SETTLED — v0.30, NEW)
@@ -2415,12 +2467,14 @@ Builds on the v0.23 battle engine (above) with 8 regular Gyms + Indigo Plateau (
 ### Badges
 - New item type in `items.js`: `itemCategory: badge`, `bagType: trainer`, `isConsumable: FALSE`.
 - 9 badges total: 8 regular gym badges + 1 Champion badge (earned by clearing the tier-9 gauntlet).
+- **v0.54:** 17 badges total (8 Kanto + 8 Johto gym badges + the Champion Badge) plus trophies — a new `itemCategory: trophy` for prizes that are not badges and never count toward tier or level cap (first: Red's Legend Ribbon).
 - **Earned on first win against a given gym, at whatever tier is currently forced at the time of that win** — there is no requirement to reach tier 8 first. Re-battling a gym after its badge is already earned has no further badge effect (tracking/grinding only).
 - Badges live in the earning aide's per-aide inventory (`aide.trainerBag`), routed and isolated identically to HMs/Rods/Safari Pass — never shared between aides.
 
 ### Level Cap
 - **v0.33:** `cap = beatChampion ? 100 : 15 + (aide's badge count × 10)` — range 15–100. Progression: 15, 25, 35, 45, 55, 65, 75, 85, 95 (8 badges), then 100 once the Champion is beaten. The final pre-Champion→Champion step is +5 rather than the +10 of every other step, an unavoidable consequence of shifting the start while keeping the ceiling pinned at 100. Live-computed — no SAVE_VERSION impact, takes effect immediately for existing saves on next load. In-game "Level Caps" Info Menu copy updated to match (`10`→`15`).
 - *(Formula prior to v0.33: `10 + badges×10`, range 10–100 — superseded above.)*
+- **v0.54 — badges count across regions:** `cap = beatChampion ? 100 : min(95, 15 + badges × 10)`. `countRegularBadges()` counts every gym badge from every region (items with `itemCategory: badge`, Champion Badge excluded) — trophies like the Legend Ribbon never count. Info → Level Caps copy (`info.js`) now says "up to 95" — the Excel **Info** tab needs the same words so a converter rerun doesn't undo it.
 - Evaluated **live**, per-aide, per-Pokémon-currently-in-that-aide's-active-party. Not baked in at catch or assignment time.
 - The professor cannot assign a Pokémon above the holding aide's current cap to that aide's party. A capped Pokémon does not gain XP/levels above the cap while held by that aide.
 - Box'd/unassigned Pokémon are never capped. Moving a Pokémon to a different aide re-evaluates the cap live against that aide's current badge count.
@@ -2429,6 +2483,8 @@ Builds on the v0.23 battle engine (above) with 8 regular Gyms + Indigo Plateau (
 - Tier = `(aide's current badge count) + 1`. **Never player-selectable** — no tier dropdown or override anywhere in the mission modal.
 - **Clamp rule:** once an aide holds all 8 regular gym badges but has not yet beaten the Champion, the formula would output tier 9 for a regular gym rematch — but tier 9 doesn't exist for regular gyms (Indigo-exclusive). In this window, regular gym rematches **clamp at tier 8**.
 - Once the Champion badge is earned: forced tier becomes **10 everywhere** (all 8 gyms + Indigo Plateau) — tier 9 is skipped entirely for gyms, remaining a one-time-only Indigo Plateau gauntlet.
+- **v0.54 — any region, any order:** tier = total badges from every region + 1, held at 8 for regular gyms until the Champion is beaten. The League (tier 9) opens at **any 8 badges**.
+- **v0.54 — trainers that need the Champion (`requiresChampion: true` on their rows — Red):** locked until the aide holds the Champion Badge; then tier 9 until the aide holds that trainer's own trophy (`badgeItemId`), tier 10 after. A single battle, not a gauntlet. The first win gives the trophy and, like the League, no TMs.
 
 ### Trigger — Mission Modal Integration (revised v0.29)
 - "Gym Battle" is selectable in the mission modal for: any regular gym (1–8) whose badge is already earned, at any tier; and **Indigo Plateau, but only at tier 10**, once the Champion badge is earned.
@@ -2549,9 +2605,10 @@ How Kanto's gyms are built, written as rules so every new region's gyms match. J
 | 6 | 2–3 | up to 90 |
 | 7 | 3 | 60–110 |
 | 8 | 3–4 | up to 120 |
-| 10 | 4 | 70–150 |
+| 10 | 4 | 70–120 |
 
   About half the moves match the Pokémon's own type (about 40% at tier 10, which leans on coverage). Physical and Special are split about evenly.
+- **Move caps (v0.54, Jack's rule):** every move must be a type and category the species has a cap for (its Pokédex `{type}{Category}` field, e.g. `firePhysical`), at or under that cap and at or under 120 (`MOVE_POWER_CAP`). A species that learns a 40- and a 120-power Normal move may know a 75-power one — only the cap matters. The game clamps TM upgrades to 120 on its own, but trainer rows are used as written, so the data must obey it. v0.54 fixed 38 existing Kanto/Elite Four moves (see Resolved Bug Index).
 - **League.** Tier 9 (first clear, watched only) uses the first game's Elite Four and Champion levels — Kanto: Lorelei 51–54, Bruno 51–56, Agatha 53–58, Lance 54–60, Blue 57–63 — 5 Pokémon each, 6 for the Champion. Tier 10: 6 each at Lv 80, the Champion at 85.
 - **Rewards.** One badge per gym on the first win (watched battle only), plus 1 TM per gym; the Champion badge for the League. Level cap 15 + 10 per badge, 100 once the Champion is beaten.
 
@@ -2561,7 +2618,16 @@ How Kanto's gyms are built, written as rules so every new region's gyms match. J
 - **The aide's badge row shows the first 8 badges that aide earned**, in the order earned, plus a way to **view all badges** (and trophies).
 - **Johto shares Indigo Plateau and Kanto's Elite Four.** No Johto Elite Four is built. Plan for **each region's Elite Four to get its own Champion icon** when a region gets its own League.
 - **Johto gyms mirror Kanto as closely as possible:** the same tier level template and team sizes above, with Johto's leaders and types — Falkner (Violet, Flying), Bugsy (Azalea, Bug), Whitney (Goldenrod, Normal), Morty (Ecruteak, Ghost), Chuck (Cianwood, Fighting), Jasmine (Olivine, Steel), Pryce (Mahogany, Ice), Clair (Blackthorn, Dragon) — each leader's signature Pokémon as the tier-8 ace.
-- **Red at Mt. Silver's Summit**, built like the League: unlocked by the Champion trophy from any region. Tier 9 is the first clear (watched only) at about Lv 85 (HG/SS's team: Pikachu, Espeon, Snorlax, Venusaur, Charizard, Blastoise); tier 10 is the rematch at about Lv 95–100. First win gives a trophy shown in the view-all-badges area — Red's hat icon.
+- **Red at Mt. Silver's Summit**, built like the League: unlocked by the Champion trophy from any region. Tier 9 is the first clear (watched only) at about Lv 85 (HG/SS's team: Pikachu, Espeon, Snorlax, Venusaur, Charizard, Blastoise); tier 10 is the rematch at about Lv 95–100. First win gives a trophy shown in the view-all-badges area — the **Legend Ribbon** (v0.54: no hat image exists in our sources, and the Legend Ribbon is HG/SS's own reward for beating Red).
+
+### Johto Gyms and Red (BUILT — v0.54)
+- **Built from the rules above**, rosters approved by Jack in chat (Dec 2026); `trainers.js` is the record of every team. Badges: `zephyr-badge`, `hive-badge`, `plain-badge`, `fog-badge`, `storm-badge`, `mineral-badge`, `glacier-badge`, `rising-badge`.
+- **Signature ace in the last slot from tier 1**, evolving up and reaching its final form by tier 8 (Kanto instead adds a new ace at tier 8 — Johto's signatures are already in each leader's first team). Level evolutions happen at their real levels; stone/trade evolutions wait for the tier-8 reveal.
+- **Every family must be catchable in that region** (Jack: "Rhyperior evolves from the native Rhyhorn") — checked against `encounters.js`. Kanto's gyms and Elite Four all pass. Later-generation evolutions of native families are fine (Ursaluna, Farigiraf, Annihilape, Weavile, Mamoswine, Magnezone, Honchkrow, Lickilicky, Yanmega, Mismagius); Glaceon goes to Pryce, the only matching Eeveelution.
+- **Gym type first in early tiers.** A real-team Pokémon whose early forms are off-type (Poliwag, Onix, Seel) joins at tier 5 already evolved (Poliwrath, Steelix, Dewgong). Exceptions: Clair keeps Horsea (Dratini is Johto's only early Dragon), Whitney keeps Clefairy (her real team).
+- **Morty repeats Pokémon**: Johto has only two Ghost families (Gastly, Misdreavus) plus Annihilape from native Mankey — his real team repeats too.
+- **Moves** follow the tier table and the move caps above (generated by rule: about half STAB, physical/special split evenly, coverage from the species' highest caps).
+- **Red** at Mt. Silver Summit (`requiresChampion`): tier 9 = HG/SS's team (Pikachu 88, Espeon 84, Snorlax 82, Venusaur 84, Charizard 84, Blastoise 84); tier 10 = the same +12 (Pikachu 100, the rest 94–96). Trophy: `legend-ribbon` (`itemCategory: trophy`). No TMs.
 
 ## Onboarding — New Player Preamble Modal (SETTLED — v0.27, NEW)
 
@@ -2663,7 +2729,8 @@ Pallet Town's `shopTier` changed from `"lab"` to `"full"` in `locations.js`; `ai
 ### Once-Per-Aide Purchase Limit for Key Items (SETTLED — v0.44)
 Applies to every item where `SHOP_CATEGORY_MAP[item.itemCategory]==='keyItems'` except the hire-aide item (governed entirely by the section above instead). Every other item in that group (`hm-*`, `pokeFlute`, `safariPass`, `silphScope`, `sSTicket`, `goodRod`/`oldRod`/`superRod`, `bicycle`/`coinCase`/`expShare`) is `bagType:"Trainer"` and `isConsumable:false`, so "already purchased by this aide" is fully answered by the existing `aide.trainerBag[itemId]` count — no new state needed. `buildShopItemRowHtml()` renders a single "Buy" button for these (no ×100/×1000 — never useful for a non-stacking one-per-aide item), showing a disabled "Owned" state once `(aide.trainerBag[itemId]||0)>=1` for the currently-shopping aide. `buyItem()` gets the identical check as a defensive backstop and clamps `qty` to 1 for these items regardless of the value passed in.
 
-### Known Issue — `shopTier` String Comparison (PENDING FIX, discovered v0.27, not in scope)
+### `shopTier` String Comparison — Intended (Jack, Dec 2026; discovered v0.27)
+- **Decided v0.54: intended, not a bug.** Full shops showing basic-tier items too is how Jack wants it. The notes below explain the mechanism and stay for reference.
 - `getShopItems()` filters items with `i.shopTier<=loc.shopTier`, comparing tier values as **strings**, not by rank. Since `"basic"<="full"` is true lexicographically, a `full`-tier location's shop actually shows the union of `basic`-tier and `full`-tier items combined — not just its own tier, and `lab`-tier items are similarly excluded from `full` shops via the same string-ordering accident rather than deliberate rank logic.
 - Concretely: Celadon City's category-condensed shop (see above) currently also surfaces Poké Balls, Potions, Revives, and TMs — all `basic`-tier — folded in alongside the intended `full`-tier catalog, because of this comparison, not because of the v0.27 category design itself.
 - **Deliberately left unfixed in v0.27** — out of scope for the shop condensing change; flagged here for a future pass. Fix would replace the string comparison with an explicit rank map (`{basic:1, full:2, lab:3}` or similar).
@@ -2675,6 +2742,7 @@ Applies to every item where `SHOP_CATEGORY_MAP[item.itemCategory]==='keyItems'` 
 - First badge win (regular gyms, tier 1–8): awards `tier+4` TMs (5 at tier 1, up to 12 at tier 8), replacing the previous flat 1 TM.
 - Rematch win (badge already held — live re-tap of "Battle Gym," or the offline/mission-modal grind path): awards flat 1 TM. Previously 0 (the award function returned early once the badge was already held).
 - Indigo Plateau (gauntlet, tier 9/10): unchanged, 0 TM always.
+- Red (`requiresChampion`, tier 9/10, v0.54): 0 TM, like the League. Johto gyms follow the regular-gym rule.
 - Applies identically to `awardGymWin()` (live) and `awardGymWinSilent()` (offline simulation).
 
 ---
@@ -2990,11 +3058,12 @@ Every item shipped in these versions has been relocated to its topical section �
 | v0.53 | 8 | Johto Region (new — 95 locations, 109 links, gates, heals/shops, travel times, floor matching, added species), Wild Encounter Table Rules (Johto built: Gold/Silver/Crystal + HG/SS sources, legendary tiers, Kanto legendaries retiered), Travel & Location System + Map System (two-item gates via `hasGateItems()`), Shop UI (HM Rock Climb, Rainbow Wing, Johto Safari Pass; Kanto Safari Pass renamed; 21 key items), Versioning (no SAVE_VERSION bump) |
 | v0.53.1 | 2 | Mission Modal — Method Selection (a method is disabled only when none of its rows are open to the aide), Wild Encounter Table Rules (Mew removed from the Poké Flute tables) |
 | v0.53.2 | 3 | Wander v0.48 (skips places with every wild method unchecked), Gym Building Guide — New Regions (new), Resolved Bug Index (two untyped gym moves) |
+| v0.54 | 13 | Travel & Location System (Ships — sailing time by sea distance, Sevii Transit Hub removed, direct ferries; Pathfinding — fewest encounters), Map System (Full World Map, sea lanes), Gym Building Guide (move caps; Johto Gyms and Red built), Gym System (badges across regions, League at any 8, `requiresChampion`), Aide Panel (first 8 badges, View All, Legend Ribbon, collapsed location, Johto portraits), Added Species for Johto (Bug-Catching Contest, gifts), Shop UI (`shopTier` intended), Resolved Bug Index (38 moves over caps), Outstanding Data Tasks (cleaned), Versioning (SAVE_VERSION 39) |
 
 
 *Note: the v0.45.7 row above shipped to players as **v0.46** (renamed at the last moment before release; there is no live v0.45.7).*
 
-`SAVE_VERSION`: 27→28 (v0.40), stays on 28 (v0.41–v0.43), reaches 30 across two bumps (v0.44), no bump (v0.44.1–v0.44.4), 30→31 (v0.45), no bump (v0.45.1–v0.45.3), 31→32 (v0.45.4), 32→33 (v0.45.5), no bump (v0.45.6 — display-only), no bump (v0.45.7/v0.46 — bugfixes + UI-only, no schema change), 33→34 (v0.47 — research cleanup migration only), no bump (v0.47.1 — sign-in only), 34→35 (v0.48 — `visitedLocations`), no bump (v0.48.1 — display-only), 35→36 (v0.49 — shiny cap), no bump (v0.49.1), no bump (v0.50), 36→37 (v0.51 — storage move, no new fields), 37→38 (v0.52 — Fly refund cleanup; additive `dexListPrefs`), no bump (v0.53 — Johto data, two-item gates), no bump (v0.53.1), no bump (v0.53.2).
+`SAVE_VERSION`: 27→28 (v0.40), stays on 28 (v0.41–v0.43), reaches 30 across two bumps (v0.44), no bump (v0.44.1–v0.44.4), 30→31 (v0.45), no bump (v0.45.1–v0.45.3), 31→32 (v0.45.4), 32→33 (v0.45.5), no bump (v0.45.6 — display-only), no bump (v0.45.7/v0.46 — bugfixes + UI-only, no schema change), 33→34 (v0.47 — research cleanup migration only), no bump (v0.47.1 — sign-in only), 34→35 (v0.48 — `visitedLocations`), no bump (v0.48.1 — display-only), 35→36 (v0.49 — shiny cap), no bump (v0.49.1), no bump (v0.50), 36→37 (v0.51 — storage move, no new fields), 37→38 (v0.52 — Fly refund cleanup; additive `dexListPrefs`), no bump (v0.53 — Johto data, two-item gates), no bump (v0.53.1), no bump (v0.53.2), 38→39 (v0.54 — `badgeOrder`, hub removed).
 
 ---
 
@@ -3017,10 +3086,8 @@ Every item shipped in these versions has been relocated to its topical section �
 
 ## Outstanding Data Tasks
 
-*v0.52: these were "Jack's side — spreadsheet, not code" while Excel was the source of truth. With Excel retired (see "Data Pipeline"), they're now direct edits to the repo's data files, done by Claude in a versioned pull request once Jack picks them up. Mentions of a sheet or cell below mean the matching JS file and field.*
+*v0.52: these were "Jack's side — spreadsheet, not code" while Excel was the source of truth. With Excel retired (see "Data Pipeline"), they're now direct edits to the repo's data files, done by Claude in a versioned pull request once Jack picks them up.*
 
-- **Charjabug (dexId 737) instant-evolve data bug.** Currently `evolveMethod: "level"` with `evolveLevel: null` — coerces to `p.level >= 0` (always true), meaning it will evolve on its very next level-up. Jack confirmed the intended fix: `evolveMethod: "use-item"` with `evolveItem: "Thunder Stone"`.
-- **Six locations with `region: null`** (Two Island, Cape Brink, Three Isle Port, Three Island, Bond Bridge, Berry Forest) — flagged during v0.45's Region Tabs work. They read as unfinished Sevii Islands entries by name, but aren't tagged, so they belong to no region tab as of v0.45. Not code-blocking; tag them (presumably `"Sevii Islands"`) whenever convenient.
-- **Backlog: full Pokédex regen + form-hunting pass.** `fetcher.html` has no concept of hand-added alternate-form rows — any range re-fetch silently drops alternate forms sitting in that Excel row range (see Resolved Bug Index, v0.39 data corruption fix, for the standing limitation this task addresses). Planned: redo the full Pokédex tab from scratch via `converter.html`, then a dedicated pass to re-add every alternate form by hand. Not urgent; not blocking any current version.
-- **Unown's 28 forms have no `spriteURL` value** (found v0.45.6) — every letter row's `spriteURL` cell is blank, so all 28 fall back to the same generic dexId-based sprite and look identical in-game regardless of form tab. **Correction:** the fix first suggested here used PokéAPI's `pokemon-form` resource IDs (10001–10027) as if they were sprite-file numbers — wrong; those IDs are a cross-species resource index, unrelated to the sprites repo's own file naming, and produced completely wrong sprites (other species entirely) when Jack tested them. The real, verified filenames (confirmed against each form's actual `sprites.front_default` field, not guessed) are `201.png` (A, the default), then `201-b.png` through `201-z.png`, and `201-exclamation.png` / `201-question.png` for `!`/`?`. Full paste-ready list delivered as a file.
-- **Unown's `formNature` should become `"Cosmetic"`, not `"Permanent"`** (found v0.45.6) — shipped in v0.45.5 as `"Permanent"`, which is still correct for cap/dex/catch purposes (unchanged), but now that "Cosmetic" exists as its own value (see "Permanent vs. Temporary vs. Cosmetic Form Nature"), Unown is the intended first real case for it — update all 28 chamber-letter rows from `"Permanent"` to `"Cosmetic"` so the evolution chain visual stops fanning out into 28 lines on the Family Card. No other behavior changes; `isPermanentFormNature()` treats the two values identically everywhere except chain-line generation.
+- **Backlog: full Pokédex regen + form-hunting pass.** `fetcher.html` has no concept of hand-added alternate-form rows — any range re-fetch silently drops alternate forms sitting in that Excel row range (see Resolved Bug Index, v0.39 data corruption fix, for the standing limitation this task addresses). Planned: redo the full Pokédex from scratch, then a dedicated pass to re-add every alternate form by hand. Not urgent; not blocking any current version.
+
+*Cleaned up v0.54 (the list had also been pasted twice):* Charjabug's evolution (already `use-item` + Thunder Stone in the data), the six Sevii places with `region: null` (already tagged), and Unown's 28 sprites (already set) were done in earlier data passes; Unown's last two `formNature` rows (Y, Z) moved from `"Permanent"` to `"Cosmetic"` in v0.54, so all 28 are Cosmetic.

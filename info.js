@@ -81,7 +81,7 @@ const INFO_TOPICS = [
     "sections": [
       {
         "header": "Calculation",
-        "text": "Each Aide will begin with a Level Cap of 15, which raises by 10 for each badge earned. Raises to 100 after defeating the Elite Four."
+        "text": "Each Aide will begin with a Level Cap of 15, which raises by 10 for each badge earned, up to 95. Raises to 100 after defeating the Elite Four."
       }
     ]
   },

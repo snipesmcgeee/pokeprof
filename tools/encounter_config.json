@@ -8811,6 +8811,226 @@
    "encounterMethod": "grass",
    "requiresItem": null,
    "formName": null
+  },
+  {
+   "locationId": "nationalPark",
+   "dexId": 12,
+   "minLevel": 12,
+   "maxLevel": 30,
+   "encounterRate": 3.1125,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "nationalPark",
+   "dexId": 15,
+   "minLevel": 12,
+   "maxLevel": 30,
+   "encounterRate": 3.1125,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "nationalPark",
+   "dexId": 46,
+   "minLevel": 10,
+   "maxLevel": 34,
+   "encounterRate": 3.1125,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "nationalPark",
+   "dexId": 123,
+   "minLevel": 13,
+   "maxLevel": 28,
+   "encounterRate": 3.1125,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "nationalPark",
+   "dexId": 127,
+   "minLevel": 13,
+   "maxLevel": 28,
+   "encounterRate": 3.1125,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "nationalPark",
+   "dexId": 265,
+   "minLevel": 24,
+   "maxLevel": 36,
+   "encounterRate": 3.1125,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "nationalPark",
+   "dexId": 266,
+   "minLevel": 25,
+   "maxLevel": 32,
+   "encounterRate": 3.1125,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "nationalPark",
+   "dexId": 268,
+   "minLevel": 25,
+   "maxLevel": 32,
+   "encounterRate": 3.1125,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "nationalPark",
+   "dexId": 267,
+   "minLevel": 25,
+   "maxLevel": 32,
+   "encounterRate": 3.1125,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "nationalPark",
+   "dexId": 269,
+   "minLevel": 25,
+   "maxLevel": 32,
+   "encounterRate": 3.1125,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "nationalPark",
+   "dexId": 290,
+   "minLevel": 26,
+   "maxLevel": 36,
+   "encounterRate": 3.1125,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "nationalPark",
+   "dexId": 313,
+   "minLevel": 26,
+   "maxLevel": 36,
+   "encounterRate": 3.1125,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "nationalPark",
+   "dexId": 314,
+   "minLevel": 26,
+   "maxLevel": 36,
+   "encounterRate": 3.1125,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "nationalPark",
+   "dexId": 401,
+   "minLevel": 27,
+   "maxLevel": 30,
+   "encounterRate": 3.1125,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "nationalPark",
+   "dexId": 402,
+   "minLevel": 27,
+   "maxLevel": 30,
+   "encounterRate": 3.1125,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "nationalPark",
+   "dexId": 415,
+   "minLevel": 27,
+   "maxLevel": 34,
+   "encounterRate": 3.1125,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "route34",
+   "dexId": 133,
+   "minLevel": 5,
+   "maxLevel": 20,
+   "encounterRate": 3.35003129,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "route35",
+   "dexId": 133,
+   "minLevel": 5,
+   "maxLevel": 20,
+   "encounterRate": 3.32744681,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "mtMortarB1F",
+   "dexId": 236,
+   "minLevel": 10,
+   "maxLevel": 10,
+   "encounterRate": 3.09,
+   "encounterMethod": "cave",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "route32",
+   "dexId": 175,
+   "minLevel": 1,
+   "maxLevel": 5,
+   "encounterRate": 3.21452441,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "route34",
+   "dexId": 172,
+   "minLevel": 5,
+   "maxLevel": 5,
+   "encounterRate": 3.35003129,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "route34",
+   "dexId": 239,
+   "minLevel": 5,
+   "maxLevel": 5,
+   "encounterRate": 3.35003129,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
   }
  ],
  "manualTables": [

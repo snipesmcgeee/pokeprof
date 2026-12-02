@@ -732,17 +732,17 @@ Travel times: formula settled; the table (Travel Times) is up for Jack's final r
 - Cianwood has no Poké Mart in the games (pharmacy only) — it gets the basic shop (Jack's call).
 
 ### Travel Times (proposed Dec 2026 — formula settled with Jack; table for final review)
-**How they were measured.** Walking steps through each game map, from the games' own map files: Kanto and Sevii from FireRed/LeafGreen (pret pokefirered: block collision, elevation levels, ledges, surfing on and off, warps, map connections, each tile's encounter type), Johto from Gold/Silver/Crystal with the same walker used for the gates. Every HM is assumed (travel time is about size; gates are separate). Gate houses and other buildings with no location of their own are walked through. A location's steps are the average of the shortest walks between each pair of its neighbours' entrances, both directions (so one-way ledges count both ways); a dead end is the walk from its entrance to the farthest reachable spot. Where two shortest walks tie, the one through less grass is used. Each step is sorted by the tile it lands on: **grass/cave** (a tile where wild Pokémon can appear on land — tall grass outside; every floor tile in a cave or dungeon, except ice in Gold/Silver/Crystal, which the game itself excludes), **surf**, or **plain** land.
+**How they were measured.** Walking steps through each game map, from the games' own map files: Kanto and Sevii from FireRed/LeafGreen (pret pokefirered: block collision, elevation levels, ledges, surfing on and off, warps, map connections, each tile's encounter type), Johto from Gold/Silver/Crystal with the same walker used for the gates. Every HM is assumed (travel time is about size; gates are separate). Gate houses and other buildings with no location of their own are walked through. A location's steps are the average of the shortest walks between each pair of its neighbours' entrances, both directions (so one-way ledges count both ways); a dead end is the walk from its entrance to the farthest reachable spot. Surf steps are counted along the walk. The walk's land steps are split into **grass/cave** and **plain** by the location's **grass share** — how much of its walkable land is a tile where wild Pokémon can appear (tall grass outside; every floor tile in a cave or dungeon, except ice in Gold/Silver/Crystal, which the game itself excludes). The share is used rather than the walk's own tiles because a shortest walk can sidestep grass the route really has (Jack, Dec 2026); it also fits Jack's Kanto values better.
 
 **The formula (Jack's rule, Dec 2026: grass counts the same as caves, plain land far less):**
 - Grass/cave: 5 steps = 1. Surf: 6 steps = 1. Plain land: 20 steps = 1.
 - Dead ends ×0.8 (measured to the far end, Kanto/Sevii dead ends come out about 1.2× Jack's values).
 - Ice ×1.7 (Ice Path), from Jack's own Icefall Cave values.
-- Rounded, never below 1. Towns and building floors 1 (Team Rocket HQ: 1 per floor, Jack's call). A single location made of several building floors gets 1 per floor: Bell Tower 9, Sprout Tower 3, Burned Tower 2. Ships fixed (S.S. Aqua 20).
+- Rounded, never below 1; every full route at least 2 (Jack, Dec 2026 — as in Kanto, where only partial spots like Route 4 West are 1; only Route 33 is raised). Towns and building floors 1 (Team Rocket HQ: 1 per floor, Jack's call). A single location made of several building floors gets 1 per floor: Bell Tower 9, Sprout Tower 3, Burned Tower 2. Ships fixed (S.S. Aqua 20).
 - Safari Zone areas 5 each (Jack's call: his Kanto Safari pace on the smaller HG/SS areas).
 - HG/SS-only places (Routes 47–48, Cliff Cave, Cliff Edge Gate, Whirl Islands B3F, Mt. Silver's HG/SS rooms, the Safari Zone) can't be walked step by step: their map tiles aren't in the HG/SS disassembly, only the map grid. Their steps are estimated from map size (about 12 steps per map block across, from Johto places in both games); caves count as all grass/cave, outdoor places use the average Johto route mix (13% grass, 15% surf, 72% plain). All flagged.
 
-**Fit check:** against Jack's 71 non-town Kanto/Sevii values this lands within 30% for 31 of them — the same as the best-fitting formula found (30 of 71, which wanted plain land at 10 steps = 1). The data doesn't favour either, so Jack's rule is used. Jack's Kanto numbers carry judgment walking distance doesn't capture (Cerulean Cave floors all 10–11, Pokémon Mansion floors 11, Ruby Path and Summit Path low), so the Johto numbers are consistent with each other and in Kanto's range, not a copy of the eyeballing. **Kanto and Sevii values are not changed.**
+**Fit check:** against Jack's 71 non-town Kanto/Sevii values this lands within 30% for 30 of them, with a lower overall error than the earlier versions (walk's own grass tiles: 31 of 71; best-fitting plain-land rate of 10 steps = 1: 30 of 71). Jack's rule is used. Jack's Kanto numbers carry judgment walking distance doesn't capture (Cerulean Cave floors all 10–11, Pokémon Mansion floors 11, Ruby Path and Summit Path low), so the Johto numbers are consistent with each other and in Kanto's range, not a copy of the eyeballing. **Kanto and Sevii values are not changed.**
 
 **Decided with Jack (Dec 2026):** Bell Tower stays one location — every wild floor has the same table in all five games (Gold/Silver/Crystal 2F–9F, HG/SS 2F–10F), the same reason Sprout Tower is one location; Burned Tower stays one location (its two floors differ by one species, kept anyway by averaging). Mt. Mortar 1F-3 keeps its high value (24, the slowest spot in the game). Team Rocket HQ 1 per floor; Safari areas 5.
 
@@ -760,10 +760,10 @@ Travel times: formula settled; the table (Travel Times) is up for Jack's final r
 | `cianwoodCity` | Cianwood City | – | – | 1 | town |
 | `mahoganyTown` | Mahogany Town | – | – | 1 | town |
 | `blackthornCity` | Blackthorn City | – | – | 1 | town |
-| `route26` | Route 26 | 116 | 12/5/98 | 8 |  |
+| `route26` | Route 26 | 116 | 10/5/100 | 8 |  |
 | `route32` | Route 32 | 83 | 13/7/63 | 7 |  |
 | `sproutTower` | Sprout Tower | 86 | 86/0/0 | 3 | dead end ×0.8; building floors: 3 (1 per floor); formula 14 |
-| `ruinsOfAlph` | Ruins of Alph | 27 | 0/0/27 | 1 |  |
+| `ruinsOfAlph` | Ruins of Alph | 27 | 1/0/26 | 1 |  |
 | `unionCave` | Union Cave | 56 | 46/10/0 | 11 | both halves measured on the whole 1F map |
 | `unionCaveB1F` | Union Cave - B1F | 16 | 6/10/0 | 3 |  |
 | `unionCaveB2F` | Union Cave - B2F | 55 | 18/37/0 | 8 | dead end ×0.8 |
@@ -771,10 +771,10 @@ Travel times: formula settled; the table (Travel Times) is up for Jack's final r
 | `slowpokeWell` | Slowpoke Well | 54 | 46/8/0 | 11 |  |
 | `slowpokeWellB1F` | Slowpoke Well - B1F | 22 | 11/11/0 | 3 | dead end ×0.8 |
 | `ilexForest` | Ilex Forest | 61 | 55/6/0 | 12 |  |
-| `nationalPark` | National Park | 50 | 0/0/50 | 2 |  |
+| `nationalPark` | National Park | 50 | 16/0/34 | 5 |  |
 | `pokeathlonDome` | Pokéathlon Dome | – | – | 1 | building |
 | `burnedTower` | Burned Tower | 32 | 32/0/0 | 2 | dead end ×0.8; building floors: 2 (1 per floor); formula 5 |
-| `bellTower` | Bell Tower | 280 | 270/0/10 | 9 | dead end ×0.8; building floors: 9 (1 per floor); formula 44 |
+| `bellTower` | Bell Tower | 280 | 275/0/5 | 9 | dead end ×0.8; building floors: 9 (1 per floor); formula 44 |
 | `sSAqua` | S.S. Aqua | – | – | 20 | ship (settled) |
 | `battleFrontier` | Battle Frontier | – | – | 1 | town |
 | `whirlIslands` | Whirl Islands 1F | 4 | 4/0/0 | 1 |  |
@@ -807,15 +807,15 @@ Travel times: formula settled; the table (Travel Times) is up for Jack's final r
 | `teamRocketHQ` | Team Rocket HQ | – | – | 1 | building floor (Jack: 1 each) |
 | `teamRocketHQB2F` | Team Rocket HQ - B2F | – | – | 1 | building floor (Jack: 1 each) |
 | `teamRocketHQB3F` | Team Rocket HQ - B3F | – | – | 1 | building floor (Jack: 1 each) |
-| `icePath` | Ice Path 1F | 58 | 44/0/13 | 16 | ice ×1.7 (Jack's Icefall Cave rate) |
+| `icePath` | Ice Path 1F | 58 | 45/0/12 | 16 | ice ×1.7 (Jack's Icefall Cave rate) |
 | `icePathB1F` | Ice Path - B1F | 26 | 22/0/4 | 8 | ice ×1.7 (Jack's Icefall Cave rate) |
-| `icePathB2F` | Ice Path - B2F | 4 | 0/0/4 | 1 | ice ×1.7 (Jack's Icefall Cave rate) |
+| `icePathB2F` | Ice Path - B2F | 4 | 1/0/3 | 1 | ice ×1.7 (Jack's Icefall Cave rate) |
 | `icePathB3F` | Ice Path - B3F | 14 | 14/0/0 | 4 | ice ×1.7 (Jack's Icefall Cave rate); dead end ×0.8 |
 | `dragonsDen` | Dragon's Den | 84 | 24/60/0 | 12 | dead end ×0.8 |
 | `darkCaveW` | Dark Cave - West | 31 | 20/12/0 | 6 |  |
 | `darkCaveE` | Dark Cave - East | 48 | 23/25/0 | 9 |  |
 | `tohjoFalls` | Tohjo Falls | 20 | 7/13/0 | 3 | dead end ×0.8 |
-| `mtSilver` | Mt. Silver | 30 | 0/0/30 | 2 |  |
+| `mtSilver` | Mt. Silver | 30 | 3/0/27 | 2 |  |
 | `mtSilver1F` | Mt. Silver - 1F | 65 | 65/0/0 | 13 |  |
 | `mtSilver1FTop` | Mt. Silver - 1F Top | 48 | 48/0/0 | 10 | HG/SS only: estimated from map size |
 | `mtSilver2F` | Mt. Silver - 2F | 46 | 46/0/0 | 9 |  |
@@ -824,25 +824,25 @@ Travel times: formula settled; the table (Travel Times) is up for Jack's final r
 | `mtSilver4F` | Mt. Silver - 4F | 36 | 36/0/0 | 7 | HG/SS only: estimated from map size |
 | `mtSilverTop` | Mt. Silver - Top | 30 | 30/0/0 | 5 | dead end ×0.8 |
 | `mtSilverSummit` | Mt. Silver - Summit | 47 | 6/7/34 | 4 | HG/SS only: estimated from map size, typical Johto route mix of grass/surf/plain |
-| `route27` | Route 27 | 56 | 4/38/14 | 8 |  |
-| `route28` | Route 28 | 41 | 16/4/21 | 5 |  |
-| `route29` | Route 29 | 53 | 9/0/44 | 4 |  |
-| `route30` | Route 30 | 63 | 11/0/52 | 5 |  |
-| `route31` | Route 31 | 29 | 3/0/26 | 2 |  |
-| `route33` | Route 33 | 17 | 0/0/17 | 1 |  |
-| `route34` | Route 34 | 41 | 6/0/35 | 3 |  |
+| `route27` | Route 27 | 56 | 2/38/16 | 7 |  |
+| `route28` | Route 28 | 41 | 7/4/30 | 4 |  |
+| `route29` | Route 29 | 53 | 16/0/37 | 5 |  |
+| `route30` | Route 30 | 63 | 17/0/46 | 6 |  |
+| `route31` | Route 31 | 29 | 7/0/22 | 2 |  |
+| `route33` | Route 33 | 17 | 1/0/16 | 2 | routes are at least 2 (formula 1) |
+| `route34` | Route 34 | 41 | 11/0/30 | 4 |  |
 | `route35` | Route 35 | 37 | 6/0/31 | 3 |  |
-| `route36` | Route 36 | 36 | 0/0/36 | 2 |  |
-| `route37` | Route 37 | 18 | 4/0/14 | 2 |  |
-| `route38` | Route 38 | 41 | 21/0/20 | 5 |  |
-| `route39` | Route 39 | 33 | 0/0/33 | 2 |  |
+| `route36` | Route 36 | 36 | 2/0/34 | 2 |  |
+| `route37` | Route 37 | 18 | 5/0/13 | 2 |  |
+| `route38` | Route 38 | 41 | 8/0/33 | 3 |  |
+| `route39` | Route 39 | 33 | 1/0/32 | 2 |  |
 | `route40` | Route 40 | 23 | 0/23/0 | 4 |  |
 | `route41` | Route 41 | 64 | 0/45/19 | 8 |  |
-| `route42` | Route 42 | 30 | 0/5/25 | 2 |  |
-| `route43` | Route 43 | 56 | 20/18/18 | 8 |  |
-| `route44` | Route 44 | 63 | 0/0/63 | 3 |  |
-| `route45` | Route 45 | 49 | 0/0/49 | 2 |  |
-| `route46` | Route 46 | 35 | 3/0/32 | 2 |  |
+| `route42` | Route 42 | 30 | 1/5/24 | 2 |  |
+| `route43` | Route 43 | 56 | 9/18/29 | 6 |  |
+| `route44` | Route 44 | 63 | 2/0/61 | 3 |  |
+| `route45` | Route 45 | 49 | 7/0/42 | 3 |  |
+| `route46` | Route 46 | 35 | 4/0/31 | 2 |  |
 | `route47` | Route 47 | 58 | 8/9/42 | 5 | HG/SS only: estimated from map size, typical Johto route mix of grass/surf/plain |
 | `route48` | Route 48 | 35 | 5/5/25 | 3 | HG/SS only: estimated from map size, typical Johto route mix of grass/surf/plain |
 

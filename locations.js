@@ -1,6 +1,6 @@
 // PokeProf — Locations Database
 // Auto-generated: 9/26/2026, 9:06:20 PM
-// Entries: 250
+// Entries: 249
 
 const LOCATIONS = [
   {
@@ -339,7 +339,7 @@ const LOCATIONS = [
     "region": "Kanto",
     "heals": true,
     "shopTier": null,
-    "travelTime": 10,
+    "travelTime": 1,
     "mapCol": 120,
     "mapRow": 101,
     "defaultEncounterMethod": "grass"
@@ -1698,17 +1698,6 @@ const LOCATIONS = [
     "defaultEncounterMethod": "cave"
   },
   {
-    "locationId": "seviiTransitHub",
-    "name": "Sevii Transit Hub",
-    "region": "Sevii Islands",
-    "heals": false,
-    "shopTier": null,
-    "travelTime": 10,
-    "mapCol": 117,
-    "mapRow": 116,
-    "defaultEncounterMethod": "surf"
-  },
-  {
     "locationId": "mtMortar1F3",
     "name": "Mt. Mortar - 1F-3",
     "region": "Johto",
@@ -2022,7 +2011,7 @@ const LOCATIONS = [
     "region": "Johto",
     "heals": true,
     "shopTier": null,
-    "travelTime": 20,
+    "travelTime": 1,
     "mapCol": 94,
     "mapRow": 93,
     "defaultEncounterMethod": "grass"

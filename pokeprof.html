@@ -131,6 +131,7 @@
   .aide-badge-sprites { display:inline-flex; gap:3px; vertical-align:middle; margin-left:8px; }
   .aide-badge-sprite { width:18px; height:18px; image-rendering:pixelated; }
   .aide-badge-emoji { font-size:15px; line-height:18px; }
+  #map-zoom-group.map-far .map-label-minor { display:none; } /* v0.54 — label thinning when zoomed far out */
   #info-btn { position:fixed; bottom:16px; right:16px; z-index:500; border-radius:50%; width:48px; height:48px; padding:0; background:var(--main-card); border:2px solid var(--accent); color:var(--accent-light); font-size:18px; display:flex; align-items:center; justify-content:center; box-shadow:0 2px 8px rgba(0,0,0,0.5); }
   .party-sprite { width:112px; height:112px; image-rendering:pixelated; }
 
@@ -532,21 +533,106 @@ const BADGE_SPRITE_MAP={
   'soul-badge':BADGE_SPRITE_BASE+'5.png',
   'marsh-badge':BADGE_SPRITE_BASE+'6.png',
   'volcano-badge':BADGE_SPRITE_BASE+'7.png',
-  'earth-badge':BADGE_SPRITE_BASE+'8.png'
+  'earth-badge':BADGE_SPRITE_BASE+'8.png',
+  // v0.54 — Johto, same folder (9-16)
+  'zephyr-badge':BADGE_SPRITE_BASE+'9.png',
+  'hive-badge':BADGE_SPRITE_BASE+'10.png',
+  'plain-badge':BADGE_SPRITE_BASE+'11.png',
+  'fog-badge':BADGE_SPRITE_BASE+'12.png',
+  'storm-badge':BADGE_SPRITE_BASE+'13.png',
+  'mineral-badge':BADGE_SPRITE_BASE+'14.png',
+  'glacier-badge':BADGE_SPRITE_BASE+'15.png',
+  'rising-badge':BADGE_SPRITE_BASE+'16.png',
+  // v0.54 — Red's trophy (HG/SS gives the Legend Ribbon for beating him)
+  'legend-ribbon':'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/ribbons/generation-iv/legend-ribbon.png'
 };
-// Builds the inline badge sprite/emoji HTML for every badge currently held in trainerBag.
-// v0.39.1 — accepts a trainerBag directly (an aide's own inventory) instead of reading the old
-// global state.aides[0].trainerBag, which no longer exists. Every call site now passes aide.trainerBag.
-function buildBadgeSpritesHtml(trainerBag){
-  if(typeof ITEMS_DATA==='undefined') return '';
-  const held=Object.entries(trainerBag||{}).filter(([id,qty])=>qty>0).map(([id])=>id)
-    .filter(id=>{ const it=getItem(id); return it&&it.itemCategory==='badge'; });
-  if(!held.length) return '';
-  const icons=held.map(id=>{
-    if(BADGE_SPRITE_MAP[id]) return '<img src="'+BADGE_SPRITE_MAP[id]+'" class="aide-badge-sprite" title="'+(getItem(id)?getItem(id).name:id)+'" onerror="this.style.display=\'none\'">';
-    return '<span class="aide-badge-emoji" title="'+(getItem(id)?getItem(id).name:id)+'">🏆</span>'; // Champion Badge fallback
-  }).join('');
-  return '<span class="aide-badge-sprites">'+icons+'</span>';
+// v0.54 — every regular gym badge, in data order (ITEMS_DATA order: Kanto 1-8, then Johto). A badge is
+// a non-gauntlet trainer's badgeItemId whose item is itemCategory 'badge' — trophies (Red's Legend
+// Ribbon, itemCategory 'trophy') and the Champion Badge (gauntlet) are not gym badges.
+let _gymBadgeIds=null;
+function getAllGymBadgeIds(){
+  if(_gymBadgeIds) return _gymBadgeIds;
+  if(typeof TRAINERS_DATA==='undefined'||typeof ITEMS_DATA==='undefined') return [];
+  const ids=new Set(TRAINERS_DATA.filter(t=>!t.isGauntlet&&t.badgeItemId).map(t=>t.badgeItemId));
+  _gymBadgeIds=ITEMS_DATA.filter(i=>ids.has(i.itemId)&&i.itemCategory==='badge').map(i=>i.itemId);
+  return _gymBadgeIds;
+}
+// v0.54 — trophies: the Champion Badge and any itemCategory 'trophy' item (Red's Legend Ribbon).
+function isTrophyItem(id){
+  if(!id) return false;
+  if(id===getChampionBadgeId()) return true;
+  const it=typeof getItem==='function'?getItem(id):null;
+  return !!(it&&it.itemCategory==='trophy');
+}
+// v0.54 — the aide's gym badges in the order earned (aide.badgeOrder), plus any held badge missing
+// from it (defensive), in data order.
+function getAideBadgeOrder(aide){
+  const bag=aide.trainerBag||{};
+  const all=getAllGymBadgeIds();
+  const order=(aide.badgeOrder||[]).filter(id=>bag[id]>0&&all.includes(id));
+  all.forEach(id=>{ if(bag[id]>0&&!order.includes(id)) order.push(id); });
+  return order;
+}
+function badgeIconHtml(id,cls,dim){
+  const it=typeof getItem==='function'?getItem(id):null;
+  const name=it?it.name:id;
+  const style=dim?' style="opacity:0.25;filter:grayscale(1);"':'';
+  if(BADGE_SPRITE_MAP[id]) return '<img src="'+BADGE_SPRITE_MAP[id]+'" class="'+cls+'" title="'+name+'"'+style+' onerror="this.style.display=\'none\'">';
+  return '<span class="aide-badge-emoji" title="'+name+'"'+style+'>🏆</span>'; // Champion Badge fallback
+}
+// Builds the inline badge sprite HTML for an aide's header.
+// v0.39.1 — per-aide (was the global state.aides[0].trainerBag).
+// v0.54 — the FIRST 8 gym badges the aide earned, in the order earned, then a 🏅 All chip (once it
+// holds any badge or trophy) that opens View All Badges. Trophies live in that modal only.
+function buildBadgeSpritesHtml(aide,idx){
+  if(typeof ITEMS_DATA==='undefined'||!aide) return '';
+  const bag=aide.trainerBag||{};
+  const first8=getAideBadgeOrder(aide).slice(0,8);
+  const hasTrophy=Object.keys(bag).some(id=>bag[id]>0&&isTrophyItem(id));
+  if(!first8.length&&!hasTrophy) return '';
+  const icons=first8.map(id=>badgeIconHtml(id,'aide-badge-sprite',false)).join('');
+  const chip='<span class="aide-badge-all" onclick="event.stopPropagation();showBadgesModal('+idx+')" title="View all badges" style="display:inline-block;margin-left:4px;padding:0 5px;font-size:9px;line-height:14px;border:1px solid #f4d03f;border-radius:7px;color:#f4d03f;cursor:pointer;vertical-align:middle;">🏅 All</span>';
+  return '<span class="aide-badge-sprites">'+icons+chip+'</span>';
+}
+// v0.54 — View All Badges: every gym badge grouped by region (earned bright, not yet dimmed), then
+// Trophies (Champion Badge, Legend Ribbon). Same fixed-overlay pattern as the team-order modal.
+function showBadgesModal(idx){
+  const aide=state.aides[idx]; if(!aide) return;
+  const existing=document.getElementById('badges-modal'); if(existing) existing.remove();
+  const bag=aide.trainerBag||{};
+  const regions=[];
+  const byRegion={};
+  getAllGymBadgeIds().forEach(id=>{
+    const row=typeof TRAINERS_DATA!=='undefined'?TRAINERS_DATA.find(t=>t.badgeItemId===id):null;
+    const loc=row&&typeof LOCATIONS!=='undefined'?getLocation(row.locationId):null;
+    const region=(loc&&loc.region)||'Other';
+    if(!byRegion[region]){ byRegion[region]=[]; regions.push(region); }
+    byRegion[region].push(id);
+  });
+  const cell=id=>{
+    const it=getItem(id), earned=bag[id]>0;
+    return '<div style="display:flex;flex-direction:column;align-items:center;width:64px;margin:4px;">'
+      +badgeIconHtml(id,'badge-modal-sprite',!earned).replace('class="badge-modal-sprite"','class="badge-modal-sprite" width="32" height="32"')
+      +'<div style="font-size:9px;text-align:center;color:'+(earned?'var(--main-text)':'var(--main-text-muted)')+';">'+(it?it.name:id)+'</div></div>';
+  };
+  let html='';
+  regions.forEach(r=>{
+    const ids=byRegion[r];
+    const n=ids.filter(id=>bag[id]>0).length;
+    html+='<div style="color:var(--accent);font-size:12px;margin:10px 0 4px;">'+r+' — '+n+'/'+ids.length+'</div><div style="display:flex;flex-wrap:wrap;">'+ids.map(cell).join('')+'</div>';
+  });
+  const trophies=[getChampionBadgeId(),...(typeof ITEMS_DATA!=='undefined'?ITEMS_DATA.filter(i=>i.itemCategory==='trophy').map(i=>i.itemId):[])].filter(Boolean);
+  if(trophies.length) html+='<div style="color:#f4d03f;font-size:12px;margin:12px 0 4px;">Trophies</div><div style="display:flex;flex-wrap:wrap;">'+trophies.map(cell).join('')+'</div>';
+  const modal=document.createElement('div');
+  modal.id='badges-modal';
+  modal.style.cssText='position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.9);z-index:1200;display:flex;align-items:center;justify-content:center;padding:16px;';
+  modal.onclick=e=>{ if(e.target===modal) modal.remove(); };
+  modal.innerHTML='<div style="background:var(--main-panel);border:1px solid var(--main-border);border-radius:10px;padding:14px;max-width:420px;width:100%;max-height:85vh;overflow-y:auto;">'
+    +'<div style="display:flex;align-items:center;margin-bottom:4px;"><div style="flex:1;color:var(--accent);font-size:14px;">'+aide.emoji+' '+aide.name+' — Badges</div>'
+    +'<button onclick="document.getElementById(\'badges-modal\').remove()" style="font-size:11px;padding:4px 10px;">Close</button></div>'
+    +'<div style="font-size:10px;color:#f4d03f;">🎖 Badges: '+countRegularBadges(bag)+' · Level Cap: '+getLevelCap(bag)+'</div>'
+    +html+'</div>';
+  document.body.appendChild(modal);
 }
 
 // ── ENCOUNTER METHODS ──
@@ -603,7 +689,7 @@ const ENC_INTERVAL_CLOSED = 30;
 // string independently, with nothing forcing them to agree — v0.44.3's delivery updated one and
 // missed the other. Both now render FROM this constant at boot (see init()) — bumping a version
 // is a one-line edit here, and the two displays can no longer drift apart.
-const GAME_VERSION = '0.53.2';
+const GAME_VERSION = '0.54';
 const FRIENDSHIP_THRESHOLD = 220;
 // v0.22 — highest level-based evolution across the whole franchise is Zweilous->Hydreigon
 // at level 64; 65 clears it with the minimum safe margin. Used to rule out 'level' as a
@@ -763,6 +849,7 @@ function makeAide(id,name,emoji,startLocation){
     travelPath:[], travelPathIndex:0, travelCyclesRemaining:0,
     trainerBag:{},
     gymProgress:{},
+    badgeOrder:[], // v0.54 — gym badge itemIds in the order earned (aide card shows the first 8)
     lastHealLocation:startLocation,
     wanderMode:false, wanderMetric:'encounters', // v0.33/v0.35, per-aide — each aide independently wanders or not
     expShareActive:false, // v0.40 — per-aide EXP Share toggle, only meaningful once the item is owned
@@ -926,37 +1013,78 @@ function sortParty(aide=state.aides[0]){
 // connection's gate goes through hasGateItems(); encounter rows still use a single item id.
 function gateItems(req){ return req==null?[]:(Array.isArray(req)?req:[req]); }
 function hasGateItems(bag,req){ return gateItems(req).every(i=>!!(bag&&bag[i]>0)); }
+// v0.54 — routing by FEWEST ENCOUNTERS, not fewest stops (Jack). See DESIGN.md "Pathfinding" and
+// "Ships — Sailing Time by Sea Distance". A trip's cost = every waypoint's wait (start free,
+// destination excluded — the travelTime rule) + every ship leg's sailing cycles (only ship
+// connections carry a travelTime). Connection index built once — CONNECTIONS_DATA never changes.
+let _connIndex=null;
+function getConnIndex(){
+  if(_connIndex) return _connIndex;
+  _connIndex=new Map();
+  if(typeof CONNECTIONS_DATA!=='undefined') (CONNECTIONS_DATA||[]).forEach(c=>{
+    if(!_connIndex.has(c.fromLocationId)) _connIndex.set(c.fromLocationId,[]);
+    _connIndex.get(c.fromLocationId).push(c);
+  });
+  return _connIndex;
+}
+// Sailing cycles for the fromId -> toId connection (0 when it isn't a ship leg).
+function shipLegCycles(fromId,toId){
+  if(fromId==null||toId==null) return 0;
+  const list=getConnIndex().get(fromId);
+  if(!list) return 0;
+  const c=list.find(x=>x.toLocationId===toId);
+  return c&&c.travelTime?Math.max(1,parseInt(c.travelTime)||1):0;
+}
+// A place's own wait as a waypoint (its travelTime, never below 1).
+function locationDwell(locId){
+  const l=typeof LOCATIONS!=='undefined'?getLocation(locId):null;
+  return Math.max(1,l&&l.travelTime?(parseInt(l.travelTime)||1):1);
+}
+// Cheapest-path search from fromId over item-satisfied connections (discovered places only, unless
+// ignoreDiscovery). Returns {dist:Map, prev:Map}. Ties go to fewer stops. Stops early at targetId.
+function travelCostSearch(fromId,trainerBag,ignoreDiscovery,targetId){
+  const dist=new Map([[fromId,0]]), hops=new Map([[fromId,0]]), prev=new Map(), done=new Set();
+  const heap=[[0,0,fromId]];
+  const less=(a,b)=>a[0]<b[0]||(a[0]===b[0]&&a[1]<b[1]);
+  const push=x=>{ heap.push(x); let i=heap.length-1; while(i>0){ const p=(i-1)>>1; if(!less(heap[i],heap[p])) break; [heap[i],heap[p]]=[heap[p],heap[i]]; i=p; } };
+  const pop=()=>{ const top=heap[0], last=heap.pop(); if(heap.length){ heap[0]=last; let i=0; for(;;){ const l=2*i+1, r=l+1; let m=i; if(l<heap.length&&less(heap[l],heap[m])) m=l; if(r<heap.length&&less(heap[r],heap[m])) m=r; if(m===i) break; [heap[i],heap[m]]=[heap[m],heap[i]]; i=m; } } return top; };
+  const idx=getConnIndex();
+  while(heap.length){
+    const [cost,h,u]=pop();
+    if(done.has(u)) continue;
+    done.add(u);
+    if(u===targetId) break;
+    const wait=u===fromId?0:locationDwell(u);
+    for(const c of (idx.get(u)||[])){
+      const v=c.toLocationId;
+      if(v===fromId||done.has(v)) continue;
+      if(!ignoreDiscovery&&!state.discoveredLocations.has(v)) continue;
+      if(c.requiresItem&&!hasGateItems(trainerBag,c.requiresItem)) continue; // v0.53 — one item or a list
+      const nc=cost+wait+(c.travelTime?Math.max(1,parseInt(c.travelTime)||1):0), nh=h+1;
+      if(!dist.has(v)||nc<dist.get(v)||(nc===dist.get(v)&&nh<hops.get(v))){
+        dist.set(v,nc); hops.set(v,nh); prev.set(v,u); push([nc,nh,v]);
+      }
+    }
+  }
+  return {dist,prev};
+}
 // v0.39.5 FIX — requiresItem gating for connection traversal (e.g. Surf/Bicycle-gated paths)
 // always checked state.aides[0].trainerBag regardless of which aide was actually pathfinding.
 // Accepts an optional trainerBag now, defaulting to aides[0] so any pre-existing bare call keeps
 // working exactly as before.
 // v0.43 — gained `ignoreDiscovery` (default false, so every pre-existing caller is unaffected).
-// When true, both BFS branches skip their discoveredLocations check entirely, so a path can be
-// computed straight through and to undiscovered nodes — used exclusively by Wander (see
-// getWanderReachableLocations() below and its callers). requiresItem gating is untouched either way.
+// When true, the search skips its discoveredLocations check entirely, so a path can be computed
+// straight through and to undiscovered nodes. requiresItem gating is untouched either way.
+// v0.54 — cheapest path by encounter cycles (travelCostSearch above), was fewest-stops BFS.
+// Path excludes fromId and ends at toId; [] when unreachable.
 function buildTravelPath(fromId,toId,trainerBag=state.aides[0].trainerBag,ignoreDiscovery=false){
   if(typeof CONNECTIONS_DATA!=='undefined'){
-    const visited=new Set([fromId]);
-    const queue=[[fromId,[]]];
-    while(queue.length){
-      const [cur,path]=queue.shift();
-      const available=(CONNECTIONS_DATA||[]).filter(c=>{
-        if(c.fromLocationId!==cur) return false;
-        // Must be a discovered location — unless ignoreDiscovery (Wander) opted out.
-        if(!ignoreDiscovery&&!state.discoveredLocations.has(c.toLocationId)) return false;
-        if(!c.requiresItem) return true;
-        return hasGateItems(trainerBag,c.requiresItem); // v0.53 — one item or a list (v0.45: trainerUnlocks removed, confirmed dead)
-      });
-      for(const conn of available){
-        const n=conn.toLocationId;
-        if(visited.has(n)) continue;
-        visited.add(n);
-        const newPath=[...path,n];
-        if(n===toId) return newPath;
-        queue.push([n,newPath]);
-      }
-    }
-    return [];
+    if(fromId===toId) return [];
+    const {dist,prev}=travelCostSearch(fromId,trainerBag,ignoreDiscovery,toId);
+    if(!dist.has(toId)) return [];
+    const path=[];
+    for(let n=toId;n!==fromId;n=prev.get(n)) path.unshift(n);
+    return path;
   }
   if(typeof CONNECTIONS!=='undefined'&&typeof getConnectedLocations==='function'){
     const visited=new Set([fromId]);
@@ -975,6 +1103,21 @@ function buildTravelPath(fromId,toId,trainerBag=state.aides[0].trainerBag,ignore
     }
   }
   return [toId];
+}
+// v0.54 — starts a journey from fromId along path (excludes fromId). A first leg that is a ship
+// voyage is a departure wait at fromId (travelPathIndex=-1, like Wander's redirect) — the aide stays
+// and researches there while sailing; otherwise arrival at path[0] is instant, as before.
+// Caller sets missionDestination first; advanceTravelPath()'s -1 branch re-sets it to the path's end.
+function beginTravel(aide,fromId,path){
+  aide.travelPath=path;
+  const leg=path.length?shipLegCycles(fromId,path[0]):0;
+  if(leg>0){
+    aide.travelPathIndex=-1;
+    aide.travelCyclesRemaining=leg;
+    return;
+  }
+  aide.travelPathIndex=0;
+  if(path.length) arriveAtLocation(path[0],aide);
 }
 
 // BFS to find all discovered locations reachable from fromId (respecting requiresItem against trainerBag).
@@ -1014,27 +1157,14 @@ function getReachableDiscoveredLocations(fromId,trainerBag=state.aides[0].traine
   return reachable;
 }
 
-// v0.48 — hop distance (fewest connection steps) from fromId to every location reachable through
-// DISCOVERED, item-satisfied connections — the exact graph getReachableDiscoveredLocations() and
-// buildTravelPath(...,ignoreDiscovery=false) walk. One BFS for all targets (Wander's
-// nearest-unexplored pick). Replaces v0.43's getWanderReachableLocations(), retired with Wander's
-// discovery-ignoring pool — see DESIGN.md "Wander v0.48".
+// v0.48 — distance from fromId to every location reachable through DISCOVERED, item-satisfied
+// connections — the exact graph getReachableDiscoveredLocations() and
+// buildTravelPath(...,ignoreDiscovery=false) walk. One search for all targets (Wander's
+// nearest-unexplored and gym-push picks). See DESIGN.md "Wander v0.48".
+// v0.54 — encounter-cycle distances (same costs as buildTravelPath), was connection hops. Name kept.
 function getDiscoveredHopDistances(fromId,trainerBag=state.aides[0].trainerBag){
-  const dist=new Map([[fromId,0]]);
-  if(typeof CONNECTIONS_DATA==='undefined') return dist;
-  const queue=[fromId];
-  while(queue.length){
-    const cur=queue.shift();
-    for(const c of CONNECTIONS_DATA){
-      if(c.fromLocationId!==cur) continue;
-      const n=c.toLocationId;
-      if(dist.has(n)||!state.discoveredLocations.has(n)) continue;
-      if(c.requiresItem&&!hasGateItems(trainerBag,c.requiresItem)) continue; // v0.53 — one item or a list
-      dist.set(n,dist.get(cur)+1);
-      queue.push(n);
-    }
-  }
-  return dist;
+  if(typeof CONNECTIONS_DATA==='undefined') return new Map([[fromId,0]]);
+  return travelCostSearch(fromId,trainerBag,false,null).dist;
 }
 
 function arriveAtLocation(locId,aide=state.aides[0]){
@@ -1061,6 +1191,12 @@ function arriveAtLocation(locId,aide=state.aides[0]){
   // travelTime = encounter-cycles to pass through this location as a waypoint
   const cycles=locData&&locData.travelTime?parseInt(locData.travelTime):1;
   aide.travelCyclesRemaining=Math.max(1,cycles);
+  // v0.54 — if the next step from this waypoint is a ship voyage, its sailing cycles are spent here
+  // too (the aide stays at the stop it sails from). See DESIGN.md "Ships — Sailing Time by Sea Distance".
+  const tp=aide.travelPath;
+  if(tp&&aide.travelPathIndex>=0&&tp[aide.travelPathIndex]===locId&&aide.travelPathIndex+1<tp.length){
+    aide.travelCyclesRemaining+=shipLegCycles(locId,tp[aide.travelPathIndex+1]);
+  }
 
   // Discover ALL adjacent locations regardless of requiresItem
   if(typeof CONNECTIONS_DATA!=='undefined'){
@@ -1427,16 +1563,20 @@ function hasChampionBadge(trainerBag=state.aides[0].trainerBag){
   return !!(id&&trainerBag[id]>0);
 }
 // Counts distinct regular-gym badges held (excludes the Champion badge even if somehow present).
+// v0.54 — every region's gym badges count (global badges); trophies never do (getAllGymBadgeIds()).
 function countRegularBadges(trainerBag=state.aides[0].trainerBag){
   if(typeof TRAINERS_DATA==='undefined') return 0;
-  const champId=getChampionBadgeId();
-  const regularBadgeIds=[...new Set(TRAINERS_DATA.filter(t=>!t.isGauntlet&&t.badgeItemId).map(t=>t.badgeItemId))];
-  return regularBadgeIds.filter(id=>id!==champId&&trainerBag[id]>0).length;
+  return getAllGymBadgeIds().filter(id=>trainerBag&&trainerBag[id]>0).length;
 }
 // v0.33 — cap = 100 once Champion is beaten, else 15 + (regular badges × 10). Range 15-100
 // (was 10-100 through v0.32). Progression: 15,25,35,...,95, then 100 on Champion.
+// v0.54 — badges from every region count, so the pre-Champion cap stops at 95 (8 badges' worth).
 function getLevelCap(trainerBag=state.aides[0].trainerBag){
-  return hasChampionBadge(trainerBag)?100:15+countRegularBadges(trainerBag)*10;
+  return hasChampionBadge(trainerBag)?100:Math.min(95,15+countRegularBadges(trainerBag)*10);
+}
+// v0.54 — trainers whose rows carry requiresChampion (Red): locked until the Champion Badge.
+function requiresChampionTrainer(trainerId){
+  return typeof TRAINERS_DATA!=='undefined'&&TRAINERS_DATA.some(t=>t.trainerId===trainerId&&t.requiresChampion);
 }
 function isIndigoTrainer(trainerId){
   return typeof TRAINERS_DATA!=='undefined'&&TRAINERS_DATA.some(t=>t.trainerId===trainerId&&t.isGauntlet);
@@ -1453,12 +1593,21 @@ function hasGymBadge(trainerId,trainerBag=state.aides[0].trainerBag){
 // Forced tier — never player-selectable. Regular gyms clamp at 8 until Champion is beaten,
 // then jump to 10 everywhere (tier 9 is Indigo-exclusive, never appears on a regular gym).
 // Returns null if the trainer isn't accessible yet (Indigo Plateau, <8 regular badges).
+// v0.54 — badges count across regions: any region's gym = held badges + 1, held at 8; the League
+// opens at any 8. requiresChampion trainers (Red): null until Champion, then tier 9 until their own
+// trophy is held, 10 after (their rows are tiers 9 and 10 only).
 function getForcedTier(trainerId,trainerBag=state.aides[0].trainerBag){
+  if(requiresChampionTrainer(trainerId)){
+    if(!hasChampionBadge(trainerBag)) return null;
+    const own=typeof getTrainerBadge==='function'?getTrainerBadge(trainerId):null;
+    return own&&trainerBag&&trainerBag[own]>0?10:9;
+  }
   if(hasChampionBadge(trainerBag)) return 10;
   if(isIndigoTrainer(trainerId)) return countRegularBadges(trainerBag)>=8?9:null;
   return Math.min(countRegularBadges(trainerBag)+1,8);
 }
 function isGymAccessible(trainerId,trainerBag=state.aides[0].trainerBag){
+  if(requiresChampionTrainer(trainerId)) return hasChampionBadge(trainerBag); // v0.54 — Red
   if(isIndigoTrainer(trainerId)) return countRegularBadges(trainerBag)>=8;
   return true;
 }
@@ -1515,6 +1664,12 @@ function buildEnemyTeam(trainerId,tier,gauntletOrder){
   });
 }
 
+// v0.54 — appends a newly earned gym badge to aide.badgeOrder (the aide card shows the first 8).
+function recordBadgeEarned(aide,badgeId){
+  if(!getAllGymBadgeIds().includes(badgeId)) return; // trophies aren't in the badge row
+  if(!aide.badgeOrder) aide.badgeOrder=[];
+  if(!aide.badgeOrder.includes(badgeId)) aide.badgeOrder.push(badgeId);
+}
 // Grants a trainer's badge on first win only; regular gyms also grant 1 TM on first win
 // (Indigo Plateau grants no TM). Updates gymProgress (cosmetic tracking) on every win regardless
 // of whether the badge was already held.
@@ -1529,13 +1684,16 @@ function awardGymWin(trainerId,tier,idx=0){
   // v0.31 — badge-earning is separated from TM-granting so a rematch (badge already held) can
   // still award a TM. First win: tier+4 TMs. Rematch: flat 1 TM. Gauntlet (Indigo): never any TM.
   const alreadyEarned=(aide.trainerBag[badgeId]||0)>0;
+  const trophy=isTrophyItem(badgeId); // v0.54 — Champion Badge / Legend Ribbon
   if(!alreadyEarned){
     aide.trainerBag[badgeId]=(aide.trainerBag[badgeId]||0)+1;
+    recordBadgeEarned(aide,badgeId); // v0.54 — first-8 badge row order
     const badgeItem=getItem(badgeId);
-    addLog('🎖 '+aide.name+' earned: '+(badgeItem?badgeItem.name:badgeId)+'!','evolve','gymBadges',aide.id);
-    addSignificantLog('🎖 '+aide.name+' earned: '+(badgeItem?badgeItem.name:badgeId)+'!','evolve');
+    const icon=trophy?'🏆':'🎖';
+    addLog(icon+' '+aide.name+' earned: '+(badgeItem?badgeItem.name:badgeId)+'!','evolve','gymBadges',aide.id);
+    addSignificantLog(icon+' '+aide.name+' earned: '+(badgeItem?badgeItem.name:badgeId)+'!','evolve');
   }
-  if(!row.isGauntlet){
+  if(!row.isGauntlet&&!trophy){ // v0.54 — trophy battles (Red) give no TMs, like the League
     const tmAward=alreadyEarned?1:(tier+4);
     state.professorBag['tm']=(state.professorBag['tm']||0)+tmAward;
     addLog('Received '+tmAward+' TM'+(tmAward!==1?'s':'')+' for defeating the gym!','catch','gymBadges',aide.id);
@@ -1725,11 +1883,13 @@ function awardGymWinSilent(trainerId,tier,summary,idx=0){
   const badgeId=row.badgeItemId;
   // v0.31 — mirrors awardGymWin()'s tiered TM logic exactly (see there for rationale).
   const alreadyEarned=(aide.trainerBag[badgeId]||0)>0;
+  const trophy=isTrophyItem(badgeId); // v0.54
   if(!alreadyEarned){
     aide.trainerBag[badgeId]=(aide.trainerBag[badgeId]||0)+1;
+    recordBadgeEarned(aide,badgeId); // v0.54
     summary.badgesEarned=(summary.badgesEarned||0)+1;
   }
-  if(!row.isGauntlet){
+  if(!row.isGauntlet&&!trophy){ // v0.54 — trophy battles give no TMs
     const tmAward=alreadyEarned?1:(tier+4);
     state.professorBag['tm']=(state.professorBag['tm']||0)+tmAward;
   }
@@ -1779,7 +1939,17 @@ const TRAINER_SPRITE_MAP={
   'Bruno':'https://archives.bulbagarden.net/media/upload/f/f7/Spr_FRLG_Bruno.png',
   'Agatha':'https://archives.bulbagarden.net/media/upload/5/56/Spr_FRLG_Agatha.png',
   'Lance':'https://archives.bulbagarden.net/media/upload/f/fb/Spr_FRLG_Lance.png',
-  'Blue':'https://archives.bulbagarden.net/media/upload/1/10/Spr_FRLG_Blue_3.png'
+  'Blue':'https://archives.bulbagarden.net/media/upload/1/10/Spr_FRLG_Blue_3.png',
+  // v0.54 — Johto leaders and Red: HG/SS set (Spr_HGSS_<Name>.png), same 🧑 fallback
+  'Falkner':'https://archives.bulbagarden.net/media/upload/2/2b/Spr_HGSS_Falkner.png',
+  'Bugsy':'https://archives.bulbagarden.net/media/upload/b/b6/Spr_HGSS_Bugsy.png',
+  'Whitney':'https://archives.bulbagarden.net/media/upload/f/fc/Spr_HGSS_Whitney.png',
+  'Morty':'https://archives.bulbagarden.net/media/upload/c/ca/Spr_HGSS_Morty.png',
+  'Chuck':'https://archives.bulbagarden.net/media/upload/f/fd/Spr_HGSS_Chuck.png',
+  'Jasmine':'https://archives.bulbagarden.net/media/upload/4/44/Spr_HGSS_Jasmine.png',
+  'Pryce':'https://archives.bulbagarden.net/media/upload/4/43/Spr_HGSS_Pryce.png',
+  'Clair':'https://archives.bulbagarden.net/media/upload/d/d7/Spr_HGSS_Clair.png',
+  'Red':'https://archives.bulbagarden.net/media/upload/e/e8/Spr_HGSS_Red.png'
 };
 function getTrainerPortraitHtml(trainerName){
   const url=TRAINER_SPRITE_MAP[trainerName];
@@ -3096,10 +3266,9 @@ function processAideOfflineTime(idx,secsAway,summary){
         // session make zero progress: any wipe deep in new territory reset cleanly to square one,
         // and the retry attempt — exploring that exact same undiscovered territory again — was
         // just as likely to wipe again before ever completing it.
-        aide.travelPath=buildTravelPath(returnLocId,aide.missionDestination,aide.trainerBag,false); // v0.48 — discovery-gated again
-        aide.travelPathIndex=0;
-        if(aide.travelPath.length>0){ arriveAtLocation(aide.travelPath[0],aide); }
-        else { aide.missionDestination=returnLocId; } // unreachable — fall back to researching here
+        const rebuilt=buildTravelPath(returnLocId,aide.missionDestination,aide.trainerBag,false); // v0.48 — discovery-gated again
+        if(rebuilt.length>0){ beginTravel(aide,returnLocId,rebuilt); } // v0.54 — a first ship leg is a departure wait
+        else { aide.travelPath=[]; aide.travelPathIndex=0; aide.missionDestination=returnLocId; } // unreachable — fall back to researching here
       }
       continue;
     }
@@ -4207,10 +4376,10 @@ function computeMissionDistance(fromId,toId,trainerBag=state.aides[0].trainerBag
   if(fromId===toId) return 0; // v0.26 — current location is now a valid destination, 0 travel
   const path=buildTravelPath(fromId,toId,trainerBag);
   if(!path.length) return Infinity;
-  let total=0;
+  // v0.54 — plus every ship leg's sailing cycles (the first leg's from fromId included).
+  let total=shipLegCycles(fromId,path[0]);
   for(let i=0;i<path.length-1;i++){
-    const locData=typeof LOCATIONS!=='undefined'?getLocation(path[i]):null;
-    total+=Math.max(1,locData&&locData.travelTime?parseInt(locData.travelTime):1);
+    total+=locationDwell(path[i])+shipLegCycles(path[i],path[i+1]);
   }
   return total;
 }
@@ -4382,8 +4551,8 @@ function wanderRepickAfterWipe(aide,returnLocId,silent,headingTo,wipedAt){
   }
   const path=buildTravelPath(returnLocId,pick.loc,aide.trainerBag,false);
   if(!path.length){ aide.missionDestination=returnLocId; aide.travelPath=[]; aide.travelPathIndex=0; aide.travelCyclesRemaining=0; return true; }
-  aide.missionDestination=pick.loc; aide.travelPath=path; aide.travelPathIndex=0;
-  arriveAtLocation(path[0],aide);
+  aide.missionDestination=pick.loc;
+  beginTravel(aide,returnLocId,path); // v0.54 — a first ship leg is a departure wait
   if(!silent){
     const ld=typeof LOCATIONS!=='undefined'?getLocation(pick.loc):null;
     addLog('🧭 '+aide.name+' picks a new destination after the wipe: '+(ld?ld.name:pick.loc)+'.','info','travel',aide.id);
@@ -4432,9 +4601,8 @@ function evaluateWanderTarget(idx=0){
   // yet, so research continues normally at the current location for the whole departure dwell,
   // exactly like every other occupied waypoint already behaves — only once departure completes
   // does the new target become official and the real journey begin.
-  const locData=typeof LOCATIONS!=='undefined'?getLocation(currentLoc):null;
-  const cycles=locData&&locData.travelTime?parseInt(locData.travelTime):1;
-  aide.travelCyclesRemaining=Math.max(1,cycles);
+  // v0.54 — plus the sailing cycles when the first leg is a ship voyage (spent here, like any wait).
+  aide.travelCyclesRemaining=locationDwell(currentLoc)+shipLegCycles(currentLoc,path[0]);
   aide.travelPath=path;
   aide.travelPathIndex=-1;
   const destLocData=typeof LOCATIONS!=='undefined'?getLocation(best):null;
@@ -4989,14 +5157,15 @@ function confirmMission(){
   } else {
     // v0.48 — discovery-gated for every dispatch, Wander included (Wander's v0.43 ignoreDiscovery
     // reversed — see DESIGN.md "Wander v0.48").
-    state.aides[missionModalAideIndex].travelPath=buildTravelPath(state.aides[missionModalAideIndex].missionOrigin,state.aides[missionModalAideIndex].missionDestination,state.aides[missionModalAideIndex].trainerBag,false);
-    if(state.aides[missionModalAideIndex].travelPath.length===0){
-      addLog('⚠ Cannot reach that destination — missing required item.','fail','systemErrors',state.aides[missionModalAideIndex].id);
+    const mAide=state.aides[missionModalAideIndex];
+    const path=buildTravelPath(mAide.missionOrigin,mAide.missionDestination,mAide.trainerBag,false);
+    if(path.length===0){
+      mAide.travelPath=[];
+      addLog('⚠ Cannot reach that destination — missing required item.','fail','systemErrors',mAide.id);
       return;
     }
-    sortParty(state.aides[missionModalAideIndex]);
-    state.aides[missionModalAideIndex].travelPathIndex=0;
-    arriveAtLocation(state.aides[missionModalAideIndex].travelPath[0],state.aides[missionModalAideIndex]);
+    sortParty(mAide);
+    beginTravel(mAide,mAide.missionOrigin,path); // v0.54 — a first ship leg is a departure wait at the origin
   }
   state.aides[missionModalAideIndex].nextEncounterIn=getEncounterInterval(true);
   const locData=typeof LOCATIONS!=='undefined'?getLocation(state.aides[missionModalAideIndex].missionDestination):null;
@@ -5073,10 +5242,9 @@ function endMission(reason='faint',idx=0){
     } else {
       // v0.48 — discovery-gated again (was ignoreDiscovery=true since v0.44, matching Wander's
       // v0.43 permission model, which v0.48 reverses). Unreachable → research at the heal spot.
-      aide.travelPath=buildTravelPath(returnLocId,aide.missionDestination,aide.trainerBag,false);
-      aide.travelPathIndex=0;
-      if(aide.travelPath.length>0){ arriveAtLocation(aide.travelPath[0],aide); }
-      else { aide.missionDestination=returnLocId; } // unreachable — fall back to researching here
+      const rebuilt=buildTravelPath(returnLocId,aide.missionDestination,aide.trainerBag,false);
+      if(rebuilt.length>0){ beginTravel(aide,returnLocId,rebuilt); } // v0.54 — a first ship leg is a departure wait
+      else { aide.travelPath=[]; aide.travelPathIndex=0; aide.missionDestination=returnLocId; } // unreachable — fall back to researching here
     }
   } else {
     aide.missionDestination=returnLocId;
@@ -5091,12 +5259,13 @@ function endMission(reason='faint',idx=0){
 // current waypoint: current waypoint's remaining cycles + the full travelTime of every waypoint
 // still ahead in travelPath, excluding the destination's own travelTime (consistent with the
 // settled travelTime rule — a destination's own travel time never delays arrival there).
+// v0.54 — plus the sailing cycles of every ship leg still ahead (the current waypoint's own next leg
+// is already inside travelCyclesRemaining — arriveAtLocation() adds it).
 function computeTotalEncLeftToDestination(aide=state.aides[0]){
   let total=aide.travelCyclesRemaining||0;
   if(aide.travelPath&&aide.travelPath.length){
     for(let i=aide.travelPathIndex+1;i<aide.travelPath.length-1;i++){
-      const locData=typeof LOCATIONS!=='undefined'?getLocation(aide.travelPath[i]):null;
-      total+=Math.max(1,locData&&locData.travelTime?parseInt(locData.travelTime):1);
+      total+=locationDwell(aide.travelPath[i])+shipLegCycles(aide.travelPath[i],aide.travelPath[i+1]);
     }
   }
   return total;
@@ -6516,7 +6685,7 @@ function showBagModal(){
   // aide's own trainerBag (items, HMs, held gear) was completely invisible in this modal, no
   // matter what they were actually carrying. Now builds one section per aide in state.aides[].
   const profSection=buildBagSectionHtml('🔬 Professor',state.professorBag,null);
-  const aideSections=state.aides.map(aide=>buildBagSectionHtml(aide.emoji+' '+aide.name,aide.trainerBag,['badge'])).join('');
+  const aideSections=state.aides.map(aide=>buildBagSectionHtml(aide.emoji+' '+aide.name,aide.trainerBag,['badge','trophy'])).join(''); // v0.54 — trophies live in View All Badges
   modal.innerHTML='<div style="background:var(--main-panel);border:1px solid var(--accent);border-radius:8px;padding:16px;width:100%;max-width:340px;font-family:\'Courier New\',monospace;max-height:85vh;max-height:85dvh;overflow-y:auto;overscroll-behavior:contain;">'+
     '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;"><div style="color:var(--accent);font-size:13px;font-weight:bold;">🎒 Bag</div><button onclick="document.getElementById(\'bag-modal\').remove()" style="padding:4px 10px;font-size:12px;">✕</button></div>'+
     profSection+aideSections+
@@ -6633,15 +6802,15 @@ function confirmHireAide(emoji){
 // TRAINERS_DATA is loaded, matching the old guard.
 function buildAideCapReadoutHtml(aide){
   if(typeof TRAINERS_DATA==='undefined'||!TRAINERS_DATA.length) return '';
-  const champ=hasChampionBadge(aide.trainerBag);
   const badges=countRegularBadges(aide.trainerBag);
   const cap=getLevelCap(aide.trainerBag);
-  return '<div style="font-size:10px;color:#f4d03f;padding:2px 12px 0;">🎖 Badges: '+badges+'/8'+(champ?' + 🏆 Champion':'')+' · Level Cap: '+cap+'</div>';
+  // v0.54 — a total across regions (no "/8"); the Champion Badge shows under Trophies in View All.
+  return '<div style="font-size:10px;color:#f4d03f;padding:2px 12px 0;">🎖 Badges: '+badges+' · Level Cap: '+cap+'</div>';
 }
 
 function renderAideSectionHtml(aide,idx){
   const collapsed=collapsedAides.has(idx);
-  const badgesHtml=buildBadgeSpritesHtml(aide.trainerBag);
+  const badgesHtml=buildBadgeSpritesHtml(aide,idx); // v0.54 — first 8 earned + 🏅 All
   const header='<div class="aide-section-header" onclick="toggleAideCollapse('+idx+')" style="cursor:pointer;display:flex;align-items:center;gap:6px;padding:8px 12px;background:var(--main-panel);border-bottom:1px solid var(--main-card);">'
     +'<span style="font-size:16px;">'+aide.emoji+'</span>'
     +'<span class="aide-name" style="color:var(--accent);font-size:13px;flex:1;">'+aide.name+badgesHtml+'</span>'
@@ -6652,7 +6821,9 @@ function renderAideSectionHtml(aide,idx){
   // this aide actually owns the item — no button shown for an aide who hasn't bought it.
   const spritesRow='<div style="display:flex;align-items:center;gap:6px;padding:4px 12px;"><div id="aide-party-sprites-row-'+idx+'" style="flex:1;"></div>'+buildExpShareButtonHtml(aide,idx)+'</div>';
   if(collapsed){
-    return '<div class="aide-section collapsed" id="aide-section-'+idx+'">'+header+spritesRow+'</div>';
+    // v0.54 — the same 📍 line as the open card (updateAideLocationDisplay() fills it); skip, gym and
+    // mission buttons stay open-card only.
+    return '<div class="aide-section collapsed" id="aide-section-'+idx+'">'+header+spritesRow+'<div class="aide-location" id="aide-location-'+idx+'"></div></div>';
   }
   const bodyTop='<div id="aide-info-'+idx+'">'
     +'<div class="aide-location" id="aide-location-'+idx+'"></div>'
@@ -8092,7 +8263,7 @@ function switchTab(name){
   document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
   document.getElementById('panel-'+name).classList.add('active');
   document.getElementById('tab-'+name).classList.add('active');
-  if(name==='map') renderMap();
+  if(name==='map'){ activeMapRegion=null; _mapFitPending=true; renderMap(); } // v0.54 — opens on the selected aide's region
   if(name==='dex') renderDex();
   if(name==='party') renderParty(); // v0.50 — Party only draws while visible; refresh on open
 }
@@ -8335,7 +8506,7 @@ const SAVE_KEY='pokeprof_save';
 // batch-evolve prompt, offline friendship parity, dual-root family breeding, Ditto
 // breeding-placeholder fix, Family IV Inheritance pool fix) is a bug fix or UI/logic-only, no
 // additional schema impact.
-const SAVE_VERSION=38; // v0.52 — one-time cleanup: HM Fly (removed from items.js) taken out of every aide's bag and refunded; no new fields. Previously 37: v0.51 — storage moved to per-record IndexedDB, no new fields. Previously 36: v0.49 — shinyCap + shinyCapOverrides. Previously 35: v0.48 — state.visitedLocations (Wander unexplored priority). Previously 34: v0.47 — one-time research cleanup (Same-Method Multi-Branch Completeness) + Shedinja backfill; no new fields. Previously 33: v0.45.5 — state.locationEncounterLog re-keyed from bare dexId to dexId+'|'+(formName||'') (see migrateLocationEncounterLogKeys(), "Wild Encounter Form Resolution" in DESIGN.md)
+const SAVE_VERSION=39; // v0.54 — per-aide badgeOrder (first-8 badge row) + Sevii Transit Hub removal cleanup. Previously 38: v0.52 — one-time cleanup: HM Fly (removed from items.js) taken out of every aide's bag and refunded; no new fields. Previously 37: v0.51 — storage moved to per-record IndexedDB, no new fields. Previously 36: v0.49 — shinyCap + shinyCapOverrides. Previously 35: v0.48 — state.visitedLocations (Wander unexplored priority). Previously 34: v0.47 — one-time research cleanup (Same-Method Multi-Branch Completeness) + Shedinja backfill; no new fields. Previously 33: v0.45.5 — state.locationEncounterLog re-keyed from bare dexId to dexId+'|'+(formName||'') (see migrateLocationEncounterLogKeys(), "Wild Encounter Form Resolution" in DESIGN.md)
 // v0.45.4 — state.researchLog re-keyed from bare dexId to dexId+'|'+(formName||'') (per-form research identity; see "Research Log — Per-Form Identity" in DESIGN.md)
 let saveTimer=0;
 
@@ -8579,13 +8750,14 @@ function loadGame(data){ // v0.51 — takes the parsed save object; storage is r
     // ── SAVE_VERSION 34 MIGRATION ──
     // Accepts v11-v33 saves (v0.47 — 33 added to the explicit list, same rule as the v0.45.5 fix below) and migrates them; rejects anything older.
     // v0.52 — 37 added to the explicit list (SAVE_VERSION is now 38), same rule.
+    // v0.54 — 38 added to the explicit list (SAVE_VERSION is now 39), same rule.
     // v0.45.5 FIX — this explicit list previously jumped straight from the dynamic `!==SAVE_VERSION`
     // check to `!==31`, silently skipping 32 entirely. That was invisible while SAVE_VERSION itself
     // was 32 (the dynamic check covered it), but the moment SAVE_VERSION bumped to 33 here, every
     // genuine v0.45.4 save (version 32) would have been rejected outright on load. Same mechanical
     // gap this comment's own migration-history model is supposed to prevent — see rule 17/19 in
     // workflow.md (grep the old version string, confirm zero unintended hits) — added `!==32` below.
-    if(data.version!==SAVE_VERSION&&data.version!==37&&data.version!==36&&data.version!==35&&data.version!==34&&data.version!==33&&data.version!==32&&data.version!==31&&data.version!==30&&data.version!==29&&data.version!==28&&data.version!==27&&data.version!==26&&data.version!==25&&data.version!==24&&data.version!==23&&data.version!==22&&data.version!==21&&data.version!==20&&data.version!==19&&data.version!==18&&data.version!==17&&data.version!==16&&data.version!==15&&data.version!==14&&data.version!==13&&data.version!==12&&data.version!==11) return false;
+    if(data.version!==SAVE_VERSION&&data.version!==38&&data.version!==37&&data.version!==36&&data.version!==35&&data.version!==34&&data.version!==33&&data.version!==32&&data.version!==31&&data.version!==30&&data.version!==29&&data.version!==28&&data.version!==27&&data.version!==26&&data.version!==25&&data.version!==24&&data.version!==23&&data.version!==22&&data.version!==21&&data.version!==20&&data.version!==19&&data.version!==18&&data.version!==17&&data.version!==16&&data.version!==15&&data.version!==14&&data.version!==13&&data.version!==12&&data.version!==11) return false;
     const s=data.state;
     // v0.39.1 — aide-owned fields (party/dex/trainerBag/currentLocation/mission-and-travel/
     // gymProgress/lastHealLocation/wanderMode) now live in state.aides[]. A pre-v26 save has them
@@ -8947,6 +9119,7 @@ function loadGame(data){ // v0.51 — takes the parsed save object; storage is r
         travelPath:state.travelPath, travelPathIndex:state.travelPathIndex,
         travelCyclesRemaining:state.travelCyclesRemaining,
         gymProgress:state.gymProgress, lastHealLocation:state.lastHealLocation,
+        badgeOrder:Array.isArray(src0.badgeOrder)?src0.badgeOrder:[], // v0.54 — filled below for data.version<39
         wanderMode:state.wanderMode, wanderMetric:state.wanderMetric,
         expShareActive:state.expShareActive, // v0.40
         researchMode:state.researchMode, researchPair:state.researchPair // v0.44
@@ -8992,6 +9165,34 @@ function loadGame(data){ // v0.51 — takes the parsed save object; storage is r
         state.funds=Math.round((state.funds+FLY_PRICE*bag['hm-fly'])*100)/100;
         delete bag['hm-fly'];
       });
+    }
+    // ── SAVE_VERSION 39 MIGRATION (v0.54) ── (1) new per-aide badgeOrder (the aide card shows the
+    // first 8 badges earned): filled from the badges each aide already holds, in gym data order — the
+    // real order wasn't recorded before. (2) The Sevii Transit Hub was removed (direct ferries replace
+    // it): an aide standing at, heading to or routing through it is moved to Five Island (the nearest
+    // stop) with its travel cleared, researching there; the hub is dropped from every location-keyed
+    // record. Independent steps; gated on data.version<39 so they run once per save.
+    if(data.version<39){
+      state.aides.forEach(aide=>{
+        if(!Array.isArray(aide.badgeOrder)) aide.badgeOrder=[];
+        getAllGymBadgeIds().forEach(id=>{ if(aide.trainerBag&&aide.trainerBag[id]>0&&!aide.badgeOrder.includes(id)) aide.badgeOrder.push(id); });
+      });
+      const HUB='seviiTransitHub', TO='fiveIsland';
+      state.aides.forEach(aide=>{
+        if(aide.currentLocation===HUB||aide.missionDestination===HUB||(aide.travelPath||[]).includes(HUB)){
+          aide.currentLocation=TO; aide.missionDestination=TO;
+          aide.travelPath=[]; aide.travelPathIndex=0; aide.travelCyclesRemaining=0;
+          state.discoveredLocations.add(TO);
+          if(state.visitedLocations) state.visitedLocations.add(TO);
+        }
+        if(aide.missionOrigin===HUB) aide.missionOrigin=TO;
+        if(aide.lastHealLocation===HUB) aide.lastHealLocation=TO;
+        if(aide.wipeRecallLocation===HUB) aide.wipeRecallLocation=null;
+      });
+      state.discoveredLocations.delete(HUB);
+      if(state.visitedLocations) state.visitedLocations.delete(HUB);
+      if(state.locationEncounterLog) delete state.locationEncounterLog[HUB];
+      if(state.locationMethodPrefs) delete state.locationMethodPrefs[HUB];
     }
     // v0.45.1 fix — the actual bug: state.formsDiscovered was only ever assigned inside the
     // backfill block below, which is guarded to skip any save that already HAS the field. That
@@ -9539,7 +9740,15 @@ let mapSelectedLoc = null;
 // v0.45 — Region Tabs. Auto-derived from LOCATIONS' distinct `region` values, in file
 // order of first appearance — no hardcoded region list, so a future third region needs a data
 // change only. See DESIGN.md "Region Tabs" under Map System.
-let activeMapRegion=null; // transient, not persisted — always resets to the default on tab entry
+// v0.54 — Full World Map: every discovered place from every region is drawn on the shared grid;
+// the region buttons (plus All) only zoom/pan the view to fit that region. See DESIGN.md
+// "Full World Map".
+const MAP_ALL_REGIONS='All';
+let activeMapRegion=null; // transient, not persisted — reset to the default on tab entry (switchTab)
+let _mapFitPending=true; // v0.54 — re-fit the view on the next renderMap() (tab entry, region switch, new discovery)
+let _mapLastDiscovered=-1;
+const MAP_ZOOM_MIN=1, MAP_ZOOM_MAX=8, MAP_LABEL_FULL_ZOOM=1.6; // v0.54 — see setupMapZoomPan()
+const mapView={scale:1,tx:0,ty:0}; // v0.54 — current zoom/pan, kept across ordinary redraws
 function getMapRegions(){
   if(typeof LOCATIONS==='undefined') return [];
   const seen=[];
@@ -9547,14 +9756,15 @@ function getMapRegions(){
   return seen;
 }
 function isRegionDiscovered(region){
+  if(region===MAP_ALL_REGIONS) return true;
   for(const locId of state.discoveredLocations){
     const l=getLocation(locId);
     if(l&&l.region===region) return true;
   }
   return false;
 }
-// Default active region: whichever region the most-recently-active aide's current location
-// belongs to; falls back to the first defined region if that can't be determined.
+// Default view: the region of the selected aide's current location; falls back to the first
+// defined region if that can't be determined.
 function getDefaultMapRegion(){
   const regions=getMapRegions();
   if(!regions.length) return null;
@@ -9564,8 +9774,8 @@ function getDefaultMapRegion(){
   return regions[0];
 }
 function selectMapRegion(region){
-  if(region===activeMapRegion) return;
-  activeMapRegion=region; // renderMap() rebuilds the zoom-group fresh — this is reset trigger #3
+  activeMapRegion=region; // v0.54 — tapping the current button again re-fits too
+  _mapFitPending=true;
   renderMap();
 }
 function renderMapRegionTabs(){
@@ -9574,7 +9784,7 @@ function renderMapRegionTabs(){
   const regions=getMapRegions();
   if(regions.length<2){ c.innerHTML=''; c.style.display='none'; return; }
   c.style.display='flex';
-  c.innerHTML=regions.map(r=>{
+  c.innerHTML=[...regions,MAP_ALL_REGIONS].map(r=>{
     const discovered=isRegionDiscovered(r);
     const active=r===activeMapRegion;
     const style='flex:1;padding:6px;font-size:10px;text-align:center;border-radius:4px;'
@@ -9606,34 +9816,78 @@ function drawGatedLine(container,x1,y1,x2,y2,color,dashed){
   container.appendChild(line);
 }
 
+// v0.54 — sea lanes (MAP_SEA_LANES in connections.js) to draw: the lane pieces along the shortest
+// lane-graph path between the two stops of every ship connection (a connection with travelTime)
+// whose ends are both discovered. The player's picture only — routing uses the computed sailing
+// times (DESIGN.md "Ships"). Returns piece indexes.
+function getVisibleSeaLanePieces(){
+  if(typeof MAP_SEA_LANES==='undefined'||typeof CONNECTIONS_DATA==='undefined') return [];
+  const L=MAP_SEA_LANES, adj={};
+  const len=(a,b)=>Math.hypot(L.nodes[a][0]-L.nodes[b][0],L.nodes[a][1]-L.nodes[b][1]);
+  L.pieces.forEach(([a,b],i)=>{
+    (adj[a]=adj[a]||[]).push([b,len(a,b),i]);
+    (adj[b]=adj[b]||[]).push([a,len(a,b),i]);
+  });
+  function lanePath(from,to){
+    const dist={[from]:0}, via={}, done=new Set();
+    for(;;){
+      let u=null;
+      Object.keys(dist).forEach(n=>{ if(!done.has(n)&&(u===null||dist[n]<dist[u])) u=n; });
+      if(u===null) return [];
+      if(u===to) break;
+      done.add(u);
+      (adj[u]||[]).forEach(([v,w,i])=>{
+        if(done.has(v)) return;
+        if(dist[v]===undefined||dist[u]+w<dist[v]){ dist[v]=dist[u]+w; via[v]=[u,i]; }
+      });
+    }
+    const pieces=[];
+    for(let n=to;n!==from;n=via[n][0]) pieces.push(via[n][1]);
+    return pieces;
+  }
+  const used=new Set(), seen=new Set();
+  CONNECTIONS_DATA.forEach(c=>{
+    if(!c.travelTime) return;
+    const a=L.stops[c.fromLocationId], b=L.stops[c.toLocationId];
+    if(!a||!b) return;
+    if(!state.discoveredLocations.has(c.fromLocationId)||!state.discoveredLocations.has(c.toLocationId)) return;
+    const key=[a,b].sort().join('|');
+    if(seen.has(key)) return;
+    seen.add(key);
+    lanePath(a,b).forEach(i=>used.add(i));
+  });
+  return [...used];
+}
+
 function renderMap(){
+  if(activeMapRegion===null) activeMapRegion=getDefaultMapRegion();
   renderMapRegionTabs();
   const svg=document.getElementById('map-svg');
   if(!svg) return;
   svg.innerHTML='';
-  // v0.45 — everything drawn goes inside this single group. Since renderMap() always rebuilds it
-  // fresh with no transform, this is what makes zoom/pan reset to fit-all on every redraw (tab
-  // re-entry, new discovery, region switch) — see setupMapZoomPan() / "Map Zoom & Pan".
+  // v0.45 — everything drawn goes inside this single group (zoom/pan transform lives on it).
+  // v0.54 — the view (scale/translate) is kept across redraws and only re-fit on tab entry, a
+  // region switch or a new discovery (see mapView / setupMapZoomPan()).
   const zoomGroup=document.createElementNS('http://www.w3.org/2000/svg','g');
   zoomGroup.setAttribute('id','map-zoom-group');
   svg.appendChild(zoomGroup);
 
   const discovered=[...state.discoveredLocations];
   if(!discovered.length){ zoomGroup.innerHTML='<text x="50%" y="50%" text-anchor="middle" fill="#555" font-size="12">No locations discovered yet.</text>'; return; }
+  if(discovered.length!==_mapLastDiscovered){ _mapLastDiscovered=discovered.length; _mapFitPending=true; }
 
-  if(activeMapRegion===null) activeMapRegion=getDefaultMapRegion();
-
-  // v0.45 — scoped to the ACTIVE region only. This is the actual fix for the cross-region
-  // viewBox-stretch problem: Sevii's coordinates never factor into Kanto's fit-all, and vice
-  // versa, because visibleKeys itself never contains a location outside the active region.
+  // v0.54 — every discovered place with coordinates, all regions (was: active region only).
   const visibleKeys=discovered.filter(id=>{
     const l=getLocation(id);
-    return l&&l.mapCol!=null&&l.mapRow!=null&&l.region===activeMapRegion;
+    return l&&l.mapCol!=null&&l.mapRow!=null;
   });
   if(!visibleKeys.length){ zoomGroup.innerHTML='<text x="50%" y="50%" text-anchor="middle" fill="#555" font-size="12" font-family="monospace">Map data for these locations coming soon.</text>'; return; }
 
-  const cols=visibleKeys.map(k=>getLocation(k).mapCol);
-  const rows=visibleKeys.map(k=>getLocation(k).mapRow);
+  const lanePieces=getVisibleSeaLanePieces();
+  const laneNodes=new Set();
+  lanePieces.forEach(i=>MAP_SEA_LANES.pieces[i].forEach(n=>laneNodes.add(n)));
+  const cols=visibleKeys.map(k=>getLocation(k).mapCol).concat([...laneNodes].map(n=>MAP_SEA_LANES.nodes[n][0]));
+  const rows=visibleKeys.map(k=>getLocation(k).mapRow).concat([...laneNodes].map(n=>MAP_SEA_LANES.nodes[n][1]));
   const minCol=Math.min(...cols), maxCol=Math.max(...cols);
   const minRow=Math.min(...rows), maxRow=Math.max(...rows);
 
@@ -9641,72 +9895,54 @@ function renderMap(){
   const gridW=(maxCol-minCol)*CELL+PAD*2;
   const gridH=(maxRow-minRow)*CELL+PAD*2;
   svg.setAttribute('viewBox','0 0 '+gridW+' '+gridH);
-  const centerX=(maxCol-minCol)/2*CELL+PAD, centerY=(maxRow-minRow)/2*CELL+PAD;
 
-  function nodeX(k){ return (getLocation(k).mapCol-minCol)*CELL+PAD; }
-  function nodeY(k){ return (getLocation(k).mapRow-minRow)*CELL+PAD; }
+  const colX=c=>(c-minCol)*CELL+PAD, rowY=r=>(r-minRow)*CELL+PAD;
+  function nodeX(k){ return colX(getLocation(k).mapCol); }
+  function nodeY(k){ return rowY(getLocation(k).mapRow); }
+
+  // v0.54 — sea lanes first (under everything): one sea-blue dashed color, not per-aide.
+  lanePieces.forEach(i=>{
+    const [a,b]=MAP_SEA_LANES.pieces[i];
+    const A=MAP_SEA_LANES.nodes[a], B=MAP_SEA_LANES.nodes[b];
+    const line=document.createElementNS('http://www.w3.org/2000/svg','line');
+    line.setAttribute('x1',colX(A[0])); line.setAttribute('y1',rowY(A[1]));
+    line.setAttribute('x2',colX(B[0])); line.setAttribute('y2',rowY(B[1]));
+    line.setAttribute('stroke','#2e86c1'); line.setAttribute('stroke-width','2.5');
+    line.setAttribute('stroke-dasharray','7,5'); line.setAttribute('stroke-linecap','round');
+    line.setAttribute('class','map-sea-lane');
+    zoomGroup.appendChild(line);
+  });
 
   if(typeof CONNECTIONS_DATA!=='undefined'){
     const drawn=new Set();
     (CONNECTIONS_DATA||[]).forEach(conn=>{
+      if(conn.travelTime) return; // v0.54 — ship legs are drawn as the sea lanes above, never as lines
       const key=([conn.fromLocationId,conn.toLocationId].sort().join('|'));
       if(drawn.has(key)) return;
       if(!state.discoveredLocations.has(conn.fromLocationId)||!state.discoveredLocations.has(conn.toLocationId)) return;
       const fromLoc=getLocation(conn.fromLocationId), toLoc=getLocation(conn.toLocationId);
-      if(!fromLoc||fromLoc.mapCol==null||fromLoc.mapRow==null) return; // source must be real/placed
-      const fromInRegion=fromLoc.region===activeMapRegion;
-      const toInRegion=toLoc&&toLoc.mapCol!=null&&toLoc.mapRow!=null&&toLoc.region===activeMapRegion;
-      if(!fromInRegion&&!toInRegion) return; // neither endpoint is on THIS region's map at all
+      if(!fromLoc||fromLoc.mapCol==null||fromLoc.mapRow==null) return;
+      if(!toLoc||toLoc.mapCol==null||toLoc.mapRow==null) return;
       drawn.add(key);
-
+      // v0.54 — cross-region links (Route 23 ↔ Routes 26/28) are real lines like any other; the
+      // v0.45 edge stubs are gone.
       const dist=4; // per-aide line half-separation, matches the ~8px total aide-marker fan-out scale
-
-      if(fromInRegion&&toInRegion){
-        // v0.45 — normal same-region connection.
-        const x1=nodeX(conn.fromLocationId), y1=nodeY(conn.fromLocationId);
-        const x2=nodeX(conn.toLocationId), y2=nodeY(conn.toLocationId);
-        if(!conn.requiresItem){
-          drawGatedLine(zoomGroup,x1,y1,x2,y2,'#4a5a6a',false); // ungated: unchanged solid-blue single line
-          return;
-        }
-        // v0.45 — two lines, one per aide, each colored by that aide's OWN trainerBag only.
-        // state.trainerUnlocks removed entirely — confirmed dead stub, see Resolved Bug Index.
-        if(state.aides.length<2){
-          const color=aideOwnsGate(state.aides[0],conn.requiresItem)?'#2ecc71':'#e63946';
-          drawGatedLine(zoomGroup,x1,y1,x2,y2,color,true);
-        } else {
-          const off=computeLineOffsets(x1,y1,x2,y2,dist);
-          const colorA=aideOwnsGate(state.aides[0],conn.requiresItem)?'#2ecc71':'#e63946';
-          const colorB=aideOwnsGate(state.aides[1],conn.requiresItem)?'#2ecc71':'#e63946';
-          drawGatedLine(zoomGroup,x1+off.a.dx,y1+off.a.dy,x2+off.a.dx,y2+off.a.dy,colorA,true);
-          drawGatedLine(zoomGroup,x1+off.b.dx,y1+off.b.dy,x2+off.b.dx,y2+off.b.dy,colorB,true);
-        }
+      const x1=nodeX(conn.fromLocationId), y1=nodeY(conn.fromLocationId);
+      const x2=nodeX(conn.toLocationId), y2=nodeY(conn.toLocationId);
+      if(!conn.requiresItem){
+        drawGatedLine(zoomGroup,x1,y1,x2,y2,'#4a5a6a',false); // ungated: unchanged solid-blue single line
+        return;
+      }
+      // v0.45 — two lines, one per aide, each colored by that aide's OWN trainerBag only.
+      if(state.aides.length<2){
+        const color=aideOwnsGate(state.aides[0],conn.requiresItem)?'#2ecc71':'#e63946';
+        drawGatedLine(zoomGroup,x1,y1,x2,y2,color,true);
       } else {
-        // v0.45 — cross-region stub: exactly one endpoint is on this region's map (the other is
-        // a different region, or has no map coordinates yet — e.g. sSAnne -> oneIsland before
-        // Sevii Islands has real coordinates). Draw a short line from the local endpoint,
-        // trailing off past the grid's edge in the direction away from the grid's geometric
-        // center — computed from this region's own extent, never hardcoded per connection. No
-        // destination node is drawn. See DESIGN.md "Region Tabs" worked example.
-        const localId=fromInRegion?conn.fromLocationId:conn.toLocationId;
-        const lx=nodeX(localId), ly=nodeY(localId);
-        let dx=lx-centerX, dy=ly-centerY;
-        const len=Math.sqrt(dx*dx+dy*dy)||1;
-        dx/=len; dy/=len;
-        const stubLen=CELL*0.6;
-        const ex=lx+dx*stubLen, ey=ly+dy*stubLen;
-        if(!conn.requiresItem){
-          drawGatedLine(zoomGroup,lx,ly,ex,ey,'#4a5a6a',true);
-        } else if(state.aides.length<2){
-          const color=aideOwnsGate(state.aides[0],conn.requiresItem)?'#2ecc71':'#e63946';
-          drawGatedLine(zoomGroup,lx,ly,ex,ey,color,true);
-        } else {
-          const off=computeLineOffsets(lx,ly,ex,ey,dist);
-          const colorA=aideOwnsGate(state.aides[0],conn.requiresItem)?'#2ecc71':'#e63946';
-          const colorB=aideOwnsGate(state.aides[1],conn.requiresItem)?'#2ecc71':'#e63946';
-          drawGatedLine(zoomGroup,lx+off.a.dx,ly+off.a.dy,ex+off.a.dx,ey+off.a.dy,colorA,true);
-          drawGatedLine(zoomGroup,lx+off.b.dx,ly+off.b.dy,ex+off.b.dx,ey+off.b.dy,colorB,true);
-        }
+        const off=computeLineOffsets(x1,y1,x2,y2,dist);
+        const colorA=aideOwnsGate(state.aides[0],conn.requiresItem)?'#2ecc71':'#e63946';
+        const colorB=aideOwnsGate(state.aides[1],conn.requiresItem)?'#2ecc71':'#e63946';
+        drawGatedLine(zoomGroup,x1+off.a.dx,y1+off.a.dy,x2+off.a.dx,y2+off.a.dy,colorA,true);
+        drawGatedLine(zoomGroup,x1+off.b.dx,y1+off.b.dy,x2+off.b.dx,y2+off.b.dy,colorB,true);
       }
     });
   }
@@ -9718,6 +9954,8 @@ function renderMap(){
     const aidesHere=state.aides.filter(a=>a.currentLocation===locId);
     const isCurrent=aidesHere.length>0;
     const isSelected=mapSelectedLoc===locId;
+    // v0.54 — label thinning: non-town labels (places that don't heal) hide when zoomed far out.
+    const isTown=locData.heals===true||locData.heals==='TRUE'||locData.heals==='true';
 
     const g=document.createElementNS('http://www.w3.org/2000/svg','g');
     g.style.cursor='pointer';
@@ -9746,6 +9984,7 @@ function renderMap(){
     text.setAttribute('font-family','Courier New, monospace');
     text.setAttribute('fill',isCurrent?'#f4d03f':c.label);
     text.setAttribute('pointer-events','none');
+    if(!isTown&&!isCurrent&&!isSelected) text.setAttribute('class','map-label-minor'); // the aide's spot / selection always labelled
     text.textContent=locData.name||locId;
     g.appendChild(text);
 
@@ -9761,12 +10000,14 @@ function renderMap(){
         badgeImg.setAttribute('x',iconX); badgeImg.setAttribute('y',iconY);
         badgeImg.setAttribute('width','10'); badgeImg.setAttribute('height','10');
         badgeImg.setAttribute('pointer-events','none');
+        if(text.getAttribute('class')) badgeImg.setAttribute('class','map-label-minor');
         g.appendChild(badgeImg);
       } else {
         const badgeEmoji=document.createElementNS('http://www.w3.org/2000/svg','text');
         badgeEmoji.setAttribute('x',iconX); badgeEmoji.setAttribute('y',iconY+9);
         badgeEmoji.setAttribute('font-size','9');
         badgeEmoji.setAttribute('pointer-events','none');
+        if(text.getAttribute('class')) badgeEmoji.setAttribute('class','map-label-minor');
         badgeEmoji.textContent='🏆';
         g.appendChild(badgeEmoji);
       }
@@ -9775,37 +10016,47 @@ function renderMap(){
     g.onclick=(e)=>{ e.stopPropagation(); selectMapLocation(locId); };
     zoomGroup.appendChild(g);
   });
+
+  // v0.54 — fit the chosen region's discovered places (All = the whole world, scale 1).
+  if(_mapFitPending){
+    _mapFitPending=false;
+    mapView.scale=1; mapView.tx=0; mapView.ty=0;
+    if(activeMapRegion&&activeMapRegion!==MAP_ALL_REGIONS){
+      const keys=visibleKeys.filter(k=>getLocation(k).region===activeMapRegion);
+      if(keys.length){
+        const xs=keys.map(nodeX), ys=keys.map(nodeY);
+        const x0=Math.min(...xs)-PAD, x1=Math.max(...xs)+PAD, y0=Math.min(...ys)-PAD, y1=Math.max(...ys)+PAD;
+        const s=Math.min(MAP_ZOOM_MAX,Math.max(MAP_ZOOM_MIN,Math.min(gridW/(x1-x0),gridH/(y1-y0))));
+        mapView.scale=s;
+        mapView.tx=gridW/2-s*(x0+x1)/2;
+        mapView.ty=gridH/2-s*(y0+y1)/2;
+      }
+    }
+  }
+  applyMapView();
   setupMapZoomPan(); // v0.45 — idempotent; see "Map Zoom & Pan"
 }
 
 // v0.45 — Map Zoom & Pan. Pinch/wheel zoom + drag/pan, scoped to #map-container only (the
 // header, tab bar, and #map-detail below are untouched). Layered on top of renderMap()'s
-// existing fit-all viewBox via a transform on #map-zoom-group — never replaces that computation.
-// Min zoom = fit-all (scale 1); max = 6x. Resets to fit-all on tab re-entry, a new-discovery
-// redraw, and a region-tab switch — all three call renderMap(), which rebuilds #map-zoom-group
-// fresh with no transform, so "reset" requires no special-case code here at all.
+// fit-all viewBox via a transform on #map-zoom-group — never replaces that computation.
+// Min zoom = fit-all (scale 1).
+// v0.54 — max 8x (the base view is now the whole world). The view lives in mapView so it survives
+// ordinary redraws (an aide arriving, selecting a place); renderMap() re-fits it only on tab entry,
+// a region switch or a new discovery. Below MAP_LABEL_FULL_ZOOM the zoom group gets class
+// "map-far", which hides the .map-label-minor labels (CSS).
+function applyMapView(){
+  const g=document.getElementById('map-zoom-group');
+  if(!g) return;
+  g.setAttribute('transform','translate('+mapView.tx+','+mapView.ty+') scale('+mapView.scale+')');
+  g.setAttribute('class',mapView.scale<MAP_LABEL_FULL_ZOOM?'map-far':'');
+}
 let _mapZoomSetup=false;
-const MAP_ZOOM_MIN=1, MAP_ZOOM_MAX=6;
 function setupMapZoomPan(){
   if(_mapZoomSetup) return; // idempotent — call freely from renderMap() every redraw
   _mapZoomSetup=true;
   const container=document.getElementById('map-container');
   if(!container) return;
-  let scale=1, tx=0, ty=0;
-  function apply(){
-    const g=document.getElementById('map-zoom-group');
-    if(g) g.setAttribute('transform','translate('+tx+','+ty+') scale('+scale+')');
-  }
-  function reset(){ scale=1; tx=0; ty=0; }
-  // Every renderMap() call creates a brand-new #map-zoom-group with no transform — that IS the
-  // reset. This local scale/tx/ty must reset in lockstep, or the next gesture would jump from a
-  // stale remembered value instead of fit-all. Cheapest reliable hook: reset before every apply
-  // triggered by a fresh gesture start, and explicitly whenever the group identity changes.
-  let lastGroup=null;
-  function syncResetIfNewGroup(){
-    const g=document.getElementById('map-zoom-group');
-    if(g!==lastGroup){ lastGroup=g; reset(); }
-  }
   function clientToSvgPoint(clientX,clientY){
     const svg=document.getElementById('map-svg');
     const pt=svg.createSVGPoint();
@@ -9813,50 +10064,46 @@ function setupMapZoomPan(){
     return pt.matrixTransform(svg.getScreenCTM().inverse());
   }
   function zoomAt(clientX,clientY,factor){
-    syncResetIfNewGroup();
     const p=clientToSvgPoint(clientX,clientY);
     // p is in current (post-transform) space; solve for new tx,ty so the point under the cursor
     // stays fixed while scale changes.
-    const newScale=Math.min(MAP_ZOOM_MAX,Math.max(MAP_ZOOM_MIN,scale*factor));
-    if(newScale===scale) return;
-    const worldX=(p.x-tx)/scale, worldY=(p.y-ty)/scale;
-    tx=p.x-worldX*newScale; ty=p.y-worldY*newScale;
-    scale=newScale;
-    apply();
+    const newScale=Math.min(MAP_ZOOM_MAX,Math.max(MAP_ZOOM_MIN,mapView.scale*factor));
+    if(newScale===mapView.scale) return;
+    const worldX=(p.x-mapView.tx)/mapView.scale, worldY=(p.y-mapView.ty)/mapView.scale;
+    mapView.tx=p.x-worldX*newScale; mapView.ty=p.y-worldY*newScale;
+    mapView.scale=newScale;
+    applyMapView();
   }
   // Desktop: wheel to zoom (also covers trackpad pinch, reported as wheel+ctrlKey), click-drag to pan.
   container.addEventListener('wheel',(e)=>{
     e.preventDefault();
-    syncResetIfNewGroup();
     const factor=e.deltaY<0?1.1:0.9;
     zoomAt(e.clientX,e.clientY,factor);
   },{passive:false});
   let dragging=false, dragStartX=0, dragStartY=0, dragTx0=0, dragTy0=0;
   container.addEventListener('mousedown',(e)=>{
-    syncResetIfNewGroup();
-    dragging=true; dragStartX=e.clientX; dragStartY=e.clientY; dragTx0=tx; dragTy0=ty;
+    dragging=true; dragStartX=e.clientX; dragStartY=e.clientY; dragTx0=mapView.tx; dragTy0=mapView.ty;
   });
   window.addEventListener('mousemove',(e)=>{
     if(!dragging) return;
     const svg=document.getElementById('map-svg');
     const rect=svg.getBoundingClientRect();
     const scaleX=svg.viewBox.baseVal.width/rect.width;
-    tx=dragTx0+(e.clientX-dragStartX)*scaleX;
-    ty=dragTy0+(e.clientY-dragStartY)*scaleX;
-    apply();
+    mapView.tx=dragTx0+(e.clientX-dragStartX)*scaleX;
+    mapView.ty=dragTy0+(e.clientY-dragStartY)*scaleX;
+    applyMapView();
   });
   window.addEventListener('mouseup',()=>{ dragging=false; });
   // Touch: one-finger drag to pan, two-finger pinch to zoom.
   let touchMode=null, touchStartDist=0, touchStartScale=1, touchStartTx=0, touchStartTy=0;
   container.addEventListener('touchstart',(e)=>{
-    syncResetIfNewGroup();
     if(e.touches.length===1){
       touchMode='pan';
-      dragStartX=e.touches[0].clientX; dragStartY=e.touches[0].clientY; dragTx0=tx; dragTy0=ty;
+      dragStartX=e.touches[0].clientX; dragStartY=e.touches[0].clientY; dragTx0=mapView.tx; dragTy0=mapView.ty;
     } else if(e.touches.length===2){
       touchMode='pinch';
       const dx=e.touches[0].clientX-e.touches[1].clientX, dy=e.touches[0].clientY-e.touches[1].clientY;
-      touchStartDist=Math.sqrt(dx*dx+dy*dy); touchStartScale=scale; touchStartTx=tx; touchStartTy=ty;
+      touchStartDist=Math.sqrt(dx*dx+dy*dy); touchStartScale=mapView.scale; touchStartTx=mapView.tx; touchStartTy=mapView.ty;
     }
   },{passive:false});
   container.addEventListener('touchmove',(e)=>{
@@ -9865,9 +10112,9 @@ function setupMapZoomPan(){
       const svg=document.getElementById('map-svg');
       const rect=svg.getBoundingClientRect();
       const scaleX=svg.viewBox.baseVal.width/rect.width;
-      tx=dragTx0+(e.touches[0].clientX-dragStartX)*scaleX;
-      ty=dragTy0+(e.touches[0].clientY-dragStartY)*scaleX;
-      apply();
+      mapView.tx=dragTx0+(e.touches[0].clientX-dragStartX)*scaleX;
+      mapView.ty=dragTy0+(e.touches[0].clientY-dragStartY)*scaleX;
+      applyMapView();
     } else if(touchMode==='pinch'&&e.touches.length===2){
       const dx=e.touches[0].clientX-e.touches[1].clientX, dy=e.touches[0].clientY-e.touches[1].clientY;
       const dist=Math.sqrt(dx*dx+dy*dy)||1;
@@ -9875,9 +10122,9 @@ function setupMapZoomPan(){
       const newScale=Math.min(MAP_ZOOM_MAX,Math.max(MAP_ZOOM_MIN,touchStartScale*(dist/touchStartDist)));
       const p=clientToSvgPoint(midX,midY);
       const worldX=(p.x-touchStartTx)/touchStartScale, worldY=(p.y-touchStartTy)/touchStartScale;
-      scale=newScale;
-      tx=p.x-worldX*scale; ty=p.y-worldY*scale;
-      apply();
+      mapView.scale=newScale;
+      mapView.tx=p.x-worldX*mapView.scale; mapView.ty=p.y-worldY*mapView.scale;
+      applyMapView();
     }
   },{passive:false});
   container.addEventListener('touchend',()=>{ touchMode=null; });

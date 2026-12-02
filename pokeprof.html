@@ -603,7 +603,7 @@ const ENC_INTERVAL_CLOSED = 30;
 // string independently, with nothing forcing them to agree — v0.44.3's delivery updated one and
 // missed the other. Both now render FROM this constant at boot (see init()) — bumping a version
 // is a one-line edit here, and the two displays can no longer drift apart.
-const GAME_VERSION = '0.51';
+const GAME_VERSION = '0.52';
 const FRIENDSHIP_THRESHOLD = 220;
 // v0.22 — highest level-based evolution across the whole franchise is Zweilous->Hydreigon
 // at level 64; 65 clears it with the minimum safe margin. Used to rule out 'level' as a
@@ -8280,7 +8280,7 @@ const SAVE_KEY='pokeprof_save';
 // batch-evolve prompt, offline friendship parity, dual-root family breeding, Ditto
 // breeding-placeholder fix, Family IV Inheritance pool fix) is a bug fix or UI/logic-only, no
 // additional schema impact.
-const SAVE_VERSION=37; // v0.51 — storage moved to per-record IndexedDB, no new fields. Previously 36: v0.49 — shinyCap + shinyCapOverrides. Previously 35: v0.48 — state.visitedLocations (Wander unexplored priority). Previously 34: v0.47 — one-time research cleanup (Same-Method Multi-Branch Completeness) + Shedinja backfill; no new fields. Previously 33: v0.45.5 — state.locationEncounterLog re-keyed from bare dexId to dexId+'|'+(formName||'') (see migrateLocationEncounterLogKeys(), "Wild Encounter Form Resolution" in DESIGN.md)
+const SAVE_VERSION=38; // v0.52 — one-time cleanup: HM Fly (removed from items.js) taken out of every aide's bag and refunded; no new fields. Previously 37: v0.51 — storage moved to per-record IndexedDB, no new fields. Previously 36: v0.49 — shinyCap + shinyCapOverrides. Previously 35: v0.48 — state.visitedLocations (Wander unexplored priority). Previously 34: v0.47 — one-time research cleanup (Same-Method Multi-Branch Completeness) + Shedinja backfill; no new fields. Previously 33: v0.45.5 — state.locationEncounterLog re-keyed from bare dexId to dexId+'|'+(formName||'') (see migrateLocationEncounterLogKeys(), "Wild Encounter Form Resolution" in DESIGN.md)
 // v0.45.4 — state.researchLog re-keyed from bare dexId to dexId+'|'+(formName||'') (per-form research identity; see "Research Log — Per-Form Identity" in DESIGN.md)
 let saveTimer=0;
 
@@ -8522,13 +8522,14 @@ function loadGame(data){ // v0.51 — takes the parsed save object; storage is r
 
     // ── SAVE_VERSION 34 MIGRATION ──
     // Accepts v11-v33 saves (v0.47 — 33 added to the explicit list, same rule as the v0.45.5 fix below) and migrates them; rejects anything older.
+    // v0.52 — 37 added to the explicit list (SAVE_VERSION is now 38), same rule.
     // v0.45.5 FIX — this explicit list previously jumped straight from the dynamic `!==SAVE_VERSION`
     // check to `!==31`, silently skipping 32 entirely. That was invisible while SAVE_VERSION itself
     // was 32 (the dynamic check covered it), but the moment SAVE_VERSION bumped to 33 here, every
     // genuine v0.45.4 save (version 32) would have been rejected outright on load. Same mechanical
     // gap this comment's own migration-history model is supposed to prevent — see rule 17/19 in
     // workflow.md (grep the old version string, confirm zero unintended hits) — added `!==32` below.
-    if(data.version!==SAVE_VERSION&&data.version!==36&&data.version!==35&&data.version!==34&&data.version!==33&&data.version!==32&&data.version!==31&&data.version!==30&&data.version!==29&&data.version!==28&&data.version!==27&&data.version!==26&&data.version!==25&&data.version!==24&&data.version!==23&&data.version!==22&&data.version!==21&&data.version!==20&&data.version!==19&&data.version!==18&&data.version!==17&&data.version!==16&&data.version!==15&&data.version!==14&&data.version!==13&&data.version!==12&&data.version!==11) return false;
+    if(data.version!==SAVE_VERSION&&data.version!==37&&data.version!==36&&data.version!==35&&data.version!==34&&data.version!==33&&data.version!==32&&data.version!==31&&data.version!==30&&data.version!==29&&data.version!==28&&data.version!==27&&data.version!==26&&data.version!==25&&data.version!==24&&data.version!==23&&data.version!==22&&data.version!==21&&data.version!==20&&data.version!==19&&data.version!==18&&data.version!==17&&data.version!==16&&data.version!==15&&data.version!==14&&data.version!==13&&data.version!==12&&data.version!==11) return false;
     const s=data.state;
     // v0.39.1 — aide-owned fields (party/dex/trainerBag/currentLocation/mission-and-travel/
     // gymProgress/lastHealLocation/wanderMode) now live in state.aides[]. A pre-v26 save has them
@@ -8920,6 +8921,20 @@ function loadGame(data){ // v0.51 — takes the parsed save object; storage is r
       // state.aides and state.dex are in their final, correct form.
       state.aides.forEach(aide=>{
         aide.party=aide.party.map(pp=>state.dex.find(d=>d.id===pp.id)||pp);
+      });
+    }
+    // ── SAVE_VERSION 38 MIGRATION (v0.52) ── HM Fly was removed from items.js (it never did
+    // anything — no code ever read it). Any aide that bought it gets it taken out of their bag and
+    // the 100 it cost refunded, so the bag doesn't show a leftover raw "hm-fly" line. Gated on
+    // data.version<38 so it runs exactly once per save. Runs after the aide wrap above so every
+    // aide's bag is covered, not just Carl Oak's.
+    if(data.version<38){
+      const FLY_PRICE=100; // hm-fly's shopPrice in every shop before v0.52 (the item row no longer exists to read it from)
+      state.aides.forEach(aide=>{
+        const bag=aide.trainerBag;
+        if(!bag||!bag['hm-fly']) return;
+        state.funds=Math.round((state.funds+FLY_PRICE*bag['hm-fly'])*100)/100;
+        delete bag['hm-fly'];
       });
     }
     // v0.45.1 fix — the actual bug: state.formsDiscovered was only ever assigned inside the

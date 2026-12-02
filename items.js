@@ -1,6 +1,6 @@
 // PokeProf — Items Database
 // Auto-generated: 9/26/2026, 9:06:20 PM
-// Entries: 82
+// Entries: 83
 
 const ITEMS_DATA = [
   {
@@ -1174,24 +1174,6 @@ const ITEMS_DATA = [
     "bagType": "Trainer"
   },
   {
-    "itemId": "hm-fly",
-    "name": "Fly",
-    "itemCategory": "hm",
-    "description": "Teaches a trainer's Pokémon to fly, enabling fast travel",
-    "effect": "unlock-fly",
-    "effectValue": null,
-    "shopPrice": 100,
-    "sellPrice": null,
-    "shopTier": "full",
-    "isConsumable": false,
-    "catchRateModifier": null,
-    "requiresTarget": false,
-    "usableInField": true,
-    "usableInBattle": false,
-    "sprite": "hm-fly",
-    "bagType": "Trainer"
-  },
-  {
     "itemId": "hm-rockSmash",
     "name": "Rock Smash",
     "itemCategory": "hm",
@@ -1477,6 +1459,42 @@ const ITEMS_DATA = [
     "usableInField": true,
     "usableInBattle": false,
     "sprite": "hm-waterfall",
+    "bagType": "Trainer"
+  },
+  {
+    "itemId": "hm-whirlpool",
+    "name": "Whirlpool",
+    "itemCategory": "hm",
+    "description": "Teaches a trainer's Pokémon to cross whirlpools",
+    "effect": "unlock-whirlpool",
+    "effectValue": null,
+    "shopPrice": 100,
+    "sellPrice": null,
+    "shopTier": "full",
+    "isConsumable": false,
+    "catchRateModifier": null,
+    "requiresTarget": false,
+    "usableInField": true,
+    "usableInBattle": false,
+    "sprite": "hm-whirlpool",
+    "bagType": "Trainer"
+  },
+  {
+    "itemId": "squirtBottle",
+    "name": "SquirtBottle",
+    "itemCategory": "keyItem",
+    "description": "Sprinkles water on a strange tree blocking the path",
+    "effect": "unlock-squirtBottle",
+    "effectValue": null,
+    "shopPrice": 100,
+    "sellPrice": null,
+    "shopTier": "full",
+    "isConsumable": false,
+    "catchRateModifier": null,
+    "requiresTarget": false,
+    "usableInField": true,
+    "usableInBattle": false,
+    "sprite": "squirtBottle",
     "bagType": "Trainer"
   }
 ];

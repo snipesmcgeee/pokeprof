@@ -3,7 +3,10 @@
  "sources": {
   "pokered": "1982c0c7c5fee5ce28c6e3406cca1f4dc6b2b9c7",
   "pokeyellow": "b452f2ab07185075140061c5084ab866d5e4a794",
-  "pokefirered": "ce6406d8c2eaf46d543c8a2606de0c3cb1951982"
+  "pokefirered": "ce6406d8c2eaf46d543c8a2606de0c3cb1951982",
+  "pokegold": "5141f8d2348550609e7a9d181fb4c82007254805",
+  "pokecrystal": "96e5274b540c3b7f82be6622c18b6c419ea81f72",
+  "pokeheartgold": "1bb969ba758933a0bc319bbf4017ea0a2ffda588"
  },
  "regions": {
   "Kanto": {
@@ -19,6 +22,15 @@
    "weights": {
     "firered": 1,
     "leafgreen": 1
+   }
+  },
+  "Johto": {
+   "weights": {
+    "gold": 1,
+    "silver": 1,
+    "crystal": 1,
+    "heartgold": 0.5,
+    "soulsilver": 0.5
    }
   }
  },
@@ -3047,6 +3059,2776 @@
      "kind": "super"
     }
    ]
+  },
+  "newBarkTown": {
+   "region": "Johto",
+   "sources": {
+    "gsc": [
+     "NEW_BARK_TOWN"
+    ],
+    "hgss": [
+     "T20"
+    ]
+   },
+   "extras": true,
+   "tables": [
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    }
+   ]
+  },
+  "cherrygroveCity": {
+   "region": "Johto",
+   "sources": {
+    "gsc": [
+     "CHERRYGROVE_CITY"
+    ],
+    "hgss": [
+     "T21"
+    ]
+   },
+   "extras": true,
+   "tables": [
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    }
+   ]
+  },
+  "violetCity": {
+   "region": "Johto",
+   "sources": {
+    "gsc": [
+     "VIOLET_CITY"
+    ],
+    "hgss": [
+     "T22"
+    ]
+   },
+   "extras": true,
+   "tables": [
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    }
+   ]
+  },
+  "ecruteakCity": {
+   "region": "Johto",
+   "sources": {
+    "gsc": [
+     "ECRUTEAK_CITY"
+    ],
+    "hgss": [
+     "T27"
+    ]
+   },
+   "extras": true,
+   "tables": [
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    }
+   ]
+  },
+  "olivineCity": {
+   "region": "Johto",
+   "sources": {
+    "gsc": [
+     "OLIVINE_CITY"
+    ],
+    "hgss": [
+     "T26"
+    ]
+   },
+   "extras": true,
+   "tables": [
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    }
+   ]
+  },
+  "cianwoodCity": {
+   "region": "Johto",
+   "sources": {
+    "gsc": [
+     "CIANWOOD_CITY"
+    ],
+    "hgss": [
+     "T24"
+    ]
+   },
+   "extras": true,
+   "tables": [
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    },
+    {
+     "method": "rock-smash",
+     "requiresItem": "hm-rockSmash",
+     "kind": "rock"
+    }
+   ]
+  },
+  "blackthornCity": {
+   "region": "Johto",
+   "sources": {
+    "gsc": [
+     "BLACKTHORN_CITY"
+    ],
+    "hgss": [
+     "T30"
+    ]
+   },
+   "extras": true,
+   "tables": [
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    }
+   ]
+  },
+  "lakeOfRage": {
+   "region": "Johto",
+   "sources": {
+    "gsc": [
+     "LAKE_OF_RAGE"
+    ],
+    "hgss": [
+     "T29"
+    ]
+   },
+   "extras": true,
+   "tables": [
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    }
+   ]
+  },
+  "sproutTower": {
+   "region": "Johto",
+   "sources": {
+    "gsc": [
+     "SPROUT_TOWER_2F",
+     "SPROUT_TOWER_3F"
+    ],
+    "hgss": [
+     "D15R0102",
+     "D15R0103"
+    ]
+   },
+   "extras": true,
+   "tables": [
+    {
+     "method": "cave",
+     "requiresItem": null,
+     "kind": "land"
+    }
+   ]
+  },
+  "unionCave": {
+   "region": "Johto",
+   "sources": {
+    "gsc": [
+     "UNION_CAVE_1F"
+    ],
+    "hgss": [
+     "D25R0101"
+    ]
+   },
+   "extras": true,
+   "tables": [
+    {
+     "method": "cave",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    }
+   ]
+  },
+  "unionCave1FS": {
+   "region": "Johto",
+   "sources": {
+    "gsc": [
+     "UNION_CAVE_1F"
+    ],
+    "hgss": [
+     "D25R0101"
+    ]
+   },
+   "extras": true,
+   "tables": [
+    {
+     "method": "cave",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    }
+   ]
+  },
+  "unionCaveB1F": {
+   "region": "Johto",
+   "sources": {
+    "gsc": [
+     "UNION_CAVE_B1F"
+    ],
+    "hgss": [
+     "D25R0102"
+    ]
+   },
+   "extras": true,
+   "tables": [
+    {
+     "method": "cave",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    }
+   ]
+  },
+  "unionCaveB2F": {
+   "region": "Johto",
+   "sources": {
+    "gsc": [
+     "UNION_CAVE_B2F"
+    ],
+    "hgss": [
+     "D25R0103"
+    ]
+   },
+   "extras": true,
+   "tables": [
+    {
+     "method": "cave",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    }
+   ]
+  },
+  "slowpokeWell": {
+   "region": "Johto",
+   "sources": {
+    "gsc": [
+     "SLOWPOKE_WELL_B1F"
+    ],
+    "hgss": [
+     "D26R0102"
+    ]
+   },
+   "extras": true,
+   "tables": [
+    {
+     "method": "cave",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    },
+    {
+     "method": "rock-smash",
+     "requiresItem": "hm-rockSmash",
+     "kind": "rock"
+    }
+   ]
+  },
+  "slowpokeWellB1F": {
+   "region": "Johto",
+   "sources": {
+    "gsc": [
+     "SLOWPOKE_WELL_B2F"
+    ],
+    "hgss": [
+     "D26R0103"
+    ]
+   },
+   "extras": true,
+   "tables": [
+    {
+     "method": "cave",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    }
+   ]
+  },
+  "ilexForest": {
+   "region": "Johto",
+   "sources": {
+    "gsc": [
+     "ILEX_FOREST"
+    ],
+    "hgss": [
+     "D36R0101"
+    ]
+   },
+   "extras": true,
+   "tables": [
+    {
+     "method": "grass",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    }
+   ]
+  },
+  "nationalPark": {
+   "region": "Johto",
+   "sources": {
+    "gsc": [
+     "NATIONAL_PARK"
+    ],
+    "hgss": [
+     "D22R0101"
+    ]
+   },
+   "extras": true,
+   "tables": [
+    {
+     "method": "grass",
+     "requiresItem": null,
+     "kind": "land"
+    }
+   ]
+  },
+  "burnedTower": {
+   "region": "Johto",
+   "sources": {
+    "gsc": [
+     "BURNED_TOWER_1F",
+     "BURNED_TOWER_B1F"
+    ],
+    "hgss": [
+     "D18R0101",
+     "D18R0102"
+    ]
+   },
+   "extras": true,
+   "tables": [
+    {
+     "method": "cave",
+     "requiresItem": null,
+     "kind": "land"
+    }
+   ]
+  },
+  "bellTower": {
+   "region": "Johto",
+   "sources": {
+    "gsc": [
+     "TIN_TOWER_2F",
+     "TIN_TOWER_3F",
+     "TIN_TOWER_4F",
+     "TIN_TOWER_5F",
+     "TIN_TOWER_6F",
+     "TIN_TOWER_7F",
+     "TIN_TOWER_8F",
+     "TIN_TOWER_9F"
+    ],
+    "hgss": [
+     "D17R0102",
+     "D17R0103",
+     "D17R0104",
+     "D17R0105",
+     "D17R0106",
+     "D17R0107",
+     "D17R0108",
+     "D17R0109",
+     "D17R0112"
+    ]
+   },
+   "extras": true,
+   "tables": [
+    {
+     "method": "cave",
+     "requiresItem": null,
+     "kind": "land"
+    }
+   ]
+  },
+  "whirlIslands": {
+   "region": "Johto",
+   "sources": {
+    "gsc": [
+     "WHIRL_ISLAND_NW",
+     "WHIRL_ISLAND_NE",
+     "WHIRL_ISLAND_SW",
+     "WHIRL_ISLAND_SE",
+     "WHIRL_ISLAND_CAVE"
+    ],
+    "hgss": [
+     "D40R0101"
+    ]
+   },
+   "extras": true,
+   "tables": [
+    {
+     "method": "cave",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "surf",
+     "requiresItem": "hm-whirlpool",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    }
+   ]
+  },
+  "whirlIslandsB1F": {
+   "region": "Johto",
+   "sources": {
+    "gsc": [
+     "WHIRL_ISLAND_B1F"
+    ],
+    "hgss": [
+     "D40R0102"
+    ]
+   },
+   "extras": true,
+   "tables": [
+    {
+     "method": "cave",
+     "requiresItem": null,
+     "kind": "land"
+    }
+   ]
+  },
+  "whirlIslandsB2F": {
+   "region": "Johto",
+   "sources": {
+    "gsc": [
+     "WHIRL_ISLAND_B2F"
+    ],
+    "hgss": [
+     "D40R0104"
+    ]
+   },
+   "extras": true,
+   "tables": [
+    {
+     "method": "cave",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "surf",
+     "requiresItem": "hm-whirlpool",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    }
+   ]
+  },
+  "whirlIslandsB3F": {
+   "region": "Johto",
+   "sources": {
+    "gsc": [],
+    "hgss": [
+     "D40R0106"
+    ]
+   },
+   "extras": true,
+   "tables": [
+    {
+     "method": "cave",
+     "requiresItem": null,
+     "kind": "land"
+    }
+   ]
+  },
+  "whirlIslandsBottom": {
+   "region": "Johto",
+   "sources": {
+    "gsc": [
+     "WHIRL_ISLAND_LUGIA_CHAMBER"
+    ],
+    "hgss": []
+   },
+   "extras": true,
+   "tables": [
+    {
+     "method": "cave",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "surf",
+     "requiresItem": "hm-whirlpool",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    }
+   ]
+  },
+  "mtMortar": {
+   "region": "Johto",
+   "sources": {
+    "gsc": [
+     "MOUNT_MORTAR_1F_OUTSIDE"
+    ],
+    "hgss": [
+     "D38R0101"
+    ]
+   },
+   "extras": true,
+   "tables": [
+    {
+     "method": "cave",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    }
+   ]
+  },
+  "mtMortar1F2": {
+   "region": "Johto",
+   "sources": {
+    "gsc": [
+     "MOUNT_MORTAR_1F_INSIDE"
+    ],
+    "hgss": [
+     "D38R0102"
+    ]
+   },
+   "extras": true,
+   "tables": [
+    {
+     "method": "cave",
+     "requiresItem": null,
+     "kind": "land"
+    }
+   ]
+  },
+  "mtMortar1F3": {
+   "region": "Johto",
+   "sources": {
+    "gsc": [
+     "MOUNT_MORTAR_2F_INSIDE"
+    ],
+    "hgss": [
+     "D38R0103"
+    ]
+   },
+   "extras": true,
+   "tables": [
+    {
+     "method": "cave",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    }
+   ]
+  },
+  "mtMortarB1F": {
+   "region": "Johto",
+   "sources": {
+    "gsc": [
+     "MOUNT_MORTAR_B1F"
+    ],
+    "hgss": [
+     "D38R0104"
+    ]
+   },
+   "extras": true,
+   "tables": [
+    {
+     "method": "cave",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    }
+   ]
+  },
+  "icePath": {
+   "region": "Johto",
+   "sources": {
+    "gsc": [
+     "ICE_PATH_1F"
+    ],
+    "hgss": [
+     "D39R0101"
+    ]
+   },
+   "extras": true,
+   "tables": [
+    {
+     "method": "cave",
+     "requiresItem": null,
+     "kind": "land"
+    }
+   ]
+  },
+  "icePathB1F": {
+   "region": "Johto",
+   "sources": {
+    "gsc": [
+     "ICE_PATH_B1F"
+    ],
+    "hgss": [
+     "D39R0102"
+    ]
+   },
+   "extras": true,
+   "tables": [
+    {
+     "method": "cave",
+     "requiresItem": null,
+     "kind": "land"
+    }
+   ]
+  },
+  "icePathB2F": {
+   "region": "Johto",
+   "sources": {
+    "gsc": [
+     "ICE_PATH_B2F_MAHOGANY_SIDE",
+     "ICE_PATH_B2F_BLACKTHORN_SIDE"
+    ],
+    "hgss": [
+     "D39R0103"
+    ]
+   },
+   "extras": true,
+   "tables": [
+    {
+     "method": "cave",
+     "requiresItem": null,
+     "kind": "land"
+    }
+   ]
+  },
+  "icePathB3F": {
+   "region": "Johto",
+   "sources": {
+    "gsc": [
+     "ICE_PATH_B3F"
+    ],
+    "hgss": [
+     "D39R0104"
+    ]
+   },
+   "extras": true,
+   "tables": [
+    {
+     "method": "cave",
+     "requiresItem": null,
+     "kind": "land"
+    }
+   ]
+  },
+  "dragonsDen": {
+   "region": "Johto",
+   "sources": {
+    "gsc": [
+     "DRAGONS_DEN_1F",
+     "DRAGONS_DEN_B1F"
+    ],
+    "hgss": [
+     "D44R0102"
+    ]
+   },
+   "extras": true,
+   "tables": [
+    {
+     "method": "surf",
+     "requiresItem": "hm-whirlpool",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    }
+   ]
+  },
+  "darkCaveW": {
+   "region": "Johto",
+   "sources": {
+    "gsc": [
+     "DARK_CAVE_VIOLET_ENTRANCE"
+    ],
+    "hgss": [
+     "D42R0102"
+    ]
+   },
+   "extras": true,
+   "tables": [
+    {
+     "method": "cave",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    },
+    {
+     "method": "rock-smash",
+     "requiresItem": "hm-rockSmash",
+     "kind": "rock"
+    }
+   ]
+  },
+  "darkCaveE": {
+   "region": "Johto",
+   "sources": {
+    "gsc": [
+     "DARK_CAVE_BLACKTHORN_ENTRANCE"
+    ],
+    "hgss": [
+     "D42R0101"
+    ]
+   },
+   "extras": true,
+   "tables": [
+    {
+     "method": "cave",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    }
+   ]
+  },
+  "tohjoFalls": {
+   "region": "Johto",
+   "sources": {
+    "gsc": [
+     "TOHJO_FALLS"
+    ],
+    "hgss": [
+     "D45R0101"
+    ]
+   },
+   "extras": true,
+   "tables": [
+    {
+     "method": "cave",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    }
+   ]
+  },
+  "mtSilver": {
+   "region": "Johto",
+   "sources": {
+    "gsc": [
+     "SILVER_CAVE_OUTSIDE"
+    ],
+    "hgss": [
+     "T31"
+    ]
+   },
+   "extras": true,
+   "tables": [
+    {
+     "method": "grass",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    }
+   ]
+  },
+  "mtSilver1F": {
+   "region": "Johto",
+   "sources": {
+    "gsc": [
+     "SILVER_CAVE_ROOM_1"
+    ],
+    "hgss": [
+     "D41R0101"
+    ]
+   },
+   "extras": true,
+   "tables": [
+    {
+     "method": "cave",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    }
+   ]
+  },
+  "mtSilver1FTop": {
+   "region": "Johto",
+   "sources": {
+    "gsc": [],
+    "hgss": [
+     "D41R0106"
+    ]
+   },
+   "extras": true,
+   "tables": [
+    {
+     "method": "cave",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    }
+   ]
+  },
+  "mtSilver2F": {
+   "region": "Johto",
+   "sources": {
+    "gsc": [
+     "SILVER_CAVE_ROOM_2",
+     "SILVER_CAVE_ITEM_ROOMS"
+    ],
+    "hgss": [
+     "D41R0105"
+    ]
+   },
+   "extras": true,
+   "tables": [
+    {
+     "method": "cave",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    }
+   ]
+  },
+  "mtSilver3F": {
+   "region": "Johto",
+   "sources": {
+    "gsc": [],
+    "hgss": [
+     "D41R0104"
+    ]
+   },
+   "extras": true,
+   "tables": [
+    {
+     "method": "cave",
+     "requiresItem": null,
+     "kind": "land"
+    }
+   ]
+  },
+  "mtSilver4F": {
+   "region": "Johto",
+   "sources": {
+    "gsc": [],
+    "hgss": [
+     "D41R0107"
+    ]
+   },
+   "extras": true,
+   "tables": [
+    {
+     "method": "cave",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    }
+   ]
+  },
+  "mtSilverMountainside": {
+   "region": "Johto",
+   "sources": {
+    "gsc": [],
+    "hgss": [
+     "D41R0103"
+    ]
+   },
+   "extras": true,
+   "tables": [
+    {
+     "method": "cave",
+     "requiresItem": null,
+     "kind": "land"
+    }
+   ]
+  },
+  "mtSilverTop": {
+   "region": "Johto",
+   "sources": {
+    "gsc": [
+     "SILVER_CAVE_ROOM_3"
+    ],
+    "hgss": [
+     "D41R0102"
+    ]
+   },
+   "extras": true,
+   "tables": [
+    {
+     "method": "cave",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    }
+   ]
+  },
+  "cliffCave": {
+   "region": "Johto",
+   "sources": {
+    "gsc": [],
+    "hgss": [
+     "D50R0101"
+    ]
+   },
+   "extras": true,
+   "tables": [
+    {
+     "method": "cave",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "rock-smash",
+     "requiresItem": "hm-rockSmash",
+     "kind": "rock"
+    }
+   ]
+  },
+  "cliffCave2F": {
+   "region": "Johto",
+   "sources": {
+    "gsc": [],
+    "hgss": [
+     "D50R0101"
+    ]
+   },
+   "extras": true,
+   "tables": [
+    {
+     "method": "cave",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "rock-smash",
+     "requiresItem": "hm-rockSmash",
+     "kind": "rock"
+    }
+   ]
+  },
+  "cliffCaveB1F": {
+   "region": "Johto",
+   "sources": {
+    "gsc": [],
+    "hgss": [
+     "D50R0101"
+    ]
+   },
+   "extras": true,
+   "tables": [
+    {
+     "method": "cave",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "rock-smash",
+     "requiresItem": "hm-rockSmash",
+     "kind": "rock"
+    }
+   ]
+  },
+  "cliffEdgeGate": {
+   "region": "Johto",
+   "sources": {
+    "gsc": [],
+    "hgss": [
+     "D48R0101"
+    ]
+   },
+   "extras": true,
+   "tables": [
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    }
+   ]
+  },
+  "safariZoneGate": {
+   "region": "Johto",
+   "sources": {
+    "gsc": [],
+    "hgss": [
+     "D47R0102",
+     "D47"
+    ]
+   },
+   "extras": true,
+   "tables": [
+    {
+     "method": "grass",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    }
+   ]
+  },
+  "route26": {
+   "region": "Johto",
+   "sources": {
+    "gsc": [
+     "ROUTE_26"
+    ],
+    "hgss": [
+     "R26"
+    ]
+   },
+   "extras": true,
+   "tables": [
+    {
+     "method": "grass",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    }
+   ]
+  },
+  "route27": {
+   "region": "Johto",
+   "sources": {
+    "gsc": [
+     "ROUTE_27"
+    ],
+    "hgss": [
+     "R27"
+    ]
+   },
+   "extras": true,
+   "tables": [
+    {
+     "method": "grass",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    }
+   ]
+  },
+  "route28": {
+   "region": "Johto",
+   "sources": {
+    "gsc": [
+     "ROUTE_28"
+    ],
+    "hgss": [
+     "R28"
+    ]
+   },
+   "extras": true,
+   "tables": [
+    {
+     "method": "grass",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    }
+   ]
+  },
+  "route29": {
+   "region": "Johto",
+   "sources": {
+    "gsc": [
+     "ROUTE_29"
+    ],
+    "hgss": [
+     "R29"
+    ]
+   },
+   "extras": true,
+   "tables": [
+    {
+     "method": "grass",
+     "requiresItem": null,
+     "kind": "land"
+    }
+   ]
+  },
+  "route30": {
+   "region": "Johto",
+   "sources": {
+    "gsc": [
+     "ROUTE_30"
+    ],
+    "hgss": [
+     "R30"
+    ]
+   },
+   "extras": true,
+   "tables": [
+    {
+     "method": "grass",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    }
+   ]
+  },
+  "route31": {
+   "region": "Johto",
+   "sources": {
+    "gsc": [
+     "ROUTE_31"
+    ],
+    "hgss": [
+     "R31"
+    ]
+   },
+   "extras": true,
+   "tables": [
+    {
+     "method": "grass",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    }
+   ]
+  },
+  "route32": {
+   "region": "Johto",
+   "sources": {
+    "gsc": [
+     "ROUTE_32"
+    ],
+    "hgss": [
+     "R32"
+    ]
+   },
+   "extras": true,
+   "tables": [
+    {
+     "method": "grass",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    }
+   ]
+  },
+  "route33": {
+   "region": "Johto",
+   "sources": {
+    "gsc": [
+     "ROUTE_33"
+    ],
+    "hgss": [
+     "R33"
+    ]
+   },
+   "extras": true,
+   "tables": [
+    {
+     "method": "grass",
+     "requiresItem": null,
+     "kind": "land"
+    }
+   ]
+  },
+  "route34": {
+   "region": "Johto",
+   "sources": {
+    "gsc": [
+     "ROUTE_34"
+    ],
+    "hgss": [
+     "R34"
+    ]
+   },
+   "extras": true,
+   "tables": [
+    {
+     "method": "grass",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    }
+   ]
+  },
+  "route35": {
+   "region": "Johto",
+   "sources": {
+    "gsc": [
+     "ROUTE_35"
+    ],
+    "hgss": [
+     "R35"
+    ]
+   },
+   "extras": true,
+   "tables": [
+    {
+     "method": "grass",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    }
+   ]
+  },
+  "route36": {
+   "region": "Johto",
+   "sources": {
+    "gsc": [
+     "ROUTE_36"
+    ],
+    "hgss": [
+     "R36"
+    ]
+   },
+   "extras": true,
+   "tables": [
+    {
+     "method": "grass",
+     "requiresItem": null,
+     "kind": "land"
+    }
+   ]
+  },
+  "route37": {
+   "region": "Johto",
+   "sources": {
+    "gsc": [
+     "ROUTE_37"
+    ],
+    "hgss": [
+     "R37"
+    ]
+   },
+   "extras": true,
+   "tables": [
+    {
+     "method": "grass",
+     "requiresItem": null,
+     "kind": "land"
+    }
+   ]
+  },
+  "route38": {
+   "region": "Johto",
+   "sources": {
+    "gsc": [
+     "ROUTE_38"
+    ],
+    "hgss": [
+     "R38"
+    ]
+   },
+   "extras": true,
+   "tables": [
+    {
+     "method": "grass",
+     "requiresItem": null,
+     "kind": "land"
+    }
+   ]
+  },
+  "route39": {
+   "region": "Johto",
+   "sources": {
+    "gsc": [
+     "ROUTE_39"
+    ],
+    "hgss": [
+     "R39"
+    ]
+   },
+   "extras": true,
+   "tables": [
+    {
+     "method": "grass",
+     "requiresItem": null,
+     "kind": "land"
+    }
+   ]
+  },
+  "route40": {
+   "region": "Johto",
+   "sources": {
+    "gsc": [
+     "ROUTE_40"
+    ],
+    "hgss": [
+     "W40"
+    ]
+   },
+   "extras": true,
+   "tables": [
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    },
+    {
+     "method": "rock-smash",
+     "requiresItem": "hm-rockSmash",
+     "kind": "rock"
+    }
+   ]
+  },
+  "route41": {
+   "region": "Johto",
+   "sources": {
+    "gsc": [
+     "ROUTE_41"
+    ],
+    "hgss": [
+     "W41"
+    ]
+   },
+   "extras": true,
+   "tables": [
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    }
+   ]
+  },
+  "route42": {
+   "region": "Johto",
+   "sources": {
+    "gsc": [
+     "ROUTE_42"
+    ],
+    "hgss": [
+     "R42"
+    ]
+   },
+   "extras": true,
+   "tables": [
+    {
+     "method": "grass",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    }
+   ]
+  },
+  "route43": {
+   "region": "Johto",
+   "sources": {
+    "gsc": [
+     "ROUTE_43"
+    ],
+    "hgss": [
+     "R43"
+    ]
+   },
+   "extras": true,
+   "tables": [
+    {
+     "method": "grass",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    }
+   ]
+  },
+  "route44": {
+   "region": "Johto",
+   "sources": {
+    "gsc": [
+     "ROUTE_44"
+    ],
+    "hgss": [
+     "R44"
+    ]
+   },
+   "extras": true,
+   "tables": [
+    {
+     "method": "grass",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    }
+   ]
+  },
+  "route45": {
+   "region": "Johto",
+   "sources": {
+    "gsc": [
+     "ROUTE_45"
+    ],
+    "hgss": [
+     "R45"
+    ]
+   },
+   "extras": true,
+   "tables": [
+    {
+     "method": "grass",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    }
+   ]
+  },
+  "route46": {
+   "region": "Johto",
+   "sources": {
+    "gsc": [
+     "ROUTE_46"
+    ],
+    "hgss": [
+     "R46"
+    ]
+   },
+   "extras": true,
+   "tables": [
+    {
+     "method": "grass",
+     "requiresItem": null,
+     "kind": "land"
+    }
+   ]
+  },
+  "route47": {
+   "region": "Johto",
+   "sources": {
+    "gsc": [],
+    "hgss": [
+     "R47"
+    ]
+   },
+   "extras": true,
+   "tables": [
+    {
+     "method": "grass",
+     "requiresItem": "hm-waterfall",
+     "kind": "land"
+    },
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    }
+   ]
+  },
+  "route48": {
+   "region": "Johto",
+   "sources": {
+    "gsc": [],
+    "hgss": [
+     "R48"
+    ]
+   },
+   "extras": true,
+   "tables": [
+    {
+     "method": "grass",
+     "requiresItem": null,
+     "kind": "land"
+    }
+   ]
+  },
+  "safariZonePlains": {
+   "region": "Johto",
+   "sources": {
+    "safari": "SAFARI_ZONE_AREA_PLAINS"
+   },
+   "extras": true,
+   "tables": [
+    {
+     "method": "grass",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    }
+   ]
+  },
+  "safariZoneMeadow": {
+   "region": "Johto",
+   "sources": {
+    "safari": "SAFARI_ZONE_AREA_MEADOW"
+   },
+   "extras": true,
+   "tables": [
+    {
+     "method": "grass",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    }
+   ]
+  },
+  "safariZoneSavannah": {
+   "region": "Johto",
+   "sources": {
+    "safari": "SAFARI_ZONE_AREA_SAVANNAH"
+   },
+   "extras": true,
+   "tables": [
+    {
+     "method": "grass",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    }
+   ]
+  },
+  "safariZonePeak": {
+   "region": "Johto",
+   "sources": {
+    "safari": "SAFARI_ZONE_AREA_PEAK"
+   },
+   "extras": true,
+   "tables": [
+    {
+     "method": "grass",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    }
+   ]
+  },
+  "safariZoneRockyBeach": {
+   "region": "Johto",
+   "sources": {
+    "safari": "SAFARI_ZONE_AREA_ROCKY_BEACH"
+   },
+   "extras": true,
+   "tables": [
+    {
+     "method": "grass",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    }
+   ]
+  },
+  "safariZoneWetland": {
+   "region": "Johto",
+   "sources": {
+    "safari": "SAFARI_ZONE_AREA_WETLAND"
+   },
+   "extras": true,
+   "tables": [
+    {
+     "method": "grass",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    }
+   ]
+  },
+  "safariZoneForest": {
+   "region": "Johto",
+   "sources": {
+    "safari": "SAFARI_ZONE_AREA_FOREST"
+   },
+   "extras": true,
+   "tables": [
+    {
+     "method": "grass",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    }
+   ]
+  },
+  "safariZoneSwamp": {
+   "region": "Johto",
+   "sources": {
+    "safari": "SAFARI_ZONE_AREA_SWAMP"
+   },
+   "extras": true,
+   "tables": [
+    {
+     "method": "grass",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    }
+   ]
+  },
+  "safariZoneMarshland": {
+   "region": "Johto",
+   "sources": {
+    "safari": "SAFARI_ZONE_AREA_MARSHLAND"
+   },
+   "extras": true,
+   "tables": [
+    {
+     "method": "grass",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    }
+   ]
+  },
+  "safariZoneWasteland": {
+   "region": "Johto",
+   "sources": {
+    "safari": "SAFARI_ZONE_AREA_WASTELAND"
+   },
+   "extras": true,
+   "tables": [
+    {
+     "method": "grass",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    }
+   ]
+  },
+  "safariZoneMountain": {
+   "region": "Johto",
+   "sources": {
+    "safari": "SAFARI_ZONE_AREA_MOUNTAIN"
+   },
+   "extras": true,
+   "tables": [
+    {
+     "method": "grass",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    }
+   ]
+  },
+  "safariZoneDesert": {
+   "region": "Johto",
+   "sources": {
+    "safari": "SAFARI_ZONE_AREA_DESERT"
+   },
+   "extras": true,
+   "tables": [
+    {
+     "method": "grass",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    }
+   ]
+  },
+  "ruinsOfAlph": {
+   "region": "Johto",
+   "sources": {
+    "gsc": [
+     "RUINS_OF_ALPH_OUTSIDE"
+    ],
+    "hgss": [
+     "D24R0101"
+    ]
+   },
+   "extras": true,
+   "tables": [
+    {
+     "method": "grass",
+     "requiresItem": null,
+     "kind": "land"
+    },
+    {
+     "method": "cave",
+     "requiresItem": null,
+     "kind": "land",
+     "sources": {
+      "gsc": [
+       "RUINS_OF_ALPH_INNER_CHAMBER"
+      ],
+      "hgss": [
+       "D24R0205"
+      ]
+     },
+     "noExtras": true
+    },
+    {
+     "method": "surf",
+     "requiresItem": "hm-surf",
+     "kind": "surf"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "oldRod",
+     "kind": "old"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "goodRod",
+     "kind": "good"
+    },
+    {
+     "method": "fish",
+     "requiresItem": "superRod",
+     "kind": "super"
+    },
+    {
+     "method": "rock-smash",
+     "requiresItem": "hm-rockSmash",
+     "kind": "rock"
+    }
+   ]
   }
  },
  "added": [
@@ -3505,7 +6287,7 @@
    "dexId": 150,
    "minLevel": 70,
    "maxLevel": 70,
-   "encounterRate": 2,
+   "encounterRate": 0.53406749,
    "encounterMethod": "cave",
    "requiresItem": null,
    "formName": null
@@ -3545,7 +6327,7 @@
    "dexId": 146,
    "minLevel": 50,
    "maxLevel": 50,
-   "encounterRate": 3,
+   "encounterRate": 0.83511545,
    "encounterMethod": "cave",
    "requiresItem": null,
    "formName": null
@@ -3575,7 +6357,7 @@
    "dexId": 145,
    "minLevel": 50,
    "maxLevel": 50,
-   "encounterRate": 1,
+   "encounterRate": 1.01511855,
    "encounterMethod": "cave",
    "requiresItem": null,
    "formName": null
@@ -3895,7 +6677,7 @@
    "dexId": 144,
    "minLevel": 50,
    "maxLevel": 50,
-   "encounterRate": 1,
+   "encounterRate": 1.03764185,
    "encounterMethod": "cave",
    "requiresItem": null,
    "formName": null
@@ -5319,6 +8101,716 @@
    "encounterMethod": "surf",
    "requiresItem": "hm-surf",
    "formName": null
+  },
+  {
+   "locationId": "ilexForest",
+   "dexId": 152,
+   "minLevel": 5,
+   "maxLevel": 5,
+   "encounterRate": 3.2025,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "burnedTower",
+   "dexId": 155,
+   "minLevel": 5,
+   "maxLevel": 5,
+   "encounterRate": 3.09,
+   "encounterMethod": "cave",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "route27",
+   "dexId": 158,
+   "minLevel": 5,
+   "maxLevel": 5,
+   "encounterRate": 3.0225,
+   "encounterMethod": "surf",
+   "requiresItem": "hm-surf",
+   "formName": null
+  },
+  {
+   "locationId": "bellTower",
+   "dexId": 250,
+   "minLevel": 40,
+   "maxLevel": 70,
+   "encounterRate": 0.55006676,
+   "encounterMethod": "cave",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "whirlIslandsBottom",
+   "dexId": 249,
+   "minLevel": 40,
+   "maxLevel": 70,
+   "encounterRate": 0.40053405,
+   "encounterMethod": "cave",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "mtSilver2F",
+   "dexId": 146,
+   "minLevel": 50,
+   "maxLevel": 50,
+   "encounterRate": 0.86012526,
+   "encounterMethod": "cave",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "ilexForest",
+   "dexId": 251,
+   "minLevel": 30,
+   "maxLevel": 30,
+   "encounterRate": 0.08541708,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "route36",
+   "dexId": 185,
+   "minLevel": 20,
+   "maxLevel": 20,
+   "encounterRate": 2.1758794,
+   "encounterMethod": "grass",
+   "requiresItem": "squirtBottle",
+   "formName": null
+  },
+  {
+   "locationId": "route26",
+   "dexId": 243,
+   "minLevel": 40,
+   "maxLevel": 40,
+   "encounterRate": 0.56070088,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "route26",
+   "dexId": 244,
+   "minLevel": 40,
+   "maxLevel": 40,
+   "encounterRate": 0.56070088,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "route26",
+   "dexId": 245,
+   "minLevel": 40,
+   "maxLevel": 40,
+   "encounterRate": 0.56070088,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "route27",
+   "dexId": 243,
+   "minLevel": 40,
+   "maxLevel": 40,
+   "encounterRate": 0.56070088,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "route27",
+   "dexId": 244,
+   "minLevel": 40,
+   "maxLevel": 40,
+   "encounterRate": 0.56070088,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "route27",
+   "dexId": 245,
+   "minLevel": 40,
+   "maxLevel": 40,
+   "encounterRate": 0.56070088,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "route28",
+   "dexId": 243,
+   "minLevel": 40,
+   "maxLevel": 40,
+   "encounterRate": 0.52690864,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "route28",
+   "dexId": 244,
+   "minLevel": 40,
+   "maxLevel": 40,
+   "encounterRate": 0.52690864,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "route28",
+   "dexId": 245,
+   "minLevel": 40,
+   "maxLevel": 40,
+   "encounterRate": 0.52690864,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "route29",
+   "dexId": 243,
+   "minLevel": 40,
+   "maxLevel": 40,
+   "encounterRate": 0.53817272,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "route29",
+   "dexId": 244,
+   "minLevel": 40,
+   "maxLevel": 40,
+   "encounterRate": 0.53817272,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "route29",
+   "dexId": 245,
+   "minLevel": 40,
+   "maxLevel": 40,
+   "encounterRate": 0.53817272,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "route30",
+   "dexId": 243,
+   "minLevel": 40,
+   "maxLevel": 40,
+   "encounterRate": 0.53441802,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "route30",
+   "dexId": 244,
+   "minLevel": 40,
+   "maxLevel": 40,
+   "encounterRate": 0.53441802,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "route30",
+   "dexId": 245,
+   "minLevel": 40,
+   "maxLevel": 40,
+   "encounterRate": 0.53441802,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "route31",
+   "dexId": 243,
+   "minLevel": 40,
+   "maxLevel": 40,
+   "encounterRate": 0.53441802,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "route31",
+   "dexId": 244,
+   "minLevel": 40,
+   "maxLevel": 40,
+   "encounterRate": 0.53441802,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "route31",
+   "dexId": 245,
+   "minLevel": 40,
+   "maxLevel": 40,
+   "encounterRate": 0.53441802,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "route32",
+   "dexId": 243,
+   "minLevel": 40,
+   "maxLevel": 40,
+   "encounterRate": 0.53441802,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "route32",
+   "dexId": 244,
+   "minLevel": 40,
+   "maxLevel": 40,
+   "encounterRate": 0.53441802,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "route32",
+   "dexId": 245,
+   "minLevel": 40,
+   "maxLevel": 40,
+   "encounterRate": 0.53441802,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "route33",
+   "dexId": 243,
+   "minLevel": 40,
+   "maxLevel": 40,
+   "encounterRate": 0.51939925,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "route33",
+   "dexId": 244,
+   "minLevel": 40,
+   "maxLevel": 40,
+   "encounterRate": 0.51939925,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "route33",
+   "dexId": 245,
+   "minLevel": 40,
+   "maxLevel": 40,
+   "encounterRate": 0.51939925,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "route34",
+   "dexId": 243,
+   "minLevel": 40,
+   "maxLevel": 40,
+   "encounterRate": 0.55694618,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "route34",
+   "dexId": 244,
+   "minLevel": 40,
+   "maxLevel": 40,
+   "encounterRate": 0.55694618,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "route34",
+   "dexId": 245,
+   "minLevel": 40,
+   "maxLevel": 40,
+   "encounterRate": 0.55694618,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "route35",
+   "dexId": 243,
+   "minLevel": 40,
+   "maxLevel": 40,
+   "encounterRate": 0.55319149,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "route35",
+   "dexId": 244,
+   "minLevel": 40,
+   "maxLevel": 40,
+   "encounterRate": 0.55319149,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "route35",
+   "dexId": 245,
+   "minLevel": 40,
+   "maxLevel": 40,
+   "encounterRate": 0.55319149,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "route36",
+   "dexId": 243,
+   "minLevel": 40,
+   "maxLevel": 40,
+   "encounterRate": 0.54192741,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "route36",
+   "dexId": 244,
+   "minLevel": 40,
+   "maxLevel": 40,
+   "encounterRate": 0.54192741,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "route36",
+   "dexId": 245,
+   "minLevel": 40,
+   "maxLevel": 40,
+   "encounterRate": 0.54192741,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "route37",
+   "dexId": 243,
+   "minLevel": 40,
+   "maxLevel": 40,
+   "encounterRate": 0.54192741,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "route37",
+   "dexId": 244,
+   "minLevel": 40,
+   "maxLevel": 40,
+   "encounterRate": 0.54192741,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "route37",
+   "dexId": 245,
+   "minLevel": 40,
+   "maxLevel": 40,
+   "encounterRate": 0.54192741,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "route38",
+   "dexId": 243,
+   "minLevel": 40,
+   "maxLevel": 40,
+   "encounterRate": 0.55319149,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "route38",
+   "dexId": 244,
+   "minLevel": 40,
+   "maxLevel": 40,
+   "encounterRate": 0.55319149,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "route38",
+   "dexId": 245,
+   "minLevel": 40,
+   "maxLevel": 40,
+   "encounterRate": 0.55319149,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "route39",
+   "dexId": 243,
+   "minLevel": 40,
+   "maxLevel": 40,
+   "encounterRate": 0.55319149,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "route39",
+   "dexId": 244,
+   "minLevel": 40,
+   "maxLevel": 40,
+   "encounterRate": 0.55319149,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "route39",
+   "dexId": 245,
+   "minLevel": 40,
+   "maxLevel": 40,
+   "encounterRate": 0.55319149,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "route42",
+   "dexId": 243,
+   "minLevel": 40,
+   "maxLevel": 40,
+   "encounterRate": 0.52315394,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "route42",
+   "dexId": 244,
+   "minLevel": 40,
+   "maxLevel": 40,
+   "encounterRate": 0.52315394,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "route42",
+   "dexId": 245,
+   "minLevel": 40,
+   "maxLevel": 40,
+   "encounterRate": 0.52315394,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "route43",
+   "dexId": 243,
+   "minLevel": 40,
+   "maxLevel": 40,
+   "encounterRate": 0.53817272,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "route43",
+   "dexId": 244,
+   "minLevel": 40,
+   "maxLevel": 40,
+   "encounterRate": 0.53817272,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "route43",
+   "dexId": 245,
+   "minLevel": 40,
+   "maxLevel": 40,
+   "encounterRate": 0.53817272,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "route44",
+   "dexId": 243,
+   "minLevel": 40,
+   "maxLevel": 40,
+   "encounterRate": 0.52690864,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "route44",
+   "dexId": 244,
+   "minLevel": 40,
+   "maxLevel": 40,
+   "encounterRate": 0.52690864,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "route44",
+   "dexId": 245,
+   "minLevel": 40,
+   "maxLevel": 40,
+   "encounterRate": 0.52690864,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "route45",
+   "dexId": 243,
+   "minLevel": 40,
+   "maxLevel": 40,
+   "encounterRate": 0.53066333,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "route45",
+   "dexId": 244,
+   "minLevel": 40,
+   "maxLevel": 40,
+   "encounterRate": 0.53066333,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "route45",
+   "dexId": 245,
+   "minLevel": 40,
+   "maxLevel": 40,
+   "encounterRate": 0.53066333,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "route46",
+   "dexId": 243,
+   "minLevel": 40,
+   "maxLevel": 40,
+   "encounterRate": 0.51939925,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "route46",
+   "dexId": 244,
+   "minLevel": 40,
+   "maxLevel": 40,
+   "encounterRate": 0.51939925,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "route46",
+   "dexId": 245,
+   "minLevel": 40,
+   "maxLevel": 40,
+   "encounterRate": 0.51939925,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "route47",
+   "dexId": 243,
+   "minLevel": 40,
+   "maxLevel": 40,
+   "encounterRate": 0.13360451,
+   "encounterMethod": "grass",
+   "requiresItem": "hm-waterfall",
+   "formName": null
+  },
+  {
+   "locationId": "route47",
+   "dexId": 244,
+   "minLevel": 40,
+   "maxLevel": 40,
+   "encounterRate": 0.13360451,
+   "encounterMethod": "grass",
+   "requiresItem": "hm-waterfall",
+   "formName": null
+  },
+  {
+   "locationId": "route47",
+   "dexId": 245,
+   "minLevel": 40,
+   "maxLevel": 40,
+   "encounterRate": 0.13360451,
+   "encounterMethod": "grass",
+   "requiresItem": "hm-waterfall",
+   "formName": null
+  },
+  {
+   "locationId": "route48",
+   "dexId": 243,
+   "minLevel": 40,
+   "maxLevel": 40,
+   "encounterRate": 0.13266583,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "route48",
+   "dexId": 244,
+   "minLevel": 40,
+   "maxLevel": 40,
+   "encounterRate": 0.13266583,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
+  },
+  {
+   "locationId": "route48",
+   "dexId": 245,
+   "minLevel": 40,
+   "maxLevel": 40,
+   "encounterRate": 0.13266583,
+   "encounterMethod": "grass",
+   "requiresItem": null,
+   "formName": null
   }
  ],
  "manualTables": [
@@ -5503,7 +8995,7 @@
      "dexId": 146,
      "minLevel": 50,
      "maxLevel": 50,
-     "encounterRate": 2
+     "encounterRate": 0.41544885
     }
    ]
   },

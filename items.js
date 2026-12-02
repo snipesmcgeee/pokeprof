@@ -1,6 +1,6 @@
 // PokeProf — Items Database
 // Auto-generated: 9/26/2026, 9:06:20 PM
-// Entries: 83
+// Entries: 86
 
 const ITEMS_DATA = [
   {
@@ -1247,9 +1247,9 @@ const ITEMS_DATA = [
   },
   {
     "itemId": "safariPass",
-    "name": "Safari Pass",
+    "name": "Kanto Safari Pass",
     "itemCategory": "keyItem",
-    "description": "Grants entry to the Safari Zone",
+    "description": "Grants entry to Kanto's Safari Zone",
     "effect": "unlock-safariZone",
     "effectValue": null,
     "shopPrice": 100,
@@ -1480,6 +1480,24 @@ const ITEMS_DATA = [
     "bagType": "Trainer"
   },
   {
+    "itemId": "hm-rockClimb",
+    "name": "Rock Climb",
+    "itemCategory": "hm",
+    "description": "Teaches a trainer's Pokémon to climb rocky walls",
+    "effect": "unlock-rockClimb",
+    "effectValue": null,
+    "shopPrice": 100,
+    "sellPrice": null,
+    "shopTier": "full",
+    "isConsumable": false,
+    "catchRateModifier": null,
+    "requiresTarget": false,
+    "usableInField": true,
+    "usableInBattle": false,
+    "sprite": "hm-rockClimb",
+    "bagType": "Trainer"
+  },
+  {
     "itemId": "squirtBottle",
     "name": "SquirtBottle",
     "itemCategory": "keyItem",
@@ -1495,6 +1513,42 @@ const ITEMS_DATA = [
     "usableInField": true,
     "usableInBattle": false,
     "sprite": "squirtBottle",
+    "bagType": "Trainer"
+  },
+  {
+    "itemId": "rainbowWing",
+    "name": "Rainbow Wing",
+    "itemCategory": "keyItem",
+    "description": "A rainbow feather that lets you climb the Bell Tower",
+    "effect": "unlock-rainbowWing",
+    "effectValue": null,
+    "shopPrice": 100,
+    "sellPrice": null,
+    "shopTier": "full",
+    "isConsumable": false,
+    "catchRateModifier": null,
+    "requiresTarget": false,
+    "usableInField": true,
+    "usableInBattle": false,
+    "sprite": "rainbowWing",
+    "bagType": "Trainer"
+  },
+  {
+    "itemId": "johtoSafariPass",
+    "name": "Johto Safari Pass",
+    "itemCategory": "keyItem",
+    "description": "Grants entry to Johto's Safari Zone",
+    "effect": "unlock-johtoSafariZone",
+    "effectValue": null,
+    "shopPrice": 100,
+    "sellPrice": null,
+    "shopTier": "full",
+    "isConsumable": false,
+    "catchRateModifier": null,
+    "requiresTarget": false,
+    "usableInField": true,
+    "usableInBattle": false,
+    "sprite": "johtoSafariPass",
     "bagType": "Trainer"
   }
 ];

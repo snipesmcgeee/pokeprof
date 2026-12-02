@@ -224,7 +224,7 @@ There is no survival element. Aides do not need food, sleep, or anything like th
 - The `<h1>` tag always shows the current version (e.g. `PokeProf v0.18`)
 - Increment the version on every deployed change
 - `SAVE_VERSION` in `pokeprof.html` must be incremented whenever `state` structure changes
-- **Current save version: 36** (v0.49). *(This line had drifted — it still read "31 … v0.45.4 requires 32" while the code was already on 33 since v0.45.5. Corrected v0.47.)*
+- **Current save version: 38** (v0.52; unchanged in v0.53). *(This line had drifted twice — it read 36 while the code was on 38 since v0.52; corrected v0.53. Earlier it read "31 … v0.45.4 requires 32" while the code was already on 33; corrected v0.47.)*
 
 ### SAVE_VERSION History
 
@@ -462,6 +462,7 @@ that section, rather than left as a second source of truth.
   - Send Carl to Viridian City → passes through Route 1, gets 5 Route 1 encounters along the way, then arrives at Viridian
 - Rationale: enforcing travel time for a location you're already going to makes no sense
 - Implementation: `arriveAtLocation()` sets `state.travelCyclesRemaining = Math.max(1, travelTime)`. `advanceTravelPath()` decrements it each encounter cycle; when it reaches 0, the next waypoint is entered.
+- **Choosing the values (v0.53):** Kanto/Sevii values were set by eye. New regions use walking distance through the game maps plus named adjustments, checked against Jack's Kanto values — see Johto Region → Travel Times.
 
 ### Discovery (SETTLED)
 - On arrival at any location, ALL adjacent locations in `CONNECTIONS_DATA` are added to `state.discoveredLocations` — **regardless of `requiresItem`**
@@ -511,7 +512,7 @@ Each destination button's idle border color is derived the same way `getMapNodeS
 - **Departure mechanic (Implementation Note):** a redirect must depart the current location through the normal `travelTime` dwell mechanic (`state.travelCyclesRemaining` set to that location's own `travelTime`, `state.travelPathIndex` set to a `-1` "departure in progress" sentinel until it counts down) — never jump straight to rebuilding `state.travelPath` and calling `arriveAtLocation()` on the new path. Since sightings accumulate wherever the aide currently stands, a location being passed through climbs in ranking the longer the aide dwells there; without the dwell-first departure, Wander can redirect *to the aide's own current spot* and cash it in as a free instant "arrival," skipping travel time indefinitely. `-1` is just a new valid value for the existing `travelPathIndex` number — no `SAVE_VERSION` impact.
 - **Mutually exclusive with manual destination selection** for a given mission — choosing Wander replaces the destination picker in the modal. Recalling the mission clears `state.wanderMode` (and `state.wanderMetric`), the same way it already clears `state.missionDestination`; starting a new mission requires re-selecting Wander.
 - **Log visibility (metric-aware):** a redirect logs `"🧭 <Aide name> changes course — new lowest-encounter destination: <name>."` when `state.wanderMetric==='encounters'`, or `"...new lowest-catch destination: <name>."` when `'catches'` — live inline, and batched into the offline-return summary when triggered during offline processing.
-- **Ignores discovery (SETTLED — v0.43; REVERSED v0.48 — see "Wander v0.48" below):** `getWanderReachableLocations(fromId, trainerBag)` — same BFS as `getReachableDiscoveredLocations`, minus every `state.discoveredLocations` check — is what both `evaluateWanderTarget()` and `selectWanderMode()` use for their candidate pool, via a 4th `buildTravelPath()` param `ignoreDiscovery=false` (default preserves every existing caller; Wander passes `true`). Connection-level `requiresItem` gates (Surf, Cut, Flash, Strength, Bicycle, Silph Scope, Safari Pass, Coin Case, SS Ticket) still fully apply — only discovery is dropped. Manual "dispatch to a specific location" stays discovery-gated. `arriveAtLocation()`/`advanceTravelPath()` need no changes — arrival-time discovery already fires per-waypoint regardless of how the aide got there.
+- **Ignores discovery (SETTLED — v0.43; REVERSED v0.48 — see "Wander v0.48" below):** `getWanderReachableLocations(fromId, trainerBag)` — same BFS as `getReachableDiscoveredLocations`, minus every `state.discoveredLocations` check — is what both `evaluateWanderTarget()` and `selectWanderMode()` use for their candidate pool, via a 4th `buildTravelPath()` param `ignoreDiscovery=false` (default preserves every existing caller; Wander passes `true`). Connection-level `requiresItem` gates (Surf, Cut, Flash, Strength, Bicycle, Silph Scope, Safari Pass, Coin Case, SS Ticket; v0.53 adds Whirlpool, Waterfall, Rock Climb, Rainbow Wing, Johto Safari Pass and two-item gates) still fully apply — only discovery is dropped. Manual "dispatch to a specific location" stays discovery-gated. `arriveAtLocation()`/`advanceTravelPath()` need no changes — arrival-time discovery already fires per-waypoint regardless of how the aide got there.
 - **Deterministic tie-break (SETTLED — v0.44):** best-target selection is a 3-key comparison for both metrics: (1) metric count ascending, (2) max level in the area ascending (`Math.max(...buildRouteTable(locId, aide.trainerBag).map(r=>r.maxLv))`), (3) location name alphabetical as final tie-break. Replaces the earlier implicit "ties always keep the current destination" — a tie can now redirect the aide away from their current spot, since leaving adds an encounter/catch at the new location.
 - **Stale-destination resolution on wipe recovery (SETTLED — v0.44):** both `endMission()` and `processAideOfflineTime()` resolve the *true* pending destination before deciding whether the aide is "already home" — `(aide.travelPathIndex===-1 && aide.travelPath.length) ? aide.travelPath[aide.travelPath.length-1] : aide.missionDestination` — and collapse `aide.missionDestination` to that resolved value immediately, since a wipe interrupts those plans regardless. Both wipe-recovery rebuild calls to `buildTravelPath()` pass `ignoreDiscovery=true`, matching Wander's own permission model above. **Implementation Note:** two distinct invariants are in play here — (1) any code checking "where is this aide really heading" must resolve through the departure-dwell case (`travelPathIndex===-1`) specially, since `aide.missionDestination` is deliberately left stale during that window (by design, since v0.34); a direct read during a wipe landing in that window reads the old target and wrongly concludes "already home," discarding real progress. (2) a path-rebuild call replacing an interrupted journey must carry the same permission flags as the original call it's replacing — omitting `ignoreDiscovery=true` here meant any wipe while exploring undiscovered territory reset progress to the heal point every time, with each retry just as likely to wipe again before completing. Verified via a 20,000-tick simulation: previously frozen at 2 locations forever with 0 catches; after the fix, 11 unique locations visited, 26 catches, no permanent oscillation.
 
@@ -647,7 +648,7 @@ Every wild table in `encounters.js` is generated by `tools/encounter_builder.py`
 - **Johto:** Gold + Silver + Crystal + ½(HeartGold + SoulSilver) → about 400 (GSC 3 : HGSS 1).
 - Only a region's home games count — Kanto ignores the Kanto areas of Gold/Silver/Crystal/HG/SS; Johto ignores later revisits.
 - Version exclusives fall out of the sum. Weights are relative within one method's table (the game rolls the method first, then a species within it), so totals don't matter except as the scale added species are placed against.
-- Slot odds come from each game's code. Gen 1 grass and Surf: 20/20/15/10/10/10/5/5/4/1 (51/51/39/25/25/25/13/13/11/3 of 256). Gen 1 Old Rod: Magikarp Lv 5. Good Rod: Goldeen/Poliwag 50/50, Lv 10. Red/Blue Super Rod: even split of the map's group; Yellow Super Rod: 40/30/20/10. Gen 1 Old and Good Rod work wherever that version's Super Rod list includes the map (the map has fishable water). Gen 3 land 20/20/10/10/10/10/5/5/4/4/1/1; Surf and Rock Smash 60/30/5/4/1; Old Rod 70/30; Good Rod 60/20/20; Super Rod 40/40/15/4/1. Gold/Silver/Crystal grass 30/30/20/10/5/4/1 per time of day; HG/SS land uses the Gen 3 land odds.
+- Slot odds come from each game's code. Gen 1 grass and Surf: 20/20/15/10/10/10/5/5/4/1 (51/51/39/25/25/25/13/13/11/3 of 256). Gen 1 Old Rod: Magikarp Lv 5. Good Rod: Goldeen/Poliwag 50/50, Lv 10. Red/Blue Super Rod: even split of the map's group; Yellow Super Rod: 40/30/20/10. Gen 1 Old and Good Rod work wherever that version's Super Rod list includes the map (the map has fishable water). Gen 3 land 20/20/10/10/10/10/5/5/4/4/1/1; Surf and Rock Smash 60/30/5/4/1; Old Rod 70/30; Good Rod 60/20/20; Super Rod 40/40/15/4/1. Gold/Silver/Crystal grass 30/30/20/10/5/4/1 per time of day; water 60/30/10; fishing from each fishing group's cumulative thresholds (out of 256), with a "time group" slot giving its day species in the morning and day and its night species at night; Rock Smash 90/10 (Krabby/Shuckle) wherever the map is on the game's rock list. HG/SS land uses the Gen 3 land odds; Surf 60/30/5/4/1; every rod 40/30/15/10/5, with the map's night fish replacing Good Rod slot 4 and Super Rod slot 2 at night; Rock Smash 80/20; Safari Zone areas pick evenly among 10 slots (base tables only — the extra species placed objects attract aren't modelled). (v0.53, read from the HG/SS decompilation's encounter code.)
 - A PokeProf location that covers several game maps (Route 21 North/South, Lost Cave rooms 1–10) averages those maps.
 
 **Levels.** Lowest minimum and highest maximum for that species across all the source games in that table.
@@ -662,22 +663,472 @@ Every wild table in `encounters.js` is generated by `tools/encounter_builder.py`
 
 **Added species (config `added`).** Anything not normally caught in the wild gets a regular, low-weight row in a fitting place, so every species stays obtainable without gift/static/trade mechanics (those methods aren't implemented — see Method Enum):
 - **Starters, gifts, fossils:** about weight 3 on a 400 table (~0.75%), near where you'd get them — Bulbasaur in Viridian Forest and Route 24, Charmander on Route 24 and in Pokémon Mansion, Squirtle in Seafoam 1F and Vermilion Surf, Eevee on Routes 7–8, Omanyte/Kabuto in Mt. Moon B2F (Aerodactyl 2), Togepi in the Water Labyrinth. Hitmonlee/Hitmonchan 5 each in the Fighting Dojo table.
-- **Legendaries:** weight 1–3 at their spot and static level — Zapdos 1 (Power Plant), Articuno 1 (Seafoam B4F), Moltres 3 (Victory Road 3F) and 2 (Mt. Ember Summit), Mewtwo 2 (Cerulean Cave B1F, Lv 70); Electrode 5 in the Power Plant; Snorlax as its own Poké Flute table.
+- **Legendaries and mythicals — tiers (settled Dec 2026 for v0.53; applies to every region and rebalances Kanto).** Each tier has one target: the odds per encounter, with that method, for a species with a single spot, at its static level.
+  - Birds and beasts (Articuno, Zapdos, Moltres, Raikou, Entei, Suicune): **1 in 400**.
+  - Cover legends (Lugia, Ho-Oh; Mewtwo as Kanto's headline legendary): **1 in 750**.
+  - Mythicals (Mew, Celebi): **1 in 5,000**.
+  - Spread discount for a species in several spots (odds at each spot): 2–5 spots ×1.2; 6–30 spots ×2; 31+ spots ("everywhere") ×4.
+  - Resulting values: Articuno 1 in 400 (Seafoam B4F), Zapdos 1 in 400 (Power Plant), Moltres about 1 in 480 at each of Victory Road 3F, Mt. Ember Summit and Mt. Silver (Jack asked for about 1 in 475), Mewtwo 1 in 750 (Cerulean Cave B1F, Lv 70), Lugia and Ho-Oh 1 in 750, Celebi 1 in 5,000 (Ilex Forest), Mew about 1 in 20,000 on land (unchanged — its per-table values are kept), Raikou/Entei/Suicune about 1 in 800 each per route (about 21 routes; Jack's call after a Random Wander estimate of roughly 3 h live to meet any beast, 8 h for one specific beast).
+  - Odds become weights against each table's total, like other added rows. Pre-v0.53 Kanto weights (historical): Zapdos 1, Articuno 1, Moltres 3 (Victory Road 3F) and 2 (Mt. Ember Summit), Mewtwo 2.
+  - Not in the tiers: Electrode 5 in the Power Plant; Snorlax (Poké Flute) and Sudowoodo (SquirtBottle) as item-gated grass rows, about 1 in 200 with the item.
 - **Trade-only species:** where Let's Go has them in the wild, at Let's Go levels — Mr. Mime (Route 11, Lv 13–18), Jynx (Seafoam), Lapras (Routes 19–20 Surf).
 - **Game Corner prizes:** a Coin Case–gated table in the Game Corner.
 - **Mew:** in every Kanto table, every method, at tiny weights — about 1 in 20,000 on land and Surf, about 1 in 400,000 with the Old Rod; none in Sevii or Johto. The original per-table values are kept exactly.
 - **Odds are what's preserved.** When the game-data part of a table changes, an added row keeps its share of the table (the v0.52 rebuild rescaled every added row so its odds stayed exactly the same).
 - **Manual tables** (config `manualTables`) are emitted verbatim: Game Corner, Fighting Dojo, both Snorlax tables, Altering Cave (one row per Mystery Gift variant), Mt. Ember Summit, and the seven Tanoby chambers (Unown letters).
 
-**Johto (settled v0.52; built once Jack's Johto locations are in).**
+**Johto (settled v0.52; built v0.53).**
+- **Sources pinned (v0.53):** `pokegold` 5141f8d (Gold and Silver, version blocks resolved), `pokecrystal` 96e5274 (Crystal), `pokeheartgold` 1bb969b (HG/SS: `gs_enc_data.json`, `safari_enc.json`, `headbutt.json`). Each Johto location's config lists its Gold/Silver/Crystal map constants (`gsc`) and HG/SS map codes (`hgss`), or a Safari area (`safari`); the map list is the Floor Matching table in Johto Region. Routes 26–28, Tohjo Falls and Mt. Silver come from the Gold/Silver/Crystal Kanto files.
+- **Unown** (Ruins of Alph chambers) is split evenly over the 26 letters A–Z (Gold/Silver/Crystal's set), one row per letter `formName`.
+- **Radio/swarm/Headbutt weight scales with the table:** weight 3 on a 400 table means 0.75% of the table, so HG/SS-only places (tables of about 100) get the same share.
+- **Ruins of Alph** has two land tables: `grass` from the outside map and `cave` (Unown) from the chambers; radio/swarm/Headbutt species go only to the outside table.
 - **Time of day — averaged.** Morning, day and night count equally within each game before the games are summed; `encounters.js` has no time field. Time-limited species on Johto land: night only — Hoothoot, Noctowl, Spinarak, Ariados, Gastly, Misdreavus, Oddish, Venomoth (plus Poliwag, Poliwhirl and Psyduck on land; all day on water); morning only — Ledyba, Ledian; day only — Sunkern; morning and night — Venonat; morning and day — Pidgey, Pidgeotto, Sentret, Furret, Doduo, Dodrio, Farfetch'd, Metapod, Kakuna, Arbok; about 40 more are time-limited in one game only (mostly Crystal); GSC fishing has Corsola by day and Staryu at night. The game is idle (offline catch-up runs around the clock), so the real clock would also have worked; averaging was chosen because it needs no code.
 - **HG/SS radio (Hoenn and Sinnoh Sound), swarms (GSC and HG/SS) and Headbutt trees:** each species gets weight 3 in the area where it appears, unless it's already in that table. This adds 34 species Johto otherwise lacks — 28 Gen 3–4 species (included by Jack's call) plus Aipom, Heracross, Pineco, Exeggcute, Butterfree and Beedrill.
 - **Celebi:** Ilex Forest grass at 1 in 5,000 (about weight 0.08 on a 400 table), Lv 30 — about 14 h live or 42 h offline camping Ilex Forest with only grass checked.
-- **Raikou, Entei, Suicune:** 1 in 4,000 each on every Johto route's grass table, Lv 40. Per encounter that's 10× rarer than a Kanto bird at its spot; halve to 1 in 8,000 if it plays too generous.
-- **Other added species** (starters, gifts, legendaries, trade-only species) follow the Kanto rules above; placements to be drafted for Jack's review.
+- **Raikou, Entei, Suicune:** on every Johto route's grass table, Lv 40, about 1 in 800 each per route (birds-and-beasts tier with the 6–30 spots discount — see the legendary tiers above; v0.52 had planned 1 in 4,000).
+- **Other added species** (starters, gifts, legendaries, trade-only species) follow the Kanto rules above. Johto's placements were settled in Dec 2026 — see Johto Region → Added Species for Johto.
 - Routes 26–28, Tohjo Falls, Mt. Silver and the HG/SS Safari Zone appear only in Gold/Silver/Crystal/HG/SS, so they belong to the Johto build.
 
 **v0.52 rebuild of Kanto and Sevii.** Kanto's Gen 1 numbers had come from Serebii; rebuilding from the exact data shifted about 120 tables, mostly by a few points. It also fixed: Route 24's water tables (entered twice); Rock Tunnel B1F (missing Red/Blue/Yellow); Water Path Surf (Tentacool 95%); Altering Cave (rows had no method — now `cave`); Ruby Path 1F–B3F (each floor held the next floor's table and the real 1F's Machop/Machoke table was missing — traced to PokemonDB's floor labels) and B5F (now the B1F_Stairs room's table); Ruby Path Rock Smash levels (now the game's 25–40 / 30–50); Summit Path Rock Smash (only 2F has rocks in FireRed/LeafGreen — the 1F and 3F tables were removed); Mt. Ember outside Rock Smash added (the game has 6 rocks there; the only FireRed/LeafGreen Rock Smash table PokeProf was missing); Pattern Bush (Kakuna 20% / Metapod 5% in both versions); FireRed/LeafGreen rows missing from Cerulean City fishing, Seafoam B3F/B4F Surf, Tanoby Ruins (Slowpoke) and Trainer Tower (Mantine); Gen 1 fishing missing from Route 4; and a Shellder on the Route 25 Super Rod that's in no game (removed). The full before/after list went with the v0.52 pull request.
+
+---
+
+## Johto Region (SETTLED — v0.53)
+
+**Status:** built and shipped in v0.53. Every decision below was settled with Jack in chat (Dec 2026) and is written here so nothing depends on that conversation. The data lives in `locations.js`, `connections.js`, `items.js` and `encounters.js` (built by `tools/encounter_builder.py`).
+
+**Scope of v0.53:** the Johto map (locations, links, gates, heal/shop spots, travel times) and its wild Pokémon. Gyms, trainers and badges come in a later version.
+
+### Decisions (Dec 2026)
+None open.
+
+**Settled Dec 2026 (Jack's answers):** Bell Tower gate = Rainbow Wing; no gates for Pokémon blockers (Sudowoodo, like Snorlax); separate Kanto and Johto Safari Passes; links may need two items; Flash is a gate (details in Gates). Mt. Silver uses the game layout; Whirl Islands stays as drawn, because Lugia being at the bottom matters (details in Floor Matching). Mt. Mortar 2F's second item is Waterfall.
+
+### Map Source
+- Jack's grid map (Kanto in black, Johto in red), decoded into 95 Johto locations and 107 drawn links. Grid positions are checked against Kanto's (Viridian City is col 111, row 95 on both). Every link was re-checked pixel by pixel after one miss (Pokéathlon Dome ↔ National Park).
+- Johto is its own region (`region: "Johto"`), so it gets its own map tab automatically (regions come from `LOCATIONS`).
+- Floor and area names follow **Serebii's area names**, which is where Jack's labels came from (Mt. Silver: Outside, 1F, 1F Top, 2F, 3F, 4F, Mountainside, Top, Summit; Mt. Mortar: 1F, 1F-2, 1F-3, B1F; Whirl Islands: 1F, B1F, B2F, B3F, Bottom; Cliff Cave: 1F, 2F, B1F). Serebii's labels are not trusted for the data itself — see Floor Matching.
+- **Readings of unclear labels (accepted):** the BT straight north of Ecruteak is Bell Tower, the one up-left is Burned Tower; PD is the Pokéathlon Dome (linked to National Park, matching the games, where the Dome is reached through the Route 35 / National Park gate); Union Cave 1F is drawn twice (north half by Route 32, south half by Route 33) with B1F and B2F as the path between, the same way Jack built Rock Tunnel — kept as drawn even though in the games 1F links Routes 32 and 33 directly; the Safari Zone letters are read as dry areas on top and wet on the bottom (table below).
+
+### Links to Kanto
+- **Route 26 ↔ Route 23** and **Route 28 ↔ Route 23**, as drawn. No gate on either: the games need no HM there, and Kanto's Route 22 → Route 23 already needs Surf. In practice Johto opens as soon as an aide can reach Route 23. Mt. Silver's foot (wild Pokémon around Lv 40) opens that early too; the games hold it back with a badge check and PokeProf has no badge gates — flagged, no change.
+- **S.S. Aqua ↔ S.S. Anne** (boats connect now): Olivine → S.S. Aqua needs the S.S. Ticket, S.S. Aqua → Olivine is free (mirrors Vermilion ↔ S.S. Anne); S.S. Aqua ↔ S.S. Anne needs the S.S. Ticket both ways (mirrors the S.S. Anne ↔ Sevii legs). The Magnet Train is not added.
+- Links to another region are drawn as a short stub on each map (existing behavior, as with Sevii), never as a line across the map.
+
+### Gates
+- **Rule (settled):** a link gets a gate only where an HM or key item actually blocks the way in the games. If any home game (Gold, Silver, Crystal, HeartGold, SoulSilver) lets you through without it, no gate. Gates are per direction, and a link may need more than one item (see Two-item gates).
+- **Rock Climb added (settled):** new HM `hm-rockClimb` on the standard HM row (full shop, price 100, Trainer bag, once per aide, effect `unlock-rockClimb`), used only where only HG/SS has the spot and needs it — Mt. Silver's upper areas at least (the lower mountainside needs Rock Climb).
+- Johto also uses `hm-whirlpool` (gates) and `squirtBottle` (Sudowoodo's encounter rows only, no gates); both were added in v0.52.
+- **Pokémon blockers are not gates (settled):** Sudowoodo and Snorlax block the way only at the time of their game's story, not throughout history, so their links stay open. Each stays an encounter that needs its item (SquirtBottle, Poké Flute). This matches Kanto, where Snorlax's routes were never gated.
+- **Flash is a gate (settled):** entering a location that is dark in every home game needs Flash; walking out to a lit location doesn't. This is the pattern Kanto already uses for Rock Tunnel (every link into a Rock Tunnel area needs Flash; Route 10 out does not), and Rock Tunnel is dark in Red/Blue/Yellow and FireRed/LeafGreen alike, so Kanto fits the rule. Dark in all five Johto games: Dark Cave (both halves) and Whirl Islands 1F and B1F (from the games' map files: Gold/Silver/Crystal dark-palette maps, HG/SS dark-cave weather). Mt. Silver 1F is dark only in Gold/Silver/Crystal, so no Flash there.
+- **Bell Tower needs a new key item, the Rainbow Wing (settled):** every one of the five games requires the Rainbow Wing to climb past 1F, and all of the tower's wild floors are above 1F. Ecruteak → Bell Tower needs it; Bell Tower → Ecruteak doesn't. (The first draft said Crystal/SoulSilver used the Clear Bell instead; that was wrong. In Crystal the Clear Bell only gets you into 1F, where Suicune appears.)
+- **Johto Safari Pass (settled):** a separate key item from Kanto's, the same way Kanto's works: Safari Zone Gate → Safari Zone - Meadow needs it, the way back doesn't. Kanto's pass keeps its id (`safariPass`, so saves are unaffected) and is renamed "Kanto Safari Pass" on screen.
+- **New key items for v0.53** (standard key-item row like the SquirtBottle: `itemCategory: keyItem`, full shop, price 100, Trainer bag, once per aide): `rainbowWing` "Rainbow Wing" (effect `unlock-rainbowWing`) and `johtoSafariPass` "Johto Safari Pass" (effect `unlock-johtoSafariZone`). Kanto's `safariPass` description becomes "Grants entry to Kanto's Safari Zone".
+- **How the gates were found (Dec 2026):** a step-by-step walk of Crystal's own map files (pret disassembly: block collision, ledges, one-sided walls, whirlpools, waterfalls, Cut trees, Strength boulders, Sudowoodo) for every link between the location's wild area and its neighbour's, plus Bulbapedia/StrategyWiki for HeartGold/SoulSilver-only places and for Ice Path (the walk ignores ice sliding). Results are in the Links table.
+- **Where one location holds an obstacle in its middle**, the location is placed on the side with its wild area, which keeps its links to as few items as possible: Ilex Forest on the Azalea side of its Cut tree, Route 27 on the Route 26 side (its only grass), Ice Path on the Route 44 side. (Route 36 is now one whole area, since Sudowoodo is not a gate; re-checked on the map files: Route 36 ↔ Violet City, Route 37 and Ruins of Alph need nothing, Route 36 ↔ Route 35 still needs Cut.)
+- **Route 47's grass needs Waterfall** in HG/SS (reached by the sea path out of Cliff Cave), so its grass rows get `requiresItem: hm-waterfall` — the same way Kanto's Route 8 grass rows need Cut — while its links stay open (the games reach Route 48 and the Safari Zone through Cliff Cave's upper path without HMs).
+- **Two-item gates (settled):** a connection's `requiresItem` may be a single item id (as today) or a list of ids, all of which the aide must hold. Used by: Slowpoke Well ↔ B1F (Surf + Strength), Dark Cave West ↔ East (Surf + Flash), Route 41 → Whirl Islands 1F (Whirlpool + Flash), Mt. Silver 1F ↔ 3F (Surf + Waterfall) and Mt. Mortar 1F-2 ↔ 1F-3 (Surf + Waterfall). Guides for both Gold/Silver/Crystal and HG/SS say all of Mt. Mortar 2F needs Surf and Waterfall; the map walk also found a longer route using Strength instead of Waterfall (112 steps against 40), most likely a quirk of how the walk treats boulders, so Waterfall is used (Jack agreed). A gate can't say "either of two items"; if a real either/or turns up, the item on the shorter path is used.
+- **Code change for two-item gates:** one helper, `hasGateItems(bag, req)`, true when the bag holds every item in `req` (a string or a list). It replaces the four places that read a connection's `requiresItem` today: `buildTravelPath()` (~line 942), `getReachableDiscoveredLocations()` (~line 998), `getDiscoveredHopDistances()` (~line 1027) and `aideOwnsGate()` (map line colour, ~line 9564). Any screen text that names a gate item lists every item. Encounter rows keep a single item id.
+
+### Heals and Shops (settled — Kanto's pattern)
+- Every town heals (New Bark through Elm's Lab, mirroring Pallet). New Bark gets the full shop like Pallet, Goldenrod the full shop like Celadon (Dept. Store), other towns with a Poké Mart the basic shop.
+- Also heal: Route 32 (Pokémon Center), Route 26 (heal house), Mt. Silver (Pokémon Center at the foot), Safari Zone Gate and Battle Frontier (HG/SS Pokémon Centers), S.S. Aqua (like the S.S. Anne).
+- Cianwood has no Poké Mart in the games (pharmacy only) — it gets the basic shop (Jack's call).
+
+### Travel Times (SETTLED — v0.53)
+**How they were measured.** Walking steps through each game map, from the games' own map files: Kanto and Sevii from FireRed/LeafGreen (pret pokefirered: block collision, elevation levels, ledges, surfing on and off, warps, map connections, each tile's encounter type), Johto from Gold/Silver/Crystal with the same walker used for the gates. Every HM is assumed (travel time is about size; gates are separate). Gate houses and other buildings with no location of their own are walked through. A location's steps are the average of the shortest walks between each pair of its neighbours' entrances, both directions (so one-way ledges count both ways); a dead end is the walk from its entrance to the farthest reachable spot. Surf steps are counted along the walk. The walk's land steps are split into **grass/cave** and **plain** by the location's **grass share** — how much of its walkable land is a tile where wild Pokémon can appear (tall grass outside; every floor tile in a cave or dungeon, except ice in Gold/Silver/Crystal, which the game itself excludes). The share is used rather than the walk's own tiles because a shortest walk can sidestep grass the route really has (Jack, Dec 2026); it also fits Jack's Kanto values better.
+
+**The formula (Jack's rule, Dec 2026: grass counts the same as caves, plain land far less):**
+- Grass/cave: 5 steps = 1. Surf: 6 steps = 1. Plain land: 20 steps = 1.
+- Dead ends ×0.8 (measured to the far end, Kanto/Sevii dead ends come out about 1.2× Jack's values).
+- Ice ×1.7 (Ice Path), from Jack's own Icefall Cave values.
+- Rounded, never below 1; every full route at least 2 (Jack, Dec 2026 — as in Kanto, where only partial spots like Route 4 West are 1; only Route 33 is raised). Towns and building floors 1 (Team Rocket HQ: 1 per floor, Jack's call). A single location made of several building floors gets 1 per floor: Bell Tower 9, Sprout Tower 3, Burned Tower 2. Ships fixed (S.S. Aqua 20).
+- Safari Zone areas 5 each (Jack's call: his Kanto Safari pace on the smaller HG/SS areas).
+- HG/SS-only places (Routes 47–48, Cliff Cave, Cliff Edge Gate, Whirl Islands B3F, Mt. Silver's HG/SS rooms, the Safari Zone) can't be walked step by step: their map tiles aren't in the HG/SS disassembly, only the map grid. Their steps are estimated from map size (about 12 steps per map block across, from Johto places in both games); caves count as all grass/cave, outdoor places use the average Johto route mix (13% grass, 15% surf, 72% plain). All flagged.
+
+**Fit check:** against Jack's 71 non-town Kanto/Sevii values this lands within 30% for 30 of them, with a lower overall error than the earlier versions (walk's own grass tiles: 31 of 71; best-fitting plain-land rate of 10 steps = 1: 30 of 71). Jack's rule is used. Jack's Kanto numbers carry judgment walking distance doesn't capture (Cerulean Cave floors all 10–11, Pokémon Mansion floors 11, Ruby Path and Summit Path low), so the Johto numbers are consistent with each other and in Kanto's range, not a copy of the eyeballing. **Kanto and Sevii values are not changed.**
+
+**Decided with Jack (Dec 2026):** Bell Tower stays one location — every wild floor has the same table in all five games (Gold/Silver/Crystal 2F–9F, HG/SS 2F–10F), the same reason Sprout Tower is one location; Burned Tower stays one location (its two floors differ by one species, kept anyway by averaging). Mt. Mortar 1F-3 keeps its high value (24, the slowest spot in the game). Team Rocket HQ 1 per floor; Safari areas 5.
+
+**Ships (settled):** S.S. Aqua `travelTime` 20, twice the S.S. Anne's 10. A ship's time is charged when an aide passes through it, never when it is the destination: Olivine ↔ Vermilion 30, Olivine ↔ any Sevii island 30, Vermilion ↔ Sevii 10 (unchanged), plus the usual departure time of the starting town. May need adjusting when more regions are added.
+
+| `locationId` | Name | Steps | Grass/cave · surf · plain steps | `travelTime` | Flags |
+|---|---|---|---|---|---|
+| `newBarkTown` | New Bark Town | – | – | 1 | town |
+| `cherrygroveCity` | Cherrygrove City | – | – | 1 | town |
+| `violetCity` | Violet City | – | – | 1 | town |
+| `azaleaTown` | Azalea Town | – | – | 1 | town |
+| `goldenrodCity` | Goldenrod City | – | – | 1 | town |
+| `ecruteakCity` | Ecruteak City | – | – | 1 | town |
+| `olivineCity` | Olivine City | – | – | 1 | town |
+| `cianwoodCity` | Cianwood City | – | – | 1 | town |
+| `mahoganyTown` | Mahogany Town | – | – | 1 | town |
+| `blackthornCity` | Blackthorn City | – | – | 1 | town |
+| `route26` | Route 26 | 116 | 10/5/100 | 8 |  |
+| `route32` | Route 32 | 83 | 13/7/63 | 7 |  |
+| `sproutTower` | Sprout Tower | 86 | 86/0/0 | 3 | dead end ×0.8; building floors: 3 (1 per floor); formula 14 |
+| `ruinsOfAlph` | Ruins of Alph | 27 | 1/0/26 | 1 |  |
+| `unionCave` | Union Cave | 56 | 46/10/0 | 11 | both halves measured on the whole 1F map |
+| `unionCaveB1F` | Union Cave - B1F | 16 | 6/10/0 | 3 |  |
+| `unionCaveB2F` | Union Cave - B2F | 55 | 18/37/0 | 8 | dead end ×0.8 |
+| `unionCave1FS` | Union Cave - 1FS | 63 | 49/14/0 | 10 | dead end ×0.8; both halves measured on the whole 1F map |
+| `slowpokeWell` | Slowpoke Well | 54 | 46/8/0 | 11 |  |
+| `slowpokeWellB1F` | Slowpoke Well - B1F | 22 | 11/11/0 | 3 | dead end ×0.8 |
+| `ilexForest` | Ilex Forest | 61 | 55/6/0 | 12 |  |
+| `nationalPark` | National Park | 50 | 16/0/34 | 5 |  |
+| `pokeathlonDome` | Pokéathlon Dome | – | – | 1 | building |
+| `burnedTower` | Burned Tower | 32 | 32/0/0 | 2 | dead end ×0.8; building floors: 2 (1 per floor); formula 5 |
+| `bellTower` | Bell Tower | 280 | 275/0/5 | 9 | dead end ×0.8; building floors: 9 (1 per floor); formula 44 |
+| `sSAqua` | S.S. Aqua | – | – | 20 | ship (settled) |
+| `battleFrontier` | Battle Frontier | – | – | 1 | town |
+| `whirlIslands` | Whirl Islands 1F | 4 | 4/0/0 | 1 |  |
+| `whirlIslandsB1F` | Whirl Islands - B1F | 65 | 65/0/0 | 13 |  |
+| `whirlIslandsB2F` | Whirl Islands - B2F | 35 | 0/35/0 | 5 | dead end ×0.8 |
+| `whirlIslandsB3F` | Whirl Islands - B3F | 24 | 24/0/0 | 5 | HG/SS only: estimated from map size |
+| `whirlIslandsBottom` | Whirl Islands - Bottom | 12 | 12/0/0 | 2 | Lugia's room: small chamber, sized by eye (no wild walk) |
+| `cliffEdgeGate` | Cliff Edge Gate | 48 | 0/14/34 | 4 | HG/SS only: estimated from map size (only Surf encounters there, so its land counts as plain; about 30% surf assumed) |
+| `cliffCave` | Cliff Cave 1F | 16 | 16/0/0 | 3 | HG/SS only: estimated from map size, one cave split three ways |
+| `cliffCave2F` | Cliff Cave - 2F | 16 | 16/0/0 | 3 | HG/SS only: estimated from map size, one cave split three ways |
+| `cliffCaveB1F` | Cliff Cave - B1F | 16 | 16/0/0 | 3 | HG/SS only: estimated from map size, one cave split three ways |
+| `safariZoneGate` | Safari Zone Gate | – | – | 1 | town |
+| `safariZoneWasteland` | Safari Zone - Wasteland | ~24 (est.) | – | 5 | Safari area (Jack: 5 each) |
+| `safariZoneDesert` | Safari Zone - Desert | ~24 (est.) | – | 5 | Safari area (Jack: 5 each) |
+| `safariZoneSavannah` | Safari Zone - Savannah | ~24 (est.) | – | 5 | Safari area (Jack: 5 each) |
+| `safariZonePeak` | Safari Zone - Peak | ~24 (est.) | – | 5 | Safari area (Jack: 5 each) |
+| `safariZonePlains` | Safari Zone - Plains | ~24 (est.) | – | 5 | Safari area (Jack: 5 each) |
+| `safariZoneMeadow` | Safari Zone - Meadow | ~24 (est.) | – | 5 | Safari area (Jack: 5 each) |
+| `safariZoneMountain` | Safari Zone - Mountain | ~24 (est.) | – | 5 | Safari area (Jack: 5 each) |
+| `safariZoneRockyBeach` | Safari Zone - Rocky Beach | ~24 (est.) | – | 5 | Safari area (Jack: 5 each) |
+| `safariZoneForest` | Safari Zone - Forest | ~24 (est.) | – | 5 | Safari area (Jack: 5 each) |
+| `safariZoneMarshland` | Safari Zone - Marshland | ~24 (est.) | – | 5 | Safari area (Jack: 5 each) |
+| `safariZoneWetland` | Safari Zone - Wetland | ~24 (est.) | – | 5 | Safari area (Jack: 5 each) |
+| `safariZoneSwamp` | Safari Zone - Swamp | ~24 (est.) | – | 5 | Safari area (Jack: 5 each) |
+| `mtMortar` | Mt. Mortar 1F | 12 | 12/0/0 | 2 |  |
+| `mtMortar1F2` | Mt. Mortar - 1F-2 | 84 | 84/0/0 | 17 |  |
+| `mtMortar1F3` | Mt. Mortar - 1F-3 | 157 | 117/40/0 | 24 | dead end ×0.8; slowest spot in the game (Kanto/Sevii top out at 22) — Jack: keep |
+| `mtMortarB1F` | Mt. Mortar - B1F | 116 | 28/88/0 | 16 | dead end ×0.8 |
+| `lakeOfRage` | Lake of Rage | 99 | 0/0/99 | 4 | dead end ×0.8 |
+| `teamRocketHQ` | Team Rocket HQ | – | – | 1 | building floor (Jack: 1 each) |
+| `teamRocketHQB2F` | Team Rocket HQ - B2F | – | – | 1 | building floor (Jack: 1 each) |
+| `teamRocketHQB3F` | Team Rocket HQ - B3F | – | – | 1 | building floor (Jack: 1 each) |
+| `icePath` | Ice Path 1F | 58 | 45/0/12 | 16 | ice ×1.7 (Jack's Icefall Cave rate) |
+| `icePathB1F` | Ice Path - B1F | 26 | 22/0/4 | 8 | ice ×1.7 (Jack's Icefall Cave rate) |
+| `icePathB2F` | Ice Path - B2F | 4 | 1/0/3 | 1 | ice ×1.7 (Jack's Icefall Cave rate) |
+| `icePathB3F` | Ice Path - B3F | 14 | 14/0/0 | 4 | ice ×1.7 (Jack's Icefall Cave rate); dead end ×0.8 |
+| `dragonsDen` | Dragon's Den | 84 | 24/60/0 | 12 | dead end ×0.8 |
+| `darkCaveW` | Dark Cave - West | 31 | 20/12/0 | 6 |  |
+| `darkCaveE` | Dark Cave - East | 48 | 23/25/0 | 9 |  |
+| `tohjoFalls` | Tohjo Falls | 20 | 7/13/0 | 3 | dead end ×0.8 |
+| `mtSilver` | Mt. Silver | 30 | 3/0/27 | 2 |  |
+| `mtSilver1F` | Mt. Silver - 1F | 65 | 65/0/0 | 13 |  |
+| `mtSilver1FTop` | Mt. Silver - 1F Top | 48 | 48/0/0 | 10 | HG/SS only: estimated from map size |
+| `mtSilver2F` | Mt. Silver - 2F | 46 | 46/0/0 | 9 |  |
+| `mtSilver3F` | Mt. Silver - 3F | 24 | 24/0/0 | 5 | HG/SS only: estimated from map size |
+| `mtSilverMountainside` | Mt. Silver - Mountainside | 47 | 6/7/34 | 4 | HG/SS only: estimated from map size, typical Johto route mix of grass/surf/plain |
+| `mtSilver4F` | Mt. Silver - 4F | 36 | 36/0/0 | 7 | HG/SS only: estimated from map size |
+| `mtSilverTop` | Mt. Silver - Top | 30 | 30/0/0 | 5 | dead end ×0.8 |
+| `mtSilverSummit` | Mt. Silver - Summit | 47 | 6/7/34 | 4 | HG/SS only: estimated from map size, typical Johto route mix of grass/surf/plain |
+| `route27` | Route 27 | 56 | 2/38/16 | 7 |  |
+| `route28` | Route 28 | 41 | 7/4/30 | 4 |  |
+| `route29` | Route 29 | 53 | 16/0/37 | 5 |  |
+| `route30` | Route 30 | 63 | 17/0/46 | 6 |  |
+| `route31` | Route 31 | 29 | 7/0/22 | 2 |  |
+| `route33` | Route 33 | 17 | 1/0/16 | 2 | routes are at least 2 (formula 1) |
+| `route34` | Route 34 | 41 | 11/0/30 | 4 |  |
+| `route35` | Route 35 | 37 | 6/0/31 | 3 |  |
+| `route36` | Route 36 | 36 | 2/0/34 | 2 |  |
+| `route37` | Route 37 | 18 | 5/0/13 | 2 |  |
+| `route38` | Route 38 | 41 | 8/0/33 | 3 |  |
+| `route39` | Route 39 | 33 | 1/0/32 | 2 |  |
+| `route40` | Route 40 | 23 | 0/23/0 | 4 |  |
+| `route41` | Route 41 | 64 | 0/45/19 | 8 |  |
+| `route42` | Route 42 | 30 | 1/5/24 | 2 |  |
+| `route43` | Route 43 | 56 | 9/18/29 | 6 |  |
+| `route44` | Route 44 | 63 | 2/0/61 | 3 |  |
+| `route45` | Route 45 | 49 | 7/0/42 | 3 |  |
+| `route46` | Route 46 | 35 | 4/0/31 | 2 |  |
+| `route47` | Route 47 | 58 | 8/9/42 | 5 | HG/SS only: estimated from map size, typical Johto route mix of grass/surf/plain |
+| `route48` | Route 48 | 35 | 5/5/25 | 3 | HG/SS only: estimated from map size, typical Johto route mix of grass/surf/plain |
+
+### Floor Matching (done Dec 2026 — from the games' map files)
+Each location's game maps, matched by warps (Gold/Silver/Crystal: pret pokecrystal; HG/SS: pret pokeheartgold) and checked against the species and levels on Serebii/veekun for the HG/SS-only names. A location covering several maps averages them. Towns and routes use the map of the same name (Routes 26–28 sit with Kanto's tables in the Gold/Silver/Crystal data).
+
+| Location | Gold/Silver/Crystal maps | HG/SS maps | Notes |
+|---|---|---|---|
+| Sprout Tower | 1F–3F (wild on 2F, 3F) | 2F, 3F | |
+| Ruins of Alph | Outside + Inner Chamber | Ruins of Alph + Underground Hall | Unown come from the chambers |
+| Union Cave / Union Cave - 1FS | 1F | 1F | Both halves use the 1F table |
+| Union Cave - B1F / B2F | B1F / B2F | B1F / B2F | |
+| Slowpoke Well / - B1F | B1F / B2F | B1F / B2F | Serebii's "1F" is the games' B1F (the floor you enter from Azalea). HG/SS's Entrance map has no wild Pokémon |
+| Burned Tower | 1F + B1F | 1F + B1F | |
+| Bell Tower | Tin Tower 2F–9F | Bell Tower 2F–10F | Tin Tower = Bell Tower |
+| Whirl Islands 1F | NW + NE + SW + SE + Cave (the four island caves) | 1F | |
+| Whirl Islands - B1F / B2F | B1F / B2F | B1F / B2F | |
+| Whirl Islands - B3F | — | B3F | HG/SS only |
+| Whirl Islands - Bottom | Lugia Chamber | B3F Lugia Cave (no wild Pokémon) | Lugia's room is entered from **B2F** in both games; kept behind B3F as drawn (Jack's call: Lugia stays at the bottom) |
+| Mt. Mortar 1F / 1F-2 / 1F-3 / B1F | 1F Outside / 1F Inside / 2F Inside / B1F | 1F Entrance / 1F Back / 2F / B1F | Serebii's "1F-3" is the games' 2F |
+| Team Rocket HQ (3 floors) | B1F–B3F | B1F–B3F | No wild Pokémon in either |
+| Ice Path 1F / B1F / B2F / B3F | 1F / B1F / B2F Mahogany side + Blackthorn side / B3F | 1F / B1F / B2F / B3F | |
+| Dragon's Den | 1F + B1F (water only) | Dragon's Den | |
+| Dark Cave - West / East | Violet entrance / Blackthorn entrance | Route 31 side / Route 45 side | |
+| Cliff Cave 1F / 2F / B1F | — | Cliff Cave (one map) | HG/SS only; the three share its table, like Rock Tunnel's sub-areas |
+| Cliff Edge Gate | — | Cliff Edge Gate | Has a **Surf table** (Wooper, Quagsire) — not "no wild Pokémon" as first drafted |
+| Mt. Silver (Outside) | Silver Cave Outside | Mt. Silver | |
+| Mt. Silver - 1F | Room 1 | Cave 1F | |
+| Mt. Silver - 1F Top | — | Cave 2F | |
+| Mt. Silver - 2F | Room 2 (+ Item Rooms) | **Moltres Chamber** | Moltres goes in this table |
+| Mt. Silver - 3F | — | Expert Belt Chamber | |
+| Mt. Silver - 4F | — | Cave 3F | |
+| Mt. Silver - Mountainside | — | Lower Mountainside | |
+| Mt. Silver - Top | Room 3 | Upper Mountainside | |
+| Mt. Silver - Summit | — | Summit (no wild Pokémon) | Red's spot |
+
+**Mt. Silver structure (settled Dec 2026 — game layout, Jack's pick after seeing both drawn).** Serebii's floor names aren't the game's floor order, so Jack's chain (1F → 2F → 3F → Mountainside → 4F → Top → Summit) doesn't match the real cave, and the gate rule can't be applied to it. In HG/SS, 1F is a hub: 1F Top (Rock Climb), 2F/Moltres Chamber (Surf, Waterfall, Rock Climb), 3F/Expert Belt Chamber (Surf, Waterfall) and Mountainside (Rock Climb) all branch off it; the climb is 1F → 1F Top → Top → 4F → Summit, Rock Climb at each step. Gold/Silver/Crystal's path is Room 1 → Room 2 → Room 3 with no HMs (Mt. Silver 1F → 2F → Top). The re-link changes only Mt. Silver's lines and five positions:
+- Positions: Mountainside (106,95); 3F (108,94); Top (106,93); 4F (106,92); Summit (106,91). Unchanged: Outside (107,95), 1F (107,94), 1F Top (106,94), 2F (107,93).
+- Links and gates (10, replacing the 9 drawn): Outside–1F none; 1F–1F Top Rock Climb; 1F–2F none (GSC); 1F–3F Surf + Waterfall; 1F–Mountainside Rock Climb; 1F Top–Top Rock Climb; 2F–Top none (GSC); Top–4F Rock Climb; 4F–Summit Rock Climb; Outside–Route 28 none.
+
+**Whirl Islands structure (settled Dec 2026 — kept as drawn).** In both games Lugia's room is entered from B2F (and in HG/SS, B3F also branches off B2F), but Jack keeps his chain B2F → B3F → Bottom: Lugia being at the bottom matters more than the exact branch. Both options were drawn for him first.
+
+### Added Species for Johto (settled)
+- **Rule:** after the Johto build, list every species that is neither catchable anywhere nor breedable from one that is; place only those, at weight 3, where the games give them plus a natural fit (Jack's Kanto method). Babies (Pichu, Cleffa, Igglybuff, Smoochum, Elekid, Magby, Tyrogue) are covered by PokeProf's breeding, as in Kanto.
+- **Starters (one spot each, weight 3):** Chikorita in Ilex Forest grass, Cyndaquil in Burned Tower, Totodile in Route 27 Surf. Not on Route 29.
+- **Ho-Oh** in the Bell Tower table and **Lugia** in the Whirl Islands Bottom table, cover-legend tier: 1 in 750 each (levels by the levels rule — Gold/Silver 40, Crystal 60, HG/SS 45 or 70). Both spots have regular wild tables in Gold/Silver/Crystal (Tin Tower 2F–9F, Lugia's chamber). If floor matching shows a spot has none, it gets a hand table of nearby species, the way Jack built Mt. Ember Summit's.
+- **Moltres** also at Mt. Silver (HG/SS's Moltres chamber, area to be found in floor matching), Lv 50 — birds tier with the 2–5 spots discount, about 1 in 480 like its two Kanto/Sevii spots. Articuno and Zapdos stay Kanto-only: in HG/SS they keep their Kanto spots (Seafoam Islands; Route 10 by the Power Plant), and only Johto locations count toward Johto.
+- **Sudowoodo:** Route 36 grass table with `requiresItem: squirtBottle`, so only aides holding the SquirtBottle meet it — the same way Snorlax works with the Poké Flute (about 1 in 200 with the item, Lv 20). Route 36's links have no gate.
+- **Celebi, Raikou/Entei/Suicune and the radio/swarm/Headbutt species:** per Wild Encounter Table Rules (legendary tiers; radio/swarm/Headbutt = weight 3, about 1 in 133 encounters with that method).
+- **Left out:** Kyogre, Groudon and Rayquaza (left for Hoenn), Latios/Latias (roam Kanto in HG/SS), the Sinjoh Ruins event legendaries.
+
+### Delivery Notes (v0.53 build)
+- `GAME_VERSION` 0.53. `SAVE_VERSION` unchanged (38): new locations, links and items need no migration — saves hold location and item ids, which only grew.
+- `defaultEncounterMethod` for each Johto location is its land table's method (`grass` or `cave`), else `surf` for water-only spots (Johto's towns with water), else `grass` (no wild Pokémon).
+- 85 of the 95 Johto locations have wild tables (175 species); the 10 without are Azalea, Goldenrod and Mahogany, the Pokéathlon Dome, Battle Frontier, S.S. Aqua, the three Team Rocket HQ floors and Mt. Silver's Summit, matching the games. After the build every species 1–251 is catchable or comes from one that is (by evolution family), so no further added species were needed.
+- Kanto/Sevii rows are unchanged except the four legendary weights retiered (Articuno, Zapdos, Moltres ×2, Mewtwo — see Wild Encounter Table Rules).
+
+### Locations (95)
+Heals/Shop are the proposals above. `travelTime` is in Travel Times; `defaultEncounterMethod` comes at build time.
+
+| # | Map label | `locationId` | Name | Col, Row | Heals | Shop | Notes |
+|---|---|---|---|---|---|---|---|
+| 1 | MM3 | `mtMortar1F3` | Mt. Mortar - 1F-3 | 101, 88 |  |  |  |
+| 2 | LOR | `lakeOfRage` | Lake of Rage | 102, 88 |  |  |  |
+| 3 | IPB3F | `icePathB3F` | Ice Path - B3F | 104, 88 |  |  |  |
+| 4 | BT | `bellTower` | Bell Tower | 98, 89 |  |  | The BT straight north of Ecruteak (Tin Tower in Gold/Silver/Crystal) |
+| 5 | MM2 | `mtMortar1F2` | Mt. Mortar - 1F-2 | 101, 89 |  |  |  |
+| 6 | IPB2F | `icePathB2F` | Ice Path - B2F | 104, 89 |  |  |  |
+| 7 | BT | `burnedTower` | Burned Tower | 97, 90 |  |  | The BT up-left of Ecruteak |
+| 8 | MMB1F | `mtMortarB1F` | Mt. Mortar - B1F | 100, 90 |  |  |  |
+| 9 | MM | `mtMortar` | Mt. Mortar 1F | 101, 90 |  |  |  |
+| 10 | R43 | `route43` | Route 43 | 102, 90 |  |  |  |
+| 11 | IPB1F | `icePathB1F` | Ice Path - B1F | 104, 90 |  |  |  |
+| 12 | DD | `dragonsDen` | Dragon's Den | 105, 90 |  |  |  |
+| 13 | R38 | `route38` | Route 38 | 95, 91 |  |  |  |
+| 14 | EC | `ecruteakCity` | Ecruteak City | 98, 91 | ✓ | basic |  |
+| 15 | R42 | `route42` | Route 42 | 101, 91 |  |  |  |
+| 16 | MT | `mahoganyTown` | Mahogany Town | 102, 91 | ✓ | basic |  |
+| 17 | R44 | `route44` | Route 44 | 103, 91 |  |  |  |
+| 18 | IP | `icePath` | Ice Path 1F | 104, 91 |  |  |  |
+| 19 | BC | `blackthornCity` | Blackthorn City | 105, 91 | ✓ | basic |  |
+| 20 | MSS | `mtSilverSummit` | Mt. Silver - Summit | 106, 91 |  |  |  |
+| 21 | R39 | `route39` | Route 39 | 95, 92 |  |  |  |
+| 22 | PD | `pokeathlonDome` | Pokéathlon Dome | 97, 92 |  |  | No wild Pokémon |
+| 23 | R37 | `route37` | Route 37 | 98, 92 |  |  |  |
+| 24 | ST | `sproutTower` | Sprout Tower | 100, 92 |  |  |  |
+| 25 | RH | `teamRocketHQ` | Team Rocket HQ | 102, 92 |  |  | No wild Pokémon in the games |
+| 26 | RH2 | `teamRocketHQB2F` | Team Rocket HQ - B2F | 103, 92 |  |  | No wild Pokémon in the games |
+| 27 | RH3 | `teamRocketHQB3F` | Team Rocket HQ - B3F | 104, 92 |  |  | No wild Pokémon in the games |
+| 28 | MS4 | `mtSilver4F` | Mt. Silver - 4F | 106, 92 |  |  |  |
+| 29 | SSA | `sSAqua` | S.S. Aqua | 94, 93 | ✓ |  | Heals like the S.S. Anne; no wild Pokémon |
+| 30 | OC | `olivineCity` | Olivine City | 95, 93 | ✓ | basic |  |
+| 31 | NP | `nationalPark` | National Park | 97, 93 |  |  |  |
+| 32 | R36 | `route36` | Route 36 | 99, 93 |  |  |  |
+| 33 | VC | `violetCity` | Violet City | 100, 93 | ✓ | basic |  |
+| 34 | R31 | `route31` | Route 31 | 102, 93 |  |  |  |
+| 35 | DCW | `darkCaveW` | Dark Cave - West | 103, 93 |  |  | Route 31 (Violet) side |
+| 36 | DCE | `darkCaveE` | Dark Cave - East | 104, 93 |  |  | Route 45 (Blackthorn) side |
+| 37 | R45 | `route45` | Route 45 | 105, 93 |  |  |  |
+| 38 | MST | `mtSilverTop` | Mt. Silver - Top | 106, 93 |  |  |  |
+| 39 | MS2 | `mtSilver2F` | Mt. Silver - 2F | 107, 93 |  |  |  |
+| 40 | BF | `battleFrontier` | Battle Frontier | 94, 94 | ✓ |  | Frontier Access Pokémon Center; no wild Pokémon |
+| 41 | R40 | `route40` | Route 40 | 95, 94 |  |  |  |
+| 42 | WIB | `whirlIslandsBottom` | Whirl Islands - Bottom | 96, 94 |  |  | Lugia's chamber |
+| 43 | MS1T | `mtSilver1FTop` | Mt. Silver - 1F Top | 106, 94 |  |  |  |
+| 44 | MS1 | `mtSilver1F` | Mt. Silver - 1F | 107, 94 |  |  |  |
+| 45 | MS3 | `mtSilver3F` | Mt. Silver - 3F | 108, 94 |  |  |  |
+| 46 | W | `safariZoneWasteland` | Safari Zone - Wasteland | 89, 95 |  |  |  |
+| 47 | D | `safariZoneDesert` | Safari Zone - Desert | 90, 95 |  |  |  |
+| 48 | S | `safariZoneSavannah` | Safari Zone - Savannah | 91, 95 |  |  |  |
+| 49 | WIB3F | `whirlIslandsB3F` | Whirl Islands - B3F | 96, 95 |  |  |  |
+| 50 | R35 | `route35` | Route 35 | 97, 95 |  |  |  |
+| 51 | ROA | `ruinsOfAlph` | Ruins of Alph | 99, 95 |  |  |  |
+| 52 | R32 | `route32` | Route 32 | 100, 95 | ✓ |  | Pokémon Center by Union Cave |
+| 53 | R30 | `route30` | Route 30 | 102, 95 |  |  |  |
+| 54 | MSM | `mtSilverMountainside` | Mt. Silver - Mountainside | 106, 95 |  |  |  |
+| 55 | MS | `mtSilver` | Mt. Silver | 107, 95 | ✓ |  | Outside; Pokémon Center at the foot of the mountain |
+| 56 | R28 | `route28` | Route 28 | 108, 95 |  |  |  |
+| 57 | P | `safariZonePeak` | Safari Zone - Peak | 89, 96 |  |  |  |
+| 58 | P | `safariZonePlains` | Safari Zone - Plains | 90, 96 |  |  |  |
+| 59 | M | `safariZoneMeadow` | Safari Zone - Meadow | 91, 96 |  |  | Entrance (next to the gate) |
+| 60 | SZG | `safariZoneGate` | Safari Zone Gate | 92, 96 | ✓ |  | Pokémon Center (HG/SS) |
+| 61 | CC2F | `cliffCave2F` | Cliff Cave - 2F | 93, 96 |  |  |  |
+| 62 | WIB2F | `whirlIslandsB2F` | Whirl Islands - B2F | 96, 96 |  |  |  |
+| 63 | UC | `unionCave` | Union Cave | 100, 96 |  |  | 1F, north half (by Route 32) — drawn twice on Jack's map |
+| 64 | R46 | `route46` | Route 46 | 104, 96 |  |  |  |
+| 65 | M | `safariZoneMountain` | Safari Zone - Mountain | 89, 97 |  |  |  |
+| 66 | RB | `safariZoneRockyBeach` | Safari Zone - Rocky Beach | 90, 97 |  |  |  |
+| 67 | F | `safariZoneForest` | Safari Zone - Forest | 91, 97 |  |  |  |
+| 68 | R48 | `route48` | Route 48 | 92, 97 |  |  |  |
+| 69 | CC | `cliffCave` | Cliff Cave 1F | 93, 97 |  |  |  |
+| 70 | CCB1F | `cliffCaveB1F` | Cliff Cave - B1F | 94, 97 |  |  |  |
+| 71 | WIB1F | `whirlIslandsB1F` | Whirl Islands - B1F | 96, 97 |  |  |  |
+| 72 | GC | `goldenrodCity` | Goldenrod City | 97, 97 | ✓ | full | Dept. Store — mirrors Celadon |
+| 73 | SWB1F | `slowpokeWellB1F` | Slowpoke Well - B1F | 98, 97 |  |  |  |
+| 74 | UCB1F | `unionCaveB1F` | Union Cave - B1F | 100, 97 |  |  |  |
+| 75 | TF | `tohjoFalls` | Tohjo Falls | 107, 97 |  |  |  |
+| 76 | M | `safariZoneMarshland` | Safari Zone - Marshland | 89, 98 |  |  |  |
+| 77 | W | `safariZoneWetland` | Safari Zone - Wetland | 90, 98 |  |  |  |
+| 78 | S | `safariZoneSwamp` | Safari Zone - Swamp | 91, 98 |  |  |  |
+| 79 | R47 | `route47` | Route 47 | 92, 98 |  |  |  |
+| 80 | CEG | `cliffEdgeGate` | Cliff Edge Gate | 93, 98 |  |  | Surf table (Wooper, Quagsire) in HG/SS |
+| 81 | CC | `cianwoodCity` | Cianwood City | 94, 98 | ✓ | basic | No Poké Mart in the games (pharmacy only); basic shop by Jack's call |
+| 82 | R41 | `route41` | Route 41 | 95, 98 |  |  | Sea route |
+| 83 | WI | `whirlIslands` | Whirl Islands 1F | 96, 98 |  |  |  |
+| 84 | R34 | `route34` | Route 34 | 97, 98 |  |  |  |
+| 85 | SW | `slowpokeWell` | Slowpoke Well | 98, 98 |  |  |  |
+| 86 | UCB2F | `unionCaveB2F` | Union Cave - B2F | 100, 98 |  |  |  |
+| 87 | CC | `cherrygroveCity` | Cherrygrove City | 102, 98 | ✓ | basic |  |
+| 88 | R29 | `route29` | Route 29 | 104, 98 |  |  |  |
+| 89 | NBT | `newBarkTown` | New Bark Town | 106, 98 | ✓ | full | Elm's Lab heals, full shop — mirrors Pallet Town |
+| 90 | R27 | `route27` | Route 27 | 107, 98 |  |  |  |
+| 91 | R26 | `route26` | Route 26 | 109, 98 | ✓ |  | Heal house on the route (GSC/HGSS) |
+| 92 | IF | `ilexForest` | Ilex Forest | 97, 99 |  |  |  |
+| 93 | AT | `azaleaTown` | Azalea Town | 98, 99 | ✓ | basic |  |
+| 94 | R33 | `route33` | Route 33 | 99, 99 |  |  |  |
+| 95 | UC | `unionCave1FS` | Union Cave - 1FS | 100, 99 |  |  | 1F, south half (by Route 33); uses the 1F table |
+
+### Safari Zone Layout (accepted)
+| | Col 89 | Col 90 | Col 91 |
+|---|---|---|---|
+| Row 95 | Wasteland | Desert | Savannah |
+| Row 96 | Peak | Plains | Meadow (entrance, next to the gate at col 92) |
+| Row 97 | Mountain | Rocky Beach | Forest |
+| Row 98 | Marshland | Wetland | Swamp |
+
+The game lets the player rearrange areas, so any layout is true to the game. Neighbours link up, down, left and right.
+
+### Links (109 = 107 drawn, with Mt. Silver's 9 replaced by the game layout's 10, + S.S. Aqua ↔ S.S. Anne)
+Each link goes both ways unless its gate says otherwise.
+
+| # | From | To | Gate |
+|---|---|---|---|
+| 1 | `lakeOfRage` | `route43` | None |
+| 2 | `bellTower` | `ecruteakCity` | Rainbow Wing into Bell Tower (all five games need it to climb past 1F); none back to Ecruteak |
+| 3 | `burnedTower` | `ecruteakCity` | None |
+| 4 | `dragonsDen` | `blackthornCity` | None |
+| 5 | `mtSilver1F` | `mtSilver` | None |
+| 6 | `mtSilver1FTop` | `mtSilver1F` | Rock Climb |
+| 7 | `mtSilver2F` | `mtSilver1F` | None (GSC Room 1 → Room 2 is free; HG/SS's Moltres chamber needs Surf, Waterfall and Rock Climb) |
+| 8 | `mtSilver3F` | `mtSilver1F` | Surf + Waterfall (HG/SS's Expert Belt chamber; HG/SS only) |
+| 9 | `mtSilverMountainside` | `mtSilver1F` | Rock Climb (HG/SS lower mountainside) |
+| 10 | `mtSilverTop` | `mtSilver1FTop` | Rock Climb |
+| 11 | `mtSilverTop` | `mtSilver2F` | None (GSC Room 2 → Room 3 is free) |
+| 12 | `mtSilver4F` | `mtSilverTop` | Rock Climb |
+| 13 | `mtSilverSummit` | `mtSilver4F` | Rock Climb |
+| 14 | `mtSilver` | `route28` | None |
+| 15 | `route38` | `ecruteakCity` | None |
+| 16 | `route38` | `route39` | None |
+| 17 | `ecruteakCity` | `route42` | None |
+| 18 | `mahoganyTown` | `teamRocketHQ` | None |
+| 19 | `blackthornCity` | `route45` | None |
+| 20 | `route39` | `olivineCity` | None |
+| 21 | `pokeathlonDome` | `nationalPark` | None |
+| 22 | `route37` | `route36` | None (Sudowoodo is not a gate) |
+| 23 | `sproutTower` | `violetCity` | None |
+| 24 | `olivineCity` | `route40` | None |
+| 25 | `nationalPark` | `route36` | None |
+| 26 | `nationalPark` | `route35` | None |
+| 27 | `route36` | `route35` | Cut (tree on the Route 35 connector) |
+| 28 | `route36` | `ruinsOfAlph` | None (Sudowoodo is not a gate) |
+| 29 | `violetCity` | `route31` | None |
+| 30 | `violetCity` | `route32` | None |
+| 31 | `route31` | `route30` | None |
+| 32 | `route45` | `route46` | None (Route 46 → Route 45 is one-way down ledges in the games; PokeProf links are two-way) |
+| 33 | `route40` | `route41` | Surf |
+| 34 | `whirlIslandsB3F` | `whirlIslandsB2F` | None (Surf, already needed to enter, reaches B3F) |
+| 35 | `route35` | `goldenrodCity` | None |
+| 36 | `ruinsOfAlph` | `unionCave` | Surf (Ruins ↔ the main cave crosses B1F's pond in both games) |
+| 37 | `route32` | `unionCave` | None |
+| 38 | `route30` | `cherrygroveCity` | None |
+| 39 | `unionCave` | `unionCaveB1F` | None (north stairs; the far side of B1F needs Surf) |
+| 40 | `route46` | `route29` | None |
+| 41 | `route48` | `route47` | None (through Cliff Cave's upper path in the games) |
+| 42 | `cliffCave` | `route47` | None |
+| 43 | `whirlIslandsB1F` | `whirlIslands` | Flash (both floors are dark) |
+| 44 | `slowpokeWellB1F` | `slowpokeWell` | Surf + Strength (two-item gate) |
+| 45 | `unionCaveB1F` | `unionCaveB2F` | Surf |
+| 46 | `tohjoFalls` | `route27` | Surf |
+| 47 | `slowpokeWell` | `azaleaTown` | None |
+| 48 | `unionCaveB2F` | `unionCave1FS` | Surf (HG/SS: 1F's southwest pool leads to B2F; GSC has no direct link) |
+| 49 | `cherrygroveCity` | `route29` | None |
+| 50 | `route29` | `newBarkTown` | None |
+| 51 | `route27` | `route26` | None |
+| 52 | `route26` | `route23 (Kanto)` | None — settled |
+| 53 | `mtMortar1F3` | `mtMortar1F2` | Surf + Waterfall (all of 2F needs both in every home game) |
+| 54 | `icePathB3F` | `icePathB2F` | Strength (B3F opens once B1F's boulders fill the holes) |
+| 55 | `mtMortar1F2` | `mtMortar` | None |
+| 56 | `icePathB2F` | `icePathB1F` | None (drop through the holes) |
+| 57 | `mtMortarB1F` | `mtMortar` | None |
+| 58 | `mtMortar` | `route42` | None |
+| 59 | `route43` | `mahoganyTown` | None |
+| 60 | `icePathB1F` | `icePath` | None |
+| 61 | `ecruteakCity` | `route37` | None |
+| 62 | `route42` | `mahoganyTown` | None |
+| 63 | `mahoganyTown` | `route44` | None |
+| 64 | `route44` | `icePath` | None |
+| 65 | `icePath` | `blackthornCity` | Strength (crossing Ice Path to Blackthorn needs the boulder puzzle) |
+| 66 | `teamRocketHQ` | `teamRocketHQB2F` | None |
+| 67 | `teamRocketHQB2F` | `teamRocketHQB3F` | None |
+| 68 | `sSAqua` | `olivineCity` | Olivine → S.S. Aqua: S.S. Ticket; back: none — settled |
+| 69 | `route36` | `violetCity` | None (Sudowoodo is not a gate) |
+| 70 | `route31` | `darkCaveW` | Flash into Dark Cave; none back to Route 31 |
+| 71 | `darkCaveW` | `darkCaveE` | Surf + Flash (the halves are joined by water, and both are dark) |
+| 72 | `darkCaveE` | `route45` | Flash into Dark Cave; none out to Route 45 |
+| 73 | `battleFrontier` | `route40` | None |
+| 74 | `whirlIslandsBottom` | `whirlIslandsB3F` | None (kept as drawn: Lugia stays at the bottom; in the games the chamber is off B2F) |
+| 75 | `ruinsOfAlph` | `route32` | None |
+| 76 | `route28` | `route23 (Kanto)` | None — settled |
+| 77 | `safariZoneMeadow` | `safariZoneGate` | Johto Safari Pass into the Safari Zone (Gate → Meadow); none back, like Kanto's |
+| 78 | `safariZoneGate` | `route48` | None |
+| 79 | `cliffCave2F` | `cliffCave` | None |
+| 80 | `whirlIslandsB2F` | `whirlIslandsB1F` | Flash into B1F; none into B2F (lit in HG/SS) |
+| 81 | `cliffCave` | `cliffCaveB1F` | None |
+| 82 | `goldenrodCity` | `route34` | None |
+| 83 | `route34` | `ilexForest` | Cut (Ilex Forest's Cut tree; Azalea side is free, as in the games where you enter from Azalea) |
+| 84 | `route47` | `cliffEdgeGate` | None |
+| 85 | `cliffEdgeGate` | `cianwoodCity` | None |
+| 86 | `cianwoodCity` | `route41` | Surf |
+| 87 | `route41` | `whirlIslands` | Into Whirl Islands: Whirlpool + Flash; back to Route 41: Whirlpool (entrances are ringed by whirlpools; Surf is already needed for Route 41) |
+| 88 | `newBarkTown` | `route27` | Surf |
+| 89 | `ilexForest` | `azaleaTown` | None |
+| 90 | `azaleaTown` | `route33` | None |
+| 91 | `route33` | `unionCave1FS` | None |
+| 92 | `safariZoneWasteland` | `safariZoneDesert` | None |
+| 93 | `safariZoneDesert` | `safariZoneSavannah` | None |
+| 94 | `safariZonePeak` | `safariZonePlains` | None |
+| 95 | `safariZonePlains` | `safariZoneMeadow` | None |
+| 96 | `safariZoneMountain` | `safariZoneRockyBeach` | None |
+| 97 | `safariZoneRockyBeach` | `safariZoneForest` | None |
+| 98 | `safariZoneMarshland` | `safariZoneWetland` | None |
+| 99 | `safariZoneWetland` | `safariZoneSwamp` | None |
+| 100 | `safariZoneWasteland` | `safariZonePeak` | None |
+| 101 | `safariZoneDesert` | `safariZonePlains` | None |
+| 102 | `safariZoneSavannah` | `safariZoneMeadow` | None |
+| 103 | `safariZonePeak` | `safariZoneMountain` | None |
+| 104 | `safariZonePlains` | `safariZoneRockyBeach` | None |
+| 105 | `safariZoneMeadow` | `safariZoneForest` | None |
+| 106 | `safariZoneMountain` | `safariZoneMarshland` | None |
+| 107 | `safariZoneRockyBeach` | `safariZoneWetland` | None |
+| 108 | `safariZoneForest` | `safariZoneSwamp` | None |
+| 109 | `sSAqua` | `sSAnne (Kanto)` | S.S. Ticket both ways — settled |
 
 ---
 
@@ -877,7 +1328,7 @@ The single `state.bag` is replaced with two separate inventories:
 
 ### `requiresItem` Checks
 - `requiresItem` on **encounter rows** (`encounters.js`) checks the **active aide's per-aide inventory**
-- `requiresItem` on **connection rows** (`connections.js`) checks the **active aide's per-aide inventory**
+- `requiresItem` on **connection rows** (`connections.js`) checks the **active aide's per-aide inventory**. **v0.53:** a connection's `requiresItem` may be one item id or a list of ids (two-item gates such as Surf + Strength); the aide must hold every one. All checks go through `hasGateItems(bag, req)` / `gateItems(req)` in `pokeprof.html`. Encounter rows still take a single id (the fishing sub-method is derived from it).
 - **Safari Pass** follows the same rule — it is an aide-held item (`bagType: "Trainer"`)
 - Pokémon inside the Safari Zone are caught with regular Poké Balls from the Professor's inventory
 
@@ -1674,7 +2125,7 @@ Two structural gaps existed once `use-move`/`in-party` became real, functional m
 - Node color is derived via `getMapNodeStyle()`: locations with a `shopTier` render city-style (green), heal-only locations render town-style (red), everything else (routes, dungeons) renders route-style (blue)
 - Connections between discovered locations are drawn as lines; free connections use solid blue.
 - **Gated (`requiresItem`) connections — per-aide, two lines (v0.45, doc corrected; supersedes v0.39.1 "most permissive" reading below):**
-  - Two parallel dashed lines per gated connection, drawn with a small fixed pixel offset perpendicular to the connection — same fan-out approach as the existing same-location aide-marker offset (see Aide Roster & Hiring → Map). Carl Oak's line and Faraday's line, each **colored by that aide's own `trainerBag` only** — red (`#e63946`) if that specific aide doesn't own `requiresItem`, green (`#2ecc71`) once they do. No cross-aide check. `state.trainerUnlocks` — a dead stub from v0.19 that was never wired up (see Resolved Bug Index) — is removed from this check entirely; it was already inert.
+  - Two parallel dashed lines per gated connection, drawn with a small fixed pixel offset perpendicular to the connection — same fan-out approach as the existing same-location aide-marker offset (see Aide Roster & Hiring → Map). Carl Oak's line and Faraday's line, each **colored by that aide's own `trainerBag` only** — red (`#e63946`) if that specific aide doesn't own `requiresItem`, green (`#2ecc71`) once they do (v0.53: for a two-item gate, green only once the aide owns every item — `aideOwnsGate()` uses `hasGateItems()`). No cross-aide check. `state.trainerUnlocks` — a dead stub from v0.19 that was never wired up (see Resolved Bug Index) — is removed from this check entirely; it was already inert.
   - **Orientation, derived from the connection's own geometry, not hardcoded per connection:** horizontal connection → Carl Oak's line on top, Faraday's on bottom. Vertical connection → Carl Oak's line on the left, Faraday's on the right. Diagonal connection → Carl Oak's line on the upper-left side of the pair, Faraday's on the lower-right.
   - **Before a second aide is hired:** a single centered dashed line, styled and positioned exactly as a gated connection rendered pre-v0.45 — no empty second slot is reserved or implied.
   - Ungated connections are unaffected — one solid blue line regardless of aide count.
@@ -1703,7 +2154,7 @@ Two structural gaps existed once `use-move`/`in-party` became real, functional m
 - **Offline path**: `processOfflineTime()` increments `seen` for every simulated encounter, `caught` for every simulated catch
 
 ### Missing-Item Gates in Map Detail Panel (SETTLED — v0.43)
-`showMapDetail()` uses a `getMissingItemGatesForLocation(locId)` helper — scans `CONNECTIONS_DATA` for any row touching `locId` where `requiresItem` is set and the same `gatedOwned` ownership check `renderMap()`'s line-coloring already uses evaluates false. Renders one `🔒 Requires: {getItem(itemId).name}` line per missing item, listed regardless of whether another already-open connection also reaches the node. Direct connections only, matching the map's existing line-coloring scope, not a full path trace.
+`showMapDetail()` uses a `getMissingItemGatesForLocation(locId)` helper — scans `CONNECTIONS_DATA` for any row touching `locId` where `requiresItem` is set and the same `gatedOwned` ownership check `renderMap()`'s line-coloring already uses evaluates false. Renders one `🔒 Requires: {getItem(itemId).name}` line per missing item (v0.53: each item of a two-item gate that no aide owns gets its own line), listed regardless of whether another already-open connection also reaches the node. Direct connections only, matching the map's existing line-coloring scope, not a full path trace.
 
 ### Fixed Palette Restoration (SETTLED — v0.36, reverses part of v0.35 theming)
 - `MAP_COLORS` and all map rendering colors are fixed constants, joining type colors, HP bars, success-green, and currency-gold — see "Fixed Constants" list in Theming System.
@@ -2150,7 +2601,7 @@ The following stay hardcoded regardless of theme choice, for the same legibility
 - Full-tier shop UI becomes a 2-level flow: category tiles → item list within the selected category, reusing the existing item-row/buy-button UI unchanged. A Back button returns from the item list to the category tiles.
 - Category mapping, by each item's `itemCategory`:
   - **Evolution Items** — `evolutionItem` (38 items)
-  - **Key Items** — `keyItem` + `hm` + `rod` + `tool` (4+6+3+2 = 15 items at v0.27; **v0.52: 5+7+3+3 = 18** — HM Fly removed because it did nothing; HM Whirlpool and the SquirtBottle added for Johto's `requiresItem` gates, both on the standard HM/key-item row: `shopTier: full`, price 100, Trainer bag, once per aide)
+  - **Key Items** — `keyItem` + `hm` + `rod` + `tool` (4+6+3+2 = 15 items at v0.27; v0.52: 5+7+3+3 = 18 — HM Fly removed because it did nothing; HM Whirlpool and the SquirtBottle added for Johto's `requiresItem` gates, both on the standard HM/key-item row: `shopTier: full`, price 100, Trainer bag, once per aide; **v0.53: 7+8+3+3 = 21** — HM Rock Climb, the Rainbow Wing and the Johto Safari Pass added on the same row; Kanto's `safariPass` is shown as "Kanto Safari Pass")
   - **Consumables** — `ball` + `consumable` + `tm` (2+2+1 = 5 items)
 - This is purely a shop-tier-scoped UI reorganization — no changes to `buyItem()`, pricing, or stock logic.
 
@@ -2488,11 +2939,12 @@ Every item shipped in these versions has been relocated to its topical section �
 | v0.50 | 3 | Render Performance (Party draws only while visible, write-if-changed), Live/Offline Parity (shiny location count + cap, wipe heal + marker both paths, no extra offline travel step after a re-routed gym loss), Per-Form Edge Resolution (branch data wins over the flat edge in actual evolution — Espurr/Bergmite) |
 | v0.51 | 3 | Save System (Per-Record Storage in IndexedDB, batched 2-minute writes, async boot, verified one-time migration, legacy key kept until v0.54, storage readout), Versioning (SAVE_VERSION 37), Resolved Bug Index (iPad storage growth) |
 | v0.52 | 7 | Wild Encounter Table Rules (new — formulas, levels, gating, added species, Johto decisions, floor mapping from game map files, table set = the game's, Mt. Ember mapping; Kanto/Sevii rebuilt from exact game data by `tools/encounter_builder.py`; Mt. Ember outside Rock Smash added), Data Pipeline (repo data files are the source of truth; Excel and `converter.html` retired), Shop UI (HM Fly removed; HM Whirlpool and SquirtBottle added), Versioning (SAVE_VERSION 38 — Fly refund, `dexListPrefs`), Tech Stack, All Catches View (Hide Lv 100 filter; sort/direction/filters remembered), Stats + Resolved Bug Index (Total Sightings counted once per encounter) |
+| v0.53 | 8 | Johto Region (new — 95 locations, 109 links, gates, heals/shops, travel times, floor matching, added species), Wild Encounter Table Rules (Johto built: Gold/Silver/Crystal + HG/SS sources, legendary tiers, Kanto legendaries retiered), Travel & Location System + Map System (two-item gates via `hasGateItems()`), Shop UI (HM Rock Climb, Rainbow Wing, Johto Safari Pass; Kanto Safari Pass renamed; 21 key items), Versioning (no SAVE_VERSION bump) |
 
 
 *Note: the v0.45.7 row above shipped to players as **v0.46** (renamed at the last moment before release; there is no live v0.45.7).*
 
-`SAVE_VERSION`: 27→28 (v0.40), stays on 28 (v0.41–v0.43), reaches 30 across two bumps (v0.44), no bump (v0.44.1–v0.44.4), 30→31 (v0.45), no bump (v0.45.1–v0.45.3), 31→32 (v0.45.4), 32→33 (v0.45.5), no bump (v0.45.6 — display-only), no bump (v0.45.7/v0.46 — bugfixes + UI-only, no schema change), 33→34 (v0.47 — research cleanup migration only), no bump (v0.47.1 — sign-in only), 34→35 (v0.48 — `visitedLocations`), no bump (v0.48.1 — display-only), 35→36 (v0.49 — shiny cap), no bump (v0.49.1), no bump (v0.50), 36→37 (v0.51 — storage move, no new fields), 37→38 (v0.52 — Fly refund cleanup; additive `dexListPrefs`).
+`SAVE_VERSION`: 27→28 (v0.40), stays on 28 (v0.41–v0.43), reaches 30 across two bumps (v0.44), no bump (v0.44.1–v0.44.4), 30→31 (v0.45), no bump (v0.45.1–v0.45.3), 31→32 (v0.45.4), 32→33 (v0.45.5), no bump (v0.45.6 — display-only), no bump (v0.45.7/v0.46 — bugfixes + UI-only, no schema change), 33→34 (v0.47 — research cleanup migration only), no bump (v0.47.1 — sign-in only), 34→35 (v0.48 — `visitedLocations`), no bump (v0.48.1 — display-only), 35→36 (v0.49 — shiny cap), no bump (v0.49.1), no bump (v0.50), 36→37 (v0.51 — storage move, no new fields), 37→38 (v0.52 — Fly refund cleanup; additive `dexListPrefs`), no bump (v0.53 — Johto data, two-item gates).
 
 ---
 

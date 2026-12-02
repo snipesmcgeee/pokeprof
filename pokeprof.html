@@ -603,7 +603,7 @@ const ENC_INTERVAL_CLOSED = 30;
 // string independently, with nothing forcing them to agree — v0.44.3's delivery updated one and
 // missed the other. Both now render FROM this constant at boot (see init()) — bumping a version
 // is a one-line edit here, and the two displays can no longer drift apart.
-const GAME_VERSION = '0.52';
+const GAME_VERSION = '0.53';
 const FRIENDSHIP_THRESHOLD = 220;
 // v0.22 — highest level-based evolution across the whole franchise is Zweilous->Hydreigon
 // at level 64; 65 clears it with the minimum safe margin. Used to rule out 'level' as a
@@ -921,6 +921,11 @@ function sortParty(aide=state.aides[0]){
 
 // ── TRAVEL ──
 // BFS pathfinding — restricted to discovered locations only (prevents routing through undiscovered waypoints).
+// v0.53 — a connection's requiresItem is either one item id or a list of item ids (two-item gates,
+// e.g. Slowpoke Well needs Surf + Strength); the aide must hold every item listed. Every check of a
+// connection's gate goes through hasGateItems(); encounter rows still use a single item id.
+function gateItems(req){ return req==null?[]:(Array.isArray(req)?req:[req]); }
+function hasGateItems(bag,req){ return gateItems(req).every(i=>!!(bag&&bag[i]>0)); }
 // v0.39.5 FIX — requiresItem gating for connection traversal (e.g. Surf/Bicycle-gated paths)
 // always checked state.aides[0].trainerBag regardless of which aide was actually pathfinding.
 // Accepts an optional trainerBag now, defaulting to aides[0] so any pre-existing bare call keeps
@@ -940,7 +945,7 @@ function buildTravelPath(fromId,toId,trainerBag=state.aides[0].trainerBag,ignore
         // Must be a discovered location — unless ignoreDiscovery (Wander) opted out.
         if(!ignoreDiscovery&&!state.discoveredLocations.has(c.toLocationId)) return false;
         if(!c.requiresItem) return true;
-        return trainerBag&&trainerBag[c.requiresItem]&&trainerBag[c.requiresItem]>0; // v0.45 — trainerUnlocks removed, confirmed dead (never assigned anywhere)
+        return hasGateItems(trainerBag,c.requiresItem); // v0.53 — one item or a list (v0.45: trainerUnlocks removed, confirmed dead)
       });
       for(const conn of available){
         const n=conn.toLocationId;
@@ -996,7 +1001,7 @@ function getReachableDiscoveredLocations(fromId,trainerBag=state.aides[0].traine
       // actually be dispatched to. Matching buildTravelPath()'s gate exactly fixes the mismatch.
       if(!state.discoveredLocations.has(c.toLocationId)) return false;
       if(!c.requiresItem) return true;
-      return trainerBag&&trainerBag[c.requiresItem]&&trainerBag[c.requiresItem]>0; // v0.45 — trainerUnlocks removed, confirmed dead
+      return hasGateItems(trainerBag,c.requiresItem); // v0.53 — one item or a list (v0.45: trainerUnlocks removed, confirmed dead)
     });
     for(const conn of available){
       const n=conn.toLocationId;
@@ -1024,7 +1029,7 @@ function getDiscoveredHopDistances(fromId,trainerBag=state.aides[0].trainerBag){
       if(c.fromLocationId!==cur) continue;
       const n=c.toLocationId;
       if(dist.has(n)||!state.discoveredLocations.has(n)) continue;
-      if(c.requiresItem&&!(trainerBag&&trainerBag[c.requiresItem]>0)) continue;
+      if(c.requiresItem&&!hasGateItems(trainerBag,c.requiresItem)) continue; // v0.53 — one item or a list
       dist.set(n,dist.get(cur)+1);
       queue.push(n);
     }
@@ -9561,7 +9566,7 @@ function renderMapRegionTabs(){
   }).join('');
 }
 // v0.45 — does either aide own requiresItem? Per-aide, not "any aide" — see below.
-function aideOwnsGate(aide,requiresItem){ return !!(aide.trainerBag&&aide.trainerBag[requiresItem]>0); }
+function aideOwnsGate(aide,requiresItem){ return hasGateItems(aide.trainerBag,requiresItem); } // v0.53 — every item of a two-item gate
 // v0.45 — perpendicular offset for the two-line gated-connection split, oriented from the
 // connection's own geometry (never hardcoded per connection): horizontal -> Carl top/Faraday
 // bottom; vertical -> Carl left/Faraday right; diagonal -> Carl upper-left/Faraday lower-right.
@@ -9886,8 +9891,10 @@ function getMissingItemGatesForLocation(locId){
   CONNECTIONS_DATA.forEach(conn=>{
     if(conn.fromLocationId!==locId&&conn.toLocationId!==locId) return;
     if(!conn.requiresItem) return;
-    const gatedOwned=state.aides.some(a=>a.trainerBag&&a.trainerBag[conn.requiresItem]>0); // v0.45 — trainerUnlocks removed, confirmed dead
-    if(!gatedOwned) missing.add(conn.requiresItem);
+    // v0.53 — a two-item gate lists each item no aide owns yet (v0.45: trainerUnlocks removed, confirmed dead)
+    gateItems(conn.requiresItem).forEach(item=>{
+      if(!state.aides.some(a=>a.trainerBag&&a.trainerBag[item]>0)) missing.add(item);
+    });
   });
   return [...missing];
 }

@@ -2178,6 +2178,11 @@
      "method": "grass",
      "requiresItem": null,
      "kind": "land"
+    },
+    {
+     "method": "rock-smash",
+     "requiresItem": "hm-rockSmash",
+     "kind": "rock"
     }
    ]
   },

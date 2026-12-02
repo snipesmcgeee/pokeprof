@@ -1,6 +1,6 @@
 // PokeProf — Connections Database
 // Auto-generated: 9/26/2026, 9:06:20 PM
-// Connections: 340
+// Connections: 558
 
 // Flat array with full data (used for requiresItem checks)
 const CONNECTIONS_DATA = [
@@ -2043,6 +2043,1341 @@ const CONNECTIONS_DATA = [
     "toLocationId": "sevenIsland",
     "requiresItem": "sSTicket",
     "travelTime": null
+  },
+  {
+    "fromLocationId": "lakeOfRage",
+    "toLocationId": "route43",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "route43",
+    "toLocationId": "lakeOfRage",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "bellTower",
+    "toLocationId": "ecruteakCity",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "ecruteakCity",
+    "toLocationId": "bellTower",
+    "requiresItem": "rainbowWing",
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "burnedTower",
+    "toLocationId": "ecruteakCity",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "ecruteakCity",
+    "toLocationId": "burnedTower",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "dragonsDen",
+    "toLocationId": "blackthornCity",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "blackthornCity",
+    "toLocationId": "dragonsDen",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "mtSilver1F",
+    "toLocationId": "mtSilver",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "mtSilver",
+    "toLocationId": "mtSilver1F",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "mtSilver1FTop",
+    "toLocationId": "mtSilver1F",
+    "requiresItem": "hm-rockClimb",
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "mtSilver1F",
+    "toLocationId": "mtSilver1FTop",
+    "requiresItem": "hm-rockClimb",
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "mtSilver2F",
+    "toLocationId": "mtSilver1F",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "mtSilver1F",
+    "toLocationId": "mtSilver2F",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "mtSilver3F",
+    "toLocationId": "mtSilver1F",
+    "requiresItem": [
+      "hm-surf",
+      "hm-waterfall"
+    ],
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "mtSilver1F",
+    "toLocationId": "mtSilver3F",
+    "requiresItem": [
+      "hm-surf",
+      "hm-waterfall"
+    ],
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "mtSilverMountainside",
+    "toLocationId": "mtSilver1F",
+    "requiresItem": "hm-rockClimb",
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "mtSilver1F",
+    "toLocationId": "mtSilverMountainside",
+    "requiresItem": "hm-rockClimb",
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "mtSilverTop",
+    "toLocationId": "mtSilver1FTop",
+    "requiresItem": "hm-rockClimb",
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "mtSilver1FTop",
+    "toLocationId": "mtSilverTop",
+    "requiresItem": "hm-rockClimb",
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "mtSilverTop",
+    "toLocationId": "mtSilver2F",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "mtSilver2F",
+    "toLocationId": "mtSilverTop",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "mtSilver4F",
+    "toLocationId": "mtSilverTop",
+    "requiresItem": "hm-rockClimb",
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "mtSilverTop",
+    "toLocationId": "mtSilver4F",
+    "requiresItem": "hm-rockClimb",
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "mtSilverSummit",
+    "toLocationId": "mtSilver4F",
+    "requiresItem": "hm-rockClimb",
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "mtSilver4F",
+    "toLocationId": "mtSilverSummit",
+    "requiresItem": "hm-rockClimb",
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "mtSilver",
+    "toLocationId": "route28",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "route28",
+    "toLocationId": "mtSilver",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "route38",
+    "toLocationId": "ecruteakCity",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "ecruteakCity",
+    "toLocationId": "route38",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "route38",
+    "toLocationId": "route39",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "route39",
+    "toLocationId": "route38",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "ecruteakCity",
+    "toLocationId": "route42",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "route42",
+    "toLocationId": "ecruteakCity",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "mahoganyTown",
+    "toLocationId": "teamRocketHQ",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "teamRocketHQ",
+    "toLocationId": "mahoganyTown",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "blackthornCity",
+    "toLocationId": "route45",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "route45",
+    "toLocationId": "blackthornCity",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "route39",
+    "toLocationId": "olivineCity",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "olivineCity",
+    "toLocationId": "route39",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "pokeathlonDome",
+    "toLocationId": "nationalPark",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "nationalPark",
+    "toLocationId": "pokeathlonDome",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "route37",
+    "toLocationId": "route36",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "route36",
+    "toLocationId": "route37",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "sproutTower",
+    "toLocationId": "violetCity",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "violetCity",
+    "toLocationId": "sproutTower",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "olivineCity",
+    "toLocationId": "route40",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "route40",
+    "toLocationId": "olivineCity",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "nationalPark",
+    "toLocationId": "route36",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "route36",
+    "toLocationId": "nationalPark",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "nationalPark",
+    "toLocationId": "route35",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "route35",
+    "toLocationId": "nationalPark",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "route36",
+    "toLocationId": "route35",
+    "requiresItem": "hm-cut",
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "route35",
+    "toLocationId": "route36",
+    "requiresItem": "hm-cut",
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "route36",
+    "toLocationId": "ruinsOfAlph",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "ruinsOfAlph",
+    "toLocationId": "route36",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "violetCity",
+    "toLocationId": "route31",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "route31",
+    "toLocationId": "violetCity",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "violetCity",
+    "toLocationId": "route32",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "route32",
+    "toLocationId": "violetCity",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "route31",
+    "toLocationId": "route30",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "route30",
+    "toLocationId": "route31",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "route45",
+    "toLocationId": "route46",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "route46",
+    "toLocationId": "route45",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "route40",
+    "toLocationId": "route41",
+    "requiresItem": "hm-surf",
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "route41",
+    "toLocationId": "route40",
+    "requiresItem": "hm-surf",
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "whirlIslandsB3F",
+    "toLocationId": "whirlIslandsB2F",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "whirlIslandsB2F",
+    "toLocationId": "whirlIslandsB3F",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "route35",
+    "toLocationId": "goldenrodCity",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "goldenrodCity",
+    "toLocationId": "route35",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "ruinsOfAlph",
+    "toLocationId": "unionCave",
+    "requiresItem": "hm-surf",
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "unionCave",
+    "toLocationId": "ruinsOfAlph",
+    "requiresItem": "hm-surf",
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "route32",
+    "toLocationId": "unionCave",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "unionCave",
+    "toLocationId": "route32",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "route30",
+    "toLocationId": "cherrygroveCity",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "cherrygroveCity",
+    "toLocationId": "route30",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "unionCave",
+    "toLocationId": "unionCaveB1F",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "unionCaveB1F",
+    "toLocationId": "unionCave",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "route46",
+    "toLocationId": "route29",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "route29",
+    "toLocationId": "route46",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "route48",
+    "toLocationId": "route47",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "route47",
+    "toLocationId": "route48",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "cliffCave",
+    "toLocationId": "route47",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "route47",
+    "toLocationId": "cliffCave",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "whirlIslandsB1F",
+    "toLocationId": "whirlIslands",
+    "requiresItem": "hm-flash",
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "whirlIslands",
+    "toLocationId": "whirlIslandsB1F",
+    "requiresItem": "hm-flash",
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "slowpokeWellB1F",
+    "toLocationId": "slowpokeWell",
+    "requiresItem": [
+      "hm-surf",
+      "hm-strength"
+    ],
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "slowpokeWell",
+    "toLocationId": "slowpokeWellB1F",
+    "requiresItem": [
+      "hm-surf",
+      "hm-strength"
+    ],
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "unionCaveB1F",
+    "toLocationId": "unionCaveB2F",
+    "requiresItem": "hm-surf",
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "unionCaveB2F",
+    "toLocationId": "unionCaveB1F",
+    "requiresItem": "hm-surf",
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "tohjoFalls",
+    "toLocationId": "route27",
+    "requiresItem": "hm-surf",
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "route27",
+    "toLocationId": "tohjoFalls",
+    "requiresItem": "hm-surf",
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "slowpokeWell",
+    "toLocationId": "azaleaTown",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "azaleaTown",
+    "toLocationId": "slowpokeWell",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "unionCaveB2F",
+    "toLocationId": "unionCave1FS",
+    "requiresItem": "hm-surf",
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "unionCave1FS",
+    "toLocationId": "unionCaveB2F",
+    "requiresItem": "hm-surf",
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "cherrygroveCity",
+    "toLocationId": "route29",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "route29",
+    "toLocationId": "cherrygroveCity",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "route29",
+    "toLocationId": "newBarkTown",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "newBarkTown",
+    "toLocationId": "route29",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "route27",
+    "toLocationId": "route26",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "route26",
+    "toLocationId": "route27",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "route26",
+    "toLocationId": "route23",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "route23",
+    "toLocationId": "route26",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "mtMortar1F3",
+    "toLocationId": "mtMortar1F2",
+    "requiresItem": [
+      "hm-surf",
+      "hm-waterfall"
+    ],
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "mtMortar1F2",
+    "toLocationId": "mtMortar1F3",
+    "requiresItem": [
+      "hm-surf",
+      "hm-waterfall"
+    ],
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "icePathB3F",
+    "toLocationId": "icePathB2F",
+    "requiresItem": "hm-strength",
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "icePathB2F",
+    "toLocationId": "icePathB3F",
+    "requiresItem": "hm-strength",
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "mtMortar1F2",
+    "toLocationId": "mtMortar",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "mtMortar",
+    "toLocationId": "mtMortar1F2",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "icePathB2F",
+    "toLocationId": "icePathB1F",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "icePathB1F",
+    "toLocationId": "icePathB2F",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "mtMortarB1F",
+    "toLocationId": "mtMortar",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "mtMortar",
+    "toLocationId": "mtMortarB1F",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "mtMortar",
+    "toLocationId": "route42",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "route42",
+    "toLocationId": "mtMortar",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "route43",
+    "toLocationId": "mahoganyTown",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "mahoganyTown",
+    "toLocationId": "route43",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "icePathB1F",
+    "toLocationId": "icePath",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "icePath",
+    "toLocationId": "icePathB1F",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "ecruteakCity",
+    "toLocationId": "route37",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "route37",
+    "toLocationId": "ecruteakCity",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "route42",
+    "toLocationId": "mahoganyTown",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "mahoganyTown",
+    "toLocationId": "route42",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "mahoganyTown",
+    "toLocationId": "route44",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "route44",
+    "toLocationId": "mahoganyTown",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "route44",
+    "toLocationId": "icePath",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "icePath",
+    "toLocationId": "route44",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "icePath",
+    "toLocationId": "blackthornCity",
+    "requiresItem": "hm-strength",
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "blackthornCity",
+    "toLocationId": "icePath",
+    "requiresItem": "hm-strength",
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "teamRocketHQ",
+    "toLocationId": "teamRocketHQB2F",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "teamRocketHQB2F",
+    "toLocationId": "teamRocketHQ",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "teamRocketHQB2F",
+    "toLocationId": "teamRocketHQB3F",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "teamRocketHQB3F",
+    "toLocationId": "teamRocketHQB2F",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "sSAqua",
+    "toLocationId": "olivineCity",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "olivineCity",
+    "toLocationId": "sSAqua",
+    "requiresItem": "sSTicket",
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "route36",
+    "toLocationId": "violetCity",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "violetCity",
+    "toLocationId": "route36",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "route31",
+    "toLocationId": "darkCaveW",
+    "requiresItem": "hm-flash",
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "darkCaveW",
+    "toLocationId": "route31",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "darkCaveW",
+    "toLocationId": "darkCaveE",
+    "requiresItem": [
+      "hm-surf",
+      "hm-flash"
+    ],
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "darkCaveE",
+    "toLocationId": "darkCaveW",
+    "requiresItem": [
+      "hm-surf",
+      "hm-flash"
+    ],
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "darkCaveE",
+    "toLocationId": "route45",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "route45",
+    "toLocationId": "darkCaveE",
+    "requiresItem": "hm-flash",
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "battleFrontier",
+    "toLocationId": "route40",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "route40",
+    "toLocationId": "battleFrontier",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "whirlIslandsBottom",
+    "toLocationId": "whirlIslandsB3F",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "whirlIslandsB3F",
+    "toLocationId": "whirlIslandsBottom",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "ruinsOfAlph",
+    "toLocationId": "route32",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "route32",
+    "toLocationId": "ruinsOfAlph",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "route28",
+    "toLocationId": "route23",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "route23",
+    "toLocationId": "route28",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "safariZoneMeadow",
+    "toLocationId": "safariZoneGate",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "safariZoneGate",
+    "toLocationId": "safariZoneMeadow",
+    "requiresItem": "johtoSafariPass",
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "safariZoneGate",
+    "toLocationId": "route48",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "route48",
+    "toLocationId": "safariZoneGate",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "cliffCave2F",
+    "toLocationId": "cliffCave",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "cliffCave",
+    "toLocationId": "cliffCave2F",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "whirlIslandsB2F",
+    "toLocationId": "whirlIslandsB1F",
+    "requiresItem": "hm-flash",
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "whirlIslandsB1F",
+    "toLocationId": "whirlIslandsB2F",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "cliffCave",
+    "toLocationId": "cliffCaveB1F",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "cliffCaveB1F",
+    "toLocationId": "cliffCave",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "goldenrodCity",
+    "toLocationId": "route34",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "route34",
+    "toLocationId": "goldenrodCity",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "route34",
+    "toLocationId": "ilexForest",
+    "requiresItem": "hm-cut",
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "ilexForest",
+    "toLocationId": "route34",
+    "requiresItem": "hm-cut",
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "route47",
+    "toLocationId": "cliffEdgeGate",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "cliffEdgeGate",
+    "toLocationId": "route47",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "cliffEdgeGate",
+    "toLocationId": "cianwoodCity",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "cianwoodCity",
+    "toLocationId": "cliffEdgeGate",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "cianwoodCity",
+    "toLocationId": "route41",
+    "requiresItem": "hm-surf",
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "route41",
+    "toLocationId": "cianwoodCity",
+    "requiresItem": "hm-surf",
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "route41",
+    "toLocationId": "whirlIslands",
+    "requiresItem": [
+      "hm-whirlpool",
+      "hm-flash"
+    ],
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "whirlIslands",
+    "toLocationId": "route41",
+    "requiresItem": "hm-whirlpool",
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "newBarkTown",
+    "toLocationId": "route27",
+    "requiresItem": "hm-surf",
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "route27",
+    "toLocationId": "newBarkTown",
+    "requiresItem": "hm-surf",
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "ilexForest",
+    "toLocationId": "azaleaTown",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "azaleaTown",
+    "toLocationId": "ilexForest",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "azaleaTown",
+    "toLocationId": "route33",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "route33",
+    "toLocationId": "azaleaTown",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "route33",
+    "toLocationId": "unionCave1FS",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "unionCave1FS",
+    "toLocationId": "route33",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "safariZoneWasteland",
+    "toLocationId": "safariZoneDesert",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "safariZoneDesert",
+    "toLocationId": "safariZoneWasteland",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "safariZoneDesert",
+    "toLocationId": "safariZoneSavannah",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "safariZoneSavannah",
+    "toLocationId": "safariZoneDesert",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "safariZonePeak",
+    "toLocationId": "safariZonePlains",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "safariZonePlains",
+    "toLocationId": "safariZonePeak",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "safariZonePlains",
+    "toLocationId": "safariZoneMeadow",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "safariZoneMeadow",
+    "toLocationId": "safariZonePlains",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "safariZoneMountain",
+    "toLocationId": "safariZoneRockyBeach",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "safariZoneRockyBeach",
+    "toLocationId": "safariZoneMountain",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "safariZoneRockyBeach",
+    "toLocationId": "safariZoneForest",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "safariZoneForest",
+    "toLocationId": "safariZoneRockyBeach",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "safariZoneMarshland",
+    "toLocationId": "safariZoneWetland",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "safariZoneWetland",
+    "toLocationId": "safariZoneMarshland",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "safariZoneWetland",
+    "toLocationId": "safariZoneSwamp",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "safariZoneSwamp",
+    "toLocationId": "safariZoneWetland",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "safariZoneWasteland",
+    "toLocationId": "safariZonePeak",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "safariZonePeak",
+    "toLocationId": "safariZoneWasteland",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "safariZoneDesert",
+    "toLocationId": "safariZonePlains",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "safariZonePlains",
+    "toLocationId": "safariZoneDesert",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "safariZoneSavannah",
+    "toLocationId": "safariZoneMeadow",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "safariZoneMeadow",
+    "toLocationId": "safariZoneSavannah",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "safariZonePeak",
+    "toLocationId": "safariZoneMountain",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "safariZoneMountain",
+    "toLocationId": "safariZonePeak",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "safariZonePlains",
+    "toLocationId": "safariZoneRockyBeach",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "safariZoneRockyBeach",
+    "toLocationId": "safariZonePlains",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "safariZoneMeadow",
+    "toLocationId": "safariZoneForest",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "safariZoneForest",
+    "toLocationId": "safariZoneMeadow",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "safariZoneMountain",
+    "toLocationId": "safariZoneMarshland",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "safariZoneMarshland",
+    "toLocationId": "safariZoneMountain",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "safariZoneRockyBeach",
+    "toLocationId": "safariZoneWetland",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "safariZoneWetland",
+    "toLocationId": "safariZoneRockyBeach",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "safariZoneForest",
+    "toLocationId": "safariZoneSwamp",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "safariZoneSwamp",
+    "toLocationId": "safariZoneForest",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "sSAqua",
+    "toLocationId": "sSAnne",
+    "requiresItem": "sSTicket",
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "sSAnne",
+    "toLocationId": "sSAqua",
+    "requiresItem": "sSTicket",
+    "travelTime": null
   }
 ];
 
@@ -2346,7 +3681,8 @@ const CONNECTIONS = {
     "fourIsland",
     "fiveIsland",
     "sixIsland",
-    "sevenIsland"
+    "sevenIsland",
+    "sSAqua"
   ],
   "route14": [
     "route13",
@@ -2459,7 +3795,9 @@ const CONNECTIONS = {
   ],
   "route23": [
     "route22",
-    "victoryRoad"
+    "victoryRoad",
+    "route26",
+    "route28"
   ],
   "victoryRoad": [
     "route23",
@@ -2697,6 +4035,411 @@ const CONNECTIONS = {
     "fiveIsland",
     "sixIsland",
     "sevenIsland"
+  ],
+  "lakeOfRage": [
+    "route43"
+  ],
+  "route43": [
+    "lakeOfRage",
+    "mahoganyTown"
+  ],
+  "bellTower": [
+    "ecruteakCity"
+  ],
+  "ecruteakCity": [
+    "bellTower",
+    "burnedTower",
+    "route38",
+    "route42",
+    "route37"
+  ],
+  "burnedTower": [
+    "ecruteakCity"
+  ],
+  "dragonsDen": [
+    "blackthornCity"
+  ],
+  "blackthornCity": [
+    "dragonsDen",
+    "route45",
+    "icePath"
+  ],
+  "mtSilver1F": [
+    "mtSilver",
+    "mtSilver1FTop",
+    "mtSilver2F",
+    "mtSilver3F",
+    "mtSilverMountainside"
+  ],
+  "mtSilver": [
+    "mtSilver1F",
+    "route28"
+  ],
+  "mtSilver1FTop": [
+    "mtSilver1F",
+    "mtSilverTop"
+  ],
+  "mtSilver2F": [
+    "mtSilver1F",
+    "mtSilverTop"
+  ],
+  "mtSilver3F": [
+    "mtSilver1F"
+  ],
+  "mtSilverMountainside": [
+    "mtSilver1F"
+  ],
+  "mtSilverTop": [
+    "mtSilver1FTop",
+    "mtSilver2F",
+    "mtSilver4F"
+  ],
+  "mtSilver4F": [
+    "mtSilverTop",
+    "mtSilverSummit"
+  ],
+  "mtSilverSummit": [
+    "mtSilver4F"
+  ],
+  "route28": [
+    "mtSilver",
+    "route23"
+  ],
+  "route38": [
+    "ecruteakCity",
+    "route39"
+  ],
+  "route39": [
+    "route38",
+    "olivineCity"
+  ],
+  "route42": [
+    "ecruteakCity",
+    "mtMortar",
+    "mahoganyTown"
+  ],
+  "mahoganyTown": [
+    "teamRocketHQ",
+    "route43",
+    "route42",
+    "route44"
+  ],
+  "teamRocketHQ": [
+    "mahoganyTown",
+    "teamRocketHQB2F"
+  ],
+  "route45": [
+    "blackthornCity",
+    "route46",
+    "darkCaveE"
+  ],
+  "olivineCity": [
+    "route39",
+    "route40",
+    "sSAqua"
+  ],
+  "pokeathlonDome": [
+    "nationalPark"
+  ],
+  "nationalPark": [
+    "pokeathlonDome",
+    "route36",
+    "route35"
+  ],
+  "route37": [
+    "route36",
+    "ecruteakCity"
+  ],
+  "route36": [
+    "route37",
+    "nationalPark",
+    "route35",
+    "ruinsOfAlph",
+    "violetCity"
+  ],
+  "sproutTower": [
+    "violetCity"
+  ],
+  "violetCity": [
+    "sproutTower",
+    "route31",
+    "route32",
+    "route36"
+  ],
+  "route40": [
+    "olivineCity",
+    "route41",
+    "battleFrontier"
+  ],
+  "route35": [
+    "nationalPark",
+    "route36",
+    "goldenrodCity"
+  ],
+  "ruinsOfAlph": [
+    "route36",
+    "unionCave",
+    "route32"
+  ],
+  "route31": [
+    "violetCity",
+    "route30",
+    "darkCaveW"
+  ],
+  "route32": [
+    "violetCity",
+    "unionCave",
+    "ruinsOfAlph"
+  ],
+  "route30": [
+    "route31",
+    "cherrygroveCity"
+  ],
+  "route46": [
+    "route45",
+    "route29"
+  ],
+  "route41": [
+    "route40",
+    "cianwoodCity",
+    "whirlIslands"
+  ],
+  "whirlIslandsB3F": [
+    "whirlIslandsB2F",
+    "whirlIslandsBottom"
+  ],
+  "whirlIslandsB2F": [
+    "whirlIslandsB3F",
+    "whirlIslandsB1F"
+  ],
+  "goldenrodCity": [
+    "route35",
+    "route34"
+  ],
+  "unionCave": [
+    "ruinsOfAlph",
+    "route32",
+    "unionCaveB1F"
+  ],
+  "cherrygroveCity": [
+    "route30",
+    "route29"
+  ],
+  "unionCaveB1F": [
+    "unionCave",
+    "unionCaveB2F"
+  ],
+  "route29": [
+    "route46",
+    "cherrygroveCity",
+    "newBarkTown"
+  ],
+  "route48": [
+    "route47",
+    "safariZoneGate"
+  ],
+  "route47": [
+    "route48",
+    "cliffCave",
+    "cliffEdgeGate"
+  ],
+  "cliffCave": [
+    "route47",
+    "cliffCave2F",
+    "cliffCaveB1F"
+  ],
+  "whirlIslandsB1F": [
+    "whirlIslands",
+    "whirlIslandsB2F"
+  ],
+  "whirlIslands": [
+    "whirlIslandsB1F",
+    "route41"
+  ],
+  "slowpokeWellB1F": [
+    "slowpokeWell"
+  ],
+  "slowpokeWell": [
+    "slowpokeWellB1F",
+    "azaleaTown"
+  ],
+  "unionCaveB2F": [
+    "unionCaveB1F",
+    "unionCave1FS"
+  ],
+  "tohjoFalls": [
+    "route27"
+  ],
+  "route27": [
+    "tohjoFalls",
+    "route26",
+    "newBarkTown"
+  ],
+  "azaleaTown": [
+    "slowpokeWell",
+    "ilexForest",
+    "route33"
+  ],
+  "unionCave1FS": [
+    "unionCaveB2F",
+    "route33"
+  ],
+  "newBarkTown": [
+    "route29",
+    "route27"
+  ],
+  "route26": [
+    "route27",
+    "route23"
+  ],
+  "mtMortar1F3": [
+    "mtMortar1F2"
+  ],
+  "mtMortar1F2": [
+    "mtMortar1F3",
+    "mtMortar"
+  ],
+  "icePathB3F": [
+    "icePathB2F"
+  ],
+  "icePathB2F": [
+    "icePathB3F",
+    "icePathB1F"
+  ],
+  "mtMortar": [
+    "mtMortar1F2",
+    "mtMortarB1F",
+    "route42"
+  ],
+  "icePathB1F": [
+    "icePathB2F",
+    "icePath"
+  ],
+  "mtMortarB1F": [
+    "mtMortar"
+  ],
+  "icePath": [
+    "icePathB1F",
+    "route44",
+    "blackthornCity"
+  ],
+  "route44": [
+    "mahoganyTown",
+    "icePath"
+  ],
+  "teamRocketHQB2F": [
+    "teamRocketHQ",
+    "teamRocketHQB3F"
+  ],
+  "teamRocketHQB3F": [
+    "teamRocketHQB2F"
+  ],
+  "sSAqua": [
+    "olivineCity",
+    "sSAnne"
+  ],
+  "darkCaveW": [
+    "route31",
+    "darkCaveE"
+  ],
+  "darkCaveE": [
+    "darkCaveW",
+    "route45"
+  ],
+  "battleFrontier": [
+    "route40"
+  ],
+  "whirlIslandsBottom": [
+    "whirlIslandsB3F"
+  ],
+  "safariZoneMeadow": [
+    "safariZoneGate",
+    "safariZonePlains",
+    "safariZoneSavannah",
+    "safariZoneForest"
+  ],
+  "safariZoneGate": [
+    "safariZoneMeadow",
+    "route48"
+  ],
+  "cliffCave2F": [
+    "cliffCave"
+  ],
+  "cliffCaveB1F": [
+    "cliffCave"
+  ],
+  "route34": [
+    "goldenrodCity",
+    "ilexForest"
+  ],
+  "ilexForest": [
+    "route34",
+    "azaleaTown"
+  ],
+  "cliffEdgeGate": [
+    "route47",
+    "cianwoodCity"
+  ],
+  "cianwoodCity": [
+    "cliffEdgeGate",
+    "route41"
+  ],
+  "route33": [
+    "azaleaTown",
+    "unionCave1FS"
+  ],
+  "safariZoneWasteland": [
+    "safariZoneDesert",
+    "safariZonePeak"
+  ],
+  "safariZoneDesert": [
+    "safariZoneWasteland",
+    "safariZoneSavannah",
+    "safariZonePlains"
+  ],
+  "safariZoneSavannah": [
+    "safariZoneDesert",
+    "safariZoneMeadow"
+  ],
+  "safariZonePeak": [
+    "safariZonePlains",
+    "safariZoneWasteland",
+    "safariZoneMountain"
+  ],
+  "safariZonePlains": [
+    "safariZonePeak",
+    "safariZoneMeadow",
+    "safariZoneDesert",
+    "safariZoneRockyBeach"
+  ],
+  "safariZoneMountain": [
+    "safariZoneRockyBeach",
+    "safariZonePeak",
+    "safariZoneMarshland"
+  ],
+  "safariZoneRockyBeach": [
+    "safariZoneMountain",
+    "safariZoneForest",
+    "safariZonePlains",
+    "safariZoneWetland"
+  ],
+  "safariZoneForest": [
+    "safariZoneRockyBeach",
+    "safariZoneMeadow",
+    "safariZoneSwamp"
+  ],
+  "safariZoneMarshland": [
+    "safariZoneWetland",
+    "safariZoneMountain"
+  ],
+  "safariZoneWetland": [
+    "safariZoneMarshland",
+    "safariZoneSwamp",
+    "safariZoneRockyBeach"
+  ],
+  "safariZoneSwamp": [
+    "safariZoneWetland",
+    "safariZoneForest"
   ]
 };
 

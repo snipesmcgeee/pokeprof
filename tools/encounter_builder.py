@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""PokeProf encounter table builder (v0.52).
+"""PokeProf encounter table builder (v0.52; Johto added v0.53).
 
 Builds encounters.js from the games' own encounter data plus the hand-placed
 entries in tools/encounter_config.json. Rules: see "Wild Encounter Table Rules"
@@ -28,6 +28,142 @@ GEN3_RATES = {'land': [20, 20, 10, 10, 10, 10, 5, 5, 4, 4, 1, 1],
 GEN3_FISH_SLOTS = {'old': [0, 1], 'good': [2, 3, 4], 'super': [5, 6, 7, 8, 9]}
 GEN1_VERSIONS = ('red', 'blue', 'yellow')
 GEN3_VERSIONS = ('firered', 'leafgreen')
+GSC_VERSIONS = ('gold', 'silver', 'crystal')
+HGSS_VERSIONS = ('heartgold', 'soulsilver')
+GSC_GRASS = [30, 30, 20, 10, 5, 4, 1]                       # per time of day (morning, day, night)
+GSC_WATER = [60, 30, 10]
+GEN4_RATES = {'land': GEN3_RATES['land'], 'surf': [60, 30, 5, 4, 1], 'rock': [80, 20],
+              'old': [40, 30, 15, 10, 5], 'good': [40, 30, 15, 10, 5], 'super': [40, 30, 15, 10, 5]}
+HGSS_NIGHT_FISH_SLOT = {'good': 3, 'super': 1}              # slot taken by the map's night fish at night
+TIMES = ('morn', 'day', 'nite')
+EXTRA_SHARE = 3 / 400                                       # radio / swarm / Headbutt species: weight 3 on a 400 table
+
+def gsc_const(name):
+    s = re.sub(r'(?<=[a-z])(?=[A-Z0-9])|(?<=[A-Z0-9])(?=[A-Z][a-z])', '_', name)
+    return s.upper()
+
+def asm_lines(text, version):
+    """Yield code lines with IF DEF(_GOLD)/ELIF DEF(_SILVER)/ELSE/ENDC resolved for one version."""
+    stack = []
+    for raw in text.splitlines():
+        s = raw.split(';')[0].strip()
+        m = re.match(r'IF DEF\(_(\w+)\)', s)
+        if m: stack.append(m.group(1).lower() == version); continue
+        m = re.match(r'ELIF DEF\(_(\w+)\)', s)
+        if m: stack[-1] = m.group(1).lower() == version; continue
+        if s == 'ELSE': stack[-1] = not stack[-1]; continue
+        if s == 'ENDC': stack.pop(); continue
+        if all(stack) and s: yield s
+
+def parse_gsc_wild(text, version):
+    """{MAP: [(level, SPECIES), ...]} for a Gold/Silver/Crystal grass or water file (swarm files too)."""
+    out = {}; cur = None
+    for s in asm_lines(text, version):
+        m = re.match(r'(?:def_grass_wildmons|def_water_wildmons|map_id)\s+(\w+)', s)
+        if m: cur = m.group(1); out[cur] = []; continue
+        if s.startswith('end_'): cur = None; continue
+        m = re.match(r'db\s+(\d+),\s*([A-Z_0-9]+)$', s)
+        if m and cur: out[cur].append((int(m.group(1)), m.group(2)))
+    return out
+
+def parse_gsc_fish(text, version):
+    """{group_key: {'old'|'good'|'super': [(chance, level, day_species, nite_species)]}}"""
+    lines = list(asm_lines(text, version))
+    order = [re.match(r'fishgroup [^,]+,\s*\.(\w+)_Old', s).group(1) for s in lines if s.startswith('fishgroup')]
+    blocks, cur = {}, None
+    for s in lines:
+        m = re.match(r'\.(\w+):', s)
+        if m: cur = m.group(1); blocks[cur] = []; continue
+        if re.match(r'\w+:', s): cur = None; continue
+        if cur and s.startswith('db'): blocks[cur].append(s)
+    timegroups = []
+    for s in lines:
+        m = re.match(r'db (\w+),\s*(\d+),\s*(\w+),\s*(\d+)$', s)
+        if m and not m.group(1).isdigit(): timegroups.append((m.group(1), int(m.group(2)), m.group(3), int(m.group(4))))
+    def entries(label):
+        out, prev = [], -1
+        for s in blocks[label]:
+            m = re.match(r'db\s+(\d+) percent( \+ 1)?,\s*(.+)$', s)
+            t = int(m.group(1)) * 255 // 100 + (1 if m.group(2) else 0)
+            rest = [x.strip() for x in m.group(3).split(',')]
+            if rest[0].startswith('time_group'):
+                d, dl, n, nl = timegroups[int(rest[0].split()[1])]
+                out.append((t - prev, dl, d, n))
+            else:
+                out.append((t - prev, int(rest[1]), rest[0], rest[0]))
+            prev = t
+        return out
+    return {re.sub('_', '', g).lower(): {'old': entries(g + '_Old'), 'good': entries(g + '_Good'), 'super': entries(g + '_Super')} for g in order}
+
+def parse_treemons(maps_text, sets_text, version):
+    """({MAP: set name} for Headbutt trees, {MAP} for Rock Smash rocks, {set name: [(pct, SPECIES, level)]})."""
+    trees, rocks, cur = {}, set(), None
+    for s in asm_lines(maps_text, version):
+        if s.startswith('TreeMonMaps'): cur = trees; continue
+        if s.startswith('RockMonMaps'): cur = rocks; continue
+        m = re.match(r'treemon_map\s+(\w+),\s*TREEMON_SET_(\w+)', s)
+        if m:
+            if cur is trees: trees[m.group(1)] = m.group(2)
+            elif cur is rocks: rocks.add(m.group(1))
+    sets, cur = {}, None
+    for s in asm_lines(sets_text, version):
+        m = re.match(r'TreeMonSet_(\w+):', s)
+        if m: cur = gsc_const(m.group(1)); sets[cur] = []; continue
+        m = re.match(r'db\s+(\d+),\s*(\w+),\s*(\d+)', s)
+        if m and cur: sets[cur].append((int(m.group(1)), m.group(2), int(m.group(3))))
+    return trees, rocks, sets
+
+def lv_range(lv, version):
+    if isinstance(lv, dict) and version.upper() in lv: lv = lv[version.upper()]
+    if isinstance(lv, dict):
+        lo, hi = lv['min'], lv['max']
+        lo = lo[version.upper()] if isinstance(lo, dict) else lo
+        hi = hi[version.upper()] if isinstance(hi, dict) else hi
+        return lo, hi
+    return lv, lv
+
+def hgss_species(sp, version):
+    if isinstance(sp, dict):
+        sp = sp.get(version.upper()) or sp['gold' if version == 'heartgold' else 'silver']
+    return sp[8:]                                            # strip SPECIES_
+
+def extra_species(sources, weights, src):
+    """Johto radio (Hoenn/Sinnoh Sound), swarm and Headbutt species at a location: {kind: {SPECIES: [minLv, maxLv]}}."""
+    out = collections.defaultdict(dict)
+    def add(kinds, sp, lo, hi):
+        for k in kinds:
+            r = out[k].setdefault(sp, [lo, hi]); r[0] = min(r[0], lo); r[1] = max(r[1], hi)
+    for v in GSC_VERSIONS:
+        if not weights.get(v): continue
+        d = sources.gsc(v)
+        for mp in src.get('gsc') or []:
+            for lv, sp in d['swarm_land'].get(mp, []): add(['land'], sp, lv, lv)
+            for lv, sp in d['swarm_surf'].get(mp, []): add(['surf'], sp, lv, lv)
+            for p, sp, lv in d['treesets'].get(d['trees'].get(mp, 'NONE'), []): add(['land'], sp, lv, lv)
+    for v in HGSS_VERSIONS:
+        if not weights.get(v): continue
+        for mp in src.get('hgss') or []:
+            e = sources.hgss.get(mp)
+            if e:
+                land = e['land']['mons']
+                lv = lambda idx: (min(lv_range(land[i]['level'], v)[0] for i in idx), max(lv_range(land[i]['level'], v)[1] for i in idx))
+                if land:
+                    for radio in ('hoenn', 'sinnoh'):
+                        for j, sp in enumerate(e.get(radio) or []):
+                            add(['land'], hgss_species(sp, v), *lv((2, 3) if j == 0 else (4, 5)))
+                    if e.get('landSwarm'): add(['land'], hgss_species(e['landSwarm'], v), *lv((0, 1)))
+                surf = e['surf']['mons']
+                if surf and e.get('surfSwarm'):
+                    add(['surf'], hgss_species(e['surfSwarm'], v), *lv_range(surf[0]['level'], v))
+                for rod in ('good', 'super'):
+                    mons = e['fishing'][rod + '_rod']['mons']
+                    if mons and e.get('fishSwarm'):
+                        add([rod], hgss_species(e['fishSwarm'], v), min(lv_range(m['level'], v)[0] for m in mons), max(lv_range(m['level'], v)[1] for m in mons))
+            hb = sources.headbutt.get(mp)
+            if hb:
+                for m in hb['CommonMons'] + hb['RareMons']:
+                    add(['land'], hgss_species(m['species'], v), m['minLevel'], m['maxLevel'])
+    return out
 
 def norm(name):
     name = name.replace('♀', 'F').replace('♂', 'M')
@@ -97,6 +233,91 @@ class Sources:
         for e in frlg['wild_encounter_groups'][0]['encounters']:
             ver = 'firered' if e['base_label'].endswith('FireRed') else 'leafgreen'
             self.gen3[(e['map'], ver)].append(e)
+        self._gsc = {}
+        if 'pokeheartgold' in cfg['sources']:
+            sha = cfg['sources']['pokeheartgold']
+            self.hgss = {e['map']: e for e in json.loads(fetch('pokeheartgold', sha, 'files/fielddata/encountdata/gs_enc_data.json'))['encounters']}
+            self.safari = {e['area']: e for e in json.loads(fetch('pokeheartgold', sha, 'files/arc/safari_enc.json'))['encounters']}
+            hb = json.loads(fetch('pokeheartgold', sha, 'files/arc/headbutt.json'))
+            self.headbutt = {e['Map']: e for e in next(iter(hb.values()))}
+
+    def gsc(self, version):
+        """Parsed Gold/Silver/Crystal data for one version."""
+        if version not in self._gsc:
+            repo = 'pokecrystal' if version == 'crystal' else 'pokegold'
+            sha = self.cfg['sources'][repo]
+            f = lambda path: fetch(repo, sha, path)
+            d = {'land': {}, 'surf': {}}
+            for area in ('johto', 'kanto'):
+                d['land'].update(parse_gsc_wild(f(f'data/wild/{area}_grass.asm'), version))
+                d['surf'].update(parse_gsc_wild(f(f'data/wild/{area}_water.asm'), version))
+            d['swarm_land'] = parse_gsc_wild(f('data/wild/swarm_grass.asm'), version)
+            d['swarm_surf'] = parse_gsc_wild(f('data/wild/swarm_water.asm'), version)
+            d['fish'] = parse_gsc_fish(f('data/wild/fish.asm'), version)
+            d['fishgroup'] = {}
+            for s in asm_lines(f('data/maps/maps.asm'), version):
+                m = re.match(r'map (\w+),.*,\s*FISHGROUP_(\w+)$', s)
+                if m: d['fishgroup'][gsc_const(m.group(1))] = re.sub('_', '', m.group(2)).lower()
+            d['trees'], d['rocks'], d['treesets'] = parse_treemons(f('data/wild/treemon_maps.asm'), f('data/wild/treemons.asm'), version)
+            self._gsc[version] = d
+        return self._gsc[version]
+
+    def gsc_table(self, version, mp, kind):
+        d = self.gsc(version)
+        if kind == 'land':
+            slots = d['land'].get(mp)
+            if not slots: return None
+            n = len(GSC_GRASS)
+            return [(GSC_GRASS[i % n] / 3, lv, lv, sp) for i, (lv, sp) in enumerate(slots)]
+        if kind == 'surf':
+            slots = d['surf'].get(mp)
+            return [(GSC_WATER[i], lv, lv, sp) for i, (lv, sp) in enumerate(slots)] if slots else None
+        if kind in ('old', 'good', 'super'):
+            g = d['fishgroup'].get(mp)
+            if not g or g == 'none': return None
+            ents = d['fish'][g][kind]; tot = sum(e[0] for e in ents)
+            rows = []
+            for c, lv, day, nite in ents:
+                w = 100 * c / tot
+                if day == nite: rows.append((w, lv, lv, day))
+                else: rows += [(w * 2 / 3, lv, lv, day), (w / 3, lv, lv, nite)]   # morning and day vs night
+            return rows
+        if kind == 'rock':
+            if mp not in d['rocks']: return None
+            return [(p, lv, lv, sp) for p, sp, lv in d['treesets']['ROCK']]
+        return None
+
+    def hgss_table(self, version, mp, kind):
+        e = self.hgss.get(mp)
+        if not e: return None
+        if kind == 'land':
+            mons = e['land']['mons']
+            if not mons: return None
+            rates = GEN4_RATES['land']
+            return [(rates[i] / 3, *lv_range(m['level'], version), hgss_species(m['species'][t], version)) for i, m in enumerate(mons) for t in TIMES]
+        key = {'surf': ('surf',), 'rock': ('rock_smash',), 'old': ('fishing', 'old_rod'), 'good': ('fishing', 'good_rod'), 'super': ('fishing', 'super_rod')}[kind]
+        t = e
+        for k in key: t = t[k]
+        mons = t['mons']
+        if not mons: return None
+        rates = GEN4_RATES[kind]; rows = []
+        for i, m in enumerate(mons):
+            lo, hi = lv_range(m['level'], version)
+            sp = hgss_species(m['species'], version)
+            if HGSS_NIGHT_FISH_SLOT.get(kind) == i and e.get('nightFish'):
+                rows += [(rates[i] * 2 / 3, lo, hi, sp), (rates[i] / 3, lo, hi, hgss_species(e['nightFish'], version))]
+            else: rows.append((rates[i], lo, hi, sp))
+        return rows
+
+    def safari_table(self, version, area, kind):
+        key = {'land': 'land', 'surf': 'surf', 'old': 'oldrod', 'good': 'goodrod', 'super': 'superrod'}.get(kind)
+        e = self.safari[area].get(key) if key else None
+        if not e: return None
+        rows = []
+        for t in TIMES:
+            mons = e['mons'][t]
+            rows += [(100 / len(mons) / 3, *lv_range(m['level'], version), hgss_species(m['species'], version)) for m in mons]
+        return rows
 
     def gen1_map(self, label, version):
         key = (label, version)
@@ -107,6 +328,14 @@ class Sources:
 
     def table(self, version, src, kind):
         """One version's table for one location as [(weight, minLv, maxLv, SPECIES)], weights summing to 100, or None."""
+        if version in GSC_VERSIONS or version in HGSS_VERSIONS:
+            if version in HGSS_VERSIONS and src.get('safari'):
+                return self.safari_table(version, src['safari'], kind)
+            maps = src.get('gsc' if version in GSC_VERSIONS else 'hgss') or []
+            get = self.gsc_table if version in GSC_VERSIONS else self.hgss_table
+            per_map = [r for r in (get(version, mp, kind) for mp in maps) if r]
+            if not per_map: return None
+            return [(w / len(per_map), a, b, sp) for rows in per_map for (w, a, b, sp) in rows]
         if version in GEN1_VERSIONS:
             g1 = src.get('gen1y' if version == 'yellow' and 'gen1y' in src else 'gen1')
             if not g1: return None
@@ -141,10 +370,16 @@ def load_dex():
     start = text.index('[', text.index('POKEDEX_DATA'))
     end = text.index('\n];', start)
     names = {}
-    for p in json.loads(text[start:end + 2]):
+    allp = json.loads(text[start:end + 2])
+    for p in allp:
         if p.get('formName') in (None, ''):
             names.setdefault(norm(p['name']), p['dexId'])
+    for p in allp:                       # species that exist only as forms (Unown)
+        names.setdefault(norm(p['name']), p['dexId'])
     return names
+
+UNOWN = 201
+UNOWN_LETTERS = [chr(c) for c in range(ord('A'), ord('Z') + 1)]   # the 26 letters of Gold/Silver/Crystal; split evenly
 
 def canonical(sources, region_weights, src, kind, dex):
     """Weighted sum over the region's source games -> {dexId: [weight, minLv, maxLv]}."""
@@ -168,11 +403,18 @@ def build(cfg, dex=None, sources=None):
     rows = []
     for loc_id, loc in cfg['locations'].items():
         weights = cfg['regions'][loc['region']]['weights']
+        extras = extra_species(sources, weights, loc['sources']) if loc.get('extras') else {}
         for t in loc['tables']:
-            canon = canonical(sources, weights, loc['sources'], t['kind'], dex)
+            canon = canonical(sources, weights, t.get('sources') or loc['sources'], t['kind'], dex)
+            total = sum(r[0] for r in canon.values())
+            for sp, (lo, hi) in sorted(extras.get(t['kind'], {}).items() if not t.get('noExtras') else []):
+                d = dex[norm(sp)]
+                if d not in canon: canon[d] = [total * EXTRA_SHARE, lo, hi]
             for d, (w, lo, hi) in canon.items():
-                rows.append({'locationId': loc_id, 'dexId': d, 'minLevel': lo, 'maxLevel': hi, 'encounterRate': clean(w),
-                             'encounterMethod': t['method'], 'requiresItem': t['requiresItem'], 'formName': None})
+                forms = [(f, w / len(UNOWN_LETTERS)) for f in UNOWN_LETTERS] if d == UNOWN else [(None, w)]
+                for form, fw in forms:
+                    rows.append({'locationId': loc_id, 'dexId': d, 'minLevel': lo, 'maxLevel': hi, 'encounterRate': clean(fw),
+                                 'encounterMethod': t['method'], 'requiresItem': t['requiresItem'], 'formName': form})
     for a in cfg['added']:
         rows.append(dict(a))
     for mt in cfg['manualTables']:

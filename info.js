@@ -1,5 +1,5 @@
 // PokeProf — Info Topics
-// Auto-generated: 9/6/2026, 8:42:41 PM
+// Hand-maintained since v0.52 (Excel + converter.html retired); last edited v0.54.1
 // Topics: 11
 
 const INFO_TOPICS = [
@@ -13,7 +13,15 @@ const INFO_TOPICS = [
       },
       {
         "header": "Pokemon League",
-        "text": "Defeat all 8 Gym Leaders in any order you choose, then take on the Elite Four to become the Champion!"
+        "text": "Earn 8 gym badges from any Gym in Kanto and/or Johto, in any order, then take on the Elite Four to become the Champion!"
+      },
+      {
+        "header": "Collect Every Badge",
+        "text": "Earn every gym badge in Kanto and Johto. Track each Aide's progress with 🏅 All on its badge row."
+      },
+      {
+        "header": "Defeat Red",
+        "text": "After becoming the Champion, climb to the summit of Mt. Silver and defeat Red to earn the Legend Ribbon."
       },
       {
         "header": "Shiny Hunting",
@@ -81,7 +89,7 @@ const INFO_TOPICS = [
     "sections": [
       {
         "header": "Calculation",
-        "text": "Each Aide will begin with a Level Cap of 15, which raises by 10 for each badge earned, up to 95. Raises to 100 after defeating the Elite Four."
+        "text": "Each Aide begins with a Level Cap of 15. Each of its first 8 badges raises it by 10, up to 95. Defeating the Elite Four raises it to 100."
       }
     ]
   },

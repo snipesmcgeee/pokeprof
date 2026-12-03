@@ -689,7 +689,7 @@ const ENC_INTERVAL_CLOSED = 30;
 // string independently, with nothing forcing them to agree — v0.44.3's delivery updated one and
 // missed the other. Both now render FROM this constant at boot (see init()) — bumping a version
 // is a one-line edit here, and the two displays can no longer drift apart.
-const GAME_VERSION = '0.54';
+const GAME_VERSION = '0.54.1';
 const FRIENDSHIP_THRESHOLD = 220;
 // v0.22 — highest level-based evolution across the whole franchise is Zweilous->Hydreigon
 // at level 64; 65 clears it with the minimum safe margin. Used to rule out 'level' as a
@@ -4506,8 +4506,13 @@ function chooseWanderDestination(fromLoc,metric,trainerBag,opts){
   const d=l=>dist.has(l)?dist.get(l):Infinity;
   // v0.48 — gym push (Encounters/Catches): highest-level party member at the cap -> nearest gym to beat.
   // Only for saves that chose the idle experience (Gym Battle Default "Yes") — Jack, v0.48.
-  if(state.gymBattleDefaultPreference&&party&&party.length&&Math.max(...party.map(p=>p.level||0))>=getLevelCap(trainerBag)){
+  // v0.54.1 — only fights that can still raise the cap (Jack): under 8 badges any unbeaten gym; at 8+
+  // badges the League only (badges past the 8th don't raise it); after the Champion no push at all
+  // (the cap is 100 for good). Gym battles where they're switched on still happen as usual.
+  if(state.gymBattleDefaultPreference&&!hasChampionBadge(trainerBag)&&party&&party.length&&Math.max(...party.map(p=>p.level||0))>=getLevelCap(trainerBag)){
+    const leagueOnly=countRegularBadges(trainerBag)>=8;
     const gyms=pool.filter(l=>l!==opts.gymBlockedAt&&isGymBattleEnabledAt(l,trainerBag)&&getGymTrainerIdsAtLocation(l).some(tid=>{
+      if(leagueOnly&&!isIndigoTrainer(tid)) return false;
       if(!isGymAccessible(tid,trainerBag)) return false;
       const row=(typeof TRAINERS_DATA!=='undefined')?TRAINERS_DATA.find(t=>t.trainerId===tid):null;
       const badge=row&&row.badgeItemId;
@@ -6141,7 +6146,11 @@ function assignToAide(catchId,idx=0){
   if(!isHealLocation(aide.currentLocation)){ addLog('Can only change party at a healing location!','fail','roster',aide.id); return; }
   if(p.breeding){ addLog(getDisplayName(p)+' #'+p.id+' is at the Day Care!','fail','roster',aide.id); return; }
   if(aide.party.length>=6){ addLog(aide.name+"'s party is full (6 max)!",'fail','roster',aide.id); return; }
-  if(p.level>getLevelCap(aide.trainerBag)){ addLog(getDisplayName(p)+' #'+p.id+' is above '+aide.name+"'s level cap (Lv"+getLevelCap(aide.trainerBag)+') — cannot assign until more badges are earned.','fail','roster',aide.id); return; }
+  if(p.level>getLevelCap(aide.trainerBag)){
+    // v0.54.1 — at 8+ badges only the Elite Four raises the cap (95 -> 100), so say that instead.
+    const raise=countRegularBadges(aide.trainerBag)>=8?'the Elite Four is defeated':'more badges are earned';
+    addLog(getDisplayName(p)+' #'+p.id+' is above '+aide.name+"'s level cap (Lv"+getLevelCap(aide.trainerBag)+') — cannot assign until '+raise+'.','fail','roster',aide.id); return;
+  }
   p.holder=aide.name;
   aide.party.push(p);
   addLog(getDisplayName(p)+' #'+p.id+' assigned to '+aide.name+'.','info','roster',aide.id);
@@ -6616,9 +6625,8 @@ function renderBagDisplay(){
   // Both were silently no-oping (guarded by `if(el)`, never crashing) since neither element has
   // existed since renderParty() switched to #aide-roster. Badge sprites are already correctly
   // shown per-aide via buildBadgeSpritesHtml() inside renderAideSectionHtml() — see renderParty().
-  // The "Badges: X/8 · Level Cap: Y" readout that #badge-cap-display used to show has no home in
-  // the new UI yet; not restored here since it needs a real per-aide placement decision, not a
-  // guess. Flagged in DESIGN.md as a follow-up, not silently dropped.
+  // The badge/cap readout that #badge-cap-display used to show now lives in each aide card
+  // (buildAideCapReadoutHtml(), "🎖 Badges: X · Level Cap: Y" since v0.54).
 }
 
 // ── BAG MODAL (v0.30, NEW) — full inventory for everyone, Professor section + one section per

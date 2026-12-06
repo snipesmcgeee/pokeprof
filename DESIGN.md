@@ -2255,6 +2255,24 @@ Two structural gaps existed once `use-move`/`in-party` became real, functional m
 
 ---
 
+### World Map Look — Terrain, Fog of War, Condensed All View (SETTLED design, Dec 5 2026 — NOT BUILT, version not decided)
+Decided with Jack in chat (Dec 2026). Everything here is open to iteration once previews exist.
+- **Keep our exact grid.** Every place keeps its `mapCol`/`mapRow`; the look is a background drawn under today's dots and paths.
+- **Terrain, hand-drawn per region, best quality** (a one-time build per region): sea, coastline with beach and a lighter shallow-water band, land, mountain ranges, forests, snow, lakes. Drawn in the grid's own units so coasts always line up with the dots. **Original art** — not traced from the fan reference map or the games' town maps. A rough auto-generated outline from the places and paths may be used as a guide, then redrawn by hand. Water routes (Routes 19–21, 40–41, Water Labyrinth etc.) and the ships stay sea.
+- **Each region is approved as a preview image first** (starting with Kanto, Johto and the Sevii Islands); nothing goes into the game before Jack's OK.
+- **Dots, paths and labels keep today's style** (Jack). The per-aide red/green gate colors stay. Labels get a dark outline so they read on land. Ship lanes become light dashes so they show on blue sea.
+- **Big region names** ("KANTO", "JOHTO", …) across the land when zoomed out to All, fading out as you zoom in (Jack).
+- **Fog of war** (Jack): the map still only reaches places that are discovered (a new game shows 3). Everything past the fog's edge is fully hidden except **very faint outlines right at the edge**; zooming out never reveals the whole world.
+- **Condensed All view.** Regions sit close together, laid out from Jack's fan world map (a composite of every region) used **for arrangement only**, with these edits:
+  - **Dropped (not from a game):** Orange Islands, Decolore Islands, Pokélantis (anime), Holon (card sets), Guyana (real-world place), "Tokyo City" (no source found).
+  - **Added (game regions it lacks):** Kitakami, Blueberry Academy (offshore near Unova), Tumblecube Island (Quest), Aeos Island (Unite).
+  - **Hoenn is reached by sea** through the strait between Hoenn and Johto — the S.S. Aqua lane (DESIGN "Ships", `MAP_SEA_LANES`) stays as built; Hoenn's east coast goes on the far side of it.
+  - **Hisui is not on the world map** — it is Sinnoh in the past (may be added later as its own content).
+- **Placement rule (Jack: option A):** game hints first (e.g. the Ranger games put Fiore/Almia/Oblivia near Sinnoh), real-world inspiration otherwise (Bulbapedia's real-world maps: Ferrum ↔ Iriomote, Fiore ↔ Okayama/Hyōgo/Shōdo Island, Almia ↔ Izu Ōshima, Kitakami ↔ North Honshu, Lental ↔ Galápagos, Orre ↔ Arizona).
+- **Regions that can never be played** (viability 1 below): a standalone island is **not drawn**; land that is part of a bigger landmass is drawn as plain land with no places or routes, just so the map looks real.
+- **Region scope and viability** (Dec 2026 snapshot — viability = fit with PokeProf's wild-table + routes + gyms model, out of 5): Kanto 5 (built), Johto 5 (built), Sevii Islands 5 (built), Hoenn 5, Sinnoh 5, Unova 4, Kalos 4, Faraway Island 3 (a Hoenn extra place, Mew), Alola 3, Galar 3, Paldea 3, Isle of Armor 2, Crown Tundra 2, Kitakami 2, Blueberry Academy 2, Orre 2, Hisui 2 (not on the map); spin-off settings 1 — White City (Stadium), Fiore/Almia/Oblivia (Ranger), Ransei (Conquest), Ferrum (Pokkén), Lental (New Snap), Pokémon Island (Snap), Pasio (Masters EX), Ryme City (Detective Pikachu), Carmonte Island (Duel), Mintale Town (the reference's "Milote Town"; spelling unconfirmed), TCG Islands (TCG Game Boy), Tumblecube Island, Aeos Island.
+- **New Region Checklist link:** when a region is built, its terrain drawing (and fog) is part of "Map" on the checklist.
+
 ## Trainer / Aide System (SETTLED)
 
 - Carl Oak is the starting aide, comes with a level 5 Rattata
@@ -3126,7 +3144,7 @@ Every item shipped in these versions has been relocated to its topical section �
 *v0.52: these were "Jack's side — spreadsheet, not code" while Excel was the source of truth. With Excel retired (see "Data Pipeline"), they're now direct edits to the repo's data files, done by Claude in a versioned pull request once Jack picks them up.*
 
 - **Backlog: radio / swarm / Headbutt extras (audit Dec 2026, Jack — revisit later).** They add 400 rows across 67 Johto places (radio 229, Headbutt 153, swarm 18). Heaviest: Routes 26/27 grass +16 species (~11% of encounters), Route 34 +15 (~10%), Routes 35/38/39 +14 (~9.5%); caves +4 each (~3%). **23 species exist only through them**, all Gen 3–4 — radio: Absol, Bidoof, Bronzor, Budew, Buizel, Carnivine, Chatot, Chingling, Linoone, Makuhita, Meditite, Minun, Numel, Plusle, Shinx, Spinda, Spoink, Whismur, Zigzagoon; swarm: Luvdisc (Route 27 Surf), Ralts (Route 34), Swablu (Route 45), Whiscash (Violet City rods). Aipom, Heracross, Pineco and Exeggcute are Headbutt-only in Johto (normal in Kanto/Sevii). Only 104 rows are species Johto already has normally. **Parked option B:** each exclusive species keeps one or two homes, the rest cut (~400 → ~40 rows). Other options considered: separate Headbutt/Radio/Swarm methods toggled per place.
-- **Backlog: map look (Dec 2026, Jack — version not decided; all open to iteration).** Land-and-sea backdrop (blue sea, land shapes around each region, mountain and forest areas) plus recoloring places by kind (towns, routes, caves/towers, water routes). An original look, not the games' maps. Every floor keeps its own dot for now; paths stay straight lines.
+- **Backlog: map look (Dec 2026, Jack — version not decided).** Fully specified in Map System → "World Map Look — Terrain, Fog of War, Condensed All View" (design settled Dec 5, 2026; not built).
 - **Backlog: Pokéathlon Dome minigames (Dec 2026, Jack).** Not scoped yet.
 - **Backlog: full Pokédex regen + form-hunting pass.** `fetcher.html` has no concept of hand-added alternate-form rows — any range re-fetch silently drops alternate forms sitting in that Excel row range (see Resolved Bug Index, v0.39 data corruption fix, for the standing limitation this task addresses). Planned: redo the full Pokédex from scratch, then a dedicated pass to re-add every alternate form by hand. Not urgent; not blocking any current version.
 

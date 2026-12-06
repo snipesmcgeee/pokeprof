@@ -689,7 +689,7 @@ const ENC_INTERVAL_CLOSED = 30;
 // string independently, with nothing forcing them to agree — v0.44.3's delivery updated one and
 // missed the other. Both now render FROM this constant at boot (see init()) — bumping a version
 // is a one-line edit here, and the two displays can no longer drift apart.
-const GAME_VERSION = '0.54.1';
+const GAME_VERSION = '0.55';
 const FRIENDSHIP_THRESHOLD = 220;
 // v0.22 — highest level-based evolution across the whole franchise is Zweilous->Hydreigon
 // at level 64; 65 clears it with the minimum safe margin. Used to rule out 'level' as a
@@ -4882,7 +4882,31 @@ function showPreambleModal(){
     +'You are in full control of your aides\' movements, though they will research for you around the clock whether you have the game open or not. They will keep researching the same area until you direct them to move to a new location.<br><br>'
     +'If you would like to learn more about any aspects of the game, press the "Info" button in the bottom right of the screen.'
     +'</div>'
-    +'<button onclick="document.getElementById(\'preamble-modal\').remove();showGymDefaultModal();" class="primary" style="width:100%;padding:10px;">✔ Let\'s Go</button>'
+    +'<button onclick="document.getElementById(\'preamble-modal\').remove();showStartRegionModal();" class="primary" style="width:100%;padding:10px;">✔ Let\'s Go</button>'
+    +'</div>';
+  document.body.appendChild(modal);
+}
+// v0.55 — New Player Preamble, part 2 (Jack): where to start. Kanto: Pallet Town with Rattata;
+// Johto: New Bark Town with Sentret. Carl Oak keeps his name either way. Explicit choice only (no
+// dismiss by tapping outside), then the Gym Battle Default question as before.
+function showStartRegionModal(){
+  const existing=document.getElementById('start-region-modal'); if(existing) existing.remove();
+  const modal=document.createElement('div');
+  modal.id='start-region-modal';
+  modal.style.cssText='position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.9);z-index:1300;display:flex;align-items:center;justify-content:center;padding:16px;';
+  const opt=(region,town)=>{
+    const r=START_REGIONS[region];
+    const dexId=(typeof POKEDEX_DATA!=='undefined'?(POKEDEX_DATA.find(e=>e.name===r.starter)||{}).dexId:null);
+    const sprite=dexId?getSpriteUrl(dexId,r.starter,false,null):'';
+    return '<button onclick="startNewGameIn(\''+region+'\')" class="primary" style="flex:1;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;">'
+      +'<span style="font-size:13px;font-weight:bold;">'+region+'</span>'
+      +(sprite?'<img src="'+sprite+'" style="width:48px;height:48px;image-rendering:pixelated;" onerror="this.style.display=\'none\'">':'')
+      +'<span style="font-size:10px;">'+town+'</span><span style="font-size:10px;">'+r.starter+'</span></button>';
+  };
+  modal.innerHTML='<div style="background:var(--main-panel);border:1px solid var(--accent);border-radius:8px;padding:18px;width:100%;max-width:340px;font-family:\'Courier New\',monospace;">'
+    +'<div style="color:var(--accent);font-size:14px;font-weight:bold;margin-bottom:12px;">Where will you start?</div>'
+    +'<div style="color:var(--main-text);font-size:12px;line-height:1.7;margin-bottom:16px;">Choose your starting region and your first Pokémon. You can travel to the other region later.</div>'
+    +'<div style="display:flex;gap:8px;">'+opt('Kanto','Pallet Town')+opt('Johto','New Bark Town')+'</div>'
     +'</div>';
   document.body.appendChild(modal);
 }
@@ -4976,7 +5000,7 @@ function selectMissionDest(locId){
   const locData=typeof LOCATIONS!=='undefined'?getLocation(locId):null;
   const name=locData?locData.name:locId;
   // v0.27 — Daycare has nothing to research; clarify that breeding is managed via the Map tab.
-  const arrivalNote=(locId===DAYCARE_LOCATION_ID)?'manage breeding on arrival':'research on arrival';
+  const arrivalNote=isDaycareLocation(locId)?'manage breeding on arrival':'research on arrival'; // v0.55 — any Day Care
   document.getElementById('mission-summary').textContent=state.aides[missionModalAideIndex].name+' → '+name+' ('+arrivalNote+')';
   document.getElementById('confirm-mission').disabled=false;
   renderDestList(); // v0.39 — re-render so the picked destination's row shows the selection highlight
@@ -4992,7 +5016,7 @@ function renderMethodPrefs(locId){
   // Care itself is the selected destination — moved here from a global always-visible toggle near
   // Wander, since it's meaningful only in that context, same as any other location's methods.
   // Takes effect immediately via toggleResearchMode(), independent of hitting Dispatch.
-  if(locId===DAYCARE_LOCATION_ID){
+  if(isDaycareLocation(locId)){ // v0.55 — any Day Care
     const aide=state.aides[missionModalAideIndex];
     el.innerHTML='<div style="margin-top:10px;border-top:1px solid var(--main-card);padding-top:10px;">'
       +'<div style="color:var(--main-text-secondary);font-size:10px;letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;">Encounter Methods</div>'
@@ -5175,7 +5199,7 @@ function confirmMission(){
   state.aides[missionModalAideIndex].nextEncounterIn=getEncounterInterval(true);
   const locData=typeof LOCATIONS!=='undefined'?getLocation(state.aides[missionModalAideIndex].missionDestination):null;
   // v0.27 — Daycare gets a distinct dispatch message (see selectMissionDest for the modal-preview equivalent).
-  const arrivalNote=(state.aides[missionModalAideIndex].missionDestination===DAYCARE_LOCATION_ID)?'manage breeding on arrival':'research on arrival';
+  const arrivalNote=isDaycareLocation(state.aides[missionModalAideIndex].missionDestination)?'manage breeding on arrival':'research on arrival'; // v0.55
   addLog(state.aides[missionModalAideIndex].name+' dispatched to '+(locData?locData.name:state.aides[missionModalAideIndex].missionDestination)+' ('+arrivalNote+').','info','travel',state.aides[missionModalAideIndex].id);
   state.pendingFindings=[];
   updateAllAideLocations(); render();
@@ -5559,7 +5583,20 @@ function skipBatchEvolve(itemId){
 // v0.27 — Day Care is now its own standalone map location (locationId: pokemonDaycare, connected
 // only to Route 5) instead of living inside Route 5's generic panel. Pure discoverability fix —
 // no change to any of the breeding logic below, only to which location this constant points at.
-const DAYCARE_LOCATION_ID='pokemonDaycare';
+const DAYCARE_LOCATION_ID='pokemonDaycare'; // Kanto's (Route 5) — kept as the fallback view
+// v0.55 — Day Care network (Jack): every place listed here IS the Day Care. They share the same slots,
+// pairs and eggs (state.daycareSlots is global); an aide at any of them can drop off and collect.
+// Naming: "Pokemon Daycare <Region>"; a region with two names its second by place. See DESIGN.md
+// "Day Care Network" and the New Region Checklist.
+const DAYCARE_LOCATION_IDS=['pokemonDaycare','pokemonDaycareJohto','pokemonDaycareSevii'];
+function isDaycareLocation(locId){ return DAYCARE_LOCATION_IDS.includes(locId); }
+function isAnyAideAtDaycare(){ return state.aides.some(a=>isDaycareLocation(a.currentLocation)); }
+// The Day Care place to redraw after a Day Care action: the one open on the map, else one an aide
+// stands at, else Kanto's.
+function daycareViewLocId(){
+  if(typeof mapSelectedLoc!=='undefined'&&isDaycareLocation(mapSelectedLoc)) return mapSelectedLoc;
+  return state.aides.map(a=>a.currentLocation).find(isDaycareLocation)||DAYCARE_LOCATION_ID;
+}
 const DAYCARE_SLOT_PRICE=100;
 const DAYCARE_MAX_SLOTS=3;
 
@@ -5662,13 +5699,13 @@ function purchaseDaycareSlot(){
   ensureDaycareSlots();
   addLog('Purchased Day Care slot '+state.daycareSlots.purchased+' ($'+DAYCARE_SLOT_PRICE+').','info','daycare','general');
   document.getElementById('funds-display').textContent=state.funds.toFixed(2);
-  saveGame(); showMapDetail(DAYCARE_LOCATION_ID);
+  saveGame(); showMapDetail(daycareViewLocId());
 }
 // Drop-off/collect both require the Aide to physically be at the Day Care — incubation itself runs
 // indefinitely in the background regardless of where the Aide is sent afterward.
 function assignDaycarePair(slotIndex,idA,idB){
   // v0.40 — was state.aides[0] only. Same "any aide, doesn't matter which" reasoning as buildDaycareHtml().
-  if(!state.aides.some(a=>a.currentLocation===DAYCARE_LOCATION_ID)){ addLog('An Aide must be at the Day Care to drop off a pair.','fail','daycare','general'); return; }
+  if(!isAnyAideAtDaycare()){ addLog('An Aide must be at the Day Care to drop off a pair.','fail','daycare','general'); return; }
   ensureDaycareSlots();
   if(state.daycareSlots.slots[slotIndex]){ addLog('That slot is already occupied.','fail','daycare','general'); return; }
   const pA=state.dex.find(p=>p.id===idA), pB=state.dex.find(p=>p.id===idB);
@@ -5695,7 +5732,7 @@ function assignDaycarePair(slotIndex,idA,idB){
   state.daycareSlots.slots[slotIndex]={parentAId:idA,parentBId:idB,resultDexId,nextReadyAt:Date.now()+hatchMinutes*60000,eggsQueued:0};
   addLog(getDisplayName(pA)+' and '+getDisplayName(pB)+' dropped off at the Day Care.','info','daycare','general');
   const modal=document.getElementById('daycare-modal'); if(modal) modal.remove();
-  saveGame(); render(); showMapDetail(DAYCARE_LOCATION_ID);
+  saveGame(); render(); showMapDetail(daycareViewLocId());
 }
 // v0.28 — advances a slot's egg queue in a remainder-preserving loop (same pattern as
 // processOfflineTime()'s mission catch-up), so partial progress toward the next egg is never
@@ -5761,7 +5798,7 @@ function buildHatchSummaryExtras(t){
 }
 function collectDaycareSlot(slotIndex){
   // v0.40 — was state.aides[0] only.
-  if(!state.aides.some(a=>a.currentLocation===DAYCARE_LOCATION_ID)){ addLog('An Aide must be at the Day Care to collect.','fail','daycare','general'); return; }
+  if(!isAnyAideAtDaycare()){ addLog('An Aide must be at the Day Care to collect.','fail','daycare','general'); return; }
   ensureDaycareSlots();
   const rec=state.daycareSlots.slots[slotIndex];
   if(!rec){ return; }
@@ -5772,7 +5809,7 @@ function collectDaycareSlot(slotIndex){
   rec.eggsQueued=0;
   const extrasStr=buildHatchSummaryExtras(tallies);
   addLog('Collected '+count+' egg'+(count>1?'s':'')+' at the Day Care!'+(tallies.released>0?' ('+tallies.kept+' kept, '+tallies.released+' released — species cap)':'')+extrasStr,'catch','daycare','general');
-  saveGame(); render(); showMapDetail(DAYCARE_LOCATION_ID);
+  saveGame(); render(); showMapDetail(daycareViewLocId());
 }
 function releaseDaycarePair(slotIndex){
   ensureDaycareSlots();
@@ -5789,7 +5826,7 @@ function releaseDaycarePair(slotIndex){
   // the box together (e.g. same species, cap=1). Checked after both are cleared, so the box pool
   // correctly includes both before either is evaluated.
   [pA,pB].forEach(p=>{ if(p) checkSpeciesCap(p); });
-  saveGame(); render(); showMapDetail(DAYCARE_LOCATION_ID);
+  saveGame(); render(); showMapDetail(daycareViewLocId());
 }
 
 // ── DAY CARE RESEARCH MODE (v0.44) ──
@@ -5892,7 +5929,7 @@ function updateResearchModePairs(){
       guard++;
       const rec=aide.researchPair;
       const intervalMs=getHatchMinutes(rec.resultDexId)*60000;
-      if(aide.currentLocation!==DAYCARE_LOCATION_ID){
+      if(!isDaycareLocation(aide.currentLocation)){ // v0.55 — any Day Care
         // v0.45.3 — aide isn't physically present, so no switch is possible regardless of how
         // many eggs accumulate; this stays the original fast, uncapped batch loop (identical to
         // updateDaycareQueue()'s pattern) rather than the per-egg loop below, since there's
@@ -5940,7 +5977,7 @@ function buildDaycareHtml(){
   // has no per-aide state at all (box-only), so this just needs to know whether ANYONE is
   // physically there to unlock the controls — doesn't matter which aide, and no conflict if both
   // happen to be there simultaneously.
-  const isCurrent=state.aides.some(a=>a.currentLocation===DAYCARE_LOCATION_ID);
+  const isCurrent=isAnyAideAtDaycare(); // v0.55 — any Day Care in the network
   const seenDexIds=new Set();
   state.dex.forEach(p=>{ if(p.pokedexId) seenDexIds.add(p.pokedexId); });
   Object.keys(state.dexHistory).forEach(id=>seenDexIds.add(parseInt(id)));
@@ -6288,9 +6325,34 @@ function showPokemonDetail(catchId){
     // v0.39.3 — one "+ Name" assign button per aide (was a single hardcoded "+ Party" that always
     // went to Carl Oak, and only ever searched Carl Oak's box in the first place — see
     // assignToAide()). With 2+ aides, each gets its own button so the player picks which party.
-    +'<div style="display:flex;gap:8px;flex-wrap:wrap;">'+((!p.holder)?state.aides.map((a,ai)=>'<button onclick="assignToAide('+p.id+','+ai+')" class="primary" style="flex:1;">+ '+a.name+'</button>').join(''):'')+(p.holder?'<button onclick="unassignPokemon('+p.id+')" style="flex:1;">− Remove</button>':'')+(p.currentHP<=0?'<button onclick="revivePokemon('+p.id+')" style="flex:1;border-color:#f4d03f;color:#f4d03f;">💊 Revive ($20)</button>':'')+evolveBtnHtml+'<button onclick="document.getElementById(\'poke-modal\').remove()" style="flex:1;">Close</button></div></div>';
+    +'<div style="display:flex;gap:8px;flex-wrap:wrap;">'+((!p.holder)?state.aides.map((a,ai)=>'<button onclick="assignToAide('+p.id+','+ai+')" class="primary" style="flex:1;">+ '+a.name+'</button>').join(''):'')+(p.holder?'<button onclick="unassignPokemon('+p.id+')" style="flex:1;">− Remove</button>':'')+(p.currentHP<=0?'<button onclick="revivePokemon('+p.id+')" style="flex:1;border-color:#f4d03f;color:#f4d03f;">💊 Revive ($20)</button>':'')+evolveBtnHtml+'<button onclick="document.getElementById(\'poke-modal\').remove()" style="flex:1;">Close</button></div>'
+    +buildCardReleaseHtml(p)
+    +'</div>';
   modal.onclick=(e)=>{ if(e.target===modal) modal.remove(); };
   document.body.appendChild(modal);
+}
+
+// v0.55 — Release from the Pokémon's own card (Jack): at the very bottom, below Close, so it's
+// usually scrolled out of sight; asks for confirmation. Box Pokémon only — one in a party or the Day
+// Care shows a note instead (same box-only rule as the species page's release). Never for the
+// starter (catch #1). See DESIGN.md "Release from the Card".
+function buildCardReleaseHtml(p){
+  if(!p||p.id===1) return '';
+  if(p.holder||p.breeding){
+    const where=p.breeding?'At the Day Care':'In '+p.holder+'\'s party';
+    return '<div style="margin-top:22px;text-align:center;font-size:10px;color:var(--main-text-muted);">'+where+' — return it to the box to release.</div>';
+  }
+  return '<button onclick="releaseFromCard('+p.id+')" style="width:100%;margin-top:22px;padding:8px;font-size:11px;border-color:var(--c-danger);color:var(--c-danger);">🗑 Release</button>';
+}
+function releaseFromCard(catchId){
+  const p=state.dex.find(x=>x.id===catchId);
+  if(!p||p.id===1||p.holder||p.breeding) return;
+  const name=getDisplayName(p)+' #'+p.id;
+  if(!confirm('Release '+name+' (Lv '+p.level+')'+(p.isShiny?' ✨':'')+'? This cannot be undone.')) return;
+  removePokemonFromBoxAndParty(p.id);
+  addLog(name+' released.','info','roster','general');
+  const modal=document.getElementById('poke-modal'); if(modal) modal.remove();
+  saveGame(); render(); renderDex();
 }
 
 // v0.20 — nickname editing, poke-modal only. 30-char cap enforced via maxlength attribute.
@@ -6791,7 +6853,10 @@ function confirmHireAide(emoji){
   const price=item?item.shopPrice:100;
   if(state.funds<price){ addLog('Not enough funds to hire a second aide!','fail','aideManagement','general'); return; }
   state.funds=Math.round((state.funds-price)*100)/100;
-  const faraday=makeAide('faraday','M. Faraday',emoji,'palletTown');
+  // v0.55 — starts where it was bought: the shop is the hiring aide's current location (Jack). Was
+  // always Pallet Town. makeAide() also makes it the new aide's last heal spot.
+  const buyer=state.aides[missionModalAideIndex]||state.aides[0];
+  const faraday=makeAide('faraday','M. Faraday',emoji,(buyer&&buyer.currentLocation)||'palletTown');
   state.aides.push(faraday);
   const modal=document.getElementById('aide-emoji-modal'); if(modal) modal.remove();
   addLog(emoji+' M. Faraday hired! Assign Pokémon from your box to get them started.','evolve','aideManagement','general');
@@ -7796,6 +7861,16 @@ function buildEvoMethodsHtml(dexId,formName=null){
 // selected form tab, matching the form-aware encounter rows a form-restricted species (e.g.
 // Tanoby Ruins' Unown letters) actually has. formName=null (the default) reproduces the exact
 // prior behavior for every non-form-restricted species, which only ever has null-form rows anyway.
+// v0.55 — encounter % text (Jack): 1% and up as whole numbers; under 1%, rounded to the nearest
+// first non-zero digit with a leading zero (0.75 -> "0.8", 0.125 -> "0.1", 0.02 -> "0.02"), so
+// nothing that can be encountered shows 0%. Returns the number text without the % sign.
+function formatEncounterPct(pct){
+  if(!(pct>0)) return '0';
+  if(pct>=1) return String(Math.round(pct));
+  const d=Math.max(1,-Math.floor(Math.log10(pct)));
+  const v=Math.round(pct*Math.pow(10,d))/Math.pow(10,d);
+  return v>=1?'1':String(v);
+}
 function buildEncounteredAtHtml(dexId,formName=null){
   if(typeof ENCOUNTERS==='undefined') return '';
   const isOfficial=dexMode==='official';
@@ -7815,7 +7890,7 @@ function buildEncounteredAtHtml(dexId,formName=null){
     const segments=rowsHere.map(row=>{
       const method=getEncounterSubMethod(row.encounterMethod||'grass',row.requiresItem);
       const groupTotal=ENCOUNTERS.filter(e=>e.locationId===locId&&getEncounterSubMethod(e.encounterMethod||'grass',e.requiresItem)===method).reduce((a,e)=>a+(e.encounterRate||0),0);
-      const pct=groupTotal>0?Math.round((row.encounterRate/groupTotal)*100):0;
+      const pct=groupTotal>0?formatEncounterPct((row.encounterRate/groupTotal)*100):'0';
       return method+' '+pct+'%';
     });
     html+='<div style="font-size:11px;color:var(--main-text);margin-bottom:4px;"><span style="color:var(--main-text-secondary);">'+locName+'</span> — '+segments.join(' · ')+'</div>';
@@ -9638,16 +9713,70 @@ function openCloudPanel(){
   if(getCloudMeta().signedIn&&!_fb) loadFirebase().catch(e=>handleCloudError(e,true));
 }
 
-function init(){
+// v0.55 — starting regions (Jack): chosen in the New Player Preamble. Kanto is the default a new
+// save is created with; choosing Johto rebuilds the brand-new save there (startNewGameIn()).
+const START_REGIONS={
+  Kanto:{locationId:'palletTown',starter:'Rattata'},
+  Johto:{locationId:'newBarkTown',starter:'Sentret'}
+};
+function init(starter='Rattata'){
   const carl=state.aides[0];
-  const s=makePokemon('Rattata',5,Math.random()<0.5?'M':'F',carl.name);
+  const s=makePokemon(starter,5,Math.random()<0.5?'M':'F',carl.name); // Rattata and Sentret are both 50/50
   carl.party.push(s); state.dex.push(s);
   state.dexHistory[s.pokedexId]=(state.dexHistory[s.pokedexId]||0)+1;
   recordFormDiscovered(s.pokedexId,s.formName); // v0.45
-  recordNewSpecies(s.pokedexId,'Rattata',s.formName);
+  recordNewSpecies(s.pokedexId,starter,s.formName);
   recordSighting(s.pokedexId,5,s.formName);
-  addLog('Rattata #1 added to party as starter.','info','catches',state.aides[0].id);
+  addLog(starter+' #1 added to party as starter.','info','catches',state.aides[0].id);
   render();
+}
+// v0.55 — a brand-new save starting at startLoc: that place plus every place one step away is
+// discovered (was hardcoded to Pallet Town). Same fields as before.
+function buildNewGameState(startLoc){
+  const initDiscovered=new Set([startLoc]);
+  if(typeof CONNECTIONS_DATA!=='undefined'){
+    (CONNECTIONS_DATA||[]).forEach(c=>{
+      if(c.fromLocationId===startLoc) initDiscovered.add(c.toLocationId);
+    });
+  } else if(startLoc==='palletTown'){
+    initDiscovered.add('route1');
+  }
+  return {
+    funds:100.00, totalCatches:0, totalSightings:0,
+    incomeAccumulator:0,
+    dexIdCounter:1, log:[], dex:[],
+    aides:[makeAide('carl-oak','Carl Oak','🧑\u200d🔬',startLoc)],
+    activeAideIndex:0,
+    professorBag:{},
+    speciesCap:6,
+    avoidCappedSpecies:false, // v0.40
+    gymBattleDefaultPreference:false, // v0.44 — set by the New Player Preamble's Gym Battle Default question
+    speciesCapOverrides:{}, // v0.38
+    shinyCap:6, shinyCapOverrides:{}, // v0.49
+    daycareSlots:{purchased:1,slots:[]},
+    researchLog:{}, pendingFindings:[],
+    discoveredLocations:initDiscovered,
+    visitedLocations:new Set([startLoc]), // v0.48 — the starting location
+    locationEncounterLog:{},
+    locationMethodPrefs:{},
+    dexHistory:{},
+    formsDiscovered:{}, // v0.45
+    freeSkipsRemaining:50, // v0.24 — onboarding-only, brand new saves get 50 free encounter skips
+    significantLog:[] // v0.35 — global, paired with `log`
+  };
+}
+// v0.55 — the Preamble's region choice. Kanto keeps the save boot already made; Johto replaces it with
+// a fresh Johto start (nothing has happened in the save yet — the choice comes before play).
+function startNewGameIn(region){
+  const r=START_REGIONS[region]||START_REGIONS.Kanto;
+  if(region!=='Kanto'){
+    state=buildNewGameState(r.locationId);
+    init(r.starter);
+    activeMapRegion=null;
+  }
+  const modal=document.getElementById('start-region-modal'); if(modal) modal.remove();
+  saveGame();
+  showGymDefaultModal();
 }
 
 // ── BOOT ──
@@ -9660,38 +9789,10 @@ const boot=await readSaveForBoot();
 const hasSave=loadGame(boot.data);
 _bootLocalSavedAt=hasSave&&boot.data?(boot.data.savedAt||0):0;
 if(!hasSave){
-  const initDiscovered=new Set(['palletTown']);
-  if(typeof CONNECTIONS_DATA!=='undefined'){
-    (CONNECTIONS_DATA||[]).forEach(c=>{
-      if(c.fromLocationId==='palletTown') initDiscovered.add(c.toLocationId);
-    });
-  } else {
-    initDiscovered.add('route1');
-  }
-  state={
-    funds:100.00, totalCatches:0, totalSightings:0,
-    incomeAccumulator:0,
-    dexIdCounter:1, log:[], dex:[],
-    aides:[makeAide('carl-oak','Carl Oak','🧑\u200d🔬','palletTown')],
-    activeAideIndex:0,
-    professorBag:{},
-    speciesCap:6,
-    avoidCappedSpecies:false, // v0.40
-    gymBattleDefaultPreference:false, // v0.44 — set by the New Player Preamble's Gym Battle Default question
-    speciesCapOverrides:{}, // v0.38
-    shinyCap:6, shinyCapOverrides:{}, // v0.49
-    daycareSlots:{purchased:1,slots:[]},
-    researchLog:{}, pendingFindings:[],
-    discoveredLocations:initDiscovered,
-    visitedLocations:new Set(['palletTown']), // v0.48 — the starting location
-    locationEncounterLog:{},
-    locationMethodPrefs:{},
-    dexHistory:{},
-    formsDiscovered:{}, // v0.45
-    freeSkipsRemaining:50, // v0.24 — onboarding-only, brand new saves get 50 free encounter skips
-    significantLog:[] // v0.35 — global, paired with `log`
-  };
-  init();
+  // v0.55 — a new save starts in Kanto; the Preamble's region choice can move it to Johto. A reload
+  // before choosing keeps this Kanto start (the save already exists then).
+  state=buildNewGameState(START_REGIONS.Kanto.locationId);
+  init(START_REGIONS.Kanto.starter);
   setSaveIndicator('⬤ New game','');
   showPreambleModal(); // v0.27 — new-save only, no state flag (gated on !hasSave itself)
 } else {
@@ -10246,7 +10347,7 @@ function showMapDetail(locId){
 
   content.innerHTML='<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;"><div><div style="color:var(--main-text);font-size:13px;font-weight:bold;">'+locName+'</div><div style="color:var(--main-text-muted);font-size:10px;">'+(locData?locData.region||'Kanto':'Kanto')+'</div></div><div style="text-align:right;font-size:10px;">'+(hereLabel?'<span style="color:#f4d03f;">'+hereLabel+'</span><br>':'')+gateInfoHtml+(heals?'<span style="color:#2ecc71;">🏥 Heals party</span><br>':'')+(shop?'<span style="color:#f4d03f;">🛒 Shop: '+shop+'</span>':'')+'</div></div>'+
     gymHtml+
-    (locId===DAYCARE_LOCATION_ID?buildDaycareHtml():'')+encHtml;
+    (isDaycareLocation(locId)?buildDaycareHtml():'')+encHtml; // v0.55 — every Day Care shows the shared panel
 
   detail.style.display='block';
 }

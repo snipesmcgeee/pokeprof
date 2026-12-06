@@ -1,6 +1,6 @@
 // PokeProf — Connections Database
 // Auto-generated: 9/26/2026, 9:06:20 PM
-// Connections: 586
+// Connections: 592
 
 // Flat array with full data (used for requiresItem checks)
 const CONNECTIONS_DATA = [
@@ -2963,6 +2963,12 @@ const CONNECTIONS_DATA = [
     "travelTime": null
   },
   {
+    "fromLocationId": "goldenrodCity",
+    "toLocationId": "goldenrodGameCorner",
+    "requiresItem": "coinCase",
+    "travelTime": null
+  },
+  {
     "fromLocationId": "route34",
     "toLocationId": "goldenrodCity",
     "requiresItem": null,
@@ -2972,6 +2978,12 @@ const CONNECTIONS_DATA = [
     "fromLocationId": "route34",
     "toLocationId": "ilexForest",
     "requiresItem": "hm-cut",
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "route34",
+    "toLocationId": "pokemonDaycareJohto",
+    "requiresItem": null,
     "travelTime": null
   },
   {
@@ -3440,6 +3452,12 @@ const CONNECTIONS_DATA = [
     "travelTime": 4
   },
   {
+    "fromLocationId": "fourIsland",
+    "toLocationId": "pokemonDaycareSevii",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
     "fromLocationId": "fiveIsland",
     "toLocationId": "oneIsland",
     "requiresItem": "sSTicket",
@@ -3546,6 +3564,24 @@ const CONNECTIONS_DATA = [
     "toLocationId": "sixIsland",
     "requiresItem": "sSTicket",
     "travelTime": 8
+  },
+  {
+    "fromLocationId": "pokemonDaycareJohto",
+    "toLocationId": "route34",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "pokemonDaycareSevii",
+    "toLocationId": "fourIsland",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "goldenrodGameCorner",
+    "toLocationId": "goldenrodCity",
+    "requiresItem": "coinCase",
+    "travelTime": null
   }
 ];
 
@@ -4094,7 +4130,8 @@ const CONNECTIONS = {
     "threeIslePort",
     "fiveIsland",
     "sixIsland",
-    "sevenIsland"
+    "sevenIsland",
+    "pokemonDaycareSevii"
   ],
   "icefallCave": [
     "fourIsland",
@@ -4408,7 +4445,8 @@ const CONNECTIONS = {
   ],
   "goldenrodCity": [
     "route35",
-    "route34"
+    "route34",
+    "goldenrodGameCorner"
   ],
   "unionCave": [
     "ruinsOfAlph",
@@ -4564,7 +4602,8 @@ const CONNECTIONS = {
   ],
   "route34": [
     "goldenrodCity",
-    "ilexForest"
+    "ilexForest",
+    "pokemonDaycareJohto"
   ],
   "ilexForest": [
     "route34",
@@ -4634,6 +4673,15 @@ const CONNECTIONS = {
   "safariZoneSwamp": [
     "safariZoneWetland",
     "safariZoneForest"
+  ],
+  "pokemonDaycareJohto": [
+    "route34"
+  ],
+  "pokemonDaycareSevii": [
+    "fourIsland"
+  ],
+  "goldenrodGameCorner": [
+    "goldenrodCity"
   ]
 };
 

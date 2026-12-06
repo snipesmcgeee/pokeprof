@@ -1,5 +1,5 @@
 // PokeProf — Info Topics
-// Hand-maintained since v0.52 (Excel + converter.html retired); last edited v0.54.1
+// Hand-maintained since v0.52 (Excel + converter.html retired); last edited v0.55
 // Topics: 11
 
 const INFO_TOPICS = [
@@ -117,11 +117,11 @@ const INFO_TOPICS = [
       },
       {
         "header": "Interaction",
-        "text": "A rep must be present to interact via the Map. (Near Route 5 and Cerulean City)"
+        "text": "A rep must be present at a Day Care to interact via the Map: Kanto (next to Route 5), Johto (next to Route 34) or the Sevii Islands (on Four Island). All three share the same slots and pairs."
       },
       {
         "header": "Slots",
-        "text": "Up to three slots can be purcased."
+        "text": "Up to three slots can be purchased."
       },
       {
         "header": "Mechanics",
@@ -153,7 +153,7 @@ const INFO_TOPICS = [
     "sections": [
       {
         "header": "Starting Location",
-        "text": "You start in Pallet Town and are only able to see the two immediately adjacent routes."
+        "text": "You start in Pallet Town (Kanto) or New Bark Town (Johto) and can only see the places right next to it."
       },
       {
         "header": "Exploration",
@@ -193,11 +193,11 @@ const INFO_TOPICS = [
       },
       {
         "header": "Speed Up",
-        "text": "Nickname the Catch #1 Rattata \"TurboMode\""
+        "text": "Nickname your starter (Catch #1) \"TurboMode\""
       },
       {
         "header": "Free Shop",
-        "text": "Nickname the Catch #1 Rattata \"AdminMode\""
+        "text": "Nickname your starter (Catch #1) \"AdminMode\""
       },
       {
         "header": "Create a Pokemon",

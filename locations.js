@@ -1,6 +1,6 @@
 // PokeProf — Locations Database
 // Auto-generated: 9/26/2026, 9:06:20 PM
-// Entries: 249
+// Entries: 252
 
 const LOCATIONS = [
   {
@@ -1105,7 +1105,7 @@ const LOCATIONS = [
   },
   {
     "locationId": "gameCorner",
-    "name": "Game Corner",
+    "name": "Celadon Game Corner",
     "region": "Kanto",
     "heals": false,
     "shopTier": null,
@@ -1127,7 +1127,7 @@ const LOCATIONS = [
   },
   {
     "locationId": "pokemonDaycare",
-    "name": "Pokemon Daycare",
+    "name": "Pokemon Daycare Kanto",
     "region": "Kanto",
     "heals": true,
     "shopTier": null,
@@ -1366,6 +1366,17 @@ const LOCATIONS = [
     "mapCol": 110,
     "mapRow": 116,
     "defaultEncounterMethod": "grass"
+  },
+  {
+    "locationId": "pokemonDaycareSevii",
+    "name": "Pokemon Daycare Sevii Islands",
+    "region": "Sevii Islands",
+    "heals": true,
+    "shopTier": null,
+    "travelTime": 1,
+    "mapCol": 110,
+    "mapRow": 115,
+    "defaultEncounterMethod": "cave"
   },
   {
     "locationId": "icefallCave",
@@ -2490,6 +2501,17 @@ const LOCATIONS = [
     "defaultEncounterMethod": "grass"
   },
   {
+    "locationId": "goldenrodGameCorner",
+    "name": "Goldenrod Game Corner",
+    "region": "Johto",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 1,
+    "mapCol": 98,
+    "mapRow": 96,
+    "defaultEncounterMethod": "cave"
+  },
+  {
     "locationId": "slowpokeWellB1F",
     "name": "Slowpoke Well - B1F",
     "region": "Johto",
@@ -2620,6 +2642,17 @@ const LOCATIONS = [
     "mapCol": 97,
     "mapRow": 98,
     "defaultEncounterMethod": "grass"
+  },
+  {
+    "locationId": "pokemonDaycareJohto",
+    "name": "Pokemon Daycare Johto",
+    "region": "Johto",
+    "heals": true,
+    "shopTier": null,
+    "travelTime": 1,
+    "mapCol": 96,
+    "mapRow": 99,
+    "defaultEncounterMethod": "cave"
   },
   {
     "locationId": "slowpokeWell",

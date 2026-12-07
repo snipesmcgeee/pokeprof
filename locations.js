@@ -11,7 +11,7 @@ const LOCATIONS = [
     "shopTier": "full",
     "travelTime": 1,
     "mapCol": 111,
-    "mapRow": 97,
+    "mapRow": 99,
     "defaultEncounterMethod": "grass"
   },
   {
@@ -22,7 +22,7 @@ const LOCATIONS = [
     "shopTier": null,
     "travelTime": 6,
     "mapCol": 111,
-    "mapRow": 96,
+    "mapRow": 97,
     "defaultEncounterMethod": "grass"
   },
   {
@@ -33,7 +33,7 @@ const LOCATIONS = [
     "shopTier": null,
     "travelTime": 15,
     "mapCol": 111,
-    "mapRow": 98,
+    "mapRow": 101,
     "defaultEncounterMethod": "grass"
   },
   {
@@ -55,7 +55,7 @@ const LOCATIONS = [
     "shopTier": "full",
     "travelTime": 1,
     "mapCol": 117,
-    "mapRow": 97,
+    "mapRow": 94,
     "defaultEncounterMethod": "grass"
   },
   {
@@ -99,7 +99,7 @@ const LOCATIONS = [
     "shopTier": null,
     "travelTime": 21,
     "mapCol": 111,
-    "mapRow": 92,
+    "mapRow": 92.5,
     "defaultEncounterMethod": "grass"
   },
   {
@@ -131,8 +131,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 15,
-    "mapCol": 122,
-    "mapRow": 91,
+    "mapCol": null,
+    "mapRow": null,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -142,7 +142,7 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 4,
-    "mapCol": 112,
+    "mapCol": 112.5,
     "mapRow": 90,
     "defaultEncounterMethod": "grass"
   },
@@ -175,8 +175,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 1,
-    "mapCol": 122,
-    "mapRow": 99,
+    "mapCol": null,
+    "mapRow": null,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -197,8 +197,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 2,
-    "mapCol": 117,
-    "mapRow": 90,
+    "mapCol": null,
+    "mapRow": null,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -208,8 +208,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 10,
-    "mapCol": 117,
-    "mapRow": 89,
+    "mapCol": null,
+    "mapRow": null,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -263,8 +263,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 10,
-    "mapCol": 119,
-    "mapRow": 88,
+    "mapCol": null,
+    "mapRow": null,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -274,8 +274,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 10,
-    "mapCol": 120,
-    "mapRow": 88,
+    "mapCol": null,
+    "mapRow": null,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -286,7 +286,7 @@ const LOCATIONS = [
     "shopTier": null,
     "travelTime": 3,
     "mapCol": 120,
-    "mapRow": 95,
+    "mapRow": 92,
     "defaultEncounterMethod": "grass"
   },
   {
@@ -296,8 +296,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 1,
-    "mapCol": 121,
-    "mapRow": 95,
+    "mapCol": null,
+    "mapRow": null,
     "defaultEncounterMethod": "grass"
   },
   {
@@ -307,8 +307,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 1,
-    "mapCol": 121,
-    "mapRow": 99,
+    "mapCol": null,
+    "mapRow": null,
     "defaultEncounterMethod": "grass"
   },
   {
@@ -319,7 +319,7 @@ const LOCATIONS = [
     "shopTier": null,
     "travelTime": 5,
     "mapCol": 120,
-    "mapRow": 99,
+    "mapRow": 95.5,
     "defaultEncounterMethod": "grass"
   },
   {
@@ -330,7 +330,7 @@ const LOCATIONS = [
     "shopTier": "basic",
     "travelTime": 1,
     "mapCol": 120,
-    "mapRow": 100,
+    "mapRow": 97,
     "defaultEncounterMethod": "grass"
   },
   {
@@ -341,7 +341,7 @@ const LOCATIONS = [
     "shopTier": null,
     "travelTime": 1,
     "mapCol": 120,
-    "mapRow": 101,
+    "mapRow": 98,
     "defaultEncounterMethod": "grass"
   },
   {
@@ -352,7 +352,7 @@ const LOCATIONS = [
     "shopTier": null,
     "travelTime": 9,
     "mapCol": 122,
-    "mapRow": 100,
+    "mapRow": 97,
     "defaultEncounterMethod": "grass"
   },
   {
@@ -363,7 +363,7 @@ const LOCATIONS = [
     "shopTier": null,
     "travelTime": 17,
     "mapCol": 123,
-    "mapRow": 100,
+    "mapRow": 97,
     "defaultEncounterMethod": "surf"
   },
   {
@@ -373,7 +373,7 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 5,
-    "mapCol": 122,
+    "mapCol": 121.5,
     "mapRow": 90,
     "defaultEncounterMethod": "grass"
   },
@@ -407,7 +407,7 @@ const LOCATIONS = [
     "shopTier": null,
     "travelTime": 6,
     "mapCol": 123,
-    "mapRow": 91,
+    "mapRow": 91.5,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -417,8 +417,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 7,
-    "mapCol": 123,
-    "mapRow": 92,
+    "mapCol": null,
+    "mapRow": null,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -428,8 +428,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 5,
-    "mapCol": 123,
-    "mapRow": 93,
+    "mapCol": null,
+    "mapRow": null,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -439,8 +439,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 6,
-    "mapCol": 123,
-    "mapRow": 94,
+    "mapCol": null,
+    "mapRow": null,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -450,8 +450,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 4,
-    "mapCol": 123,
-    "mapRow": 95,
+    "mapCol": null,
+    "mapRow": null,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -462,7 +462,7 @@ const LOCATIONS = [
     "shopTier": null,
     "travelTime": 1,
     "mapCol": 123,
-    "mapRow": 96,
+    "mapRow": 93,
     "defaultEncounterMethod": "surf"
   },
   {
@@ -473,7 +473,7 @@ const LOCATIONS = [
     "shopTier": "basic",
     "travelTime": 1,
     "mapCol": 123,
-    "mapRow": 97,
+    "mapRow": 94,
     "defaultEncounterMethod": "grass"
   },
   {
@@ -484,7 +484,7 @@ const LOCATIONS = [
     "shopTier": null,
     "travelTime": 1,
     "mapCol": 124,
-    "mapRow": 97,
+    "mapRow": 94,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -494,8 +494,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 1,
-    "mapCol": 124,
-    "mapRow": 98,
+    "mapCol": null,
+    "mapRow": null,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -505,8 +505,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 1,
-    "mapCol": 124,
-    "mapRow": 99,
+    "mapCol": null,
+    "mapRow": null,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -516,8 +516,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 1,
-    "mapCol": 125,
-    "mapRow": 99,
+    "mapCol": null,
+    "mapRow": null,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -527,8 +527,8 @@ const LOCATIONS = [
     "heals": true,
     "shopTier": null,
     "travelTime": 1,
-    "mapCol": 125,
-    "mapRow": 98,
+    "mapCol": null,
+    "mapRow": null,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -538,8 +538,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 1,
-    "mapCol": 125,
-    "mapRow": 97,
+    "mapCol": null,
+    "mapRow": null,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -549,8 +549,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 1,
-    "mapCol": 125,
-    "mapRow": 96,
+    "mapCol": null,
+    "mapRow": null,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -560,8 +560,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 4,
-    "mapCol": 121,
-    "mapRow": 97,
+    "mapCol": 121.5,
+    "mapRow": 94,
     "defaultEncounterMethod": "grass"
   },
   {
@@ -571,8 +571,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 1,
-    "mapCol": 121,
-    "mapRow": 98,
+    "mapCol": null,
+    "mapRow": null,
     "defaultEncounterMethod": "grass"
   },
   {
@@ -582,8 +582,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 1,
-    "mapCol": 119,
-    "mapRow": 98,
+    "mapCol": null,
+    "mapRow": null,
     "defaultEncounterMethod": "grass"
   },
   {
@@ -593,8 +593,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 2,
-    "mapCol": 119,
-    "mapRow": 97,
+    "mapCol": 118.5,
+    "mapRow": 94,
     "defaultEncounterMethod": "grass"
   },
   {
@@ -605,7 +605,7 @@ const LOCATIONS = [
     "shopTier": "basic",
     "travelTime": 1,
     "mapCol": 120,
-    "mapRow": 97,
+    "mapRow": 94,
     "defaultEncounterMethod": "grass"
   },
   {
@@ -616,7 +616,7 @@ const LOCATIONS = [
     "shopTier": null,
     "travelTime": 1,
     "mapCol": 119,
-    "mapRow": 96,
+    "mapRow": 93,
     "defaultEncounterMethod": "grass"
   },
   {
@@ -626,8 +626,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 1,
-    "mapCol": 119,
-    "mapRow": 95,
+    "mapCol": null,
+    "mapRow": null,
     "defaultEncounterMethod": "grass"
   },
   {
@@ -637,8 +637,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 1,
-    "mapCol": 118,
-    "mapRow": 95,
+    "mapCol": null,
+    "mapRow": null,
     "defaultEncounterMethod": "grass"
   },
   {
@@ -648,8 +648,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 1,
-    "mapCol": 118,
-    "mapRow": 96,
+    "mapCol": null,
+    "mapRow": null,
     "defaultEncounterMethod": "grass"
   },
   {
@@ -659,8 +659,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 1,
-    "mapCol": 117,
-    "mapRow": 96,
+    "mapCol": null,
+    "mapRow": null,
     "defaultEncounterMethod": "grass"
   },
   {
@@ -670,8 +670,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 1,
-    "mapCol": 117,
-    "mapRow": 95,
+    "mapCol": null,
+    "mapRow": null,
     "defaultEncounterMethod": "grass"
   },
   {
@@ -681,8 +681,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 1,
-    "mapCol": 117,
-    "mapRow": 94,
+    "mapCol": null,
+    "mapRow": null,
     "defaultEncounterMethod": "grass"
   },
   {
@@ -692,8 +692,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 1,
-    "mapCol": 118,
-    "mapRow": 94,
+    "mapCol": null,
+    "mapRow": null,
     "defaultEncounterMethod": "grass"
   },
   {
@@ -703,8 +703,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 1,
-    "mapCol": 119,
-    "mapRow": 94,
+    "mapCol": null,
+    "mapRow": null,
     "defaultEncounterMethod": "grass"
   },
   {
@@ -714,8 +714,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 1,
-    "mapCol": 119,
-    "mapRow": 93,
+    "mapCol": null,
+    "mapRow": null,
     "defaultEncounterMethod": "grass"
   },
   {
@@ -725,8 +725,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 1,
-    "mapCol": 118,
-    "mapRow": 93,
+    "mapCol": null,
+    "mapRow": null,
     "defaultEncounterMethod": "grass"
   },
   {
@@ -737,7 +737,7 @@ const LOCATIONS = [
     "shopTier": null,
     "travelTime": 17,
     "mapCol": 117,
-    "mapRow": 98,
+    "mapRow": 95,
     "defaultEncounterMethod": "grass"
   },
   {
@@ -758,7 +758,7 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 6,
-    "mapCol": 122,
+    "mapCol": 120.5,
     "mapRow": 102,
     "defaultEncounterMethod": "grass"
   },
@@ -769,7 +769,7 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 5,
-    "mapCol": 118,
+    "mapCol": 118.75,
     "mapRow": 102,
     "defaultEncounterMethod": "grass"
   },
@@ -836,7 +836,7 @@ const LOCATIONS = [
     "shopTier": null,
     "travelTime": 2,
     "mapCol": 115,
-    "mapRow": 97,
+    "mapRow": 94,
     "defaultEncounterMethod": "grass"
   },
   {
@@ -847,7 +847,7 @@ const LOCATIONS = [
     "shopTier": null,
     "travelTime": 8,
     "mapCol": 115,
-    "mapRow": 99,
+    "mapRow": 98,
     "defaultEncounterMethod": "grass"
   },
   {
@@ -912,8 +912,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 5,
-    "mapCol": 114,
-    "mapRow": 104,
+    "mapCol": null,
+    "mapRow": null,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -923,8 +923,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 3,
-    "mapCol": 115,
-    "mapRow": 104,
+    "mapCol": null,
+    "mapRow": null,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -934,8 +934,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 3,
-    "mapCol": 115,
-    "mapRow": 105,
+    "mapCol": null,
+    "mapRow": null,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -945,8 +945,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 10,
-    "mapCol": 114,
-    "mapRow": 105,
+    "mapCol": null,
+    "mapRow": null,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -956,8 +956,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 7,
-    "mapCol": 112,
-    "mapRow": 105,
+    "mapCol": null,
+    "mapRow": null,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -967,8 +967,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 7,
-    "mapCol": 112,
-    "mapRow": 104,
+    "mapCol": null,
+    "mapRow": null,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -978,8 +978,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 5,
-    "mapCol": 113,
-    "mapRow": 104,
+    "mapCol": null,
+    "mapRow": null,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -989,8 +989,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 9,
-    "mapCol": 113,
-    "mapRow": 103,
+    "mapCol": null,
+    "mapRow": null,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -1022,8 +1022,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 11,
-    "mapCol": 110,
-    "mapRow": 104,
+    "mapCol": null,
+    "mapRow": null,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -1033,8 +1033,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 11,
-    "mapCol": 110,
-    "mapRow": 102,
+    "mapCol": null,
+    "mapRow": null,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -1044,8 +1044,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 7,
-    "mapCol": 109,
-    "mapRow": 102,
+    "mapCol": null,
+    "mapRow": null,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -1077,8 +1077,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 18,
-    "mapCol": 109,
-    "mapRow": 93,
+    "mapCol": null,
+    "mapRow": null,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -1088,8 +1088,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 16,
-    "mapCol": 109,
-    "mapRow": 92,
+    "mapCol": null,
+    "mapRow": null,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -1111,7 +1111,7 @@ const LOCATIONS = [
     "shopTier": null,
     "travelTime": 1,
     "mapCol": 118,
-    "mapRow": 98,
+    "mapRow": 95,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -1122,7 +1122,7 @@ const LOCATIONS = [
     "shopTier": null,
     "travelTime": 1,
     "mapCol": 121,
-    "mapRow": 96,
+    "mapRow": 93,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -1133,7 +1133,7 @@ const LOCATIONS = [
     "shopTier": null,
     "travelTime": 1,
     "mapCol": 121,
-    "mapRow": 94,
+    "mapRow": 92,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -1144,7 +1144,7 @@ const LOCATIONS = [
     "shopTier": null,
     "travelTime": 1,
     "mapCol": 110,
-    "mapRow": 111,
+    "mapRow": 110.5,
     "defaultEncounterMethod": "surf"
   },
   {
@@ -1166,7 +1166,7 @@ const LOCATIONS = [
     "shopTier": null,
     "travelTime": 8,
     "mapCol": 111,
-    "mapRow": 110,
+    "mapRow": 109.5,
     "defaultEncounterMethod": "surf"
   },
   {
@@ -1177,7 +1177,7 @@ const LOCATIONS = [
     "shopTier": null,
     "travelTime": 14,
     "mapCol": 111,
-    "mapRow": 109,
+    "mapRow": 108,
     "defaultEncounterMethod": "grass"
   },
   {
@@ -1187,8 +1187,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 3,
-    "mapCol": 110,
-    "mapRow": 109,
+    "mapCol": null,
+    "mapRow": null,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -1198,8 +1198,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 5,
-    "mapCol": 109,
-    "mapRow": 109,
+    "mapCol": null,
+    "mapRow": null,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -1209,8 +1209,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 2,
-    "mapCol": 110,
-    "mapRow": 108,
+    "mapCol": null,
+    "mapRow": null,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -1220,8 +1220,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 1,
-    "mapCol": 111,
-    "mapRow": 108,
+    "mapCol": null,
+    "mapRow": null,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -1231,8 +1231,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 5,
-    "mapCol": 112,
-    "mapRow": 109,
+    "mapCol": null,
+    "mapRow": null,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -1242,8 +1242,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 4,
-    "mapCol": 112,
-    "mapRow": 110,
+    "mapCol": null,
+    "mapRow": null,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -1253,8 +1253,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 3,
-    "mapCol": 113,
-    "mapRow": 110,
+    "mapCol": null,
+    "mapRow": null,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -1264,8 +1264,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 6,
-    "mapCol": 113,
-    "mapRow": 109,
+    "mapCol": null,
+    "mapRow": null,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -1275,8 +1275,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 3,
-    "mapCol": 114,
-    "mapRow": 109,
+    "mapCol": null,
+    "mapRow": null,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -1286,8 +1286,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 1,
-    "mapCol": 114,
-    "mapRow": 110,
+    "mapCol": null,
+    "mapRow": null,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -1320,7 +1320,7 @@ const LOCATIONS = [
     "shopTier": null,
     "travelTime": 2,
     "mapCol": 125,
-    "mapRow": 111,
+    "mapRow": 113,
     "defaultEncounterMethod": "grass"
   },
   {
@@ -1331,7 +1331,7 @@ const LOCATIONS = [
     "shopTier": "basic",
     "travelTime": 1,
     "mapCol": 125,
-    "mapRow": 110,
+    "mapRow": 112,
     "defaultEncounterMethod": "grass"
   },
   {
@@ -1341,8 +1341,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 12,
-    "mapCol": 122,
-    "mapRow": 110,
+    "mapCol": 123,
+    "mapRow": 112,
     "defaultEncounterMethod": "grass"
   },
   {
@@ -1353,7 +1353,7 @@ const LOCATIONS = [
     "shopTier": null,
     "travelTime": 17,
     "mapCol": 121,
-    "mapRow": 110,
+    "mapRow": 112,
     "defaultEncounterMethod": "grass"
   },
   {
@@ -1364,7 +1364,7 @@ const LOCATIONS = [
     "shopTier": "basic",
     "travelTime": 2,
     "mapCol": 110,
-    "mapRow": 116,
+    "mapRow": 115,
     "defaultEncounterMethod": "grass"
   },
   {
@@ -1375,7 +1375,7 @@ const LOCATIONS = [
     "shopTier": null,
     "travelTime": 1,
     "mapCol": 110,
-    "mapRow": 115,
+    "mapRow": 116,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -1386,7 +1386,7 @@ const LOCATIONS = [
     "shopTier": null,
     "travelTime": 3,
     "mapCol": 111,
-    "mapRow": 115,
+    "mapRow": 114,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -1396,8 +1396,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 5,
-    "mapCol": 111,
-    "mapRow": 114,
+    "mapCol": null,
+    "mapRow": null,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -1407,8 +1407,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 2,
-    "mapCol": 112,
-    "mapRow": 114,
+    "mapCol": null,
+    "mapRow": null,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -1418,8 +1418,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 4,
-    "mapCol": 110,
-    "mapRow": 114,
+    "mapCol": null,
+    "mapRow": null,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -1429,8 +1429,8 @@ const LOCATIONS = [
     "heals": true,
     "shopTier": null,
     "travelTime": 1,
-    "mapCol": 121,
-    "mapRow": 116,
+    "mapCol": 121.5,
+    "mapRow": 116.5,
     "defaultEncounterMethod": "grass"
   },
   {
@@ -1440,8 +1440,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 4,
-    "mapCol": 122,
-    "mapRow": 116,
+    "mapCol": 122.5,
+    "mapRow": 116.5,
     "defaultEncounterMethod": "grass"
   },
   {
@@ -1451,8 +1451,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 7,
-    "mapCol": 123,
-    "mapRow": 116,
+    "mapCol": 124,
+    "mapRow": 118,
     "defaultEncounterMethod": "surf"
   },
   {
@@ -1462,8 +1462,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 12,
-    "mapCol": 121,
-    "mapRow": 115,
+    "mapCol": 120.5,
+    "mapRow": 115.5,
     "defaultEncounterMethod": "surf"
   },
   {
@@ -1473,8 +1473,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 7,
-    "mapCol": 121,
-    "mapRow": 114,
+    "mapCol": 121.5,
+    "mapRow": 114.5,
     "defaultEncounterMethod": "surf"
   },
   {
@@ -1484,8 +1484,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 22,
-    "mapCol": 122,
-    "mapRow": 114,
+    "mapCol": 122.5,
+    "mapRow": 114.5,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -1495,8 +1495,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 5,
-    "mapCol": 123,
-    "mapRow": 114,
+    "mapCol": null,
+    "mapRow": null,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -1506,8 +1506,8 @@ const LOCATIONS = [
     "heals": true,
     "shopTier": "basic",
     "travelTime": 1,
-    "mapCol": 121,
-    "mapRow": 120,
+    "mapCol": 123,
+    "mapRow": 122,
     "defaultEncounterMethod": "grass"
   },
   {
@@ -1517,8 +1517,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 14,
-    "mapCol": 123,
-    "mapRow": 120,
+    "mapCol": 124.5,
+    "mapRow": 122,
     "defaultEncounterMethod": "surf"
   },
   {
@@ -1528,8 +1528,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 22,
-    "mapCol": 123,
-    "mapRow": 121,
+    "mapCol": 123.5,
+    "mapRow": 123,
     "defaultEncounterMethod": "grass"
   },
   {
@@ -1539,8 +1539,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 6,
-    "mapCol": 123,
-    "mapRow": 119,
+    "mapCol": 122.5,
+    "mapRow": 120,
     "defaultEncounterMethod": "surf"
   },
   {
@@ -1550,8 +1550,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 18,
-    "mapCol": 124,
-    "mapRow": 119,
+    "mapCol": 123.5,
+    "mapRow": 120,
     "defaultEncounterMethod": "grass"
   },
   {
@@ -1561,8 +1561,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 11,
-    "mapCol": 123,
-    "mapRow": 118,
+    "mapCol": 121.5,
+    "mapRow": 119,
     "defaultEncounterMethod": "surf"
   },
   {
@@ -1572,8 +1572,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 6,
-    "mapCol": 122,
-    "mapRow": 118,
+    "mapCol": 120.5,
+    "mapRow": 119,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -1589,7 +1589,7 @@ const LOCATIONS = [
   },
   {
     "locationId": "trainerTower",
-    "name": "TrainerTower",
+    "name": "Trainer Tower",
     "region": "Sevii Islands",
     "heals": false,
     "shopTier": null,
@@ -1611,12 +1611,12 @@ const LOCATIONS = [
   },
   {
     "locationId": "seavaultCanyon",
-    "name": "Seavault Canyon",
+    "name": "Sevault Canyon",
     "region": "Sevii Islands",
     "heals": false,
     "shopTier": null,
     "travelTime": 14,
-    "mapCol": 112,
+    "mapCol": 113,
     "mapRow": 122,
     "defaultEncounterMethod": "grass"
   },
@@ -1627,8 +1627,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 5,
-    "mapCol": 112,
-    "mapRow": 123,
+    "mapCol": 113,
+    "mapRow": 123.5,
     "defaultEncounterMethod": "surf"
   },
   {
@@ -1638,8 +1638,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 1,
-    "mapCol": 110,
-    "mapRow": 123,
+    "mapCol": 111,
+    "mapRow": 123.5,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -1649,8 +1649,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 1,
-    "mapCol": 110,
-    "mapRow": 124,
+    "mapCol": 111,
+    "mapRow": 124.5,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -1660,8 +1660,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 1,
-    "mapCol": 111,
-    "mapRow": 124,
+    "mapCol": 112,
+    "mapRow": 124.5,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -1671,8 +1671,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 1,
-    "mapCol": 112,
-    "mapRow": 124,
+    "mapCol": 113,
+    "mapRow": 124.5,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -1682,8 +1682,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 1,
-    "mapCol": 113,
-    "mapRow": 124,
+    "mapCol": 114,
+    "mapRow": 124.5,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -1693,8 +1693,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 1,
-    "mapCol": 114,
-    "mapRow": 124,
+    "mapCol": 115,
+    "mapRow": 124.5,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -1704,8 +1704,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 1,
-    "mapCol": 114,
-    "mapRow": 123,
+    "mapCol": 115,
+    "mapRow": 123.5,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -1715,8 +1715,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 24,
-    "mapCol": 101,
-    "mapRow": 88,
+    "mapCol": null,
+    "mapRow": null,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -1726,7 +1726,7 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 4,
-    "mapCol": 102,
+    "mapCol": 101,
     "mapRow": 88,
     "defaultEncounterMethod": "surf"
   },
@@ -1737,8 +1737,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 4,
-    "mapCol": 104,
-    "mapRow": 88,
+    "mapCol": null,
+    "mapRow": null,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -1748,8 +1748,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 9,
-    "mapCol": 98,
-    "mapRow": 89,
+    "mapCol": 95.5,
+    "mapRow": 89.5,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -1759,8 +1759,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 17,
-    "mapCol": 101,
-    "mapRow": 89,
+    "mapCol": null,
+    "mapRow": null,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -1770,8 +1770,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 1,
-    "mapCol": 104,
-    "mapRow": 89,
+    "mapCol": null,
+    "mapRow": null,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -1781,8 +1781,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 2,
-    "mapCol": 97,
-    "mapRow": 90,
+    "mapCol": 93.5,
+    "mapRow": 89.5,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -1792,8 +1792,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 16,
-    "mapCol": 100,
-    "mapRow": 90,
+    "mapCol": null,
+    "mapRow": null,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -1803,8 +1803,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 2,
-    "mapCol": 101,
-    "mapRow": 90,
+    "mapCol": 97.75,
+    "mapRow": 89.25,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -1814,8 +1814,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 6,
-    "mapCol": 102,
-    "mapRow": 90,
+    "mapCol": 101,
+    "mapRow": 89.25,
     "defaultEncounterMethod": "grass"
   },
   {
@@ -1825,8 +1825,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 8,
-    "mapCol": 104,
-    "mapRow": 90,
+    "mapCol": null,
+    "mapRow": null,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -1836,8 +1836,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 12,
-    "mapCol": 105,
-    "mapRow": 90,
+    "mapCol": 104.75,
+    "mapRow": 89.25,
     "defaultEncounterMethod": "surf"
   },
   {
@@ -1847,8 +1847,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 3,
-    "mapCol": 95,
-    "mapRow": 91,
+    "mapCol": 92,
+    "mapRow": 90.5,
     "defaultEncounterMethod": "grass"
   },
   {
@@ -1858,8 +1858,8 @@ const LOCATIONS = [
     "heals": true,
     "shopTier": "basic",
     "travelTime": 1,
-    "mapCol": 98,
-    "mapRow": 91,
+    "mapCol": 94.5,
+    "mapRow": 90.5,
     "defaultEncounterMethod": "surf"
   },
   {
@@ -1869,8 +1869,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 2,
-    "mapCol": 101,
-    "mapRow": 91,
+    "mapCol": 97.75,
+    "mapRow": 90.5,
     "defaultEncounterMethod": "grass"
   },
   {
@@ -1880,8 +1880,8 @@ const LOCATIONS = [
     "heals": true,
     "shopTier": "basic",
     "travelTime": 1,
-    "mapCol": 102,
-    "mapRow": 91,
+    "mapCol": 101,
+    "mapRow": 90.5,
     "defaultEncounterMethod": "grass"
   },
   {
@@ -1891,8 +1891,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 3,
-    "mapCol": 103,
-    "mapRow": 91,
+    "mapCol": 102.75,
+    "mapRow": 90.5,
     "defaultEncounterMethod": "grass"
   },
   {
@@ -1902,8 +1902,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 16,
-    "mapCol": 104,
-    "mapRow": 91,
+    "mapCol": 103.75,
+    "mapRow": 89.5,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -1913,8 +1913,8 @@ const LOCATIONS = [
     "heals": true,
     "shopTier": "basic",
     "travelTime": 1,
-    "mapCol": 105,
-    "mapRow": 91,
+    "mapCol": 104.75,
+    "mapRow": 90.5,
     "defaultEncounterMethod": "surf"
   },
   {
@@ -1924,8 +1924,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 4,
-    "mapCol": 106,
-    "mapRow": 91,
+    "mapCol": null,
+    "mapRow": null,
     "defaultEncounterMethod": "grass"
   },
   {
@@ -1935,8 +1935,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 2,
-    "mapCol": 95,
-    "mapRow": 92,
+    "mapCol": 89.75,
+    "mapRow": 92.75,
     "defaultEncounterMethod": "grass"
   },
   {
@@ -1946,7 +1946,7 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 1,
-    "mapCol": 97,
+    "mapCol": 91,
     "mapRow": 92,
     "defaultEncounterMethod": "grass"
   },
@@ -1957,8 +1957,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 2,
-    "mapCol": 98,
-    "mapRow": 92,
+    "mapCol": 94.5,
+    "mapRow": 91.75,
     "defaultEncounterMethod": "grass"
   },
   {
@@ -1968,7 +1968,7 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 3,
-    "mapCol": 100,
+    "mapCol": 97,
     "mapRow": 92,
     "defaultEncounterMethod": "cave"
   },
@@ -1980,7 +1980,7 @@ const LOCATIONS = [
     "shopTier": null,
     "travelTime": 1,
     "mapCol": 102,
-    "mapRow": 92,
+    "mapRow": 91.5,
     "defaultEncounterMethod": "grass"
   },
   {
@@ -1990,8 +1990,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 1,
-    "mapCol": 103,
-    "mapRow": 92,
+    "mapCol": null,
+    "mapRow": null,
     "defaultEncounterMethod": "grass"
   },
   {
@@ -2001,8 +2001,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 1,
-    "mapCol": 104,
-    "mapRow": 92,
+    "mapCol": null,
+    "mapRow": null,
     "defaultEncounterMethod": "grass"
   },
   {
@@ -2012,8 +2012,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 7,
-    "mapCol": 106,
-    "mapRow": 92,
+    "mapCol": null,
+    "mapRow": null,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -2023,8 +2023,8 @@ const LOCATIONS = [
     "heals": true,
     "shopTier": null,
     "travelTime": 1,
-    "mapCol": 94,
-    "mapRow": 93,
+    "mapCol": 90.75,
+    "mapRow": 95,
     "defaultEncounterMethod": "grass"
   },
   {
@@ -2034,8 +2034,8 @@ const LOCATIONS = [
     "heals": true,
     "shopTier": "basic",
     "travelTime": 1,
-    "mapCol": 95,
-    "mapRow": 93,
+    "mapCol": 89.75,
+    "mapRow": 94,
     "defaultEncounterMethod": "surf"
   },
   {
@@ -2045,7 +2045,7 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 5,
-    "mapCol": 97,
+    "mapCol": 92,
     "mapRow": 93,
     "defaultEncounterMethod": "grass"
   },
@@ -2056,7 +2056,7 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 2,
-    "mapCol": 99,
+    "mapCol": 94.5,
     "mapRow": 93,
     "defaultEncounterMethod": "grass"
   },
@@ -2067,7 +2067,7 @@ const LOCATIONS = [
     "heals": true,
     "shopTier": "basic",
     "travelTime": 1,
-    "mapCol": 100,
+    "mapCol": 97,
     "mapRow": 93,
     "defaultEncounterMethod": "surf"
   },
@@ -2078,7 +2078,7 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 2,
-    "mapCol": 102,
+    "mapCol": 99.5,
     "mapRow": 93,
     "defaultEncounterMethod": "grass"
   },
@@ -2089,8 +2089,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 6,
-    "mapCol": 103,
-    "mapRow": 93,
+    "mapCol": 101,
+    "mapRow": 94.5,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -2100,8 +2100,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 9,
-    "mapCol": 104,
-    "mapRow": 93,
+    "mapCol": null,
+    "mapRow": null,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -2111,8 +2111,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 3,
-    "mapCol": 105,
-    "mapRow": 93,
+    "mapCol": 104.75,
+    "mapRow": 94.5,
     "defaultEncounterMethod": "grass"
   },
   {
@@ -2122,8 +2122,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 5,
-    "mapCol": 106,
-    "mapRow": 93,
+    "mapCol": null,
+    "mapRow": null,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -2133,8 +2133,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 9,
-    "mapCol": 107,
-    "mapRow": 93,
+    "mapCol": null,
+    "mapRow": null,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -2144,7 +2144,7 @@ const LOCATIONS = [
     "heals": true,
     "shopTier": null,
     "travelTime": 1,
-    "mapCol": 94,
+    "mapCol": 87.25,
     "mapRow": 94,
     "defaultEncounterMethod": "grass"
   },
@@ -2155,8 +2155,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 4,
-    "mapCol": 95,
-    "mapRow": 94,
+    "mapCol": 88.5,
+    "mapRow": 95.25,
     "defaultEncounterMethod": "surf"
   },
   {
@@ -2166,8 +2166,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 2,
-    "mapCol": 96,
-    "mapRow": 94,
+    "mapCol": null,
+    "mapRow": null,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -2177,8 +2177,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 10,
-    "mapCol": 106,
-    "mapRow": 94,
+    "mapCol": null,
+    "mapRow": null,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -2188,8 +2188,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 13,
-    "mapCol": 107,
-    "mapRow": 94,
+    "mapCol": null,
+    "mapRow": null,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -2199,8 +2199,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 5,
-    "mapCol": 108,
-    "mapRow": 94,
+    "mapCol": null,
+    "mapRow": null,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -2210,8 +2210,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 5,
-    "mapCol": 89,
-    "mapRow": 95,
+    "mapCol": 82,
+    "mapRow": 93.5,
     "defaultEncounterMethod": "grass"
   },
   {
@@ -2221,8 +2221,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 5,
-    "mapCol": 90,
-    "mapRow": 95,
+    "mapCol": 82,
+    "mapRow": 94.5,
     "defaultEncounterMethod": "grass"
   },
   {
@@ -2232,8 +2232,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 5,
-    "mapCol": 91,
-    "mapRow": 95,
+    "mapCol": 82,
+    "mapRow": 95.5,
     "defaultEncounterMethod": "grass"
   },
   {
@@ -2243,8 +2243,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 5,
-    "mapCol": 96,
-    "mapRow": 95,
+    "mapCol": null,
+    "mapRow": null,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -2254,8 +2254,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 3,
-    "mapCol": 97,
-    "mapRow": 95,
+    "mapCol": 92,
+    "mapRow": 95.5,
     "defaultEncounterMethod": "grass"
   },
   {
@@ -2265,8 +2265,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 1,
-    "mapCol": 99,
-    "mapRow": 95,
+    "mapCol": 95.5,
+    "mapRow": 94,
     "defaultEncounterMethod": "grass"
   },
   {
@@ -2276,8 +2276,8 @@ const LOCATIONS = [
     "heals": true,
     "shopTier": null,
     "travelTime": 7,
-    "mapCol": 100,
-    "mapRow": 95,
+    "mapCol": 97,
+    "mapRow": 95.5,
     "defaultEncounterMethod": "grass"
   },
   {
@@ -2287,8 +2287,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 6,
-    "mapCol": 102,
-    "mapRow": 95,
+    "mapCol": 99.5,
+    "mapRow": 96.5,
     "defaultEncounterMethod": "grass"
   },
   {
@@ -2298,8 +2298,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 4,
-    "mapCol": 106,
-    "mapRow": 95,
+    "mapCol": null,
+    "mapRow": null,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -2309,8 +2309,8 @@ const LOCATIONS = [
     "heals": true,
     "shopTier": null,
     "travelTime": 2,
-    "mapCol": 107,
-    "mapRow": 95,
+    "mapCol": 108,
+    "mapRow": 90,
     "defaultEncounterMethod": "grass"
   },
   {
@@ -2331,8 +2331,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 5,
-    "mapCol": 89,
-    "mapRow": 96,
+    "mapCol": 81,
+    "mapRow": 93.5,
     "defaultEncounterMethod": "grass"
   },
   {
@@ -2342,8 +2342,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 5,
-    "mapCol": 90,
-    "mapRow": 96,
+    "mapCol": 81,
+    "mapRow": 94.5,
     "defaultEncounterMethod": "grass"
   },
   {
@@ -2353,8 +2353,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 5,
-    "mapCol": 91,
-    "mapRow": 96,
+    "mapCol": 81,
+    "mapRow": 95.5,
     "defaultEncounterMethod": "grass"
   },
   {
@@ -2364,8 +2364,8 @@ const LOCATIONS = [
     "heals": true,
     "shopTier": null,
     "travelTime": 1,
-    "mapCol": 92,
-    "mapRow": 96,
+    "mapCol": 81,
+    "mapRow": 96.75,
     "defaultEncounterMethod": "grass"
   },
   {
@@ -2375,8 +2375,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 3,
-    "mapCol": 93,
-    "mapRow": 96,
+    "mapCol": null,
+    "mapRow": null,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -2386,8 +2386,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 5,
-    "mapCol": 96,
-    "mapRow": 96,
+    "mapCol": null,
+    "mapRow": null,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -2397,8 +2397,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 11,
-    "mapCol": 100,
-    "mapRow": 96,
+    "mapCol": 97,
+    "mapRow": 101.25,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -2408,8 +2408,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 2,
-    "mapCol": 104,
-    "mapRow": 96,
+    "mapCol": 103,
+    "mapRow": 97,
     "defaultEncounterMethod": "grass"
   },
   {
@@ -2419,8 +2419,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 5,
-    "mapCol": 89,
-    "mapRow": 97,
+    "mapCol": 80,
+    "mapRow": 93.5,
     "defaultEncounterMethod": "grass"
   },
   {
@@ -2430,8 +2430,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 5,
-    "mapCol": 90,
-    "mapRow": 97,
+    "mapCol": 80,
+    "mapRow": 94.5,
     "defaultEncounterMethod": "grass"
   },
   {
@@ -2441,8 +2441,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 5,
-    "mapCol": 91,
-    "mapRow": 97,
+    "mapCol": 80,
+    "mapRow": 95.5,
     "defaultEncounterMethod": "grass"
   },
   {
@@ -2452,8 +2452,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 3,
-    "mapCol": 92,
-    "mapRow": 97,
+    "mapCol": 82,
+    "mapRow": 96.75,
     "defaultEncounterMethod": "grass"
   },
   {
@@ -2463,8 +2463,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 3,
-    "mapCol": 93,
-    "mapRow": 97,
+    "mapCol": 83,
+    "mapRow": 99,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -2474,8 +2474,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 3,
-    "mapCol": 94,
-    "mapRow": 97,
+    "mapCol": null,
+    "mapRow": null,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -2485,8 +2485,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 13,
-    "mapCol": 96,
-    "mapRow": 97,
+    "mapCol": null,
+    "mapRow": null,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -2496,8 +2496,8 @@ const LOCATIONS = [
     "heals": true,
     "shopTier": "full",
     "travelTime": 1,
-    "mapCol": 97,
-    "mapRow": 97,
+    "mapCol": 92,
+    "mapRow": 98,
     "defaultEncounterMethod": "grass"
   },
   {
@@ -2507,8 +2507,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 1,
-    "mapCol": 98,
-    "mapRow": 96,
+    "mapCol": 93,
+    "mapRow": 97,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -2518,8 +2518,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 3,
-    "mapCol": 98,
-    "mapRow": 97,
+    "mapCol": null,
+    "mapRow": null,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -2529,8 +2529,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 3,
-    "mapCol": 100,
-    "mapRow": 97,
+    "mapCol": null,
+    "mapRow": null,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -2541,7 +2541,7 @@ const LOCATIONS = [
     "shopTier": null,
     "travelTime": 3,
     "mapCol": 107,
-    "mapRow": 97,
+    "mapRow": 98,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -2551,8 +2551,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 5,
-    "mapCol": 89,
-    "mapRow": 98,
+    "mapCol": 79,
+    "mapRow": 93.5,
     "defaultEncounterMethod": "grass"
   },
   {
@@ -2562,8 +2562,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 5,
-    "mapCol": 90,
-    "mapRow": 98,
+    "mapCol": 79,
+    "mapRow": 94.5,
     "defaultEncounterMethod": "grass"
   },
   {
@@ -2573,8 +2573,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 5,
-    "mapCol": 91,
-    "mapRow": 98,
+    "mapCol": 79,
+    "mapRow": 95.5,
     "defaultEncounterMethod": "grass"
   },
   {
@@ -2584,8 +2584,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 5,
-    "mapCol": 92,
-    "mapRow": 98,
+    "mapCol": 83,
+    "mapRow": 97.75,
     "defaultEncounterMethod": "grass"
   },
   {
@@ -2595,8 +2595,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 4,
-    "mapCol": 93,
-    "mapRow": 98,
+    "mapCol": 84,
+    "mapRow": 98.75,
     "defaultEncounterMethod": "surf"
   },
   {
@@ -2606,8 +2606,8 @@ const LOCATIONS = [
     "heals": true,
     "shopTier": "basic",
     "travelTime": 1,
-    "mapCol": 94,
-    "mapRow": 98,
+    "mapCol": 85,
+    "mapRow": 98.75,
     "defaultEncounterMethod": "surf"
   },
   {
@@ -2617,8 +2617,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 8,
-    "mapCol": 95,
-    "mapRow": 98,
+    "mapCol": 87,
+    "mapRow": 96.75,
     "defaultEncounterMethod": "surf"
   },
   {
@@ -2628,8 +2628,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 1,
-    "mapCol": 96,
-    "mapRow": 98,
+    "mapCol": 87,
+    "mapRow": 98.5,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -2639,8 +2639,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 4,
-    "mapCol": 97,
-    "mapRow": 98,
+    "mapCol": 92,
+    "mapRow": 100.25,
     "defaultEncounterMethod": "grass"
   },
   {
@@ -2650,8 +2650,8 @@ const LOCATIONS = [
     "heals": true,
     "shopTier": null,
     "travelTime": 1,
-    "mapCol": 96,
-    "mapRow": 99,
+    "mapCol": 91,
+    "mapRow": 101.25,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -2661,8 +2661,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 11,
-    "mapCol": 98,
-    "mapRow": 98,
+    "mapCol": 94.5,
+    "mapRow": 101.25,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -2672,8 +2672,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 8,
-    "mapCol": 100,
-    "mapRow": 98,
+    "mapCol": null,
+    "mapRow": null,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -2683,8 +2683,8 @@ const LOCATIONS = [
     "heals": true,
     "shopTier": "basic",
     "travelTime": 1,
-    "mapCol": 102,
-    "mapRow": 98,
+    "mapCol": 99.5,
+    "mapRow": 99,
     "defaultEncounterMethod": "surf"
   },
   {
@@ -2694,8 +2694,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 5,
-    "mapCol": 104,
-    "mapRow": 98,
+    "mapCol": 103,
+    "mapRow": 99,
     "defaultEncounterMethod": "grass"
   },
   {
@@ -2706,7 +2706,7 @@ const LOCATIONS = [
     "shopTier": "full",
     "travelTime": 1,
     "mapCol": 106,
-    "mapRow": 98,
+    "mapRow": 99,
     "defaultEncounterMethod": "surf"
   },
   {
@@ -2717,7 +2717,7 @@ const LOCATIONS = [
     "shopTier": null,
     "travelTime": 7,
     "mapCol": 107,
-    "mapRow": 98,
+    "mapRow": 99,
     "defaultEncounterMethod": "grass"
   },
   {
@@ -2728,7 +2728,7 @@ const LOCATIONS = [
     "shopTier": null,
     "travelTime": 8,
     "mapCol": 109,
-    "mapRow": 98,
+    "mapRow": 97,
     "defaultEncounterMethod": "grass"
   },
   {
@@ -2738,8 +2738,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 12,
-    "mapCol": 97,
-    "mapRow": 99,
+    "mapCol": 92,
+    "mapRow": 102.5,
     "defaultEncounterMethod": "grass"
   },
   {
@@ -2749,8 +2749,8 @@ const LOCATIONS = [
     "heals": true,
     "shopTier": "basic",
     "travelTime": 1,
-    "mapCol": 98,
-    "mapRow": 99,
+    "mapCol": 94.5,
+    "mapRow": 102.5,
     "defaultEncounterMethod": "grass"
   },
   {
@@ -2760,8 +2760,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 2,
-    "mapCol": 99,
-    "mapRow": 99,
+    "mapCol": 95.75,
+    "mapRow": 102.5,
     "defaultEncounterMethod": "grass"
   },
   {
@@ -2771,8 +2771,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 10,
-    "mapCol": 100,
-    "mapRow": 99,
+    "mapCol": null,
+    "mapRow": null,
     "defaultEncounterMethod": "cave"
   }
 ];

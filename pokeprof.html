@@ -8,6 +8,7 @@
 <script src="encounters.js"></script>
 <script src="locations.js"></script>
 <script src="connections.js"></script>
+<script src="mapart.js"></script>
 <script src="typechart.js"></script>
 <script src="evotree.js"></script>
 <script src="formtriggers.js"></script>
@@ -132,6 +133,7 @@
   .aide-badge-sprite { width:18px; height:18px; image-rendering:pixelated; }
   .aide-badge-emoji { font-size:15px; line-height:18px; }
   #map-zoom-group.map-far .map-label-minor { display:none; } /* v0.54 — label thinning when zoomed far out */
+  #map-zoom-group text[font-family] { paint-order:stroke; stroke:#14324a; stroke-width:3px; stroke-linejoin:round; } /* v0.56 — dark label outline so names read on land (fixed constant) */
   #info-btn { position:fixed; bottom:16px; right:16px; z-index:500; border-radius:50%; width:48px; height:48px; padding:0; background:var(--main-card); border:2px solid var(--accent); color:var(--accent-light); font-size:18px; display:flex; align-items:center; justify-content:center; box-shadow:0 2px 8px rgba(0,0,0,0.5); }
   .party-sprite { width:112px; height:112px; image-rendering:pixelated; }
 
@@ -689,7 +691,7 @@ const ENC_INTERVAL_CLOSED = 30;
 // string independently, with nothing forcing them to agree — v0.44.3's delivery updated one and
 // missed the other. Both now render FROM this constant at boot (see init()) — bumping a version
 // is a one-line edit here, and the two displays can no longer drift apart.
-const GAME_VERSION = '0.55';
+const GAME_VERSION = '0.56';
 const FRIENDSHIP_THRESHOLD = 220;
 // v0.22 — highest level-based evolution across the whole franchise is Zweilous->Hydreigon
 // at level 64; 65 clears it with the minimum safe margin. Used to rule out 'level' as a
@@ -8589,7 +8591,7 @@ const SAVE_KEY='pokeprof_save';
 // batch-evolve prompt, offline friendship parity, dual-root family breeding, Ditto
 // breeding-placeholder fix, Family IV Inheritance pool fix) is a bug fix or UI/logic-only, no
 // additional schema impact.
-const SAVE_VERSION=39; // v0.54 — per-aide badgeOrder (first-8 badge row) + Sevii Transit Hub removal cleanup. Previously 38: v0.52 — one-time cleanup: HM Fly (removed from items.js) taken out of every aide's bag and refunded; no new fields. Previously 37: v0.51 — storage moved to per-record IndexedDB, no new fields. Previously 36: v0.49 — shinyCap + shinyCapOverrides. Previously 35: v0.48 — state.visitedLocations (Wander unexplored priority). Previously 34: v0.47 — one-time research cleanup (Same-Method Multi-Branch Completeness) + Shedinja backfill; no new fields. Previously 33: v0.45.5 — state.locationEncounterLog re-keyed from bare dexId to dexId+'|'+(formName||'') (see migrateLocationEncounterLogKeys(), "Wild Encounter Form Resolution" in DESIGN.md)
+const SAVE_VERSION=40; // v0.56 — Route 10 North ↔ Power Plant now needs Surf: one-time move of any aide stranded at/heading to the Power Plant without Surf; no new fields. Previously 39: v0.54 — per-aide badgeOrder (first-8 badge row) + Sevii Transit Hub removal cleanup. Previously 38: v0.52 — one-time cleanup: HM Fly (removed from items.js) taken out of every aide's bag and refunded; no new fields. Previously 37: v0.51 — storage moved to per-record IndexedDB, no new fields. Previously 36: v0.49 — shinyCap + shinyCapOverrides. Previously 35: v0.48 — state.visitedLocations (Wander unexplored priority). Previously 34: v0.47 — one-time research cleanup (Same-Method Multi-Branch Completeness) + Shedinja backfill; no new fields. Previously 33: v0.45.5 — state.locationEncounterLog re-keyed from bare dexId to dexId+'|'+(formName||'') (see migrateLocationEncounterLogKeys(), "Wild Encounter Form Resolution" in DESIGN.md)
 // v0.45.4 — state.researchLog re-keyed from bare dexId to dexId+'|'+(formName||'') (per-form research identity; see "Research Log — Per-Form Identity" in DESIGN.md)
 let saveTimer=0;
 
@@ -8834,13 +8836,14 @@ function loadGame(data){ // v0.51 — takes the parsed save object; storage is r
     // Accepts v11-v33 saves (v0.47 — 33 added to the explicit list, same rule as the v0.45.5 fix below) and migrates them; rejects anything older.
     // v0.52 — 37 added to the explicit list (SAVE_VERSION is now 38), same rule.
     // v0.54 — 38 added to the explicit list (SAVE_VERSION is now 39), same rule.
+    // v0.56 — 39 added to the explicit list (SAVE_VERSION is now 40), same rule.
     // v0.45.5 FIX — this explicit list previously jumped straight from the dynamic `!==SAVE_VERSION`
     // check to `!==31`, silently skipping 32 entirely. That was invisible while SAVE_VERSION itself
     // was 32 (the dynamic check covered it), but the moment SAVE_VERSION bumped to 33 here, every
     // genuine v0.45.4 save (version 32) would have been rejected outright on load. Same mechanical
     // gap this comment's own migration-history model is supposed to prevent — see rule 17/19 in
     // workflow.md (grep the old version string, confirm zero unintended hits) — added `!==32` below.
-    if(data.version!==SAVE_VERSION&&data.version!==38&&data.version!==37&&data.version!==36&&data.version!==35&&data.version!==34&&data.version!==33&&data.version!==32&&data.version!==31&&data.version!==30&&data.version!==29&&data.version!==28&&data.version!==27&&data.version!==26&&data.version!==25&&data.version!==24&&data.version!==23&&data.version!==22&&data.version!==21&&data.version!==20&&data.version!==19&&data.version!==18&&data.version!==17&&data.version!==16&&data.version!==15&&data.version!==14&&data.version!==13&&data.version!==12&&data.version!==11) return false;
+    if(data.version!==SAVE_VERSION&&data.version!==39&&data.version!==38&&data.version!==37&&data.version!==36&&data.version!==35&&data.version!==34&&data.version!==33&&data.version!==32&&data.version!==31&&data.version!==30&&data.version!==29&&data.version!==28&&data.version!==27&&data.version!==26&&data.version!==25&&data.version!==24&&data.version!==23&&data.version!==22&&data.version!==21&&data.version!==20&&data.version!==19&&data.version!==18&&data.version!==17&&data.version!==16&&data.version!==15&&data.version!==14&&data.version!==13&&data.version!==12&&data.version!==11) return false;
     const s=data.state;
     // v0.39.1 — aide-owned fields (party/dex/trainerBag/currentLocation/mission-and-travel/
     // gymProgress/lastHealLocation/wanderMode) now live in state.aides[]. A pre-v26 save has them
@@ -9276,6 +9279,27 @@ function loadGame(data){ // v0.51 — takes the parsed save object; storage is r
       if(state.visitedLocations) state.visitedLocations.delete(HUB);
       if(state.locationEncounterLog) delete state.locationEncounterLog[HUB];
       if(state.locationMethodPrefs) delete state.locationMethodPrefs[HUB];
+    }
+    // ── SAVE_VERSION 40 MIGRATION (v0.56) ── Route 10 North ↔ Power Plant now needs Surf (the plant
+    // sits across the water, as in the games — DESIGN.md "Map-Look Data Changes"). An aide WITHOUT
+    // Surf standing at, heading to or routing through the Power Plant would be stranded (its only
+    // way out is the new Surf gate), so it's moved to Route 10 North with its travel cleared,
+    // researching there; its mission origin moves too (a party wipe returns there when there's no
+    // heal spot on record). Aides with Surf are untouched. Gated on data.version<40 — runs once.
+    if(data.version<40){
+      const PLANT='powerPlant', TO='route10N';
+      state.aides.forEach(aide=>{
+        if(hasGateItems(aide.trainerBag,'hm-surf')) return;
+        if(aide.currentLocation===PLANT||aide.missionDestination===PLANT||(aide.travelPath||[]).includes(PLANT)){
+          aide.currentLocation=TO; aide.missionDestination=TO;
+          aide.travelPath=[]; aide.travelPathIndex=0; aide.travelCyclesRemaining=0;
+          state.discoveredLocations.add(TO);
+          if(state.visitedLocations) state.visitedLocations.add(TO);
+        }
+        if(aide.missionOrigin===PLANT) aide.missionOrigin=TO;
+        if(aide.lastHealLocation===PLANT) aide.lastHealLocation=TO;
+        if(aide.wipeRecallLocation===PLANT) aide.wipeRecallLocation=null;
+      });
     }
     // v0.45.1 fix — the actual bug: state.formsDiscovered was only ever assigned inside the
     // backfill block below, which is guarded to skip any save that already HAS the field. That
@@ -9917,6 +9941,14 @@ function computeLineOffsets(x1,y1,x2,y2,dist){
   return {a:{dx:px*dist,dy:py*dist},b:{dx:-px*dist,dy:-py*dist}};
 }
 function drawGatedLine(container,x1,y1,x2,y2,color,dashed){
+  if(dashed){ // v0.56 — faded grey outline under every dashed gate line, so the dashes read on any terrain
+    const casing=document.createElementNS('http://www.w3.org/2000/svg','line');
+    casing.setAttribute('x1',x1); casing.setAttribute('y1',y1);
+    casing.setAttribute('x2',x2); casing.setAttribute('y2',y2);
+    casing.setAttribute('stroke','#3b4752'); casing.setAttribute('stroke-opacity','0.5');
+    casing.setAttribute('stroke-width','4.5'); casing.setAttribute('stroke-linecap','round');
+    container.appendChild(casing);
+  }
   const line=document.createElementNS('http://www.w3.org/2000/svg','line');
   line.setAttribute('x1',x1); line.setAttribute('y1',y1);
   line.setAttribute('x2',x2); line.setAttribute('y2',y2);
@@ -9968,28 +10000,226 @@ function getVisibleSeaLanePieces(){
   return [...used];
 }
 
+// ── v0.56 — WORLD MAP LOOK ── (DESIGN.md "Map System → World Map Look"). MAP_ART (mapart.js,
+// generated offline from the previews Jack approved) holds the terrain drawing, each connection's
+// roads/bridges, town squares, Johto's Safari tiles, the tunnels and the dungeon groups — all in grid
+// units (1 = one map square, the same units as mapCol/mapRow). Drawing only: no game rule reads any of
+// it. If mapart.js is missing the map falls back to the plain v0.55 look (dots and lines, a dot per place).
+function hasMapArt(){ return typeof MAP_ART!=='undefined'&&!!MAP_ART&&Array.isArray(MAP_ART.bounds); }
+// A dungeon is one dot: every floor maps to its dungeon's dot (MAP_ART.groups, keyed by the dot's own
+// place id, which is also one of its floors). Any other place with a position is its own dot; a place
+// with no position and no group (Underground Path 5–8, stood in for by the tunnels) has none.
+let _mapDotIndex=null;
+function getMapDotId(locId){
+  if(!_mapDotIndex){
+    _mapDotIndex={};
+    if(hasMapArt()&&MAP_ART.groups) Object.keys(MAP_ART.groups).forEach(dot=>MAP_ART.groups[dot].floors.forEach(f=>{ _mapDotIndex[f[0]]=dot; }));
+  }
+  if(_mapDotIndex[locId]) return _mapDotIndex[locId];
+  const l=getLocation(locId);
+  return (l&&l.mapCol!=null&&l.mapRow!=null)?locId:null;
+}
+function getMapGroup(dotId){ return (hasMapArt()&&MAP_ART.groups&&MAP_ART.groups[dotId])||null; }
+
+// Fog of war. A discovered dot reveals land within 2 squares, but only the part nearer to it than to
+// any other dot (discovered or not) — so the land around an undiscovered place stays hidden. Every
+// dot's position takes part, deduped (two places can share a square).
+let _mapFogPoints=null;
+function getMapFogPoints(){
+  if(_mapFogPoints) return _mapFogPoints;
+  const seen=new Set(); _mapFogPoints=[];
+  if(typeof LOCATIONS!=='undefined') LOCATIONS.forEach(l=>{
+    if(l.mapCol==null||l.mapRow==null) return;
+    const k=l.mapCol+','+l.mapRow;
+    if(seen.has(k)) return;
+    seen.add(k); _mapFogPoints.push([l.mapCol,l.mapRow]);
+  });
+  return _mapFogPoints;
+}
+function mapRevealPolygon(c,r){
+  let poly=[];
+  for(let i=0;i<32;i++){ const a=Math.PI*2*i/32; poly.push([c+2*Math.cos(a),r+2*Math.sin(a)]); }
+  getMapFogPoints().forEach(([qc,qr])=>{
+    const dx=qc-c, dy=qr-r, d2=dx*dx+dy*dy;
+    if(d2===0||d2>=16) return; // same spot, or the halfway line falls outside the 2-square disc
+    const mx=(c+qc)/2, my=(r+qr)/2, side=p=>(p[0]-mx)*dx+(p[1]-my)*dy; // <=0: nearer to (c,r)
+    const out=[];
+    for(let i=0;i<poly.length;i++){
+      const A=poly[i], B=poly[(i+1)%poly.length], sa=side(A), sb=side(B);
+      if(sa<=0) out.push(A);
+      if((sa<=0)!==(sb<=0)){ const t=sa/(sa-sb); out.push([A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t]); }
+    }
+    poly=out;
+  });
+  return poly;
+}
+// Chamfer (3-4) distance from every pixel to the nearest set pixel of src — 3 ≈ one pixel.
+function mapChamfer(src,W,H){
+  const N=W*H, d=new Float32Array(N);
+  for(let i=0;i<N;i++) d[i]=src[i]?0:1e9;
+  for(let y=0;y<H;y++) for(let x=0;x<W;x++){
+    const i=y*W+x; let v=d[i]; if(v===0) continue;
+    if(x>0&&d[i-1]+3<v) v=d[i-1]+3;
+    if(y>0){ const j=i-W; if(d[j]+3<v) v=d[j]+3; if(x>0&&d[j-1]+4<v) v=d[j-1]+4; if(x<W-1&&d[j+1]+4<v) v=d[j+1]+4; }
+    d[i]=v;
+  }
+  for(let y=H-1;y>=0;y--) for(let x=W-1;x>=0;x--){
+    const i=y*W+x; let v=d[i]; if(v===0) continue;
+    if(x<W-1&&d[i+1]+3<v) v=d[i+1]+3;
+    if(y<H-1){ const j=i+W; if(d[j]+3<v) v=d[j]+3; if(x<W-1&&d[j+1]+4<v) v=d[j+1]+4; if(x>0&&d[j-1]+4<v) v=d[j-1]+4; }
+    d[i]=v;
+  }
+  return d;
+}
+// From the drawn reveal (1 = revealed pixel, S pixels per square): close hairline gaps (~¼ square),
+// clear every fogged pocket that can't reach the canvas edge, and mark the outline band (1.1 squares
+// past the edge). Returns {on, band} pixel arrays. Pure — no canvas needed.
+function mapFogPixels(on,W,H,S){
+  const N=W*H, R=0.25*S*3;
+  const d1=mapChamfer(on,W,H), outside=new Uint8Array(N);
+  for(let i=0;i<N;i++) outside[i]=d1[i]<=R?0:1;
+  const d2=mapChamfer(outside,W,H);
+  for(let i=0;i<N;i++) if(!on[i]&&d2[i]>R) on[i]=1;
+  const reach=new Uint8Array(N), stack=[];
+  const push=i=>{ if(!on[i]&&!reach[i]){ reach[i]=1; stack.push(i); } };
+  for(let x=0;x<W;x++){ push(x); push((H-1)*W+x); }
+  for(let y=0;y<H;y++){ push(y*W); push(y*W+W-1); }
+  while(stack.length){
+    const i=stack.pop(), x=i%W;
+    if(x>0) push(i-1); if(x<W-1) push(i+1); if(i>=W) push(i-W); if(i<N-W) push(i+W);
+  }
+  for(let i=0;i<N;i++) if(!reach[i]) on[i]=1;
+  const d3=mapChamfer(on,W,H), BAND=1.1*S*3, band=new Uint8Array(N);
+  for(let i=0;i<N;i++) band[i]=(!on[i]&&d3[i]<=BAND)?1:0;
+  return {on,band};
+}
+const MAP_FOG_PX=8; // canvas pixels per map square for the fog mask
+let _mapCanvasOk=null; // null = untried; false = no 2D canvas here (headless test browser) — vector fallback
+function rasterizeMapFog(polys,segs){
+  if(_mapCanvasOk===false) return null;
+  let canvas=null, ctx=null;
+  try{ canvas=document.createElement('canvas'); ctx=canvas.getContext?canvas.getContext('2d'):null; }catch(e){ ctx=null; }
+  if(!ctx){ _mapCanvasOk=false; return null; }
+  _mapCanvasOk=true;
+  const B=MAP_ART.bounds, S=MAP_FOG_PX, W=Math.round(B[2]*S), H=Math.round(B[3]*S), N=W*H;
+  canvas.width=W; canvas.height=H;
+  ctx.setTransform(S,0,0,S,-B[0]*S,-B[1]*S);
+  ctx.fillStyle='#fff'; ctx.strokeStyle='#fff';
+  polys.forEach(p=>{
+    if(p.length<3) return;
+    ctx.beginPath(); ctx.moveTo(p[0][0],p[0][1]);
+    for(let i=1;i<p.length;i++) ctx.lineTo(p[i][0],p[i][1]);
+    ctx.closePath(); ctx.fill();
+  });
+  ctx.lineWidth=1.1; ctx.lineCap='round'; // a band 0.55 squares either side of each discovered connection
+  segs.forEach(s=>{ ctx.beginPath(); ctx.moveTo(s[0],s[1]); ctx.lineTo(s[2],s[3]); ctx.stroke(); });
+  const drawn=ctx.getImageData(0,0,W,H).data, on=new Uint8Array(N);
+  for(let i=0;i<N;i++) on[i]=drawn[i*4+3]>127?1:0;
+  const px=mapFogPixels(on,W,H,S);
+  ctx.setTransform(1,0,0,1,0,0);
+  const toUrl=(test,rgb)=>{
+    const img=ctx.createImageData(W,H), d=img.data;
+    for(let i=0;i<N;i++) if(test(i)){ d[i*4]=d[i*4+1]=d[i*4+2]=rgb; d[i*4+3]=255; }
+    ctx.clearRect(0,0,W,H); ctx.putImageData(img,0,0);
+    return canvas.toDataURL('image/png');
+  };
+  return {reveal:toUrl(i=>px.on[i],255), band:toUrl(i=>px.band[i],255), cut:toUrl(i=>px.on[i],0)};
+}
+// The <defs> markup for the two masks: "map-fog" (where terrain shows, soft edge) and "map-edge" (the
+// faint coast/mountain outlines for about a square past the fog's edge).
+function buildMapFogDefs(dots,segs){
+  const B=MAP_ART.bounds, box='x="'+B[0]+'" y="'+B[1]+'" width="'+B[2]+'" height="'+B[3]+'"';
+  const MB='maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" '+box;
+  const blur=(id,sd)=>'<filter id="'+id+'" filterUnits="userSpaceOnUse" '+box+'><feGaussianBlur stdDeviation="'+sd+'"/></filter>';
+  const filters=blur('map-fogblur',0.14)+blur('map-edgeblur',0.3);
+  const polys=dots.map(p=>mapRevealPolygon(p[0],p[1]));
+  const ras=rasterizeMapFog(polys,segs);
+  if(ras){
+    const img=(url,extra)=>'<image href="'+url+'" '+box+' preserveAspectRatio="none"'+(extra||'')+'/>';
+    return filters+'<mask id="map-fog" '+MB+'>'+img(ras.reveal,' filter="url(#map-fogblur)"')+'</mask>'
+      +'<mask id="map-edge" '+MB+'>'+img(ras.band,' filter="url(#map-edgeblur)"')+img(ras.cut)+'</mask>';
+  }
+  // No 2D canvas (headless test browsers): the same reveal shapes as vectors, without pocket-clearing
+  // or the outline band.
+  const shapes=polys.filter(p=>p.length>2).map(p=>'<polygon points="'+p.map(q=>q[0].toFixed(2)+','+q[1].toFixed(2)).join(' ')+'" fill="#fff"/>').join('')
+    +segs.map(s=>'<line x1="'+s[0]+'" y1="'+s[1]+'" x2="'+s[2]+'" y2="'+s[3]+'" stroke="#fff" stroke-width="1.1" stroke-linecap="round"/>').join('');
+  return filters+'<mask id="map-fog" '+MB+'><g filter="url(#map-fogblur)">'+shapes+'</g></mask><mask id="map-edge" '+MB+'></mask>';
+}
+// Roads and bridges for every connection whose two dots are both shown, Safari tiles and town squares
+// for shown places, and each tunnel once both its ends are shown. (Order as previewed: tiles, roads,
+// bridges, towns, tunnels.)
+function buildMapNetworkSvg(shown){
+  const E=[];
+  Object.keys(MAP_ART.edges).forEach(k=>{ const ab=k.split('|'); if(shown.has(ab[0])&&shown.has(ab[1])) E.push(MAP_ART.edges[k]); });
+  const roads=E.map(e=>e.r).filter(Boolean).join(' '), bridges=E.map(e=>e.b).filter(Boolean).join(' ');
+  const stroke=(d,col,w)=>'<path d="'+d+'" fill="none" stroke="'+col+'" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round"/>';
+  const placeIds=[...shown].filter(k=>MAP_ART.places[k]);
+  let o=placeIds.filter(k=>k.indexOf('safariZone')===0).map(k=>MAP_ART.places[k]).join('');
+  if(roads) o+=stroke(roads,'#b98a45',0.2)+stroke(roads,'#f0c97e',0.15);
+  if(bridges) o+=stroke(bridges,'#5e5a52',0.2)+stroke(bridges,'#cfc8b8',0.14);
+  o+=placeIds.filter(k=>k.indexOf('safariZone')!==0).map(k=>MAP_ART.places[k]).join('');
+  (MAP_ART.tunnels||[]).forEach(t=>{
+    if(!shown.has(t.ends[0])||!shown.has(t.ends[1])) return;
+    o+='<path d="M'+t.points.map(p=>p[0]+','+p[1]).join(' L')+'" fill="none" stroke="#2b3540" stroke-width="0.034" stroke-dasharray="0.001,0.085" stroke-linecap="round" opacity="0.85"/>';
+  });
+  return o;
+}
+// The art layer sits under everything else in #map-zoom-group and is kept between redraws: the parsed
+// terrain is built once, and the fog and roads are rebuilt only when the shown dots or lines change
+// (selecting a place, an aide moving, etc. leave it alone).
+let _mapArtLayer=null, _mapArtKey=null;
+function updateMapArtLayer(zoomGroup,dots,lineList,minCol,minRow,CELL,PAD){
+  const NS='http://www.w3.org/2000/svg';
+  if(!_mapArtLayer){
+    _mapArtLayer=document.createElementNS(NS,'g');
+    _mapArtLayer.setAttribute('id','map-art-layer');
+    _mapArtLayer.setAttribute('pointer-events','none'); // taps on land reach the map itself (deselect)
+    const defs=document.createElementNS(NS,'defs');
+    const terrain=document.createElementNS(NS,'g'); terrain.setAttribute('mask','url(#map-fog)'); terrain.innerHTML=MAP_ART.terrain;
+    const outline=document.createElementNS(NS,'g'); outline.setAttribute('mask','url(#map-edge)'); outline.setAttribute('opacity','0.6'); outline.innerHTML=MAP_ART.outline;
+    const net=document.createElementNS(NS,'g');
+    _mapArtLayer.append(defs,terrain,outline,net);
+  }
+  if(_mapArtLayer.parentNode!==zoomGroup||zoomGroup.firstChild!==_mapArtLayer) zoomGroup.insertBefore(_mapArtLayer,zoomGroup.firstChild);
+  const tf='translate('+(PAD-minCol*CELL)+','+(PAD-minRow*CELL)+') scale('+CELL+')';
+  if(_mapArtLayer.getAttribute('transform')!==tf) _mapArtLayer.setAttribute('transform',tf);
+  const key=[...dots].sort().join(',')+'#'+lineList.map(l=>l.key).sort().join(',');
+  if(key===_mapArtKey) return;
+  _mapArtKey=key;
+  const pos=id=>{ const l=getLocation(id); return [l.mapCol,l.mapRow]; };
+  const segs=lineList.map(l=>pos(l.a).concat(pos(l.b)));
+  _mapArtLayer.childNodes[0].innerHTML=buildMapFogDefs([...dots].map(pos),segs);
+  _mapArtLayer.childNodes[3].innerHTML=buildMapNetworkSvg(dots);
+}
+
 function renderMap(){
   if(activeMapRegion===null) activeMapRegion=getDefaultMapRegion();
   renderMapRegionTabs();
   const svg=document.getElementById('map-svg');
   if(!svg) return;
-  svg.innerHTML='';
   // v0.45 — everything drawn goes inside this single group (zoom/pan transform lives on it).
   // v0.54 — the view (scale/translate) is kept across redraws and only re-fit on tab entry, a
   // region switch or a new discovery (see mapView / setupMapZoomPan()).
-  const zoomGroup=document.createElementNS('http://www.w3.org/2000/svg','g');
-  zoomGroup.setAttribute('id','map-zoom-group');
-  svg.appendChild(zoomGroup);
+  // v0.56 — the group itself is kept too, so the art layer (terrain, fog, roads) stays attached
+  // between redraws; everything else in it is cleared and redrawn as before.
+  let zoomGroup=document.getElementById('map-zoom-group');
+  if(!zoomGroup||zoomGroup.parentNode!==svg){
+    svg.innerHTML='';
+    zoomGroup=document.createElementNS('http://www.w3.org/2000/svg','g');
+    zoomGroup.setAttribute('id','map-zoom-group');
+    svg.appendChild(zoomGroup);
+  }
+  [...zoomGroup.childNodes].forEach(n=>{ if(n!==_mapArtLayer) zoomGroup.removeChild(n); });
 
   const discovered=[...state.discoveredLocations];
   if(!discovered.length){ zoomGroup.innerHTML='<text x="50%" y="50%" text-anchor="middle" fill="#555" font-size="12">No locations discovered yet.</text>'; return; }
   if(discovered.length!==_mapLastDiscovered){ _mapLastDiscovered=discovered.length; _mapFitPending=true; }
 
   // v0.54 — every discovered place with coordinates, all regions (was: active region only).
-  const visibleKeys=discovered.filter(id=>{
-    const l=getLocation(id);
-    return l&&l.mapCol!=null&&l.mapRow!=null;
-  });
+  // v0.56 — dots, not places: a dungeon's floors share their dungeon's dot (getMapDotId()).
+  const shown=new Set();
+  discovered.forEach(id=>{ const d=getMapDotId(id); if(d) shown.add(d); });
+  const visibleKeys=[...shown];
   if(!visibleKeys.length){ zoomGroup.innerHTML='<text x="50%" y="50%" text-anchor="middle" fill="#555" font-size="12" font-family="monospace">Map data for these locations coming soon.</text>'; return; }
 
   const lanePieces=getVisibleSeaLanePieces();
@@ -10009,7 +10239,36 @@ function renderMap(){
   function nodeX(k){ return colX(getLocation(k).mapCol); }
   function nodeY(k){ return rowY(getLocation(k).mapRow); }
 
-  // v0.54 — sea lanes first (under everything): one sea-blue dashed color, not per-aide.
+  // v0.56 — the connection lines, worked out before anything is drawn (the fog follows them too).
+  // Each place-to-place link counts once — its first direction in the data decides, as before — and
+  // is drawn between the dots its two places belong to. A link inside one dungeon isn't drawn; one a
+  // tunnel stands in for isn't either. Several links joining the same two dots make one line.
+  const lineMap=new Map();
+  if(typeof CONNECTIONS_DATA!=='undefined'){
+    const tunnelKeys=new Set();
+    if(hasMapArt()) (MAP_ART.tunnels||[]).forEach(t=>(t.replaces||[]).forEach(k=>tunnelKeys.add(k)));
+    const seenLinks=new Set();
+    (CONNECTIONS_DATA||[]).forEach(conn=>{
+      if(conn.travelTime) return; // v0.54 — ship legs are drawn as the sea lanes, never as lines
+      const linkKey=[conn.fromLocationId,conn.toLocationId].sort().join('|');
+      if(seenLinks.has(linkKey)) return;
+      if(!state.discoveredLocations.has(conn.fromLocationId)||!state.discoveredLocations.has(conn.toLocationId)) return;
+      seenLinks.add(linkKey);
+      const a=getMapDotId(conn.fromLocationId), b=getMapDotId(conn.toLocationId);
+      if(!a||!b||a===b) return;
+      const key=[a,b].sort().join('|');
+      if(tunnelKeys.has(key)) return;
+      if(!lineMap.has(key)) lineMap.set(key,{key,a,b,gates:[]});
+      lineMap.get(key).gates.push(conn.requiresItem||null);
+    });
+  }
+  const lineList=[...lineMap.values()];
+
+  // v0.56 — terrain under its fog, faint outlines past the fog's edge, and the discovered roads,
+  // bridges, town squares, Safari tiles and tunnels (DESIGN.md "World Map Look").
+  if(hasMapArt()) updateMapArtLayer(zoomGroup,shown,lineList,minCol,minRow,CELL,PAD);
+
+  // v0.54 — sea lanes next (under the lines and dots): one sea-blue dashed color, not per-aide.
   lanePieces.forEach(i=>{
     const [a,b]=MAP_SEA_LANES.pieces[i];
     const A=MAP_SEA_LANES.nodes[a], B=MAP_SEA_LANES.nodes[b];
@@ -10022,49 +10281,45 @@ function renderMap(){
     zoomGroup.appendChild(line);
   });
 
-  if(typeof CONNECTIONS_DATA!=='undefined'){
-    const drawn=new Set();
-    (CONNECTIONS_DATA||[]).forEach(conn=>{
-      if(conn.travelTime) return; // v0.54 — ship legs are drawn as the sea lanes above, never as lines
-      const key=([conn.fromLocationId,conn.toLocationId].sort().join('|'));
-      if(drawn.has(key)) return;
-      if(!state.discoveredLocations.has(conn.fromLocationId)||!state.discoveredLocations.has(conn.toLocationId)) return;
-      const fromLoc=getLocation(conn.fromLocationId), toLoc=getLocation(conn.toLocationId);
-      if(!fromLoc||fromLoc.mapCol==null||fromLoc.mapRow==null) return;
-      if(!toLoc||toLoc.mapCol==null||toLoc.mapRow==null) return;
-      drawn.add(key);
-      // v0.54 — cross-region links (Route 23 ↔ Routes 26/28) are real lines like any other; the
-      // v0.45 edge stubs are gone.
-      const dist=4; // per-aide line half-separation, matches the ~8px total aide-marker fan-out scale
-      const x1=nodeX(conn.fromLocationId), y1=nodeY(conn.fromLocationId);
-      const x2=nodeX(conn.toLocationId), y2=nodeY(conn.toLocationId);
-      if(!conn.requiresItem){
-        drawGatedLine(zoomGroup,x1,y1,x2,y2,'#4a5a6a',false); // ungated: unchanged solid-blue single line
-        return;
-      }
-      // v0.45 — two lines, one per aide, each colored by that aide's OWN trainerBag only.
-      if(state.aides.length<2){
-        const color=aideOwnsGate(state.aides[0],conn.requiresItem)?'#2ecc71':'#e63946';
-        drawGatedLine(zoomGroup,x1,y1,x2,y2,color,true);
-      } else {
-        const off=computeLineOffsets(x1,y1,x2,y2,dist);
-        const colorA=aideOwnsGate(state.aides[0],conn.requiresItem)?'#2ecc71':'#e63946';
-        const colorB=aideOwnsGate(state.aides[1],conn.requiresItem)?'#2ecc71':'#e63946';
-        drawGatedLine(zoomGroup,x1+off.a.dx,y1+off.a.dy,x2+off.a.dx,y2+off.a.dy,colorA,true);
-        drawGatedLine(zoomGroup,x1+off.b.dx,y1+off.b.dy,x2+off.b.dx,y2+off.b.dy,colorB,true);
-      }
-    });
-  }
+  lineList.forEach(({a,b,gates})=>{
+    // v0.54 — cross-region links (Route 23 ↔ Routes 26/28) are real lines like any other; the
+    // v0.45 edge stubs are gone.
+    const dist=4; // per-aide line half-separation, matches the ~8px total aide-marker fan-out scale
+    const x1=nodeX(a), y1=nodeY(a);
+    const x2=nodeX(b), y2=nodeY(b);
+    if(gates.some(g=>!g)){
+      drawGatedLine(zoomGroup,x1,y1,x2,y2,'#4a5a6a',false); // ungated: unchanged solid-blue single line
+      return;
+    }
+    // v0.45 — two lines, one per aide, each colored by that aide's OWN trainerBag only.
+    // v0.56 — green if the aide can use any of the links this line stands for.
+    const lineColor=aide=>gates.some(g=>aideOwnsGate(aide,g))?'#2ecc71':'#e63946';
+    if(state.aides.length<2){
+      drawGatedLine(zoomGroup,x1,y1,x2,y2,lineColor(state.aides[0]),true);
+    } else {
+      const off=computeLineOffsets(x1,y1,x2,y2,dist);
+      drawGatedLine(zoomGroup,x1+off.a.dx,y1+off.a.dy,x2+off.a.dx,y2+off.a.dy,lineColor(state.aides[0]),true);
+      drawGatedLine(zoomGroup,x1+off.b.dx,y1+off.b.dy,x2+off.b.dx,y2+off.b.dy,lineColor(state.aides[1]),true);
+    }
+  });
 
+  const selectedDot=mapSelectedLoc!=null?getMapDotId(mapSelectedLoc):null;
   visibleKeys.forEach(locId=>{
     const locData=getLocation(locId);
+    const group=getMapGroup(locId); // v0.56 — a dungeon dot (see getMapDotId())
     const c=getMapNodeStyle(locData);
     const x=nodeX(locId), y=nodeY(locId);
-    const aidesHere=state.aides.filter(a=>a.currentLocation===locId);
+    const aidesHere=state.aides.filter(a=>getMapDotId(a.currentLocation)===locId); // v0.56 — any floor counts
     const isCurrent=aidesHere.length>0;
-    const isSelected=mapSelectedLoc===locId;
+    const isSelected=selectedDot===locId;
     // v0.54 — label thinning: non-town labels (places that don't heal) hide when zoomed far out.
     const isTown=locData.heals===true||locData.heals==='TRUE'||locData.heals==='true';
+    // v0.56 — a dungeon dot is labelled with the dungeon's name, plus the floor an aide is on.
+    let labelText=group?group.label:(locData.name||locId);
+    if(group&&isCurrent){
+      const floors=[...new Set(aidesHere.map(a=>{ const f=group.floors.find(f=>f[0]===a.currentLocation); return f?f[1]:null; }).filter(Boolean))];
+      if(floors.length) labelText+=' · '+floors.join(', ');
+    }
 
     const g=document.createElementNS('http://www.w3.org/2000/svg','g');
     g.style.cursor='pointer';
@@ -10094,14 +10349,14 @@ function renderMap(){
     text.setAttribute('fill',isCurrent?'#f4d03f':c.label);
     text.setAttribute('pointer-events','none');
     if(!isTown&&!isCurrent&&!isSelected) text.setAttribute('class','map-label-minor'); // the aide's spot / selection always labelled
-    text.textContent=locData.name||locId;
+    text.textContent=labelText;
     g.appendChild(text);
 
     const gymTrainerIdsAtNode=getGymTrainerIdsAtLocation(locId);
     if(gymTrainerIdsAtNode.length){
       const trainerRow=typeof TRAINERS_DATA!=='undefined'?TRAINERS_DATA.find(t=>t.trainerId===gymTrainerIdsAtNode[0]):null;
       const badgeId=trainerRow?trainerRow.badgeItemId:null;
-      const labelWidth=(locData.name||locId).length*5.5;
+      const labelWidth=labelText.length*5.5;
       const iconX=x+labelWidth/2+3, iconY=y+labelYOffset-8;
       if(badgeId&&BADGE_SPRITE_MAP[badgeId]){
         const badgeImg=document.createElementNS('http://www.w3.org/2000/svg','image');
@@ -10273,7 +10528,33 @@ function getMissingItemGatesForLocation(locId){
   return [...missing];
 }
 
-function showMapDetail(locId){
+// v0.56 — tapping a dungeon dot opens its floor list: the dungeon's name, how many floors, one row per
+// discovered floor ("<aide> here" on the floor an aide is on). Tapping a row opens that floor's usual
+// panel (showMapDetail(floorId,true)) with a "‹ All floors" link back. Floors not yet discovered
+// aren't listed (the map only ever shows discovered places).
+function showMapFloorList(dotId){
+  const detail=document.getElementById('map-detail');
+  const content=document.getElementById('map-detail-content');
+  const group=getMapGroup(dotId);
+  const locData=getLocation(dotId);
+  const found=group.floors.filter(f=>state.discoveredLocations.has(f[0]));
+  const total=group.floors.length;
+  const countText=found.length===total?total+' floors':found.length+' of '+total+' floors found';
+  let html='<div style="margin-bottom:4px;"><div style="color:var(--main-text);font-size:13px;font-weight:bold;">'+group.label+'</div>'
+    +'<div style="color:var(--main-text-muted);font-size:10px;">'+((locData&&locData.region)||'Kanto')+' · '+countText+'</div></div>';
+  found.forEach(([floorId,floorLabel])=>{
+    const here=state.aides.filter(a=>a.currentLocation===floorId);
+    const right=here.length
+      ?'<span style="color:#f4d03f;font-size:11px;">'+here.map(a=>a.emoji+' '+a.name).join(', ')+' here</span>'
+      :'<span style="color:var(--main-text-muted);">›</span>';
+    html+='<div class="map-floor-row" onclick="showMapDetail(\''+floorId+'\',true)" style="display:flex;justify-content:space-between;align-items:center;background:var(--main-card);border:1px solid var(--main-border);border-radius:4px;padding:8px 10px;margin-top:6px;cursor:pointer;font-size:12px;color:var(--main-text);"><span>'+floorLabel+'</span>'+right+'</div>';
+  });
+  content.innerHTML=html;
+  detail.style.display='block';
+}
+
+function showMapDetail(locId,asFloor){
+  if(!asFloor&&getMapGroup(locId)){ showMapFloorList(locId); return; } // v0.56 — a dungeon dot
   const detail=document.getElementById('map-detail');
   const content=document.getElementById('map-detail-content');
   const locData=typeof LOCATIONS!=='undefined'?getLocation(locId):null;
@@ -10345,7 +10626,12 @@ function showMapDetail(locId){
       +'</div>';
   }
 
-  content.innerHTML='<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;"><div><div style="color:var(--main-text);font-size:13px;font-weight:bold;">'+locName+'</div><div style="color:var(--main-text-muted);font-size:10px;">'+(locData?locData.region||'Kanto':'Kanto')+'</div></div><div style="text-align:right;font-size:10px;">'+(hereLabel?'<span style="color:#f4d03f;">'+hereLabel+'</span><br>':'')+gateInfoHtml+(heals?'<span style="color:#2ecc71;">🏥 Heals party</span><br>':'')+(shop?'<span style="color:#f4d03f;">🛒 Shop: '+shop+'</span>':'')+'</div></div>'+
+  // v0.56 — a floor opened from its dungeon's floor list gets a link back to the list.
+  const floorDot=asFloor?getMapDotId(locId):null;
+  const backHtml=(floorDot&&getMapGroup(floorDot))
+    ?'<div class="map-floor-back" onclick="showMapDetail(\''+floorDot+'\')" style="color:var(--accent-light);cursor:pointer;font-size:11px;margin-bottom:8px;display:inline-block;">‹ All floors</div>'
+    :'';
+  content.innerHTML=backHtml+'<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;"><div><div style="color:var(--main-text);font-size:13px;font-weight:bold;">'+locName+'</div><div style="color:var(--main-text-muted);font-size:10px;">'+(locData?locData.region||'Kanto':'Kanto')+'</div></div><div style="text-align:right;font-size:10px;">'+(hereLabel?'<span style="color:#f4d03f;">'+hereLabel+'</span><br>':'')+gateInfoHtml+(heals?'<span style="color:#2ecc71;">🏥 Heals party</span><br>':'')+(shop?'<span style="color:#f4d03f;">🛒 Shop: '+shop+'</span>':'')+'</div></div>'+
     gymHtml+
     (isDaycareLocation(locId)?buildDaycareHtml():'')+encHtml; // v0.55 — every Day Care shows the shared panel
 

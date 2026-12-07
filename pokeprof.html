@@ -262,7 +262,7 @@
     </div>
     <div id="map-region-tabs" style="display:flex;gap:2px;background:var(--main-card);border-bottom:1px solid var(--main-border);padding:4px 8px;flex-shrink:0;"></div>
     <div id="map-container" style="flex:1;overflow:hidden;position:relative;background:var(--main-bg);touch-action:none;">
-      <svg id="map-svg" style="width:100%;height:100%;" onclick="handleMapClick(event)"></svg>
+      <svg id="map-svg" style="width:100%;height:100%;display:block;position:relative;" onclick="handleMapClick(event)"></svg>
     </div>
     <div id="map-detail" style="flex-shrink:0;background:var(--main-panel);border-top:1px solid var(--main-card);max-height:45%;overflow-y:auto;display:none;">
       <div id="map-detail-content" style="padding:12px;font-size:11px;"></div>
@@ -691,7 +691,7 @@ const ENC_INTERVAL_CLOSED = 30;
 // string independently, with nothing forcing them to agree — v0.44.3's delivery updated one and
 // missed the other. Both now render FROM this constant at boot (see init()) — bumping a version
 // is a one-line edit here, and the two displays can no longer drift apart.
-const GAME_VERSION = '0.56';
+const GAME_VERSION = '0.56.1';
 const FRIENDSHIP_THRESHOLD = 220;
 // v0.22 — highest level-based evolution across the whole franchise is Zweilous->Hydreigon
 // at level 64; 65 clears it with the minimum safe margin. Used to rule out 'level' as a
@@ -10021,39 +10021,11 @@ function getMapDotId(locId){
 }
 function getMapGroup(dotId){ return (hasMapArt()&&MAP_ART.groups&&MAP_ART.groups[dotId])||null; }
 
-// Fog of war. A discovered dot reveals land within 2 squares, but only the part nearer to it than to
-// any other dot (discovered or not) — so the land around an undiscovered place stays hidden. Every
-// dot's position takes part, deduped (two places can share a square).
-let _mapFogPoints=null;
-function getMapFogPoints(){
-  if(_mapFogPoints) return _mapFogPoints;
-  const seen=new Set(); _mapFogPoints=[];
-  if(typeof LOCATIONS!=='undefined') LOCATIONS.forEach(l=>{
-    if(l.mapCol==null||l.mapRow==null) return;
-    const k=l.mapCol+','+l.mapRow;
-    if(seen.has(k)) return;
-    seen.add(k); _mapFogPoints.push([l.mapCol,l.mapRow]);
-  });
-  return _mapFogPoints;
-}
-function mapRevealPolygon(c,r){
-  let poly=[];
-  for(let i=0;i<32;i++){ const a=Math.PI*2*i/32; poly.push([c+2*Math.cos(a),r+2*Math.sin(a)]); }
-  getMapFogPoints().forEach(([qc,qr])=>{
-    const dx=qc-c, dy=qr-r, d2=dx*dx+dy*dy;
-    if(d2===0||d2>=16) return; // same spot, or the halfway line falls outside the 2-square disc
-    const mx=(c+qc)/2, my=(r+qr)/2, side=p=>(p[0]-mx)*dx+(p[1]-my)*dy; // <=0: nearer to (c,r)
-    const out=[];
-    for(let i=0;i<poly.length;i++){
-      const A=poly[i], B=poly[(i+1)%poly.length], sa=side(A), sb=side(B);
-      if(sa<=0) out.push(A);
-      if((sa<=0)!==(sb<=0)){ const t=sa/(sa-sb); out.push([A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t]); }
-    }
-    poly=out;
-  });
-  return poly;
-}
-// Chamfer (3-4) distance from every pixel to the nearest set pixel of src — 3 ≈ one pixel.
+// Fog of war (DESIGN.md "World Map Look → Fog of war", v0.56.1 rule B — Jack): a patch of the map
+// shows once the place nearest to it is discovered ("nearest" over every place with a dot,
+// discovered or not), plus a band 0.55 squares either side of every drawn connection line and ferry
+// lane. Dark stays only around undiscovered places; discover everything and nothing is dark.
+// Chamfer (3-4) distance from every cell to the nearest set cell of src — 3 ≈ one cell.
 function mapChamfer(src,W,H){
   const N=W*H, d=new Float32Array(N);
   for(let i=0;i<N;i++) d[i]=src[i]?0:1e9;
@@ -10071,83 +10043,67 @@ function mapChamfer(src,W,H){
   }
   return d;
 }
-// From the drawn reveal (1 = revealed pixel, S pixels per square): close hairline gaps (~¼ square),
-// clear every fogged pocket that can't reach the canvas edge, and mark the outline band (1.1 squares
-// past the edge). Returns {on, band} pixel arrays. Pure — no canvas needed.
-function mapFogPixels(on,W,H,S){
-  const N=W*H, R=0.25*S*3;
-  const d1=mapChamfer(on,W,H), outside=new Uint8Array(N);
-  for(let i=0;i<N;i++) outside[i]=d1[i]<=R?0:1;
-  const d2=mapChamfer(outside,W,H);
-  for(let i=0;i<N;i++) if(!on[i]&&d2[i]>R) on[i]=1;
-  const reach=new Uint8Array(N), stack=[];
-  const push=i=>{ if(!on[i]&&!reach[i]){ reach[i]=1; stack.push(i); } };
-  for(let x=0;x<W;x++){ push(x); push((H-1)*W+x); }
-  for(let y=0;y<H;y++){ push(y*W); push(y*W+W-1); }
-  while(stack.length){
-    const i=stack.pop(), x=i%W;
-    if(x>0) push(i-1); if(x<W-1) push(i+1); if(i>=W) push(i-W); if(i<N-W) push(i+W);
-  }
-  for(let i=0;i<N;i++) if(!reach[i]) on[i]=1;
-  const d3=mapChamfer(on,W,H), BAND=1.1*S*3, band=new Uint8Array(N);
-  for(let i=0;i<N;i++) band[i]=(!on[i]&&d3[i]<=BAND)?1:0;
-  return {on,band};
-}
-const MAP_FOG_PX=8; // canvas pixels per map square for the fog mask
-let _mapCanvasOk=null; // null = untried; false = no 2D canvas here (headless test browser) — vector fallback
-function rasterizeMapFog(polys,segs){
-  if(_mapCanvasOk===false) return null;
-  let canvas=null, ctx=null;
-  try{ canvas=document.createElement('canvas'); ctx=canvas.getContext?canvas.getContext('2d'):null; }catch(e){ ctx=null; }
-  if(!ctx){ _mapCanvasOk=false; return null; }
-  _mapCanvasOk=true;
+const MAP_FOG_PX=8; // fog cells per map square
+// The fog over the map's rectangle (MAP_ART.bounds). dots: shown dots' [col,row]; hidden: undiscovered
+// dots' [col,row]; segs: drawn lines and lanes as [c1,r1,c2,r2]. Plain JS (runs with no canvas too).
+// Returns {W,H,S,on,band}: on[i]=1 where the map shows; band[i]=1 for the faint outline band just
+// past the fog (1.1 squares).
+function computeMapFog(dots,segs,hidden){
   const B=MAP_ART.bounds, S=MAP_FOG_PX, W=Math.round(B[2]*S), H=Math.round(B[3]*S), N=W*H;
-  canvas.width=W; canvas.height=H;
-  ctx.setTransform(S,0,0,S,-B[0]*S,-B[1]*S);
-  ctx.fillStyle='#fff'; ctx.strokeStyle='#fff';
-  polys.forEach(p=>{
-    if(p.length<3) return;
-    ctx.beginPath(); ctx.moveTo(p[0][0],p[0][1]);
-    for(let i=1;i<p.length;i++) ctx.lineTo(p[i][0],p[i][1]);
-    ctx.closePath(); ctx.fill();
-  });
-  ctx.lineWidth=1.1; ctx.lineCap='round'; // a band 0.55 squares either side of each discovered connection
-  segs.forEach(s=>{ ctx.beginPath(); ctx.moveTo(s[0],s[1]); ctx.lineTo(s[2],s[3]); ctx.stroke(); });
-  const drawn=ctx.getImageData(0,0,W,H).data, on=new Uint8Array(N);
-  for(let i=0;i<N;i++) on[i]=drawn[i*4+3]>127?1:0;
-  const px=mapFogPixels(on,W,H,S);
-  ctx.setTransform(1,0,0,1,0,0);
-  const toUrl=(test,rgb)=>{
-    const img=ctx.createImageData(W,H), d=img.data;
-    for(let i=0;i<N;i++) if(test(i)){ d[i*4]=d[i*4+1]=d[i*4+2]=rgb; d[i*4+3]=255; }
-    ctx.clearRect(0,0,W,H); ctx.putImageData(img,0,0);
-    return canvas.toDataURL('image/png');
-  };
-  return {reveal:toUrl(i=>px.on[i],255), band:toUrl(i=>px.band[i],255), cut:toUrl(i=>px.on[i],0)};
-}
-// The <defs> markup for the two masks: "map-fog" (where terrain shows, soft edge) and "map-edge" (the
-// faint coast/mountain outlines for about a square past the fog's edge).
-function buildMapFogDefs(dots,segs){
-  const B=MAP_ART.bounds, box='x="'+B[0]+'" y="'+B[1]+'" width="'+B[2]+'" height="'+B[3]+'"';
-  const MB='maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" '+box;
-  const blur=(id,sd)=>'<filter id="'+id+'" filterUnits="userSpaceOnUse" '+box+'><feGaussianBlur stdDeviation="'+sd+'"/></filter>';
-  const filters=blur('map-fogblur',0.14)+blur('map-edgeblur',0.3);
-  const polys=dots.map(p=>mapRevealPolygon(p[0],p[1]));
-  const ras=rasterizeMapFog(polys,segs);
-  if(ras){
-    const img=(url,extra)=>'<image href="'+url+'" '+box+' preserveAspectRatio="none"'+(extra||'')+'/>';
-    return filters+'<mask id="map-fog" '+MB+'>'+img(ras.reveal,' filter="url(#map-fogblur)"')+'</mask>'
-      +'<mask id="map-edge" '+MB+'>'+img(ras.band,' filter="url(#map-edgeblur)"')+img(ras.cut)+'</mask>';
+  const on=new Uint8Array(N);
+  const pts=dots.map(p=>[p[0],p[1],1]).concat(hidden.map(p=>[p[0],p[1],0])); // shown first: wins a tie
+  if(pts.length){
+    // Nearest place per cell, one 1×1-square block at a time: a block only needs the places that
+    // could be nearest to some point in it (within the block's best worst-case distance).
+    for(let by=0;by*S<H;by++) for(let bx=0;bx*S<W;bx++){
+      const x0=B[0]+bx, y0=B[1]+by, x1=x0+1, y1=y0+1;
+      let lim=Infinity;
+      for(const p of pts){ const fx=Math.max(Math.abs(p[0]-x0),Math.abs(p[0]-x1)), fy=Math.max(Math.abs(p[1]-y0),Math.abs(p[1]-y1)); lim=Math.min(lim,fx*fx+fy*fy); }
+      const cand=pts.filter(p=>{ const nx=p[0]<x0?x0-p[0]:p[0]>x1?p[0]-x1:0, ny=p[1]<y0?y0-p[1]:p[1]>y1?p[1]-y1:0; return nx*nx+ny*ny<=lim; });
+      for(let y=by*S;y<Math.min(H,by*S+S);y++){
+        const r=B[1]+(y+0.5)/S;
+        for(let x=bx*S;x<Math.min(W,bx*S+S);x++){
+          const c=B[0]+(x+0.5)/S; let best=Infinity, v=0;
+          for(const p of cand){ const d=(p[0]-c)*(p[0]-c)+(p[1]-r)*(p[1]-r); if(d<best){ best=d; v=p[2]; } }
+          on[y*W+x]=v;
+        }
+      }
+    }
   }
-  // No 2D canvas (headless test browsers): the same reveal shapes as vectors, without pocket-clearing
-  // or the outline band.
-  const shapes=polys.filter(p=>p.length>2).map(p=>'<polygon points="'+p.map(q=>q[0].toFixed(2)+','+q[1].toFixed(2)).join(' ')+'" fill="#fff"/>').join('')
-    +segs.map(s=>'<line x1="'+s[0]+'" y1="'+s[1]+'" x2="'+s[2]+'" y2="'+s[3]+'" stroke="#fff" stroke-width="1.1" stroke-linecap="round"/>').join('');
-  return filters+'<mask id="map-fog" '+MB+'><g filter="url(#map-fogblur)">'+shapes+'</g></mask><mask id="map-edge" '+MB+'></mask>';
+  const R=0.55*S; // a band 0.55 squares either side of each line and lane, round ends
+  segs.forEach(s=>{
+    const ax=(s[0]-B[0])*S, ay=(s[1]-B[1])*S, bx=(s[2]-B[0])*S, by=(s[3]-B[1])*S, dx=bx-ax, dy=by-ay, L2=(dx*dx+dy*dy)||1e-9;
+    for(let y=Math.max(0,Math.floor(Math.min(ay,by)-R)); y<=Math.min(H-1,Math.ceil(Math.max(ay,by)+R)); y++)
+      for(let x=Math.max(0,Math.floor(Math.min(ax,bx)-R)); x<=Math.min(W-1,Math.ceil(Math.max(ax,bx)+R)); x++){
+        const cx=x+0.5, cy=y+0.5; let t=((cx-ax)*dx+(cy-ay)*dy)/L2; t=t<0?0:t>1?1:t;
+        const ex=ax+t*dx-cx, ey=ay+t*dy-cy;
+        if(ex*ex+ey*ey<=R*R) on[y*W+x]=1;
+      }
+  });
+  const d=mapChamfer(on,W,H), BAND=1.1*S*3, band=new Uint8Array(N);
+  for(let i=0;i<N;i++) band[i]=(!on[i]&&d[i]<=BAND)?1:0;
+  return {W,H,S,on,band};
+}
+// Separable box blur, `passes` times (≈ a Gaussian), edges clamped. Values 0..1.
+function mapBoxBlur(src,W,H,r,passes){
+  let a=Float32Array.from(src); const b=new Float32Array(W*H), n=2*r+1;
+  for(let p=0;p<passes;p++){
+    for(let y=0;y<H;y++){
+      const row=y*W; let acc=0;
+      for(let x=-r;x<=r;x++) acc+=a[row+Math.min(W-1,Math.max(0,x))];
+      for(let x=0;x<W;x++){ b[row+x]=acc/n; acc+=a[row+Math.min(W-1,x+r+1)]-a[row+Math.max(0,x-r)]; }
+    }
+    for(let x=0;x<W;x++){
+      let acc=0;
+      for(let y=-r;y<=r;y++) acc+=b[Math.min(H-1,Math.max(0,y))*W+x];
+      for(let y=0;y<H;y++){ a[y*W+x]=acc/n; acc+=b[Math.min(H-1,y+r+1)*W+x]-b[Math.max(0,y-r)*W+x]; }
+    }
+  }
+  return a;
 }
 // Roads and bridges for every connection whose two dots are both shown, Safari tiles and town squares
 // for shown places, and each tunnel once both its ends are shown. (Order as previewed: tiles, roads,
-// bridges, towns, tunnels.)
+// bridges, towns, tunnels.) SVG markup in squares.
 function buildMapNetworkSvg(shown){
   const E=[];
   Object.keys(MAP_ART.edges).forEach(k=>{ const ab=k.split('|'); if(shown.has(ab[0])&&shown.has(ab[1])) E.push(MAP_ART.edges[k]); });
@@ -10164,32 +10120,210 @@ function buildMapNetworkSvg(shown){
   });
   return o;
 }
-// The art layer sits under everything else in #map-zoom-group and is kept between redraws: the parsed
-// terrain is built once, and the fog and roads are rebuilt only when the shown dots or lines change
-// (selecting a place, an aide moving, etc. leave it alone).
-let _mapArtLayer=null, _mapArtKey=null;
-function updateMapArtLayer(zoomGroup,dots,lineList,minCol,minRow,CELL,PAD){
-  const NS='http://www.w3.org/2000/svg';
-  if(!_mapArtLayer){
-    _mapArtLayer=document.createElementNS(NS,'g');
-    _mapArtLayer.setAttribute('id','map-art-layer');
-    _mapArtLayer.setAttribute('pointer-events','none'); // taps on land reach the map itself (deselect)
-    const defs=document.createElementNS(NS,'defs');
-    const terrain=document.createElementNS(NS,'g'); terrain.setAttribute('mask','url(#map-fog)'); terrain.innerHTML=MAP_ART.terrain;
-    const outline=document.createElementNS(NS,'g'); outline.setAttribute('mask','url(#map-edge)'); outline.setAttribute('opacity','0.6'); outline.innerHTML=MAP_ART.outline;
-    const net=document.createElementNS(NS,'g');
-    _mapArtLayer.append(defs,terrain,outline,net);
+
+// ── v0.56.1 — THE MAP'S LAND AS A PICTURE (DESIGN.md "World Map Look → Drawn as a picture") ──
+// v0.56 drew ~6,600 SVG shapes under blurred masks and redrew them on every frame of a drag (~5 fps).
+// Now the sea, terrain, fog, outlines, roads, towns and tunnels are one picture: HTML canvases under
+// the SVG, moved with CSS transforms in step with the zoom group (positionMapArt(), from
+// applyMapView()). Sea lanes, lines, dots and labels stay in the SVG. The terrain and outlines are
+// drawn once per session at MAP_ART_PX per square; a discovery change re-applies the fog and roads;
+// a moment after the view stops, the area on screen is redrawn sharp when the screen shows more
+// detail than the picture holds (sharpenMapArt()). No 2D canvas → no land (dots and lines only).
+const MAP_ART_PX=32, MAP_SHARP_MAX_PIXELS=4.5e6, MAP_SHARP_DELAY_MS=250;
+const _mapArt={key:null,token:0,fog:null,fogCanvas:null,bandCanvas:null,netMarkup:'',terrain:null,outline:null,terrainPromise:null,baseReady:false,detail:null,sharpToken:0,sharpTimer:0,scratch:null};
+let _mapGeom=null, _mapBox=null, _mapCanvasOk=null;
+function mapCanvasSupported(){
+  if(_mapCanvasOk===null){
+    try{ const c=document.createElement('canvas'); _mapCanvasOk=!!(c.getContext&&c.getContext('2d')); }catch(e){ _mapCanvasOk=false; }
   }
-  if(_mapArtLayer.parentNode!==zoomGroup||zoomGroup.firstChild!==_mapArtLayer) zoomGroup.insertBefore(_mapArtLayer,zoomGroup.firstChild);
-  const tf='translate('+(PAD-minCol*CELL)+','+(PAD-minRow*CELL)+') scale('+CELL+')';
-  if(_mapArtLayer.getAttribute('transform')!==tf) _mapArtLayer.setAttribute('transform',tf);
-  const key=[...dots].sort().join(',')+'#'+lineList.map(l=>l.key).sort().join(',');
-  if(key===_mapArtKey) return;
-  _mapArtKey=key;
+  return _mapCanvasOk;
+}
+function getMapArtCanvas(id){
+  let c=document.getElementById(id);
+  if(!c){
+    const cont=document.getElementById('map-container'), svg=document.getElementById('map-svg');
+    if(!cont||!svg) return null;
+    c=document.createElement('canvas'); c.id=id;
+    c.style.cssText='position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none;will-change:transform;display:none;';
+    cont.insertBefore(c,svg); // under the SVG (the SVG is position:relative, later in order)
+  }
+  return c;
+}
+function hideMapArt(){ ['map-art-base','map-art-detail'].forEach(id=>{ const c=document.getElementById(id); if(c) c.style.display='none'; }); }
+// SVG markup (squares) → an image of the given viewBox [col,row,w,h] at wPx × hPx pixels.
+function mapSvgImage(markup,vb,wPx,hPx){
+  const src='<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+vb.join(' ')+'" width="'+wPx+'" height="'+hPx+'" preserveAspectRatio="none">'+markup+'</svg>';
+  const url=URL.createObjectURL(new Blob([src],{type:'image/svg+xml'}));
+  return new Promise((resolve,reject)=>{
+    const img=new Image();
+    img.onload=()=>{ URL.revokeObjectURL(url); resolve(img); };
+    img.onerror=e=>{ URL.revokeObjectURL(url); reject(e); };
+    img.src=url;
+  });
+}
+function mapCanvasFrom(img,w,h){ const c=document.createElement('canvas'); c.width=w; c.height=h; c.getContext('2d').drawImage(img,0,0,w,h); return c; }
+// Terrain and outlines for the whole rectangle — drawn once per session.
+function ensureMapTerrain(){
+  if(_mapArt.terrainPromise) return _mapArt.terrainPromise;
+  const B=MAP_ART.bounds, W=Math.round(B[2]*MAP_ART_PX), H=Math.round(B[3]*MAP_ART_PX);
+  _mapArt.terrainPromise=Promise.all([mapSvgImage(MAP_ART.terrain,B,W,H),mapSvgImage(MAP_ART.outline,B,W,H)])
+    .then(([t,o])=>{ _mapArt.terrain=mapCanvasFrom(t,W,H); _mapArt.outline=mapCanvasFrom(o,W,H); });
+  _mapArt.terrainPromise.catch(e=>{ console.warn('Map art could not be drawn',e); });
+  return _mapArt.terrainPromise;
+}
+// The fog as two small alpha images (8 cells per square): where terrain shows (soft edge), and the
+// faint outline band just past it.
+function buildMapFogCanvases(fog){
+  const {W,H,on,band}=fog, N=W*H;
+  const reveal=mapBoxBlur(on,W,H,1,2); // ≈ 0.14-square blur
+  const edge=mapBoxBlur(band,W,H,2,3); // ≈ 0.3-square blur, then cut back off the revealed land
+  const make=(vals,cut)=>{ // white, with the alpha channel carrying the values (0..1)
+    const c=document.createElement('canvas'); c.width=W; c.height=H;
+    const ctx=c.getContext('2d'), img=ctx.createImageData(W,H), d=img.data;
+    for(let i=0,j=0;i<N;i++,j+=4){
+      d[j]=d[j+1]=d[j+2]=255;
+      const v=cut&&cut[i]?0:vals[i];
+      d[j+3]=v<=0?0:v>=1?255:(v*255+0.5)|0;
+    }
+    ctx.putImageData(img,0,0);
+    return c;
+  };
+  _mapArt.fogCanvas=make(reveal,null);
+  _mapArt.bandCanvas=make(edge,on);
+}
+// Lay the picture for viewBox vb (squares) into ctx (W × H pixels): terrain inside the fog, outlines
+// in the band at 60%, then the roads/towns/tunnels.
+function composeMapArt(ctx,W,H,terrain,outline,net,vb){
+  const B=MAP_ART.bounds, S=MAP_FOG_PX;
+  const sx=(vb[0]-B[0])*S, sy=(vb[1]-B[1])*S, sw=vb[2]*S, sh=vb[3]*S;
+  if(!_mapArt.scratch) _mapArt.scratch=document.createElement('canvas');
+  const tmp=_mapArt.scratch;
+  if(tmp.width<W) tmp.width=W;
+  if(tmp.height<H) tmp.height=H;
+  const t=tmp.getContext('2d');
+  t.globalCompositeOperation='source-over'; t.clearRect(0,0,tmp.width,tmp.height);
+  t.drawImage(outline,0,0,W,H);
+  t.imageSmoothingEnabled=true;
+  t.globalCompositeOperation='destination-in'; t.drawImage(_mapArt.bandCanvas,sx,sy,sw,sh,0,0,W,H);
+  t.globalCompositeOperation='source-over';
+  ctx.save();
+  ctx.globalCompositeOperation='source-over'; ctx.globalAlpha=1; ctx.clearRect(0,0,W,H);
+  ctx.drawImage(terrain,0,0,W,H);
+  ctx.imageSmoothingEnabled=true;
+  ctx.globalCompositeOperation='destination-in'; ctx.drawImage(_mapArt.fogCanvas,sx,sy,sw,sh,0,0,W,H);
+  ctx.globalCompositeOperation='source-over';
+  ctx.globalAlpha=0.6; ctx.drawImage(tmp,0,0,W,H,0,0,W,H); ctx.globalAlpha=1;
+  if(net) ctx.drawImage(net,0,0,W,H);
+  ctx.restore();
+}
+// Called by renderMap(): re-works the fog and roads when the shown dots, lines or lanes change.
+function updateMapArt(shown,lineList,lanePieces){
+  if(!hasMapArt()){ hideMapArt(); return; }
+  const key=[...shown].sort().join(',')+'#'+lineList.map(l=>l.key).sort().join(',')+'#'+[...lanePieces].sort((a,b)=>a-b).join(',');
+  if(key===_mapArt.key) return;
+  _mapArt.key=key; const token=++_mapArt.token;
   const pos=id=>{ const l=getLocation(id); return [l.mapCol,l.mapRow]; };
-  const segs=lineList.map(l=>pos(l.a).concat(pos(l.b)));
-  _mapArtLayer.childNodes[0].innerHTML=buildMapFogDefs([...dots].map(pos),segs);
-  _mapArtLayer.childNodes[3].innerHTML=buildMapNetworkSvg(dots);
+  const segs=lineList.map(l=>pos(l.a).concat(pos(l.b)))
+    .concat(lanePieces.map(i=>{ const p=MAP_SEA_LANES.pieces[i]; return MAP_SEA_LANES.nodes[p[0]].concat(MAP_SEA_LANES.nodes[p[1]]); }));
+  const hidden=[];
+  if(typeof LOCATIONS!=='undefined') LOCATIONS.forEach(l=>{ if(l.mapCol!=null&&l.mapRow!=null&&getMapDotId(l.locationId)===l.locationId&&!shown.has(l.locationId)) hidden.push([l.mapCol,l.mapRow]); });
+  _mapArt.fog=computeMapFog([...shown].map(pos),segs,hidden); // pure JS — also runs where there's no canvas
+  _mapArt.netMarkup=buildMapNetworkSvg(shown);
+  if(!mapCanvasSupported()){ hideMapArt(); return; }
+  const B=MAP_ART.bounds, W=Math.round(B[2]*MAP_ART_PX), H=Math.round(B[3]*MAP_ART_PX);
+  // The picture catches up just after the dots and lines are on screen (they draw first).
+  Promise.all([ensureMapTerrain(),_mapArt.netMarkup?mapSvgImage(_mapArt.netMarkup,B,W,H):null]).then(([,net])=>{
+    if(token!==_mapArt.token) return; // a newer discovery got there first
+    buildMapFogCanvases(_mapArt.fog);
+    clearMapDetail(); // the sharp layer showed the old fog
+    const c=getMapArtCanvas('map-art-base');
+    if(!c) return;
+    if(c.width!==W||c.height!==H){ c.width=W; c.height=H; c.style.width=W+'px'; c.style.height=H+'px'; }
+    composeMapArt(c.getContext('2d'),W,H,_mapArt.terrain,_mapArt.outline,net,B);
+    _mapArt.baseReady=true;
+    c.style.display='block';
+    positionMapArt();
+    scheduleMapSharpen();
+  }).catch(e=>{ console.warn('Map art could not be drawn',e); hideMapArt(); });
+}
+// Where the map's squares sit on screen right now: square (c,r) is at CSS pixel (X0+perSq*c,
+// Y0+perSq*r) inside #map-container. Mirrors the SVG's own viewBox fit (meet, centred) and the zoom
+// group's translate/scale. Null when the map isn't laid out (another tab is open).
+function getMapScreenFrame(){
+  if(!_mapGeom||!_mapBox||!_mapBox.w||!_mapBox.h) return null;
+  const G=_mapGeom, k=Math.min(_mapBox.w/G.gridW,_mapBox.h/G.gridH);
+  const ox=_mapBox.x+(_mapBox.w-G.gridW*k)/2, oy=_mapBox.y+(_mapBox.h-G.gridH*k)/2;
+  const s=mapView.scale, perSq=k*s*G.CELL;
+  return {perSq,X0:ox+k*(mapView.tx+s*(G.PAD-G.minCol*G.CELL)),Y0:oy+k*(mapView.ty+s*(G.PAD-G.minRow*G.CELL)),w:_mapBox.w,h:_mapBox.h,x:_mapBox.x,y:_mapBox.y};
+}
+function measureMapBox(){
+  const svg=document.getElementById('map-svg'), cont=document.getElementById('map-container');
+  if(!svg||!cont){ _mapBox=null; return; }
+  const a=svg.getBoundingClientRect(), b=cont.getBoundingClientRect();
+  _mapBox={x:a.left-b.left,y:a.top-b.top,w:a.width,h:a.height};
+}
+function positionMapArt(){
+  const F=getMapScreenFrame();
+  if(!F) return;
+  const B=hasMapArt()?MAP_ART.bounds:null;
+  const place=(id,c0,r0,pxPerSq)=>{
+    const c=document.getElementById(id);
+    if(!c||c.style.display==='none') return;
+    const sc=F.perSq/pxPerSq;
+    c.style.transform='matrix('+sc+',0,0,'+sc+','+(F.X0+F.perSq*c0)+','+(F.Y0+F.perSq*r0)+')';
+  };
+  if(B) place('map-art-base',B[0],B[1],MAP_ART_PX);
+  const D=_mapArt.detail;
+  if(D) place('map-art-detail',D.c0,D.r0,D.px);
+  // While the sharp layer covers the whole screen, the picture under it isn't drawn (one moving
+  // layer instead of two — measured smoother). visibility, not display: no re-upload when it returns.
+  const base=document.getElementById('map-art-base');
+  if(base&&B){
+    const covered=!!D&&D.c0<=Math.max(B[0],(F.x-F.X0)/F.perSq)&&D.r0<=Math.max(B[1],(F.y-F.Y0)/F.perSq)
+      &&D.c0+D.w>=Math.min(B[0]+B[2],(F.x+F.w-F.X0)/F.perSq)&&D.r0+D.h>=Math.min(B[1]+B[3],(F.y+F.h-F.Y0)/F.perSq);
+    const vis=covered?'hidden':'visible';
+    if(base.style.visibility!==vis) base.style.visibility=vis;
+  }
+}
+function clearMapDetail(){
+  _mapArt.detail=null;
+  const det=document.getElementById('map-art-detail'); if(det) det.style.display='none';
+  positionMapArt(); // shows the picture under it again
+}
+function scheduleMapSharpen(){
+  if(!_mapArt.baseReady) return;
+  clearTimeout(_mapArt.sharpTimer);
+  _mapArt.sharpTimer=setTimeout(sharpenMapArt,MAP_SHARP_DELAY_MS);
+}
+// The area on screen (plus 15% each side), redrawn at screen resolution over the picture.
+function sharpenMapArt(){
+  const F=getMapScreenFrame();
+  if(!F||!_mapArt.baseReady||!hasMapArt()) return;
+  const det=getMapArtCanvas('map-art-detail');
+  if(!det) return;
+  const need=F.perSq*(window.devicePixelRatio||1); // device pixels per square on screen now
+  const hide=clearMapDetail;
+  if(need<=MAP_ART_PX*1.15){ hide(); return; } // the picture already holds this much detail
+  const B=MAP_ART.bounds;
+  const v0c=(F.x-F.X0)/F.perSq, v0r=(F.y-F.Y0)/F.perSq, v1c=(F.x+F.w-F.X0)/F.perSq, v1r=(F.y+F.h-F.Y0)/F.perSq;
+  const D=_mapArt.detail;
+  if(D&&D.key===_mapArt.key&&D.c0<=Math.max(v0c,B[0])&&D.r0<=Math.max(v0r,B[1])&&D.c0+D.w>=Math.min(v1c,B[0]+B[2])&&D.r0+D.h>=Math.min(v1r,B[1]+B[3])&&D.px>=need*0.9&&D.px<=need*1.6) return; // still good
+  const mw=(v1c-v0c)*0.15, mh=(v1r-v0r)*0.15;
+  const c0=Math.max(B[0],v0c-mw), r0=Math.max(B[1],v0r-mh), c1=Math.min(B[0]+B[2],v1c+mw), r1=Math.min(B[1]+B[3],v1r+mh);
+  if(c1<=c0||r1<=r0){ hide(); return; }
+  let px=need;
+  if((c1-c0)*(r1-r0)*px*px>MAP_SHARP_MAX_PIXELS) px=Math.sqrt(MAP_SHARP_MAX_PIXELS/((c1-c0)*(r1-r0)));
+  if(px<=MAP_ART_PX*1.15){ hide(); return; }
+  const W=Math.round((c1-c0)*px), H=Math.round((r1-r0)*px), vb=[c0,r0,c1-c0,r1-r0];
+  const token=++_mapArt.sharpToken, key=_mapArt.key;
+  Promise.all([mapSvgImage(MAP_ART.terrain,vb,W,H),mapSvgImage(MAP_ART.outline,vb,W,H),_mapArt.netMarkup?mapSvgImage(_mapArt.netMarkup,vb,W,H):null]).then(([t,o,n])=>{
+    if(token!==_mapArt.sharpToken||key!==_mapArt.key) return; // the view or the map moved on
+    det.width=W; det.height=H; det.style.width=W+'px'; det.style.height=H+'px';
+    composeMapArt(det.getContext('2d'),W,H,t,o,n,vb);
+    _mapArt.detail={c0,r0,w:c1-c0,h:r1-r0,px:W/(c1-c0),key};
+    det.style.display='block';
+    positionMapArt();
+  }).catch(e=>{ console.warn('Map detail could not be drawn',e); });
 }
 
 function renderMap(){
@@ -10200,19 +10334,14 @@ function renderMap(){
   // v0.45 — everything drawn goes inside this single group (zoom/pan transform lives on it).
   // v0.54 — the view (scale/translate) is kept across redraws and only re-fit on tab entry, a
   // region switch or a new discovery (see mapView / setupMapZoomPan()).
-  // v0.56 — the group itself is kept too, so the art layer (terrain, fog, roads) stays attached
-  // between redraws; everything else in it is cleared and redrawn as before.
-  let zoomGroup=document.getElementById('map-zoom-group');
-  if(!zoomGroup||zoomGroup.parentNode!==svg){
-    svg.innerHTML='';
-    zoomGroup=document.createElementNS('http://www.w3.org/2000/svg','g');
-    zoomGroup.setAttribute('id','map-zoom-group');
-    svg.appendChild(zoomGroup);
-  }
-  [...zoomGroup.childNodes].forEach(n=>{ if(n!==_mapArtLayer) zoomGroup.removeChild(n); });
+  // v0.56.1 — the land is no longer in the SVG: it's the picture under it (updateMapArt()).
+  svg.innerHTML='';
+  const zoomGroup=document.createElementNS('http://www.w3.org/2000/svg','g');
+  zoomGroup.setAttribute('id','map-zoom-group');
+  svg.appendChild(zoomGroup);
 
   const discovered=[...state.discoveredLocations];
-  if(!discovered.length){ zoomGroup.innerHTML='<text x="50%" y="50%" text-anchor="middle" fill="#555" font-size="12">No locations discovered yet.</text>'; return; }
+  if(!discovered.length){ hideMapArt(); zoomGroup.innerHTML='<text x="50%" y="50%" text-anchor="middle" fill="#555" font-size="12">No locations discovered yet.</text>'; return; }
   if(discovered.length!==_mapLastDiscovered){ _mapLastDiscovered=discovered.length; _mapFitPending=true; }
 
   // v0.54 — every discovered place with coordinates, all regions (was: active region only).
@@ -10220,7 +10349,7 @@ function renderMap(){
   const shown=new Set();
   discovered.forEach(id=>{ const d=getMapDotId(id); if(d) shown.add(d); });
   const visibleKeys=[...shown];
-  if(!visibleKeys.length){ zoomGroup.innerHTML='<text x="50%" y="50%" text-anchor="middle" fill="#555" font-size="12" font-family="monospace">Map data for these locations coming soon.</text>'; return; }
+  if(!visibleKeys.length){ hideMapArt(); zoomGroup.innerHTML='<text x="50%" y="50%" text-anchor="middle" fill="#555" font-size="12" font-family="monospace">Map data for these locations coming soon.</text>'; return; }
 
   const lanePieces=getVisibleSeaLanePieces();
   const laneNodes=new Set();
@@ -10234,6 +10363,8 @@ function renderMap(){
   const gridW=(maxCol-minCol)*CELL+PAD*2;
   const gridH=(maxRow-minRow)*CELL+PAD*2;
   svg.setAttribute('viewBox','0 0 '+gridW+' '+gridH);
+  _mapGeom={minCol,minRow,gridW,gridH,CELL,PAD}; // v0.56.1 — for the picture under the SVG (positionMapArt())
+  measureMapBox();
 
   const colX=c=>(c-minCol)*CELL+PAD, rowY=r=>(r-minRow)*CELL+PAD;
   function nodeX(k){ return colX(getLocation(k).mapCol); }
@@ -10266,7 +10397,8 @@ function renderMap(){
 
   // v0.56 — terrain under its fog, faint outlines past the fog's edge, and the discovered roads,
   // bridges, town squares, Safari tiles and tunnels (DESIGN.md "World Map Look").
-  if(hasMapArt()) updateMapArtLayer(zoomGroup,shown,lineList,minCol,minRow,CELL,PAD);
+  // v0.56.1 — as a picture under the SVG; ferry lanes count as discovered for the fog.
+  updateMapArt(shown,lineList,lanePieces);
 
   // v0.54 — sea lanes next (under the lines and dots): one sea-blue dashed color, not per-aide.
   lanePieces.forEach(i=>{
@@ -10414,11 +10546,14 @@ function applyMapView(){
   if(!g) return;
   g.setAttribute('transform','translate('+mapView.tx+','+mapView.ty+') scale('+mapView.scale+')');
   g.setAttribute('class',mapView.scale<MAP_LABEL_FULL_ZOOM?'map-far':'');
+  positionMapArt(); // v0.56.1 — the picture under the SVG moves with it (CSS transform — cheap)
+  scheduleMapSharpen(); // …and is redrawn sharp a moment after the view stops
 }
 let _mapZoomSetup=false;
 function setupMapZoomPan(){
   if(_mapZoomSetup) return; // idempotent — call freely from renderMap() every redraw
   _mapZoomSetup=true;
+  window.addEventListener('resize',()=>{ measureMapBox(); applyMapView(); }); // v0.56.1 — keep the picture aligned
   const container=document.getElementById('map-container');
   if(!container) return;
   function clientToSvgPoint(clientX,clientY){

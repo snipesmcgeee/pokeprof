@@ -144,6 +144,8 @@ proceeds; new entries are appended in the version order they were fixed.
 - Two gym moves had a power but no type or category, so the battle code dropped them: Misty's tier-8 ace Tentacruel never attacked, Koga's tier-7 Venomoth lost a move — fixed v0.53.2 (Tentacruel: Water Special 100, Poison Physical 75, Ice Special 90, its tier-10 types; Venomoth: Poison Special 60)
 - 38 gym and Elite Four moves broke the species' move caps: 19 used a type and category the species can't learn at all (e.g. Blaine's Ponyta/Rapidash with special Psychic moves), 14 were over the species' cap (Brock's tier-5 Omanyte at 200 against 120), 5 were over the 120 ceiling — fixed v0.54 (swapped to a type the species has in the same category, or lowered to the cap; see Gym Building Guide → Move caps)
 
+- Map land picture stayed put while the dots moved whenever the place panel under the map opened, closed or changed height (tapping a place, Day Care, floor list) — fixed v0.56.2 (re-measured on every map-area size change)
+- Professor's Findings pop-up had no height cap or scrolling, so a long report pushed "Got it" off the screen; 9 other pop-ups were also missing the v0.48.1 cap — fixed v0.56.2
 ---
 
 ## Concept
@@ -540,6 +542,7 @@ Each destination button's idle border color is derived the same way `getMapNodeS
 - **Bug:** on iPhone browsers, `vh` is measured as if the browser toolbars were hidden, so a pop-up capped at `max-height:90vh` (or 85/80) extended under Safari's/Chrome's bottom bar. On the mission screen that hid **Cancel / Dispatch** — scrolling down revealed them, but the page sprang back on release, so they couldn't be tapped (reported by Jack).
 - **Every pop-up panel** (all ~18 `modal.innerHTML` panels: mission, Bag, Info, Save & Cloud, battle/team-order, findings, etc.) now declares its cap twice — `max-height:NNvh;max-height:NNdvh` — so browsers that support the dynamic viewport unit (`dvh`, the part of the screen actually visible) use it, and older browsers ignore it and keep today's `vh` behavior. Each also gets `overscroll-behavior:contain`, so scrolling inside a pop-up never drags the page behind it. Same for the mission screen's inner destination list.
 - **Mission screen — Cancel / Dispatch pinned.** The button row is `position:sticky` at the bottom of the mission panel (full-width strip with the panel's own background and a top border), so it's always visible and tappable while the content above it scrolls. Button markup, ids and behavior unchanged.
+- **v0.56.2 correction:** 10 pop-ups had in fact been missed — Professor's Findings, the watched-battle screen, the intro, start-region and gym-default questions, the nature-mint notice, the shiny cheat picker, the aide emoji picker, the Dex type picker and the newer-cloud-save prompt. All now carry the same cap, scroll inside and use `overscroll-behavior:contain`; the View All Badges pop-up, which had only the older `vh` cap, got the `dvh` cap too. **Rule for new pop-ups:** every pop-up panel gets the cap; any pop-up with a confirm/close button that can scroll pins that button row at the bottom (`position:sticky`), like Cancel/Dispatch.
 - Display-only — no state, no `SAVE_VERSION` impact.
 
 ### Mission Modal — "Wander" Mode (SETTLED — v0.33, NEW; bug fixed post-release; revised v0.34, v0.35)
@@ -1506,7 +1509,7 @@ Button beneath the per-species cap override control on Species Detail. Opens a m
 ### Location & Slots (revised v0.27)
 - **v0.27:** Day Care is its own standalone map location — `locationId: pokemonDaycare` ("Pokemon Daycare"), connected only to Route 5 (`travelTime: 1`, `heals: true`, `mapCol: 121`, `mapRow: 94`). `defaultEncounterMethod` is populated (`"cave"`, an Excel-template artifact) but functionally inert — the Daycare has zero `encounters.js` rows, so the value is never read. `DAYCARE_LOCATION_ID` points at `pokemonDaycare` instead of `route5` (previously buried inside Route 5's generic location panel).
 - The Day Care section still renders inside `showMapDetail()` for whichever location `DAYCARE_LOCATION_ID` currently points to, alongside the existing Shop-style section pattern — no change to that rendering logic itself, only to which location triggers it.
-- 1 free slot by default, purchasable up to 3 total, **$100 per additional slot** (`state.funds`).
+- ~~1 free slot by default, purchasable up to 3 total, $100 per additional slot~~ — **replaced v0.56.2 (Jack): one slot per Day Care discovered** (today Kanto, Johto, Sevii → up to 3). Slots bought before v0.56.2 are kept: the slot count is whichever is higher, `state.daycareSlots.purchased` (now only a floor, never raised again) or the number of discovered Day Cares (`getDaycareSlotCount()`). No Buy Slot button, no money involved; no save change. A new region's Day Care adds a slot (New Region Checklist).
 - `state.daycareSlots` field (introduced v0.26) tracks slot count purchased and the current occupants/state of each slot — unaffected by the v0.27 location move.
 
 ### Day Care Network (SETTLED — v0.55, Jack)
@@ -1527,14 +1530,18 @@ Button beneath the per-species cap override control on Species Detail. Opens a m
 ### Multi-Aide Access (SETTLED — v0.40)
 The facility (`state.daycareSlots`) is global/shared — no per-aide state exists there at all. Any aide physically present at the Day Care can manage breeding (breeding-pair selection, egg pickup, etc.) — the deciding check is "is *this* aide at `DAYCARE_LOCATION_ID`," not a hardcoded Carl Oak check. Both aides can be at the Day Care simultaneously with zero conflict, since nothing about the feature is aide-scoped once past the "who unlocked the UI" gate.
 
-### Pair Selection UI (SETTLED — v0.28, revised v0.29)
-- The old two-`<select>` dropdown pair-picker is replaced with a **two-step sprite-row picker**, same row style as the All Catches list (sprite + name + level + gender + held/box icon).
-- **Step 1:** lists Parent A candidates (`getDaycareEligiblePokemon()` — everyone not already `breeding`) as tappable rows.
-- **Step 2:** header shows the chosen Parent A; list re-renders showing only Parent B candidates passing `canBreedPair(parentA, candidate).ok` — incompatible candidates (wrong egg group, same gender, already breeding, etc.) are **hidden entirely**, not grayed out. A "← Back" control returns to step 1.
-- Tapping a Parent B row shows the existing result preview and a "Drop Off Pair" confirm button, same as before — only the selection mechanism changed, not the confirm/preview logic.
-- **v0.29: both steps now sort by family number → evolution order → dex number**, instead of catch order — reuses the same family-grouping logic as `getFamilyMembers()` (Families tab), for readability only. No visual dividers between families, just sort order.
-- **Ditto always first (v0.44):** `sortDaycareList()`'s comparator gains a leading key ahead of the family/evolution/dexId sort — any Ditto entry sorts first, unconditionally. Applies identically to both Parent A and Parent B pickers.
-- Display/interaction-only — no `state` schema change.
+### Pair Selection UI (SETTLED — v0.56.2, Jack; replaces the v0.28/v0.29 row lists)
+The pop-up opened by "+ Drop Off Pair". **Goal-first:** you pick the family you want eggs of, then only partners that actually produce it.
+- **Screen 1 — "Breed for":** a grid of **family boxes**, 6 per row (half a Pokédex grid box), 44 px sprite (Pokédex 48 px), a short family name under it (cut short with "…") and a small count of how many of that family you can use. The box shows the **lowest family member you've seen** (`seenDexIds`); the family name is that member's name. Families are listed in family order. Only families with at least one usable individual (owned, party or box, not already breeding, not in a "No eggs"-only species) appear. **Ditto never appears here** (nothing hatches as Ditto).
+- **Tapping a family** lists its usable individuals (sprite row: name, #id, rarity badge, level, gender, 👤 held / 📦 box) — the step is **skipped when there's only one**.
+- **Screen 2 — partner:** family boxes again (Ditto's box first), showing only families with an individual that can pair with the chosen one (`canBreedPair()`) **and** whose egg is the chosen family (`getBreedResultDexId()` lands in the same family — the mother, or the non-Ditto parent, decides). In practice:
+  - chosen **female** → every family with a male in a shared egg group, plus Ditto;
+  - chosen **male** → females of his own family, plus Ditto — with a note: *"A male only passes on his family with a female of his family or a Ditto. To breed with another family, pick a female first."* If there are neither, the note says so and nothing is listed;
+  - chosen **genderless** → Ditto only (same kind of note).
+  Tapping a partner family lists its usable individuals (skipped when there's only one).
+- **Footer pinned at the bottom** of the pop-up (`position:sticky`): the F + M = C preview, "Will produce", hatch time, and **Drop Off Pair** (disabled until a partner is chosen). "◀ Back" steps back one screen; ✕ closes.
+- Research Mode's automatic pairing is unchanged. Display/interaction-only — no `state` schema change.
+- *History:* v0.28 replaced the two dropdowns with a two-step sprite-row list (Parent A, then compatible Parent B); v0.29 sorted it by family; v0.44 put Ditto first.
 
 ### Day Care Research Mode (SETTLED — v0.44)
 New per-aide checkbox, backed by persisted `aide.researchMode` (boolean, default `false`) and `aide.researchPair` (`{parentAId, parentBId, resultDexId, nextReadyAt, eggsQueued}` or `null`) — **requires the SAVE_VERSION 28→29 bump**, see central Versioning table. Lives inside `renderMethodPrefs()`'s Encounter Methods panel, scoped to when the Day Care itself is the selected destination, not a global toggle. Toggling it on immediately attempts pair selection if none is active, independent of hitting Dispatch. `researchPair` is functionally parallel to a `daycareSlots.slots[]` entry but tracked separately and never counted against `daycareSlots.purchased` capacity.
@@ -1941,6 +1948,7 @@ A new species with nothing tested shows **"0/N Evolution Methods Tested"** and a
 - Reports new species first sighted (v0.24: "🆕 New Species", fires on first *sighting*, not first catch), new species captured (v0.24: "🎯 Captured", fires on first catch — see "Pokédex Grid View" above for the full sighting/capture/dedupe fix), first evolutions observed
 - **v0.24 dedupe:** if a species has both a "seen" and "captured" finding pending in the same report batch, only "🎯 Captured" renders
 - `state.pendingFindings` is cleared after display
+- **v0.56.2:** the list scrolls inside the pop-up (phone height cap) and "✔ Got it" is pinned at the bottom, so a long report can always be closed.
 
 ---
 
@@ -2288,13 +2296,14 @@ Built for Kanto, Johto and the Sevii Islands from previews Jack approved region 
 - `bounds` — `[col, row, width, height]` of the map's rectangle. **v0.56.1 (Jack):** the rectangle is fixed around the whole world, **5 squares past the furthest places** in each direction (west: Johto's Safari Zone, east: Three Island, north: Lake of Rage, south: Tanoby's chambers) — today `[74, 83, 56, 46.5]`. `tools/map_build.py` works it out from `locations.js`. The sea background (`#2aa6c8`) is the first thing in `terrain` and fills it; nothing is drawn outside it. (v0.56 used a fixed `[68, 78, 72, 56]` box.)
 - Kept under about 1 MB (repeated tree and peak marks reuse one shape each).
 
-**How the map draws (bottom to top):** sea background → terrain (inside the fog) → faint outlines (just past the fog) → roads, bridges, town squares, Safari tiles and tunnels for discovered things → sea lanes → connection lines → dots, labels, aide markers. All art colors are fixed constants (see Theming → Fixed Constants).
+**How the map draws (bottom to top):** sea background → terrain (inside the fog) → faint outlines (within half a square past the fog) → roads, bridges, town squares, Safari tiles and tunnels for discovered things → sea lanes → connection lines → dots, labels, aide markers. All art colors are fixed constants (see Theming → Fixed Constants).
 
 **Drawn as a picture (v0.56.1 — speed, Jack):** v0.56 drew the land as ~6,600 separate SVG shapes under two blurred masks and redrew all of them on every frame of a drag (measured ~200 ms a frame, about 5 frames a second, against 17 ms for the v0.55 map). From v0.56.1:
 - **Requirement:** the map pans and zooms as smoothly as the v0.55 map (checked by measuring frame time against v0.55 before each delivery that touches the map).
 - Everything up to the tunnels (sea, terrain, fog, outlines, roads, towns, Safari tiles, tunnels) is one **picture** — an HTML canvas under the SVG, moved and scaled with CSS transforms in step with the map's zoom and pan. Sea lanes, connection lines, dots, labels and aide markers stay in the SVG, exactly as before; taps work unchanged.
 - The terrain and outlines are drawn into the picture **once per session**, at 32 pixels per square, the first time the map opens (shortly after the dots appear). A new discovery only re-applies the fog and the roads, which is quick.
 - **Sharpen when you stop (Jack):** a moment (about ¼ s) after zooming or panning stops, if the screen shows more detail than the picture holds, the area on screen (plus a margin) is drawn again at screen resolution and laid over the picture. It stays while you keep panning and is redrawn after the next stop at a new zoom, or after a new discovery.
+- **Kept lined up (v0.56.2):** the picture is re-measured whenever the map area changes size — a `ResizeObserver` on the map SVG, with the window `resize` event as a fallback — not only on a redraw. The place panel under the map opening, closing or changing height (tapping a place, Day Care refreshes, the floor list) changes the map's height; the SVG re-fits by itself, so the picture has to follow.
 - A browser with no 2D canvas (headless test browsers) draws no land — dots and lines only, like v0.55.
 
 **Look (as approved):**
@@ -2309,7 +2318,7 @@ Built for Kanto, Johto and the Sevii Islands from previews Jack approved region 
 **Fog of war (v0.56.1 rule — Jack, "B: nearest place"):**
 - **A patch of the map shows once the place nearest to it is discovered.** "Nearest" is over every place with a dot, discovered or not. So dark stays only around places you haven't found yet; land or sea between discovered places clears, all the way to the rectangle's edge. Discover everything and the whole rectangle shows, with no fog.
 - **Lines and ferry lanes count as discovered:** each discovered connection line and each sea-lane piece the map draws also clears a band 0.55 squares either side of it.
-- The edge is soft (blurred). For about one square past it, the `outline` lines show faintly; beyond that, nothing. Zooming out never reveals more.
+- The edge is soft (blurred). **v0.56.2 (Jack):** for **half a square** past it the `outline` lines show at **30%** (half of v0.56's 60%); beyond that, nothing. (With the nearest-place rule many dark patches are narrow wedges, and v0.56's one-square band showed outlines across most of them, like seepage.) Zooming out never reveals more.
 - Worked out in plain JavaScript whenever the shown dots, lines or lanes change, on a grid of 8 cells per square over the rectangle; unchanged discovery reuses the last result. Then combined into the picture (see Drawn as a picture).
 - *History:* v0.56 showed land within 2 squares of a discovered dot (only the part nearer to it than to any other dot) and cleared only pockets cut off from the edge of the drawing, so the sea around the Sevii Islands never cleared. For v0.56.1 Jack compared that "connected area" rule (A — one undiscovered place kept the whole open sea dark) with this one (B) side by side and chose B. A new save looks about the same under both.
 
@@ -2725,7 +2734,7 @@ How Kanto's gyms are built, written as rules so every new region's gyms match. J
 
 ### New Region Checklist (SETTLED — v0.55, Jack: "ensure this stuff is caught for future builds/regions")
 When a region is added, check each of these against the region's own games before calling it built:
-- **Day Care:** a "Pokemon Daycare <Region>" place joined to the Day Care network (`DAYCARE_LOCATION_IDS`), placed where the games have it. Two in one region → name the second by place.
+- **Day Care:** a "Pokemon Daycare <Region>" place joined to the Day Care network (`DAYCARE_LOCATION_IDS`), placed where the games have it. Two in one region → name the second by place. Each one discovered adds a Day Care slot (v0.56.2), and Info → Daycare's Interaction line names the places by hand.
 - **Game Corner:** a "<City> Game Corner" if the games have one — Coin Case gate from its city, prize table from the decomp's prize script (cost and level per version), weighted by the Goldenrod rule (see Encounter Methods → Game Corner prizes).
 - **Shops and healing:** full and basic shops (`shopTier`), Pokémon Centers (`heals`); aide hiring comes free with any full shop.
 - **Gyms:** leaders, badges (item order, `BADGE_SPRITE_MAP`), trainer portraits, the Gym Building Guide rules, Info → Objectives wording (the League and Collect Every Badge lines name regions by hand).
@@ -3188,6 +3197,7 @@ Every item shipped in these versions has been relocated to its topical section �
 | v0.55 | 9 | Onboarding (Start Region Choice), Aide Roster & Hiring (starts where bought), Pokémon Storage (Release from the Card), Day Care (Day Care Network), Research & Pokédex (encounter % text), Encounter Methods (Celadon/Goldenrod Game Corner prizes rule), Gym Building Guide (New Region Checklist), Outstanding Data Tasks (Backlog: encounter extras audit, map look, Pokéathlon), Versioning (no SAVE bump) |
 | v0.56 | 15 | Tech Stack (`mapart.js` + `tools/map_build.py` listed; script-tag list), Map System (World Map Look built — `mapart.js` terrain, discovered-only roads/towns, fog of war, dungeon dots, tunnels, label and gate-line outlines, dot placement rules, map build `tools/map_build.py`; Full World Map sea lanes redrawn), Travel & Location System (Map-Look Data Changes — Power Plant Surf gate, name fixes, positions; Ships recomputed on the drawn map), Johto Region (positions), Gym Building Guide (New Region Checklist map items), Theming (Fixed Constants), Outstanding Data Tasks (map look built), Versioning (SAVE_VERSION 40) |
 | v0.56.1 | 1 | Map System → World Map Look (drawn as a picture for speed — canvas under the SVG, sharpen when you stop; fog clears wherever the nearest place is discovered; ferry lanes reveal; fixed rectangle 5 squares past the furthest places as `bounds`). No save change. |
+| v0.56.2 | 6 | World Map Look (picture re-measured on map size change; fog outlines half a square at 30%), Pop-up Sizing (10 missed pop-ups capped; pinned-button rule), Findings Report (scroll + pinned Got it), Day Care Location & Slots (one slot per Day Care discovered, bought slots kept), Pair Selection UI (goal-first family-box picker, pinned footer), New Region Checklist (Day Care adds a slot), Resolved Bug Index. No save change. |
 
 
 *Note: the v0.45.7 row above shipped to players as **v0.46** (renamed at the last moment before release; there is no live v0.45.7).*

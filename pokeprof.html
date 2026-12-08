@@ -629,7 +629,7 @@ function showBadgesModal(idx){
   modal.id='badges-modal';
   modal.style.cssText='position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.9);z-index:1200;display:flex;align-items:center;justify-content:center;padding:16px;';
   modal.onclick=e=>{ if(e.target===modal) modal.remove(); };
-  modal.innerHTML='<div style="background:var(--main-panel);border:1px solid var(--main-border);border-radius:10px;padding:14px;max-width:420px;width:100%;max-height:85vh;overflow-y:auto;">'
+  modal.innerHTML='<div style="background:var(--main-panel);border:1px solid var(--main-border);border-radius:10px;padding:14px;max-width:420px;width:100%;max-height:85vh;max-height:85dvh;overflow-y:auto;overscroll-behavior:contain;">'
     +'<div style="display:flex;align-items:center;margin-bottom:4px;"><div style="flex:1;color:var(--accent);font-size:14px;">'+aide.emoji+' '+aide.name+' — Badges</div>'
     +'<button onclick="document.getElementById(\'badges-modal\').remove()" style="font-size:11px;padding:4px 10px;">Close</button></div>'
     +'<div style="font-size:10px;color:#f4d03f;">🎖 Badges: '+countRegularBadges(bag)+' · Level Cap: '+getLevelCap(bag)+'</div>'
@@ -691,7 +691,7 @@ const ENC_INTERVAL_CLOSED = 30;
 // string independently, with nothing forcing them to agree — v0.44.3's delivery updated one and
 // missed the other. Both now render FROM this constant at boot (see init()) — bumping a version
 // is a one-line edit here, and the two displays can no longer drift apart.
-const GAME_VERSION = '0.56.1';
+const GAME_VERSION = '0.56.2';
 const FRIENDSHIP_THRESHOLD = 220;
 // v0.22 — highest level-based evolution across the whole franchise is Zweilous->Hydreigon
 // at level 64; 65 clears it with the minimum safe margin. Used to rule out 'level' as a
@@ -2144,7 +2144,7 @@ function showBattleScreen(playerTeamSnapshot,enemyTeam,result){
     const pPct=p?Math.max(0,Math.min(100,(pHP/p.maxHP)*100)):0;
     const enPct=en?Math.max(0,Math.min(100,(enHP/en.maxHP)*100)):0;
     const barColor=pct=>pct>50?'#2ecc71':pct>20?'#f4d03f':'#e63946';
-    modal.innerHTML='<div style="background:var(--main-panel);border:1px solid var(--accent);border-radius:8px;padding:16px;width:100%;max-width:340px;font-family:\'Courier New\',monospace;">'+
+    modal.innerHTML='<div style="background:var(--main-panel);border:1px solid var(--accent);border-radius:8px;padding:16px;width:100%;max-width:340px;max-height:90vh;max-height:90dvh;overflow-y:auto;overscroll-behavior:contain;font-family:\'Courier New\',monospace;">'+
       (showTrainerIntro?
         '<div style="text-align:center;padding:20px 0;">'+getTrainerPortraitHtml(trainerName)+'<div style="color:var(--accent);font-size:13px;font-weight:bold;margin-top:8px;">'+trainerName+'</div></div>'
         :
@@ -4877,7 +4877,7 @@ function showPreambleModal(){
   const modal=document.createElement('div');
   modal.id='preamble-modal';
   modal.style.cssText='position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.9);z-index:1300;display:flex;align-items:center;justify-content:center;padding:16px;';
-  modal.innerHTML='<div style="background:var(--main-panel);border:1px solid var(--accent);border-radius:8px;padding:18px;width:100%;max-width:340px;font-family:\'Courier New\',monospace;">'
+  modal.innerHTML='<div style="background:var(--main-panel);border:1px solid var(--accent);border-radius:8px;padding:18px;width:100%;max-width:340px;max-height:90vh;max-height:90dvh;overflow-y:auto;overscroll-behavior:contain;font-family:\'Courier New\',monospace;">'
     +'<div style="color:var(--accent);font-size:14px;font-weight:bold;margin-bottom:12px;">Welcome, Professor!</div>'
     +'<div style="color:var(--main-text);font-size:12px;line-height:1.7;margin-bottom:16px;">'
     +'Welcome to PokeProf where you are a budding professor, looking to research Pokemon and compile your findings into your very own Pokedex.<br><br>'
@@ -4905,7 +4905,7 @@ function showStartRegionModal(){
       +(sprite?'<img src="'+sprite+'" style="width:48px;height:48px;image-rendering:pixelated;" onerror="this.style.display=\'none\'">':'')
       +'<span style="font-size:10px;">'+town+'</span><span style="font-size:10px;">'+r.starter+'</span></button>';
   };
-  modal.innerHTML='<div style="background:var(--main-panel);border:1px solid var(--accent);border-radius:8px;padding:18px;width:100%;max-width:340px;font-family:\'Courier New\',monospace;">'
+  modal.innerHTML='<div style="background:var(--main-panel);border:1px solid var(--accent);border-radius:8px;padding:18px;width:100%;max-width:340px;max-height:90vh;max-height:90dvh;overflow-y:auto;overscroll-behavior:contain;font-family:\'Courier New\',monospace;">'
     +'<div style="color:var(--accent);font-size:14px;font-weight:bold;margin-bottom:12px;">Where will you start?</div>'
     +'<div style="color:var(--main-text);font-size:12px;line-height:1.7;margin-bottom:16px;">Choose your starting region and your first Pokémon. You can travel to the other region later.</div>'
     +'<div style="display:flex;gap:8px;">'+opt('Kanto','Pallet Town')+opt('Johto','New Bark Town')+'</div>'
@@ -4923,7 +4923,7 @@ function showGymDefaultModal(){
   const modal=document.createElement('div');
   modal.id='gym-default-modal';
   modal.style.cssText='position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.9);z-index:1300;display:flex;align-items:center;justify-content:center;padding:16px;';
-  modal.innerHTML='<div style="background:var(--main-panel);border:1px solid var(--accent);border-radius:8px;padding:18px;width:100%;max-width:340px;font-family:\'Courier New\',monospace;">'
+  modal.innerHTML='<div style="background:var(--main-panel);border:1px solid var(--accent);border-radius:8px;padding:18px;width:100%;max-width:340px;max-height:90vh;max-height:90dvh;overflow-y:auto;overscroll-behavior:contain;font-family:\'Courier New\',monospace;">'
     +'<div style="color:var(--accent);font-size:14px;font-weight:bold;margin-bottom:12px;">Gym Battle Default</div>'
     +'<div style="color:var(--main-text);font-size:12px;line-height:1.7;margin-bottom:16px;">'
     +'Select one of the following:<br><br>'
@@ -5599,8 +5599,6 @@ function daycareViewLocId(){
   if(typeof mapSelectedLoc!=='undefined'&&isDaycareLocation(mapSelectedLoc)) return mapSelectedLoc;
   return state.aides.map(a=>a.currentLocation).find(isDaycareLocation)||DAYCARE_LOCATION_ID;
 }
-const DAYCARE_SLOT_PRICE=100;
-const DAYCARE_MAX_SLOTS=3;
 
 function isDitto(pokedexId){
   const e=getPokemonEntry(pokedexId);
@@ -5686,22 +5684,18 @@ function getHatchMinutes(resultDexId){
   const cycles=(e&&e.eggCycles)?e.eggCycles:20;
   return Math.max(1,Math.round(cycles*0.176));
 }
+// v0.56.2 — one Day Care slot per Day Care discovered (Jack; replaces buying slots at $100, up to 3).
+// state.daycareSlots.purchased is now only a floor — slots bought before v0.56.2 are kept, and it's
+// never raised again. A new region's Day Care adds a slot just by being discovered.
+function getDaycareSlotCount(){
+  const found=DAYCARE_LOCATION_IDS.filter(id=>state.discoveredLocations.has(id)).length;
+  return Math.max((state.daycareSlots&&state.daycareSlots.purchased)||1,found);
+}
 function ensureDaycareSlots(){
   if(!state.daycareSlots) state.daycareSlots={purchased:1,slots:[]};
   if(!state.daycareSlots.slots) state.daycareSlots.slots=[];
-  while(state.daycareSlots.slots.length<state.daycareSlots.purchased) state.daycareSlots.slots.push(null);
-}
-function purchaseDaycareSlot(){
-  ensureDaycareSlots();
-  if(state.daycareSlots.purchased>=DAYCARE_MAX_SLOTS){ addLog('All Day Care slots already purchased.','fail','daycare','general'); return; }
-  if(state.funds<DAYCARE_SLOT_PRICE){ addLog('Not enough funds for another Day Care slot.','fail','daycare','general'); return; }
-  if(!confirm('Purchase another Day Care slot for $'+DAYCARE_SLOT_PRICE+'?')) return;
-  state.funds=Math.round((state.funds-DAYCARE_SLOT_PRICE)*100)/100;
-  state.daycareSlots.purchased++;
-  ensureDaycareSlots();
-  addLog('Purchased Day Care slot '+state.daycareSlots.purchased+' ($'+DAYCARE_SLOT_PRICE+').','info','daycare','general');
-  document.getElementById('funds-display').textContent=state.funds.toFixed(2);
-  saveGame(); showMapDetail(daycareViewLocId());
+  const n=getDaycareSlotCount();
+  while(state.daycareSlots.slots.length<n) state.daycareSlots.slots.push(null);
 }
 // Drop-off/collect both require the Aide to physically be at the Day Care — incubation itself runs
 // indefinitely in the background regardless of where the Aide is sent afterward.
@@ -5984,7 +5978,7 @@ function buildDaycareHtml(){
   state.dex.forEach(p=>{ if(p.pokedexId) seenDexIds.add(p.pokedexId); });
   Object.keys(state.dexHistory).forEach(id=>seenDexIds.add(parseInt(id)));
   let html='<div style="color:var(--main-text-secondary);font-size:10px;letter-spacing:1px;text-transform:uppercase;margin:10px 0 6px;">🥚 Day Care</div>';
-  for(let i=0;i<state.daycareSlots.purchased;i++){
+  for(let i=0;i<getDaycareSlotCount();i++){ // v0.56.2 — one per Day Care discovered
     const rec=state.daycareSlots.slots[i];
     html+='<div style="background:var(--main-bg);border-radius:4px;padding:8px;margin-bottom:6px;">';
     if(!rec){
@@ -6011,9 +6005,6 @@ function buildDaycareHtml(){
         '</div>';
     }
     html+='</div>';
-  }
-  if(state.daycareSlots.purchased<DAYCARE_MAX_SLOTS){
-    html+='<button onclick="purchaseDaycareSlot()" style="width:100%;font-size:10px;border-color:#f4d03f;color:#f4d03f;margin-top:2px;">+ Buy Slot ($'+DAYCARE_SLOT_PRICE+')</button>';
   }
   if(!isCurrent){
     html+='<div style="color:#e67e22;font-size:10px;margin-top:6px;">Aide must be here to drop off or collect.</div>';
@@ -6045,13 +6036,19 @@ function buildDaycareHtml(){
 function getDaycareEligiblePokemon(){
   return state.dex.filter(p=>!p.breeding);
 }
-// ── DAY CARE PAIR PICKER (v0.28) — two-step sprite-row picker, replaces the old <select> dropdowns.
-// Step 1: pick Parent A from every eligible Pokémon (sprite-row list, same style as All Catches).
-// Step 2: pick Parent B from only the candidates canBreedPair() accepts against Parent A —
-// incompatible candidates are hidden entirely, not just grayed out.
+// ── DAY CARE PAIR PICKER (v0.56.2 — goal-first family boxes; DESIGN.md "Pair Selection UI") ──
+// Screen 1 "Breed for": a box per family you could breed (lowest member you've seen, count usable).
+// Tapping a family lists its Pokémon (skipped when there's only one). Screen 2: boxes for only the
+// partner families whose egg is the chosen family — the mother (or the non-Ditto parent) decides the
+// egg, so a chosen male only gets females of his own family or Ditto. Preview + Drop Off Pair are
+// pinned at the bottom. Replaces the v0.28/v0.29 two-step row lists.
 let daycareModalSlot=null;
 let daycareParentA=null;
 let daycareParentB=null;
+let daycarePickStep='fam1'; // 'fam1' → 'list1' → 'fam2' → 'list2'
+let daycarePickFamily=null; // the family whose Pokémon 'list1'/'list2' show
+let daycareFam1Count=0;     // how many Pokémon the chosen family had on screen 1 (Back skips a 1-item list)
+let daycarePickFamily1Key=null; // the family chosen on screen 1 (for Back from the partner screen)
 
 // v0.29 — sorts by family number -> evolution order within family -> dex number, for
 // readability only (no dividers). "Evolution order" is approximated by each member's position
@@ -6095,6 +6092,72 @@ function daycareSpriteRowHtml(pA,pB,resultDexId,known){
     '</div>';
 }
 
+// Family a species belongs to, as a key ('f<familyId>', or 'd<dexId>' for a species with none).
+function daycareFamilyKey(dexId){
+  const e=getPokemonEntry(dexId);
+  return (e&&e.familyId)?'f'+e.familyId:'d'+dexId;
+}
+const _daycareFamilyMemberCache={};
+function daycareFamilyMembersOf(dexId){
+  const e=getPokemonEntry(dexId);
+  if(!e) return [];
+  if(!e.familyId||typeof getFamilyMembers!=='function') return [e];
+  return _daycareFamilyMemberCache[e.familyId]||(_daycareFamilyMemberCache[e.familyId]=getFamilyMembers(e.familyId));
+}
+// The family's lowest member (fewest evolutions from a root) that you've seen — the box picture.
+function daycareFamilyFace(dexId,seen){
+  const members=daycareFamilyMembersOf(dexId);
+  const ids=new Set(members.map(m=>m.dexId)), incoming=new Set(), next={};
+  members.forEach(m=>{
+    const to=[];
+    if(m.evolvesIntoId&&ids.has(m.evolvesIntoId)) to.push(m.evolvesIntoId);
+    getEvolutions(m.dexId).forEach(b=>{ if(b.toDexId&&ids.has(b.toDexId)) to.push(b.toDexId); });
+    next[m.dexId]=to; to.forEach(t=>incoming.add(t));
+  });
+  const stage={}; let frontier=members.filter(m=>!incoming.has(m.dexId)).map(m=>m.dexId), d=0;
+  while(frontier.length){ const nf=[]; frontier.forEach(id=>{ if(stage[id]!=null) return; stage[id]=d; (next[id]||[]).forEach(t=>nf.push(t)); }); frontier=nf; d++; }
+  const seenMembers=members.filter(m=>seen.has(m.dexId));
+  const pool=seenMembers.length?seenMembers:members;
+  pool.sort((a,b)=>((stage[a.dexId]??99)-(stage[b.dexId]??99))||(a.dexId-b.dexId));
+  return pool[0]||getPokemonEntry(dexId);
+}
+function daycareSeenDexIds(){
+  const seen=new Set();
+  state.dex.forEach(p=>{ if(p.pokedexId) seen.add(p.pokedexId); });
+  Object.keys(state.dexHistory||{}).forEach(id=>seen.add(parseInt(id)));
+  return seen;
+}
+// Groups Pokémon into family boxes: [{key, face, count, ids[]}] — Ditto's first, then family order.
+function daycareGroupFamilies(list,seen){
+  const map={};
+  list.forEach(p=>{ const k=daycareFamilyKey(p.pokedexId); (map[k]=map[k]||{key:k,dexId:p.pokedexId,ids:[]}).ids.push(p.id); });
+  const groups=Object.values(map).map(g=>({key:g.key,face:daycareFamilyFace(g.dexId,seen),count:g.ids.length,ids:g.ids,ditto:isDitto(g.dexId)}));
+  const num=k=>parseInt(k.slice(1))+(k[0]==='d'?1e6:0);
+  return groups.sort((a,b)=>(b.ditto-a.ditto)||(num(a.key)-num(b.key)));
+}
+// Screen 1: every owned Pokémon you could breed for (not breeding, not Ditto, not a no-eggs species).
+function getDaycareBreedForPokemon(){
+  return getDaycareEligiblePokemon().filter(p=>!isDitto(p.pokedexId)&&!isUndiscoveredOnly(p.pokedexId));
+}
+// Screen 2: partners for pA whose egg is pA's family (mother — or the non-Ditto parent — decides).
+function getDaycarePartnersFor(pA){
+  const famA=daycareFamilyKey(pA.pokedexId);
+  return getDaycareEligiblePokemon().filter(p=>{
+    if(p.id===pA.id||!canBreedPair(pA,p).ok) return false;
+    const mother=isDitto(p.pokedexId)?pA:(pA.gender==='F'?pA:p);
+    return daycareFamilyKey(mother.pokedexId)===famA;
+  });
+}
+function daycareFamilyBoxHtml(g,onclickJs,isSelected){
+  const sprite=getSpriteUrl(g.face.dexId,g.face.name,false,null);
+  return '<div class="daycare-fam-box" onclick="'+onclickJs+'" title="'+g.face.name+'" style="position:relative;display:flex;flex-direction:column;align-items:center;min-width:0;background:var(--main-bg);border-radius:4px;padding:2px 1px 3px;cursor:pointer;border:2px solid '+(isSelected?'var(--accent)':'transparent')+';">'+
+    '<img src="'+sprite+'" style="width:44px;height:44px;image-rendering:pixelated;" onerror="this.style.visibility=\'hidden\'">'+
+    '<div style="font-size:8px;color:var(--main-text-secondary);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">'+g.face.name+'</div>'+
+    '<div style="position:absolute;top:1px;right:3px;font-size:8px;color:var(--accent-light);">'+g.count+'</div></div>';
+}
+function daycareFamilyGridHtml(groups,onclickFor,selectedKey){
+  return '<div style="display:grid;grid-template-columns:repeat(6,1fr);gap:4px;">'+groups.map(g=>daycareFamilyBoxHtml(g,onclickFor(g),g.key===selectedKey)).join('')+'</div>';
+}
 // v0.39 — optional isSelected param adds the universal 2px accent-border selection highlight.
 // Parent A (step 1) never passes it, since picking a row immediately navigates to step 2 — nothing
 // persists to highlight there. Parent B (step 2) passes it, since the row stays visible alongside
@@ -6111,48 +6174,93 @@ function daycarePickerRowHtml(p,onclickJs,isSelected){
 }
 
 function openDaycareAssignModal(slotIndex){
-  daycareModalSlot=slotIndex; daycareParentA=null; daycareParentB=null;
+  daycareModalSlot=slotIndex; daycareParentA=null; daycareParentB=null; daycarePickStep='fam1'; daycarePickFamily=null; daycareFam1Count=0;
   const existing=document.getElementById('daycare-modal'); if(existing) existing.remove();
   const modal=document.createElement('div');
   modal.id='daycare-modal';
   modal.style.cssText='position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.9);z-index:1150;display:flex;align-items:center;justify-content:center;padding:16px;';
   document.body.appendChild(modal);
   modal.onclick=(e)=>{ if(e.target===modal) modal.remove(); };
-  renderDaycareModalStep1();
+  renderDaycarePicker();
 }
-function renderDaycareModalStep1(){
+function renderDaycarePicker(){
   const modal=document.getElementById('daycare-modal'); if(!modal) return;
-  const options=sortDaycareList(getDaycareEligiblePokemon());
-  const rows=options.length
-    ?options.map(p=>daycarePickerRowHtml(p,'selectDaycareParentA('+p.id+')')).join('')
-    :'<div style="color:#555;font-size:11px;">No eligible Pokémon.</div>';
-  modal.innerHTML='<div style="background:var(--main-panel);border:1px solid var(--accent);border-radius:8px;padding:16px;width:100%;max-width:320px;font-family:\'Courier New\',monospace;max-height:85vh;max-height:85dvh;overflow-y:auto;overscroll-behavior:contain;">'+
-    '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;"><div style="color:var(--accent);font-size:13px;font-weight:bold;">Day Care — Slot '+(daycareModalSlot+1)+' · Parent A</div><button onclick="document.getElementById(\'daycare-modal\').remove()" style="padding:4px 10px;font-size:12px;">✕</button></div>'+
-    rows+
-    '</div>';
+  const seen=daycareSeenDexIds();
+  const pA=daycareParentA?state.dex.find(p=>p.id===daycareParentA):null;
+  const pB=daycareParentB?state.dex.find(p=>p.id===daycareParentB):null;
+  if((daycarePickStep==='fam2'||daycarePickStep==='list2')&&!pA){ daycarePickStep='fam1'; }
+  let title='', body='', back=null;
+  if(daycarePickStep==='fam1'||daycarePickStep==='list1'){
+    const groups=daycareGroupFamilies(getDaycareBreedForPokemon(),seen);
+    if(daycarePickStep==='fam1'){
+      title='Breed for';
+      body=groups.length?daycareFamilyGridHtml(groups,g=>'daycarePickFamily1(\''+g.key+'\')',null)
+        :'<div style="color:#555;font-size:11px;">No Pokémon that can breed.</div>';
+    } else {
+      const g=groups.find(x=>x.key===daycarePickFamily);
+      title='Breed for · '+(g?g.face.name:'');
+      const list=sortDaycareList(getDaycareBreedForPokemon().filter(p=>daycareFamilyKey(p.pokedexId)===daycarePickFamily));
+      body=list.map(p=>daycarePickerRowHtml(p,'selectDaycareParentA('+p.id+')')).join('');
+      back='fam1';
+    }
+  } else {
+    const partners=getDaycarePartnersFor(pA);
+    const famA=daycareFamilyFace(pA.pokedexId,seen);
+    const genderless=!pA.gender;
+    title='Partner';
+    let note='';
+    if(genderless) note='Genderless Pokémon can only breed with a Ditto.'+(partners.length?'':' No Ditto available.');
+    else if(pA.gender==='M') note='A male only passes on his family with a female of his family or a Ditto. To breed with another family, pick a female first.'+(partners.length?'':' No female '+famA.name+' or Ditto available.');
+    else if(!partners.length) note='No compatible males or Ditto available.';
+    const head='<div style="color:var(--main-text-secondary);font-size:10px;margin-bottom:6px;">Breeding for '+famA.name+' with '+getDisplayName(pA)+' #'+pA.id+' ('+(pA.gender||'—')+')</div>'+
+      (note?'<div class="daycare-note" style="color:#e67e22;font-size:10px;margin-bottom:8px;">'+note+'</div>':'');
+    if(daycarePickStep==='fam2'){
+      const groups=daycareGroupFamilies(partners,seen);
+      const selKey=pB?daycareFamilyKey(pB.pokedexId):null;
+      body=head+(groups.length?daycareFamilyGridHtml(groups,g=>'daycarePickFamily2(\''+g.key+'\')',selKey):'');
+      back=daycareFam1Count>1?'list1':'fam1';
+    } else {
+      const list=sortDaycareList(partners.filter(p=>daycareFamilyKey(p.pokedexId)===daycarePickFamily));
+      body=head+list.map(p=>daycarePickerRowHtml(p,'selectDaycareParentB('+p.id+')',p.id===daycareParentB)).join('');
+      back='fam2';
+    }
+  }
+  const previewHtml=(pA&&pB)?buildDaycarePreviewHtml(pA,pB):'';
+  modal.innerHTML='<div style="background:var(--main-panel);border:1px solid var(--accent);border-radius:8px;padding:16px;width:100%;max-width:340px;font-family:\'Courier New\',monospace;max-height:85vh;max-height:85dvh;overflow-y:auto;overscroll-behavior:contain;">'+
+    '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:6px;">'+
+      (back?'<button onclick="daycarePickBack(\''+back+'\')" style="padding:4px 8px;font-size:10px;border-color:var(--accent);color:var(--accent-light);">◀ Back</button>':'')+
+      '<div style="flex:1;color:var(--accent);font-size:13px;font-weight:bold;">Day Care — Slot '+(daycareModalSlot+1)+' · '+title+'</div>'+
+      '<button onclick="document.getElementById(\'daycare-modal\').remove()" style="padding:4px 10px;font-size:12px;">✕</button></div>'+
+    body+
+    '<div style="position:sticky;bottom:-16px;margin:8px -16px -16px;padding:10px 16px 16px;background:var(--main-panel);border-top:1px solid var(--main-border);">'+
+      '<div id="daycare-preview" style="color:var(--main-text-secondary);font-size:11px;margin-bottom:8px;">'+(previewHtml||'<span style="color:var(--main-text-muted);">'+(pA?'Pick a partner.':'Pick what to breed for.')+'</span>')+'</div>'+
+      '<button id="daycare-confirm-btn" '+(pA&&pB?'':'disabled')+' onclick="confirmDaycareAssignFromModal()" class="primary" style="width:100%;">Drop Off Pair</button>'+
+    '</div></div>';
+}
+function daycarePickBack(step){
+  if(step==='fam1'){ daycareParentA=null; daycareParentB=null; daycarePickFamily=null; }
+  else if(step==='list1'){ daycareParentA=null; daycareParentB=null; daycarePickFamily=daycarePickFamily1Key; }
+  else if(step==='fam2'){ daycareParentB=null; }
+  daycarePickStep=step;
+  renderDaycarePicker();
+}
+function daycarePickFamily1(key){
+  const list=getDaycareBreedForPokemon().filter(p=>daycareFamilyKey(p.pokedexId)===key);
+  daycarePickFamily1Key=key; daycareFam1Count=list.length;
+  if(list.length===1){ selectDaycareParentA(list[0].id); return; }
+  daycarePickFamily=key; daycarePickStep='list1';
+  renderDaycarePicker();
 }
 function selectDaycareParentA(id){
-  daycareParentA=id; daycareParentB=null;
-  renderDaycareModalStep2();
+  daycareParentA=id; daycareParentB=null; daycarePickFamily=null; daycarePickStep='fam2';
+  renderDaycarePicker();
 }
-function renderDaycareModalStep2(){
-  const modal=document.getElementById('daycare-modal'); if(!modal) return;
-  const pA=state.dex.find(p=>p.id===daycareParentA);
-  if(!pA){ renderDaycareModalStep1(); return; }
-  const candidates=sortDaycareList(getDaycareEligiblePokemon().filter(p=>p.id!==pA.id&&canBreedPair(pA,p).ok));
-  const rows=candidates.length
-    ?candidates.map(p=>daycarePickerRowHtml(p,'selectDaycareParentB('+p.id+')',p.id===daycareParentB)).join('')
-    :'<div style="color:#555;font-size:11px;">No compatible partners.</div>';
-  const pB=daycareParentB?state.dex.find(p=>p.id===daycareParentB):null;
-  const previewHtml=pB?buildDaycarePreviewHtml(pA,pB):'';
-  modal.innerHTML='<div style="background:var(--main-panel);border:1px solid var(--accent);border-radius:8px;padding:16px;width:100%;max-width:320px;font-family:\'Courier New\',monospace;max-height:85vh;max-height:85dvh;overflow-y:auto;overscroll-behavior:contain;">'+
-    '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><div style="color:var(--accent);font-size:13px;font-weight:bold;">Day Care — Slot '+(daycareModalSlot+1)+' · Parent B</div><button onclick="document.getElementById(\'daycare-modal\').remove()" style="padding:4px 10px;font-size:12px;">✕</button></div>'+
-    '<div style="color:var(--main-text-secondary);font-size:10px;margin-bottom:8px;">Parent A: '+getDisplayName(pA)+' #'+pA.id+' ('+(pA.gender||'—')+')</div>'+
-    '<button onclick="renderDaycareModalStep1()" style="margin-bottom:8px;padding:5px 10px;font-size:10px;border-color:var(--accent);color:var(--accent-light);">◀ Back</button>'+
-    rows+
-    '<div id="daycare-preview" style="color:var(--main-text-secondary);font-size:11px;min-height:32px;margin:8px 0;">'+previewHtml+'</div>'+
-    '<button id="daycare-confirm-btn" '+(pB?'':'disabled')+' onclick="confirmDaycareAssignFromModal()" class="primary" style="width:100%;">Drop Off Pair</button>'+
-    '</div>';
+function daycarePickFamily2(key){
+  const pA=state.dex.find(p=>p.id===daycareParentA); if(!pA) return;
+  const list=getDaycarePartnersFor(pA).filter(p=>daycareFamilyKey(p.pokedexId)===key);
+  if(list.length===1){ daycareParentB=list[0].id; daycarePickStep='fam2'; renderDaycarePicker(); return; }
+  daycarePickFamily=key; daycareParentB=null; daycarePickStep='list2';
+  renderDaycarePicker();
 }
 function buildDaycarePreviewHtml(pA,pB){
   const resultDexId=getBreedResultDexId(pA,pB);
@@ -6168,7 +6276,7 @@ function buildDaycarePreviewHtml(pA,pB){
 }
 function selectDaycareParentB(id){
   daycareParentB=id;
-  renderDaycareModalStep2();
+  renderDaycarePicker();
 }
 function confirmDaycareAssignFromModal(){
   if(!daycareParentA||!daycareParentB) return;
@@ -6423,7 +6531,7 @@ function showCheatShinyPicker(catchId,targetDexId,formName){
   modal.id='cheat-shiny-modal';
   modal.style.cssText='position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.85);z-index:1002;display:flex;align-items:center;justify-content:center;padding:16px;';
   const formArg=formName?"'"+formName.replace(/'/g,"\\'")+"'":'null';
-  modal.innerHTML='<div style="background:var(--main-panel);border:1px solid var(--accent);border-radius:8px;padding:16px;width:100%;max-width:320px;font-family:\'Courier New\',monospace;">'
+  modal.innerHTML='<div style="background:var(--main-panel);border:1px solid var(--accent);border-radius:8px;padding:16px;width:100%;max-width:320px;max-height:90vh;max-height:90dvh;overflow-y:auto;overscroll-behavior:contain;font-family:\'Courier New\',monospace;">'
     +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;"><div style="color:var(--accent);font-size:13px;font-weight:bold;">Shiny or Normal?</div><button onclick="document.getElementById(\'cheat-shiny-modal\').remove()" style="padding:4px 10px;font-size:12px;">✕</button></div>'
     +'<button onclick="performCheatReplace('+catchId+','+targetDexId+','+formArg+',true)" style="width:100%;margin-bottom:6px;padding:8px;font-size:11px;border-color:#f4d03f;color:#f4d03f;">✨ Shiny</button>'
     +'<button onclick="performCheatReplace('+catchId+','+targetDexId+','+formArg+',false)" style="width:100%;padding:8px;font-size:11px;">Normal</button>'
@@ -6499,7 +6607,7 @@ function showNatureMintRequiredModal(){
   const modal=document.createElement('div');
   modal.id='nature-mint-required-modal';
   modal.style.cssText='position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.9);z-index:1100;display:flex;align-items:center;justify-content:center;padding:16px;';
-  modal.innerHTML='<div style="background:var(--main-panel);border:1px solid var(--accent);border-radius:8px;padding:16px;width:100%;max-width:320px;font-family:\'Courier New\',monospace;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><div style="color:var(--accent);font-size:13px;font-weight:bold;">🌿 Change Nature</div><button onclick="document.getElementById(\'nature-mint-required-modal\').remove()" style="padding:4px 10px;font-size:12px;">✕</button></div><div style="color:var(--main-text);font-size:12px;padding:6px 0;">Nature Mint Required — available in the Shop.</div></div>';
+  modal.innerHTML='<div style="background:var(--main-panel);border:1px solid var(--accent);border-radius:8px;padding:16px;width:100%;max-width:320px;max-height:90vh;max-height:90dvh;overflow-y:auto;overscroll-behavior:contain;font-family:\'Courier New\',monospace;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><div style="color:var(--accent);font-size:13px;font-weight:bold;">🌿 Change Nature</div><button onclick="document.getElementById(\'nature-mint-required-modal\').remove()" style="padding:4px 10px;font-size:12px;">✕</button></div><div style="color:var(--main-text);font-size:12px;padding:6px 0;">Nature Mint Required — available in the Shop.</div></div>';
   modal.onclick=(e)=>{ if(e.target===modal) modal.remove(); };
   document.body.appendChild(modal);
 }
@@ -6841,7 +6949,7 @@ function showAideEmojiPicker(){
   modal.id='aide-emoji-modal';
   modal.style.cssText='position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.85);z-index:1000;display:flex;align-items:center;justify-content:center;padding:16px;';
   const swatches=AIDE_EMOJI_PALETTE.map(e=>'<button onclick="confirmHireAide(\''+e+'\')" style="font-size:28px;padding:10px;border-color:var(--main-border);">'+e+'</button>').join('');
-  modal.innerHTML='<div style="background:var(--main-panel);border:1px solid var(--accent);border-radius:8px;padding:16px;width:100%;max-width:320px;font-family:\'Courier New\',monospace;">'
+  modal.innerHTML='<div style="background:var(--main-panel);border:1px solid var(--accent);border-radius:8px;padding:16px;width:100%;max-width:320px;max-height:90vh;max-height:90dvh;overflow-y:auto;overscroll-behavior:contain;font-family:\'Courier New\',monospace;">'
     +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;"><div style="color:var(--accent);font-size:13px;font-weight:bold;">Choose M. Faraday\'s Icon</div><button onclick="document.getElementById(\'aide-emoji-modal\').remove()" style="padding:4px 10px;font-size:12px;">✕</button></div>'
     +'<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">'+swatches+'</div>'
     +'</div>';
@@ -8155,7 +8263,7 @@ function openDexTypePicker(kind){
   const f=isSpecies?dexSpeciesFilters:dexCatchesFilters;
   // v0.39 — standardized to the shared 2px accent-border selection style (was outline:2px solid #fff).
   const swatches=Object.keys(TYPE_COLORS).map(t=>'<button onclick="pickDexFilterType(\''+kind+'\',\''+t+'\')" style="background:'+TYPE_COLORS[t]+';color:#fff;border-radius:4px;padding:8px 4px;font-size:10px;'+(f[kind]===t?'border:2px solid var(--accent);':'border:2px solid transparent;')+'">'+t+'</button>').join('');
-  modal.innerHTML='<div style="background:var(--main-panel);border:1px solid var(--accent);border-radius:8px;padding:16px;width:100%;max-width:320px;font-family:\'Courier New\',monospace;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><div style="color:var(--accent);font-size:13px;font-weight:bold;">'+(kind==='type'?'Type':'Move Type')+'</div><button onclick="document.getElementById(\'dex-typepicker-modal\').remove()" style="padding:4px 10px;font-size:12px;">✕</button></div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">'+swatches+'</div>'+(f[kind]?'<button onclick="pickDexFilterType(\''+kind+'\',null)" style="width:100%;margin-top:10px;font-size:11px;">Clear</button>':'')+'</div>';
+  modal.innerHTML='<div style="background:var(--main-panel);border:1px solid var(--accent);border-radius:8px;padding:16px;width:100%;max-width:320px;max-height:90vh;max-height:90dvh;overflow-y:auto;overscroll-behavior:contain;font-family:\'Courier New\',monospace;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><div style="color:var(--accent);font-size:13px;font-weight:bold;">'+(kind==='type'?'Type':'Move Type')+'</div><button onclick="document.getElementById(\'dex-typepicker-modal\').remove()" style="padding:4px 10px;font-size:12px;">✕</button></div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">'+swatches+'</div>'+(f[kind]?'<button onclick="pickDexFilterType(\''+kind+'\',null)" style="width:100%;margin-top:10px;font-size:11px;">Clear</button>':'')+'</div>';
   modal.onclick=(e)=>{ if(e.target===modal) modal.remove(); };
   document.body.appendChild(modal);
 }
@@ -8337,7 +8445,9 @@ function showFindingsReport(){
     if(f.type==='evolution') return '🔄 Evolution: <span style="color:#f4d03f">'+f.args[0]+' → '+f.args[1]+'</span>';
     return '📋 '+f.args.join(' ');
   }).join('<br>');
-  modal.innerHTML='<div style="background:var(--main-panel);border:1px solid #2ecc71;border-radius:8px;padding:16px;width:100%;max-width:340px;font-family:\'Courier New\',monospace;"><div style="color:#2ecc71;font-size:13px;font-weight:bold;margin-bottom:12px;">📋 Professor\'s Findings</div><div style="font-size:11px;line-height:2;margin-bottom:14px;">'+lines+'</div><button onclick="document.getElementById(\'findings-modal\').remove()" class="primary" style="width:100%;padding:10px;">✔ Got it</button></div>';
+  // v0.56.2 — scrolls inside (phone height cap) with "Got it" pinned at the bottom, so a long report
+  // can always be closed (it used to run off the screen with the button out of reach).
+  modal.innerHTML='<div style="background:var(--main-panel);border:1px solid #2ecc71;border-radius:8px;padding:16px;width:100%;max-width:340px;font-family:\'Courier New\',monospace;max-height:85vh;max-height:85dvh;overflow-y:auto;overscroll-behavior:contain;"><div style="color:#2ecc71;font-size:13px;font-weight:bold;margin-bottom:12px;">📋 Professor\'s Findings</div><div style="font-size:11px;line-height:2;">'+lines+'</div><div style="position:sticky;bottom:-16px;margin:8px -16px -16px;padding:10px 16px 16px;background:var(--main-panel);border-top:1px solid var(--main-border);"><button onclick="document.getElementById(\'findings-modal\').remove()" class="primary" style="width:100%;padding:10px;">✔ Got it</button></div></div>';
   document.body.appendChild(modal);
   state.pendingFindings=[];
 }
@@ -9653,7 +9763,7 @@ function showCloudNewerPrompt(meta){
   const m=document.createElement('div');
   m.id='cloud-newer-modal';
   m.style.cssText='position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.85);z-index:1300;display:flex;align-items:center;justify-content:center;padding:16px;';
-  m.innerHTML='<div style="background:var(--main-panel);border:1px solid var(--accent);border-radius:8px;padding:16px;width:100%;max-width:340px;font-family:\'Courier New\',monospace;">'
+  m.innerHTML='<div style="background:var(--main-panel);border:1px solid var(--accent);border-radius:8px;padding:16px;width:100%;max-width:340px;max-height:90vh;max-height:90dvh;overflow-y:auto;overscroll-behavior:contain;font-family:\'Courier New\',monospace;">'
     +'<div style="color:var(--accent);font-size:13px;font-weight:bold;margin-bottom:8px;">☁️ Newer cloud save found</div>'
     +'<div style="font-size:11px;color:var(--main-text);line-height:1.6;margin-bottom:12px;">Cloud save: <b>'+formatWhen(meta.savedAt)+'</b> ('+formatBytes(meta.storedBytes)+')<br>This device: <b>'+formatWhen(_bootLocalSavedAt)+'</b><br><br>Load the cloud save? This device\'s save is kept as a backup. If you keep this device\'s save instead, the next daily backup will replace the cloud copy with it.</div>'
     +'<div style="display:flex;gap:8px;"><button id="cloud-newer-load" class="primary" style="flex:1;padding:10px;">Load cloud save</button><button id="cloud-newer-keep" style="flex:1;padding:10px;">Keep this device\'s</button></div>'
@@ -10047,7 +10157,7 @@ const MAP_FOG_PX=8; // fog cells per map square
 // The fog over the map's rectangle (MAP_ART.bounds). dots: shown dots' [col,row]; hidden: undiscovered
 // dots' [col,row]; segs: drawn lines and lanes as [c1,r1,c2,r2]. Plain JS (runs with no canvas too).
 // Returns {W,H,S,on,band}: on[i]=1 where the map shows; band[i]=1 for the faint outline band just
-// past the fog (1.1 squares).
+// past the fog (v0.56.2 — half a square; was 1.1, which showed through narrow dark patches).
 function computeMapFog(dots,segs,hidden){
   const B=MAP_ART.bounds, S=MAP_FOG_PX, W=Math.round(B[2]*S), H=Math.round(B[3]*S), N=W*H;
   const on=new Uint8Array(N);
@@ -10080,7 +10190,7 @@ function computeMapFog(dots,segs,hidden){
         if(ex*ex+ey*ey<=R*R) on[y*W+x]=1;
       }
   });
-  const d=mapChamfer(on,W,H), BAND=1.1*S*3, band=new Uint8Array(N);
+  const d=mapChamfer(on,W,H), BAND=0.5*S*3, band=new Uint8Array(N);
   for(let i=0;i<N;i++) band[i]=(!on[i]&&d[i]<=BAND)?1:0;
   return {W,H,S,on,band};
 }
@@ -10192,7 +10302,7 @@ function buildMapFogCanvases(fog){
   _mapArt.bandCanvas=make(edge,on);
 }
 // Lay the picture for viewBox vb (squares) into ctx (W × H pixels): terrain inside the fog, outlines
-// in the band at 60%, then the roads/towns/tunnels.
+// in the band at 30% (v0.56.2 — was 60%), then the roads/towns/tunnels.
 function composeMapArt(ctx,W,H,terrain,outline,net,vb){
   const B=MAP_ART.bounds, S=MAP_FOG_PX;
   const sx=(vb[0]-B[0])*S, sy=(vb[1]-B[1])*S, sw=vb[2]*S, sh=vb[3]*S;
@@ -10212,7 +10322,7 @@ function composeMapArt(ctx,W,H,terrain,outline,net,vb){
   ctx.imageSmoothingEnabled=true;
   ctx.globalCompositeOperation='destination-in'; ctx.drawImage(_mapArt.fogCanvas,sx,sy,sw,sh,0,0,W,H);
   ctx.globalCompositeOperation='source-over';
-  ctx.globalAlpha=0.6; ctx.drawImage(tmp,0,0,W,H,0,0,W,H); ctx.globalAlpha=1;
+  ctx.globalAlpha=0.3; ctx.drawImage(tmp,0,0,W,H,0,0,W,H); ctx.globalAlpha=1;
   if(net) ctx.drawImage(net,0,0,W,H);
   ctx.restore();
 }
@@ -10554,6 +10664,12 @@ function setupMapZoomPan(){
   if(_mapZoomSetup) return; // idempotent — call freely from renderMap() every redraw
   _mapZoomSetup=true;
   window.addEventListener('resize',()=>{ measureMapBox(); applyMapView(); }); // v0.56.1 — keep the picture aligned
+  // v0.56.2 — …and whenever the map area itself changes size: the place panel under the map opening,
+  // closing or changing height re-fits the SVG by itself, so the picture under it must follow.
+  if(typeof ResizeObserver!=='undefined'){
+    const svgEl=document.getElementById('map-svg');
+    if(svgEl) new ResizeObserver(()=>{ measureMapBox(); positionMapArt(); scheduleMapSharpen(); }).observe(svgEl);
+  }
   const container=document.getElementById('map-container');
   if(!container) return;
   function clientToSvgPoint(clientX,clientY){

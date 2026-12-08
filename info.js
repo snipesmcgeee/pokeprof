@@ -121,7 +121,7 @@ const INFO_TOPICS = [
       },
       {
         "header": "Slots",
-        "text": "Up to three slots can be purchased."
+        "text": "One slot for every Day Care you have discovered."
       },
       {
         "header": "Mechanics",

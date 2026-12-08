@@ -3213,6 +3213,39 @@ Every item shipped in these versions has been relocated to its topical section �
 
 ---
 
+## Road to v1.0 (PLANNED — Dec 2026, Jack)
+
+What v1.0 needs besides new regions. Each item still goes through the usual flow (design here first, approved change list and version, then code). Tick items off here as they ship.
+
+**Must-have**
+1. **Save safety on iPhones.** Safari deletes a site's stored data (IndexedDB included) after 7 days of Safari use without visiting it; Home Screen web apps are exempt. PokeProf has no web app manifest and never asks for persistent storage (`navigator.storage.persist()`). Plan: make it installable to the Home Screen (manifest + icons, standalone), ask for persistent storage, and remind players who aren't signed in to cloud save to back up (Export).
+2. **Self-host images.** Sprites, badges and trainer portraits load from Bulbagarden Archives and PokeAPI on GitHub (`BADGE_SPRITE_MAP`, `TRAINER_SPRITE_MAP`, sprite URLs). Copy them into the repo (or the snipesmcgeee.github.io helper repo) so a change on those sites can't blank them.
+3. **Crash safety net.** No global error handler exists. Add one: a "something went wrong — your save is safe" notice with an Export button, and a short error log the player can send.
+4. **Test suite in the repo.** The jsdom regression harness (smoke, regression, per-version checks) lives outside the repo. Commit it (e.g. `tests/`, with how to run it), like `tools/map_build.py`.
+5. **Cheat codes decision.** AdminMode (free shop) and TurboMode work for anyone who nicknames Catch #1 (see Cheat Codes). Keep as a secret, remove, or put behind a developer switch.
+6. **Housekeeping.** Remove the dead `formtriggers.js` file and its `<script>` tag (see CRITICAL: External Script Tags); retire `converter.html` from the repo; write a real `README.md` (currently just the title).
+7. **Privacy and support page.** Google sign-in stores account details for cloud save; add a short privacy note and the support contact (the separate support account on the Firebase project).
+
+**Should-have**
+8. **Two-aide gaps:** Pokédex rendering and nickname/nature/move editing still default to the first aide (see Things That Are Future Goals).
+9. **Endgame tracking:** a Shinydex screen; Info → Objectives with live progress instead of plain text.
+10. **Item selling UI** (see Things That Are Future Goals).
+11. **Unfinished encounter methods:** `headbutt`, `gift` and `static` are in the Method Enum but not implemented — build or drop them. Settle the Johto radio/swarm/Headbutt backlog (Outstanding Data Tasks).
+12. **Places with nothing of their own:** Battle Frontier and Trainer Tower are wild-encounter spots only (no trainers); the Pokéathlon Dome minigames are on the backlog. Give each a purpose or mark it "coming later".
+13. **Accessibility:** gate lines are red vs. green only (colorblind players can't tell them apart — add a second cue); map labels are 9 px; no screen-reader labels.
+14. **Balance run:** one full new-save-to-Red playthrough checking money, level caps and time to finish. Long simulation — needs Jack's OK before it runs.
+15. **Pokédex regen + alternate-forms pass** (Outstanding Data Tasks).
+
+**Launch**
+16. **Define 1.0:** feature freeze, then a release candidate (e.g. v0.99) played on Jack's own save first.
+17. **In-game "What's new"** shown once after an update, matching the Discord patch notes.
+18. **IP risk:** Nintendo / The Pokémon Company regularly take down Pokémon fan games and fan-game sites. Stay non-commercial, add a "fan project, not affiliated with Nintendo, Game Freak or The Pokémon Company" note, keep backups of the repo. (Not legal advice.)
+19. **Cloud save limits:** fine for launch — about 10,000 daily players before the Spark plan's write limit (see Quota Math).
+
+**After 1.0:** more than two aides, trainer recruitment and abilities, gym sub-trainers, player-controlled battles, Mega/Gmax, sound, big region names and the condensed world map (World Map Look → Later).
+
+---
+
 ## Outstanding Data Tasks
 
 *v0.52: these were "Jack's side — spreadsheet, not code" while Excel was the source of truth. With Excel retired (see "Data Pipeline"), they're now direct edits to the repo's data files, done by Claude in a versioned pull request once Jack picks them up.*

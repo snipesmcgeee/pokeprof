@@ -146,6 +146,9 @@ proceeds; new entries are appended in the version order they were fixed.
 
 - Map land picture stayed put while the dots moved whenever the place panel under the map opened, closed or changed height (tapping a place, Day Care, floor list) — fixed v0.56.2 (re-measured on every map-area size change)
 - Professor's Findings pop-up had no height cap or scrolling, so a long report pushed "Got it" off the screen; 9 other pop-ups were also missing the v0.48.1 cap — fixed v0.56.2
+- Evolution Methods at N/N tested said "Does not evolve" and hid the confirmed methods, even for species that evolve; the Species Card line did the same — fixed v0.56.3, see "Three-Bucket UI on Species Cards" and "Evolution Display Text"
+- Evolution method keys showed raw in the Evolution Methods list and on Species Cards (`level`, `friendship-day`, `use-move`) — fixed v0.56.3 (method names)
+- Clobbopus could never evolve: its `use-move` row asked for a Dark Special move, and it has no Dark Special slot — fixed v0.56.3 (Dark Physical), see Move-Based Evolution
 ---
 
 ## Concept
@@ -1739,6 +1742,7 @@ Read-only "Research Pairs" section on the Day Care screen — sprite row (reusin
 - Evolution research section (see below)
 - **Encounter % text (v0.55, Jack):** 1% and up shows whole numbers; under 1% rounds to the nearest first non-zero digit with a leading zero (0.75% → 0.8%, 1 in 800 → 0.1%, 1 in 5,000 → 0.02%), so nothing that can be encountered shows 0% (`formatEncounterPct()`).
 - **Encountered At (v0.22):** lists every location where `state.locationEncounterLog[locId][dexId].seen ≥ 1` for the viewed species. Per the Dex philosophy above, unvisited-with-this-species locations don't appear at all — not even as `???`. For each qualifying location, shows the actual table percentage(s) and method(s) — reusing the same normalization the Map Detail Panel already uses for `encounters.js` rows, so numbers always match between the two screens. Multiple methods/rod-tiers at the same location each get their own line. Positioned below the ability/gender-ratio stats, above the individual-catches list.
+- **Encountered At is collapsible (v0.56.3, Jack):** a `📍 Encountered At ▼` button styled like the Evolution Methods button, **closed by default**, in both Your and Official Pokédex. Open/closed is kept in JS per species+form (`expandedEncKeys`, separate from the Evolution Methods set) so the per-tick redraw doesn't close it — see the Implementation Note under "Three-Bucket UI on Species Cards". Session only, not saved.
 - List of all individual catches: "X held / Y total ever"
 
 ### Dex Tab Lifetime Stats (SETTLED — v0.20)
@@ -1816,9 +1820,10 @@ After the while loop: `if(levelled) renderDex();`
 ### Evolution Display Text (SETTLED — v0.18)
 - `getEvolutionDisplayText(dexId)` reads from `state.researchLog[dexId]` to determine *whether* to show evolution data — that gating is unchanged
 - When evolution is confirmed, the displayed level comes from the **database** (`getPokemonEntry(dexId).evolveLevel`, i.e. the pre-evolution species' own `evolveLevel` field) — not the observed level the player happened to witness it at, with fallback to `highestLevelObserved` if database field is null
-- Format: `"Evolves into: #N Name (level LvX)"` where X = the database `evolveLevel`
+- ~~Format: `"Evolves into: #N Name (level LvX)"` where X = the database `evolveLevel`~~ — superseded v0.56.3:
+- **Format (v0.56.3, Jack):** each confirmed branch reads `Name · <label>`, where the label is the same `evoMethodLabel()` text as that edge's Evolution Chain arrow, taken from the exact edge (flat or EVO_TREE) — e.g. `Evolves into: Ivysaur · Lv 16`, `Evolves into: Vaporeon · Water Stone, Jolteon · Thunder Stone`, `Evolves into: Dudunsparce · Normal Physical Move (Max)`. A target form keeps its tag: `Raichu (Alolan) · Thunder Stone`. Replaces `(level LvX)` (the word doubled, and EVO_TREE level branches such as Tyrogue's read the flat row's level or the highest level seen) and raw method keys like `(use-move)`.
 - When not yet confirmed: `"Evolves into: ??? (unconfirmed)"`
-- When non-evolution is confirmed: `"Does not evolve"`
+- When non-evolution is confirmed: `"Does not evolve"` — **v0.56.3:** only when every method is tested **and** no branch is confirmed. Confirmed branches are always shown first; before v0.56.3 a page with every method tested said "Does not evolve" even with its evolution confirmed (`isNonEvolutionConfirmed()` means "every method tested", nothing more).
 
 ### Evolution Research System (SETTLED intent — v0.19 implementation pending)
 
@@ -1910,11 +1915,16 @@ Moon Stone   ?
 30 Ruled Out
 ```
 
-Example — fully researched (1 confirmed, rest ruled out):
+Example — fully researched (**v0.56.3, Jack:** every method tested → the methods that work, then "All evolution methods tested"; no ruled-out count):
 ```
 Level        ✓
-N-1 Ruled Out
+All evolution methods tested
 ```
+A species that doesn't evolve shows only `All evolution methods tested`.
+
+- **v0.56.3 fix:** at N/N the panel showed "Does not evolve" in place of everything, hiding the confirmed methods even for species that evolve.
+- **Method names (v0.56.3):** non-item methods show as **Level, Friendship, Friendship (Day), Friendship (Night), Use Move, In Party, Shed** (`EVO_METHOD_NAMES` / `evoMethodName()`); items show their item name. Before, the raw keys showed (`level`, `friendship-day`, `use-move`). The ✓ and ? rows use the general name only — which move or level is shown on the chain arrow and Species Card once confirmed.
+- **One ✓ row per method (v0.56.3):** a method confirmed on several branches (Tyrogue's three Level branches, Mime Jr.'s two Use Move branches) is listed once; before, it repeated per branch.
 
 A new species with nothing tested shows **"0/N Evolution Methods Tested"** and all N methods listed as `?`.
 
@@ -2038,8 +2048,38 @@ A new species with nothing tested shows **"0/N Evolution Methods Tested"** and a
 - **Condition:** checked on level-up, same hook as `level`/`friendship` (`checkEvolution()`, `applyEvolutionSilent()`, and the EVO_TREE branch filter) — does the Pokémon have a qualifying move in `p.equippedMoves`?
 - **Field reuse — no new columns added:**
   - `evolveItem` — descriptor string, one of two shapes: `type` alone (e.g. `"fairy"`), or `type-category` (e.g. `"ghost-physical"`). Category is `physical` or `special` only.
-  - `evolveLevel` — optional power threshold. Blank/null = no power requirement, just needs the type (and category, if specified) present among equipped moves.
+  - `evolveLevel` — ~~optional power threshold~~ **not used for `use-move` since v0.56.3** — blank on every `use-move` row; the power rule below decides. (Before v0.56.3, eight rows had hand-set thresholds: Aipom 70, Yanma 60, Girafarig 80, Dunsparce 100, Poipole 85, Dipplin 85, Hisuian Qwilfish 60, White-Striped Basculin 120 — cleared.)
 - Works identically on both the single-target (`pokedex.js`) and branching (`EVO_TREE`) evolution paths.
+- **Power rule (v0.56.3, Jack) — replaces per-row thresholds:** if the move's type is one of the Pokémon's own types (`type1`/`type2` of its current species and form), the equipped move must be **maxed** — power at that slot's cap for this species (`getMoveCap()`, never above 120). Any other type counts at any power (moves start at 40). Why: a Pokémon's starting move is usually its own type (`pickDefaultMove()`), so a same-type move with no power need would evolve it on its first level-up. Still one method (`use-move`). `hasQualifyingMove(p, evolveItem)` applies the rule, so single-target and EVO_TREE, live and offline, all agree.
+- **Shown as "(Max)" (v0.56.3):** the chain arrow, the Official Dex's Evolution Methods list and the Species Card line read e.g. `Normal Physical Move (Max)` when the rule needs a maxed move (`evoMethodLabel()` checks the pre-evolution's types). Nothing new shows before an evolution is confirmed.
+- **Lv 100 stays a dead end (Jack, v0.56.3):** the check runs on level-up only, like the games — a Lv 100 Pokémon can't evolve this way; finish the research with another of the species. No check after using a TM.
+- **Every row must name a move the species can learn** (a non-null `{type}{Category}` slot on the pre-evolution). v0.56.3 found Clobbopus asking for Dark Special, which it has no slot for (its real trigger, Taunt, is a status move) — changed to Dark Physical, its only Dark slot.
+- **All 20 `use-move` evolutions (v0.56.3):**
+
+| From | Into | Move | Needs | Where |
+|---|---|---|---|---|
+| Primeape | Annihilape | Ghost Physical | any power | pokedex.js |
+| Lickitung | Lickilicky | Rock Physical | any power | pokedex.js |
+| Tangela | Tangrowth | Rock Special | any power | pokedex.js |
+| Aipom | Ambipom | Normal Physical | Max (120) | pokedex.js |
+| Yanma | Yanmega | Rock Special | any power | pokedex.js |
+| Girafarig | Farigiraf | Psychic Special | Max (120) | pokedex.js |
+| Dunsparce | Dudunsparce | Normal Physical | Max (120) | pokedex.js |
+| Piloswine | Mamoswine | Rock Special | any power | pokedex.js |
+| Stantler | Wyrdeer | Psychic Physical | any power | pokedex.js |
+| Bonsly | Sudowoodo | Normal Physical | any power | pokedex.js |
+| Steenee | Tsareena | Normal Physical | any power | pokedex.js |
+| Poipole | Naganadel | Dragon Special | any power | pokedex.js |
+| Clobbopus | Grapploct | Dark Physical | any power | pokedex.js |
+| Dipplin | Hydrapple | Dragon Special | Max (120) | pokedex.js |
+| Galarian Farfetch'd | Sirfetch'd | Grass Physical | any power | EVO_TREE |
+| Eevee | Sylveon | Fairy Special | any power | EVO_TREE |
+| Hisuian Qwilfish | Overqwil | Poison Physical | Max (120) | EVO_TREE |
+| Mime Jr. | Mr. Mime | Normal Physical | any power | EVO_TREE |
+| Mime Jr. | Galarian Mr. Mime | Normal Physical | any power | EVO_TREE |
+| White-Striped Basculin | Basculegion | Normal Physical | any power | EVO_TREE |
+
+  "Max (120)" is that species' cap for the slot today (each is 120 after the flat cap); Max always means the species' own cap, whatever it is.
 - **Confirmed use cases:**
   - **Primeape** (single-target): `evolveMethod: use-move`, `evolveItem: ghost-physical`, `evolveLevel: null` (no power requirement — just needs a Ghost-type Physical move equipped). Homebrew stand-in for the real game's Rage Fist/×20-uses mechanic — no Rage Fist move exists in this game's dataset.
   - **Sylveon** (branching, `EVO_TREE`, `133→700`): `evolveMethod: use-move`, `evolveItem: fairy-special`, `evolveLevel: null` (no power requirement — just needs a Fairy-type Special move equipped). Simplified from the real game's Fairy-move + high-friendship combo — no friendship component here.
@@ -2569,10 +2609,10 @@ Builds on the v0.23 battle engine (above) with 8 regular Gyms + Indigo Plateau (
   - **Known dead columns, found via cross-file audit:** every row also carries a `"look"` field and the full 36-column type×category power-cap schema (`normalPhysical`, `normalSpecial`, ... `fairySpecial`) copy-pasted from the Pokédex sheet's template — confirmed via full-file search that `pokeprof.html` never reads any of these 37 fields. Harmless (unread), but they shouldn't be in this sheet at all, and at least one row (Brock, tier 6, slot 3, Omanyte) has actual leaked non-null values sitting in them — worth a cleanup pass on the Trainers sheet whenever convenient, not urgent.
   - `slotIndex` — position (1–6) within that specific battle's team
 - `trainers.js` exposes `getTrainerRoster(trainerId, tier, gauntletOrder)`, `getTrainerBadge(trainerId)`, and `getAllTrainerIds()` helpers, generated by the converter.
-- **8 regular gyms**: each bound to one city location, with hand-authored rosters for tiers 1–8 (species/level/equipped moves per team slot).
-- **Indigo Plateau**: a 9th location, inaccessible until the aide holds all 8 regular gym badges.
+- **8 regular gyms**: each bound to one city location, with hand-authored rosters for tiers 1–8 (species/level/equipped moves per team slot). **v0.54:** 16 regular gyms (8 Kanto + 8 Johto), same tiers.
+- **Indigo Plateau**: a 9th location, inaccessible until the aide holds all 8 regular gym badges. **v0.54:** any 8 gym badges, from any region.
   - **Tier 9**: Elite Four + Champion gauntlet — 5 hand-authored battles resolved as a single unit. Exclusive to Indigo Plateau; regular gyms never have a tier 9.
-  - **Tier 10**: post-game superboss content, unlocked at **all 9 locations** (8 gyms + Indigo) once the Champion badge is earned.
+  - **Tier 10**: post-game superboss content, unlocked at **all 9 locations** (8 gyms + Indigo) once the Champion badge is earned. **v0.54:** every gym in every region (16) + Indigo.
 - Schema should leave room for future gauntlet-style sub-trainers within regular gyms (mainline-game precedent) — **not implemented in v0.25**, see Future Goals.
 
 ### Badges
@@ -2593,6 +2633,7 @@ Builds on the v0.23 battle engine (above) with 8 regular Gyms + Indigo Plateau (
 ### Forced Tier Logic
 - Tier = `(aide's current badge count) + 1`. **Never player-selectable** — no tier dropdown or override anywhere in the mission modal.
 - **Clamp rule:** once an aide holds all 8 regular gym badges but has not yet beaten the Champion, the formula would output tier 9 for a regular gym rematch — but tier 9 doesn't exist for regular gyms (Indigo-exclusive). In this window, regular gym rematches **clamp at tier 8**.
+- **Badges 9–16 before the Champion (clarified Dec 2026):** gyms stay at tier 8 and the level cap stays 95 — those badges change neither. They still give the badge and the first-win TMs (tier 8 + 4 = 12). After the Champion, an unbeaten gym is fought at tier 10 straight away (14 TMs on the first win).
 - Once the Champion badge is earned: forced tier becomes **10 everywhere** (every gym in every region + Indigo Plateau — 16 gyms as of v0.54) — tier 9 is skipped entirely for gyms, remaining a one-time-only Indigo Plateau gauntlet.
 - **v0.54 — any region, any order:** tier = total badges from every region + 1, held at 8 for regular gyms until the Champion is beaten. The League (tier 9) opens at **any 8 badges**.
 - **v0.54 — trainers that need the Champion (`requiresChampion: true` on their rows — Red):** locked until the aide holds the Champion Badge; then tier 9 until the aide holds that trainer's own trophy (`badgeItemId`), tier 10 after. A single battle, not a gauntlet. The first win gives the trophy and, like the League, no TMs.
@@ -2912,7 +2953,7 @@ IVs/Nature are rolled at the moment of capture/hatch/creation — **not** when a
 - **Root cause:** Tyrogue's flat `pokedex.js` fields (`evolveMethod:"level", evolveLevel:20, evolvesIntoId:106`) were checked and auto-applied by `checkEvolution()`'s Path 1 *before* the branching `EVO_TREE` entries (Hitmonlee/Hitmonchan/Hitmontop, all previously `evolveMethod:"unknown"`) were ever reached — every Tyrogue evolved into Hitmonlee, unconditionally. Hitmonchan/Hitmontop were unreachable.
 - **Data fix (Jack's Excel task):** `Pokedex` sheet, Tyrogue row — `evolvesIntoId`/`evolveMethod`/`evolveLevel` cleared to blank. `EvoTree` sheet, all 3 Tyrogue branch rows — `evolveMethod` set to `level`, `evolveLevel` set to `20`.
 - **Code fix:** at level 20, `checkEvolution()` special-cases dexId 236 — compares already-recomputed `p.stats.atk` vs `p.stats.def` (IV + nature both baked in): Atk>Def→Hitmonlee(106), Def>Atk→Hitmonchan(107), tie→Hitmontop(237). Intercepts before the generic (dormant, previously unexercised by any other species) random-among-qualifying-branches fallback.
-- Pokédex "Evolution Methods Tested" list stays unspoiled — shows generic "Level Lv20" for all 3 branches (driven by the `EvoTree` fields, unchanged).
+- Pokédex "Evolution Methods Tested" list stays unspoiled — shows generic "Level" for all 3 branches (v0.56.3 method names; was "Level Lv20") (driven by the `EvoTree` fields, unchanged).
 - Evolution Chain diagram (`evoMethodLabel()`) gets a Tyrogue-specific arrow-label override: "Lv20 · A>D" → Hitmonlee, "Lv20 · D>A" → Hitmonchan, "Lv20 · A=D" → Hitmontop, replacing three otherwise-identical "Lv 20" labels.
 
 ### Dex List "BST" (SETTLED)
@@ -3198,6 +3239,7 @@ Every item shipped in these versions has been relocated to its topical section �
 | v0.56 | 15 | Tech Stack (`mapart.js` + `tools/map_build.py` listed; script-tag list), Map System (World Map Look built — `mapart.js` terrain, discovered-only roads/towns, fog of war, dungeon dots, tunnels, label and gate-line outlines, dot placement rules, map build `tools/map_build.py`; Full World Map sea lanes redrawn), Travel & Location System (Map-Look Data Changes — Power Plant Surf gate, name fixes, positions; Ships recomputed on the drawn map), Johto Region (positions), Gym Building Guide (New Region Checklist map items), Theming (Fixed Constants), Outstanding Data Tasks (map look built), Versioning (SAVE_VERSION 40) |
 | v0.56.1 | 1 | Map System → World Map Look (drawn as a picture for speed — canvas under the SVG, sharpen when you stop; fog clears wherever the nearest place is discovered; ferry lanes reveal; fixed rectangle 5 squares past the furthest places as `bounds`). No save change. |
 | v0.56.2 | 6 | World Map Look (picture re-measured on map size change; fog outlines half a square at 30%), Pop-up Sizing (10 missed pop-ups capped; pinned-button rule), Findings Report (scroll + pinned Got it), Day Care Location & Slots (one slot per Day Care discovered, bought slots kept), Pair Selection UI (goal-first family-box picker, pinned footer), New Region Checklist (Day Care adds a slot), Resolved Bug Index. No save change. |
+| v0.56.3 | 7 | Move-Based Evolution (power rule: own-type move must be maxed, any other type any power; "(Max)" label; all 20 listed; `evolveLevel` cleared on `use-move` rows; Clobbopus Dark Physical), Evolution Display Text (chain-arrow wording; confirmed branches before "Does not evolve"), Three-Bucket UI (N/N shows the methods that work + "All evolution methods tested"; method names), Species Detail Page (Encountered At collapsible, closed by default), Gym System (wording: 16 gyms; badges 9–16 before the Champion), Tyrogue Evolution Fix (method name), Resolved Bug Index (3). No save change. |
 
 
 *Note: the v0.45.7 row above shipped to players as **v0.46** (renamed at the last moment before release; there is no live v0.45.7).*

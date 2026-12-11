@@ -652,6 +652,10 @@ const EVOLUTION_METHODS = (function(){
     .map(i=>i.name);
   return base.concat(items);
 })();
+// v0.56.3 — display names for the non-item method keys (Evolution Methods list, Species Card
+// fallback). Items already show their item name. Before, the raw keys showed ("friendship-day").
+const EVO_METHOD_NAMES={'level':'Level','friendship':'Friendship','friendship-day':'Friendship (Day)','friendship-night':'Friendship (Night)','use-move':'Use Move','in-party':'In Party','shed':'Shed'};
+function evoMethodName(m){ return EVO_METHOD_NAMES[m]||m; }
 
 // ── ENCOUNTER TABLE ──
 // v0.21 — scoped fix: fishing splits into per-rod-tier sub-methods so each rod can be
@@ -691,7 +695,7 @@ const ENC_INTERVAL_CLOSED = 30;
 // string independently, with nothing forcing them to agree — v0.44.3's delivery updated one and
 // missed the other. Both now render FROM this constant at boot (see init()) — bumping a version
 // is a one-line edit here, and the two displays can no longer drift apart.
-const GAME_VERSION = '0.56.2';
+const GAME_VERSION = '0.56.3';
 const FRIENDSHIP_THRESHOLD = 220;
 // v0.22 — highest level-based evolution across the whole franchise is Zweilous->Hydreigon
 // at level 64; 65 clears it with the minimum safe margin. Used to rule out 'level' as a
@@ -2267,13 +2271,27 @@ function parseUseMoveDescriptor(desc){
   }
   return {type:capitalizeType(desc),category:null};
 }
+// v0.56.3 — use-move power rule (Jack), replacing the per-row evolveLevel thresholds: a move of one
+// of the Pokemon's OWN types must be maxed (at that slot's cap for this species); any other type
+// counts at any power. A starting move is usually the Pokemon's own type (pickDefaultMove()), so a
+// same-type move with no power need would evolve it on its first level-up. See DESIGN.md
+// "Move-Based Evolution".
+function useMoveNeedsMax(entry,type){
+  return !!entry&&!!type&&(entry.type1===type||entry.type2===type);
+}
 // Does this Pokemon currently have an equipped move matching the use-move condition?
-// evolveLevel is an optional power threshold (null/blank = no power requirement).
-function hasQualifyingMove(p,evolveItem,evolveLevel){
+// v0.56.3 — evolveLevel is no longer read for use-move; the rule above decides the power.
+function hasQualifyingMove(p,evolveItem){
   const desc=parseUseMoveDescriptor(evolveItem);
   if(!desc) return false;
-  const threshold=(evolveLevel!=null)?evolveLevel:0;
-  return (p.equippedMoves||[]).some(m=>m&&m.type===desc.type&&(!desc.category||m.category===desc.category)&&m.power>=threshold);
+  const entry=getPokemonEntry(p.pokedexId,p.formName);
+  const needsMax=useMoveNeedsMax(entry,desc.type);
+  return (p.equippedMoves||[]).some(m=>{
+    if(!m||m.type!==desc.type||(desc.category&&m.category!==desc.category)) return false;
+    if(!needsMax) return true;
+    const cap=getMoveCap(entry,m.type,m.category);
+    return cap!=null&&m.power>=cap;
+  });
 }
 // Does the active party contain a Pokemon with the required dexId (in-party condition)?
 // v0.39.5 FIX — was always state.aides[0].party regardless of which aide's Pokemon is actually
@@ -2324,10 +2342,12 @@ function getFormEvolutionEdges(dexId,formName){
   const tree=getEvolutions(dexId);
   if(formName===null&&!tree.some(b=>!b.fromFormName)){
     const s=getPokemonEntry(dexId,null);
-    if(s&&s.evolveMethod&&s.evolvesIntoId) edges.push({key:evoEdgeKey(s.evolveMethod,s.evolveItem),intoId:s.evolvesIntoId,toFormName:null});
+    // v0.56.3 — method/level/item carried too, so the Species Card line can label an edge exactly
+    // like its chain arrow (evoMethodLabel()); key/intoId/toFormName are unchanged for every caller.
+    if(s&&s.evolveMethod&&s.evolvesIntoId) edges.push({key:evoEdgeKey(s.evolveMethod,s.evolveItem),intoId:s.evolvesIntoId,toFormName:null,method:s.evolveMethod,level:s.evolveLevel,item:s.evolveItem});
   }
   tree.filter(b=>(b.fromFormName||null)===formName&&b.toDexId).forEach(b=>{
-    edges.push({key:evoEdgeKey(b.evolveMethod,b.evolveItem),intoId:b.toDexId,toFormName:b.toFormName||null});
+    edges.push({key:evoEdgeKey(b.evolveMethod,b.evolveItem),intoId:b.toDexId,toFormName:b.toFormName||null,method:b.evolveMethod,level:b.evolveLevel,item:b.evolveItem});
   });
   return edges;
 }
@@ -2763,23 +2783,28 @@ function applyItemEvolution(catchId,intoId,toFormName){
 
 // Family/Species card display: lists every confirmed evolution target for a species.
 // Shows ??? until at least one branch is confirmed. No per-branch ??? granularity (v0.20 scope).
+// v0.56.3 — confirmed branches are checked FIRST: isNonEvolutionConfirmed() only means "every
+// method tested", so checking it first said "Does not evolve" for finished pages of species that do
+// evolve. Each branch now reads "Name · <label>" with the same evoMethodLabel() text as its chain
+// arrow, taken from the exact edge (flat or EVO_TREE) — replaces "(level LvX)", which doubled the
+// word and read the flat row's level for EVO_TREE level branches (Tyrogue), and raw keys like
+// "(use-move)". See DESIGN.md "Evolution Display Text".
 function getEvolutionDisplayText(dexId,formName){
+  formName=formName||null;
   const r=state.researchLog[getResearchKey(dexId,formName)];
   if(!r) return 'Evolves into: ???';
-  if(isNonEvolutionConfirmed(r)) return 'Does not evolve';
   if(r.evolutionConfirmed&&r.confirmedBranches&&r.confirmedBranches.length){
-    const fromEntry=getPokemonEntry(dexId,formName);
+    const edges=getFormEvolutionEdges(dexId,formName);
     const names=r.confirmedBranches.map(b=>{
       const toEntry=getPokemonEntry(b.intoId,b.toFormName);
       const toName=toEntry?(toEntry.name+(b.toFormName?' ('+b.toFormName+')':'')):'#'+b.intoId;
-      if(b.method==='level'){
-        const dbLevel=fromEntry&&fromEntry.evolveLevel!=null?fromEntry.evolveLevel:r.highestLevelObserved;
-        return toName+' (level Lv'+dbLevel+')';
-      }
-      return toName+' ('+b.method+')';
+      const edge=edges.find(e=>e.key===b.method&&e.intoId===b.intoId&&(e.toFormName||null)===(b.toFormName||null));
+      const label=edge?evoMethodLabel({method:edge.method,level:edge.level,item:edge.item,from:dexId,fromFormName:formName,to:edge.intoId}):evoMethodName(b.method);
+      return toName+' · '+label;
     });
     return 'Evolves into: '+names.join(', ');
   }
+  if(isNonEvolutionConfirmed(r)) return 'Does not evolve';
   return 'Evolves into: ??? (unconfirmed)';
 }
 
@@ -2856,7 +2881,7 @@ function checkEvolution(p){
     }
   }
   // v0.24 — use-move evolution (single-target): does the Pokemon have a qualifying equipped move?
-  if(s&&s.evolveMethod==='use-move'&&s.evolvesIntoId&&hasQualifyingMove(p,s.evolveItem,s.evolveLevel)){
+  if(s&&s.evolveMethod==='use-move'&&s.evolvesIntoId&&hasQualifyingMove(p,s.evolveItem)){
     const newEntry=getPokemonEntry(s.evolvesIntoId);
     if(newEntry){
       const old=getDisplayName(p); const prevDexId=p.pokedexId; const prevFormName=p.formName||null;
@@ -2897,7 +2922,7 @@ function checkEvolution(p){
       if(b.evolveMethod==='level') return p.level>=b.evolveLevel;
       if(b.evolveMethod==='friendship-day') return isDay&&p.friendship>=FRIENDSHIP_THRESHOLD;
       if(b.evolveMethod==='friendship-night') return !isDay&&p.friendship>=FRIENDSHIP_THRESHOLD;
-      if(b.evolveMethod==='use-move') return hasQualifyingMove(p,b.evolveItem,b.evolveLevel);
+      if(b.evolveMethod==='use-move') return hasQualifyingMove(p,b.evolveItem);
       if(b.evolveMethod==='in-party') return hasPartyMate(b.evolveItem,(state.aides.find(a=>a.name===p.holder)||state.aides[0]).party);
       return false;
     });
@@ -3084,7 +3109,7 @@ function applyEvolutionSilent(p){
     if(tryApply(s.evolvesIntoId,'friendship')) return;
   }
   // v0.24 — use-move / in-party (single-target), silent-path equivalents of checkEvolution()
-  if(s&&s.evolveMethod==='use-move'&&s.evolvesIntoId&&hasQualifyingMove(p,s.evolveItem,s.evolveLevel)){
+  if(s&&s.evolveMethod==='use-move'&&s.evolvesIntoId&&hasQualifyingMove(p,s.evolveItem)){
     if(tryApply(s.evolvesIntoId,'use-move')) return;
   }
   if(s&&s.evolveMethod==='in-party'&&s.evolvesIntoId&&hasPartyMate(s.evolveItem,(state.aides.find(a=>a.name===p.holder)||state.aides[0]).party)){
@@ -3108,7 +3133,7 @@ function applyEvolutionSilent(p){
       if(b.evolveMethod==='level') return p.level>=b.evolveLevel;
       if(b.evolveMethod==='friendship-day') return isDay&&p.friendship>=FRIENDSHIP_THRESHOLD;
       if(b.evolveMethod==='friendship-night') return !isDay&&p.friendship>=FRIENDSHIP_THRESHOLD;
-      if(b.evolveMethod==='use-move') return hasQualifyingMove(p,b.evolveItem,b.evolveLevel);
+      if(b.evolveMethod==='use-move') return hasQualifyingMove(p,b.evolveItem);
       if(b.evolveMethod==='in-party') return hasPartyMate(b.evolveItem,(state.aides.find(a=>a.name===p.holder)||state.aides[0]).party);
       return false;
     });
@@ -5157,16 +5182,20 @@ function updateMethodPrefs(locId){
 // (getResearchKey()), not a bare dexId, so two forms of the same species (e.g. base vs Hisuian
 // Growlithe) no longer share one expand/collapse state.
 const expandedEvoDexIds=new Set();
-function toggleEvoSection(btn,evoKey){
+// v0.56.3 — Species Detail's Encountered At section, same pattern, its own set (opening one section
+// never opens the other). Session only, not saved; default closed (Jack).
+const expandedEncKeys=new Set();
+function toggleEvoSection(btn,evoKey,which){
+  const set=which==='enc'?expandedEncKeys:expandedEvoDexIds;
   const section=btn.nextElementSibling;
   if(section.style.display==='none'){
     section.style.display='block';
     btn.textContent=btn.textContent.replace('▼','▲');
-    if(evoKey!=null) expandedEvoDexIds.add(evoKey);
+    if(evoKey!=null) set.add(evoKey);
   } else {
     section.style.display='none';
     btn.textContent=btn.textContent.replace('▲','▼');
-    if(evoKey!=null) expandedEvoDexIds.delete(evoKey);
+    if(evoKey!=null) set.delete(evoKey);
   }
 }
 
@@ -7428,14 +7457,17 @@ function evoMethodLabel(e){
   }
   if(e.method==='use-move'){
     const desc=parseUseMoveDescriptor(e.item);
-    return desc?(desc.type+(desc.category?' '+desc.category:'')+' Move'):'Special Move';
+    if(!desc) return 'Special Move';
+    // v0.56.3 — "(Max)" when the move is one of the pre-evolution's own types (see useMoveNeedsMax()).
+    const fromEntry=getPokemonEntry(e.from,e.fromFormName||null);
+    return desc.type+(desc.category?' '+desc.category:'')+' Move'+(useMoveNeedsMax(fromEntry,desc.type)?' (Max)':'');
   }
   if(e.method==='in-party'){
     const mateId=parseInt(e.item);
     const mate=mateId?getPokemonEntry(mateId):null;
     return mate?('With '+mate.name+' in Party'):'In Party';
   }
-  return e.method||'?';
+  return e.method?evoMethodName(e.method):'?'; // v0.56.3 — e.g. 'shed' -> 'Shed', never a raw key
 }
 function evoNodeHtml(entry,isHighlight,formName){
   const isOfficial=dexMode==='official';
@@ -7907,9 +7939,10 @@ function buildEvoMethodsHtml(dexId,formName=null){
   if(dexMode==='official'){
     const realMethods=[];
     const singleEntry=getPokemonEntry(dexId,formName);
-    if(singleEntry&&singleEntry.evolvesIntoId) realMethods.push(evoMethodLabel({method:singleEntry.evolveMethod,level:singleEntry.evolveLevel,item:singleEntry.evolveItem,from:dexId,to:singleEntry.evolvesIntoId}));
+    // v0.56.3 — fromFormName passed so a use-move label can add "(Max)" from this form's own types.
+    if(singleEntry&&singleEntry.evolvesIntoId) realMethods.push(evoMethodLabel({method:singleEntry.evolveMethod,level:singleEntry.evolveLevel,item:singleEntry.evolveItem,from:dexId,fromFormName:formName,to:singleEntry.evolvesIntoId}));
     getFormEvolutions(dexId,formName).forEach(e=>{
-      realMethods.push(evoMethodLabel({method:e.evolveMethod,level:e.evolveLevel,item:e.evolveItem,from:dexId,to:e.toDexId}));
+      realMethods.push(evoMethodLabel({method:e.evolveMethod,level:e.evolveLevel,item:e.evolveItem,from:dexId,fromFormName:formName,to:e.toDexId}));
     });
     const inner=realMethods.length
       ?realMethods.map(m=>'<div style="font-size:11px;color:var(--main-text);padding:3px 0;">'+m+'</div>').join('')
@@ -7926,24 +7959,30 @@ function buildEvoMethodsHtml(dexId,formName=null){
   const tested=r?r.testedMethods.length:0;
 
   let inner='';
-  if(r&&isNonEvolutionConfirmed(r)){
-    inner='<div style="font-size:11px;color:var(--main-text-secondary);padding:4px 0;">Does not evolve</div>';
+  // v0.56.3 — every method tested no longer replaces the list with "Does not evolve" (which hid the
+  // confirmed methods of species that DO evolve): the methods that work stay listed, then "All
+  // evolution methods tested". A species that doesn't evolve shows only that line. Method keys show
+  // by name (evoMethodName()); a method confirmed on several branches (Tyrogue, Mime Jr.) is listed
+  // once. See DESIGN.md "Three-Bucket UI on Species Cards".
+  const allTested=!!(r&&isNonEvolutionConfirmed(r));
+  // Confirmed — v0.20: a species can have multiple simultaneously confirmed branches
+  const confirmedMethods=(r&&r.confirmedBranches)?[...new Set(r.confirmedBranches.map(b=>b.method))]:[];
+  confirmedMethods.forEach(m=>{
+    // v0.47 — confirmed on at least one branch but not yet resolved on every branch using it
+    // (see DESIGN.md "Same-Method Multi-Branch Completeness"): "✓ +?" says there's more to find
+    // without revealing how many branches remain.
+    const more=!(r&&r.testedMethods.includes(m));
+    inner+='<div style="display:flex;justify-content:space-between;font-size:11px;padding:3px 0;"><span style="color:var(--main-text);">'+evoMethodName(m)+'</span><span style="color:#2ecc71;">✓'+(more?' <span style="color:var(--main-text-muted);">+?</span>':'')+'</span></div>';
+  });
+  if(allTested){
+    inner+='<div style="font-size:11px;color:var(--main-text-secondary);padding:4px 0;'+(confirmedMethods.length?'margin-top:6px;padding-top:6px;border-top:1px solid var(--main-card);':'')+'">All evolution methods tested</div>';
   } else {
-    // Confirmed — v0.20: a species can have multiple simultaneously confirmed branches
-    const confirmedMethods=(r&&r.confirmedBranches)?r.confirmedBranches.map(b=>b.method):[];
-    confirmedMethods.forEach(m=>{
-      // v0.47 — confirmed on at least one branch but not yet resolved on every branch using it
-      // (see DESIGN.md "Same-Method Multi-Branch Completeness"): "✓ +?" says there's more to find
-      // without revealing how many branches remain.
-      const more=!(r&&r.testedMethods.includes(m));
-      inner+='<div style="display:flex;justify-content:space-between;font-size:11px;padding:3px 0;"><span style="color:var(--main-text);">'+m+'</span><span style="color:#2ecc71;">✓'+(more?' <span style="color:var(--main-text-muted);">+?</span>':'')+'</span></div>';
-    });
     // Unknown (in enum, not yet tested) — v0.45.4: filtered against THIS form's own testedMethods,
     // so a method already confirmed can never simultaneously appear here too (see bug narrative
     // above — this exclusivity plus the per-form scoping is what fixes both reported bugs).
     const unknown=EVOLUTION_METHODS.filter(m=>!confirmedMethods.includes(m)&&(!r||!r.testedMethods.includes(m)));
     unknown.forEach(m=>{
-      inner+='<div style="display:flex;justify-content:space-between;font-size:11px;padding:3px 0;"><span style="color:var(--main-text-secondary);">'+m+'</span><span style="color:var(--main-text-muted);">?</span></div>';
+      inner+='<div style="display:flex;justify-content:space-between;font-size:11px;padding:3px 0;"><span style="color:var(--main-text-secondary);">'+evoMethodName(m)+'</span><span style="color:var(--main-text-muted);">?</span></div>';
     });
     // Ruled out count
     const ruledOut=r?r.testedMethods.filter(m=>!confirmedMethods.includes(m)).length:0;
@@ -7991,7 +8030,14 @@ function buildEncounteredAtHtml(dexId,formName=null){
       return rec&&rec.seen>=1;
     });
   if(!locIds.length) return '';
-  let html='<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--main-border);"><div style="color:var(--main-text-secondary);font-size:10px;letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;">Encountered At</div>';
+  // v0.56.3 — collapsible, closed by default (Jack); button styled like Evolution Methods, open state
+  // kept per species+form in expandedEncKeys so the per-tick redraw doesn't close it.
+  const encKey=getResearchKey(dexId,formName);
+  const isOpen=expandedEncKeys.has(encKey);
+  let html='<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--main-border);">'
+    +'<button onclick="toggleEvoSection(this,\''+encKey+'\',\'enc\')" style="width:100%;text-align:left;padding:6px 8px;background:var(--main-bg);border:1px solid var(--main-border);border-radius:3px;color:var(--main-text-secondary);font-size:10px;letter-spacing:1px;text-transform:uppercase;cursor:pointer;">'
+    +'📍 Encountered At '+(isOpen?'▲':'▼')+'</button>'
+    +'<div style="display:'+(isOpen?'block':'none')+';margin-top:6px;padding:6px 8px;background:var(--main-bg);border-radius:3px;">';
   locIds.forEach(locId=>{
     const locData=getLocation(locId);
     const locName=locData?locData.name:locId;
@@ -8005,7 +8051,7 @@ function buildEncounteredAtHtml(dexId,formName=null){
     });
     html+='<div style="font-size:11px;color:var(--main-text);margin-bottom:4px;"><span style="color:var(--main-text-secondary);">'+locName+'</span> — '+segments.join(' · ')+'</div>';
   });
-  html+='</div>';
+  html+='</div></div>';
   return html;
 }
 

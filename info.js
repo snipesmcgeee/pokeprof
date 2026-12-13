@@ -65,7 +65,7 @@ const INFO_TOPICS = [
       },
       {
         "header": "Evolution Thresholds",
-        "text": "Friendship (225), Level [rule-out] (65), Use Move (40 Power for most)"
+        "text": "Friendship (220), Level [rule-out] (65), Use Move (any power; a move of the Pokémon's own type must be maxed)"
       },
       {
         "header": "Abilities",

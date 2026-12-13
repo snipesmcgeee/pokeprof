@@ -242,6 +242,7 @@
     <div id="dex-subnav" style="background:var(--main-panel);border-bottom:1px solid var(--main-card);padding:6px 8px;display:flex;gap:6px;flex-shrink:0;">
       <button id="dex-back-btn" onclick="dexBack()" style="display:none;padding:5px 10px;font-size:10px;">◀ Back</button>
       <span id="dex-breadcrumb" style="color:var(--main-text-secondary);font-size:10px;padding:6px 4px;flex:1;">Pokédex — Families</span>
+      <button id="dex-collapse-btn" onclick="toggleDexMenusCollapse()" style="display:none;padding:5px 10px;font-size:10px;flex-shrink:0;">Collapse Menus</button>
     </div>
     <!-- v0.37 — sort dropdown + Filter popup trigger + live search bar, shared by All Catches and the new Species tab -->
     <div id="dex-viewall-controls" style="display:none;flex-direction:column;gap:6px;padding:6px 8px;border-bottom:1px solid var(--main-card);flex-shrink:0;background:var(--main-panel);">
@@ -663,6 +664,9 @@ function evoMethodName(m){ return EVO_METHOD_NAMES[m]||m; }
 // Lv5 Magikarp without losing Good/Super Rod encounters). No other encounterMethod is affected.
 const FISH_ROD_SUBMETHODS={oldRod:'fish-old',goodRod:'fish-good',superRod:'fish-super'};
 const FISH_ROD_LABELS={'fish-old':'Old Rod','fish-good':'Good Rod','fish-super':'Super Rod'};
+// v0.56.4 — readable names for Species Detail's Encountered At rows (was the raw keys: cave, rock-smash, fish-old).
+const ENC_METHOD_NAMES={'grass':'Grass','cave':'Cave','surf':'Surf','rock-smash':'Rock Smash','fish':'Fishing','fish-old':'Old Rod','fish-good':'Good Rod','fish-super':'Super Rod'};
+function encMethodName(m){ return ENC_METHOD_NAMES[m]||m; }
 function getEncounterSubMethod(method,requiresItem){
   if(method==='fish'&&requiresItem&&FISH_ROD_SUBMETHODS[requiresItem]) return FISH_ROD_SUBMETHODS[requiresItem];
   return method;
@@ -695,7 +699,7 @@ const ENC_INTERVAL_CLOSED = 30;
 // string independently, with nothing forcing them to agree — v0.44.3's delivery updated one and
 // missed the other. Both now render FROM this constant at boot (see init()) — bumping a version
 // is a one-line edit here, and the two displays can no longer drift apart.
-const GAME_VERSION = '0.56.3';
+const GAME_VERSION = '0.56.4';
 const FRIENDSHIP_THRESHOLD = 220;
 // v0.22 — highest level-based evolution across the whole franchise is Zweilous->Hydreigon
 // at level 64; 65 clears it with the minimum safe margin. Used to rule out 'level' as a
@@ -895,7 +899,8 @@ let state={
   // v0.43 — Custom log view filters, persisted across sessions (unlike logViewMode itself, which
   // stays transient/resets to 'full'). Empty categories = show nothing; empty aides = no
   // additional narrowing (any aide). See matchesCustomLogFilters() / DESIGN.md "v0.43 #5".
-  logCustomFilters:{categories:{},aides:{}}
+  logCustomFilters:{categories:{},aides:{},toggles:{}}, // v0.56.4 — toggles (LOG_FILTER_GROUPS) replace categories
+  logMilestones:[] // v0.56.4 — kept-forever log rows, see logMilestone()
 };
 
 // ── MAKE POKEMON ──
@@ -1182,7 +1187,7 @@ function arriveAtLocation(locId,aide=state.aides[0]){
   if(aide.wipeRecallLocation&&locId!==aide.wipeRecallLocation) aide.wipeRecallLocation=null;
   const locData=typeof LOCATIONS!=='undefined'?getLocation(locId):null;
   const locName=locData?locData.name:locId;
-  addLog('📍 '+aide.name+' arrived at '+locName+'!','info','travel',aide.id);
+  addLog('📍 '+aide.name+' arrived at '+locName+'!','info','travel',aide.id,'arrival');
 
   // Update lastHealLocation and heal party only at locations with heals:true
   if(locData&&(locData.heals==='TRUE'||locData.heals===true||locData.heals==='true')){
@@ -1211,7 +1216,7 @@ function arriveAtLocation(locId,aide=state.aides[0]){
         if(!state.discoveredLocations.has(conn.toLocationId)){
           state.discoveredLocations.add(conn.toLocationId);
           const newLoc=typeof LOCATIONS!=='undefined'?getLocation(conn.toLocationId):null;
-          addLog('🗺️ New area discovered: '+(newLoc?newLoc.name:conn.toLocationId)+'!','info','travel',aide.id);
+          addLog('🗺️ New area discovered: '+(newLoc?newLoc.name:conn.toLocationId)+'!','info','travel',aide.id,'newArea');
         }
       }
     });
@@ -1246,7 +1251,7 @@ function advanceTravelPath(idx=0){
     } else {
       aide.currentLocation=aide.missionDestination;
       const locData=typeof LOCATIONS!=='undefined'?getLocation(aide.missionDestination):null;
-      addLog('🏁 '+aide.name+' reached '+(locData?locData.name:aide.missionDestination)+'!','info','travel',aide.id);
+      addLog('🏁 '+aide.name+' reached '+(locData?locData.name:aide.missionDestination)+'!','info','travel',aide.id,'arrival');
     }
   }
 }
@@ -1696,13 +1701,15 @@ function awardGymWin(trainerId,tier,idx=0){
     recordBadgeEarned(aide,badgeId); // v0.54 — first-8 badge row order
     const badgeItem=getItem(badgeId);
     const icon=trophy?'🏆':'🎖';
-    addLog(icon+' '+aide.name+' earned: '+(badgeItem?badgeItem.name:badgeId)+'!','evolve','gymBadges',aide.id);
-    addSignificantLog(icon+' '+aide.name+' earned: '+(badgeItem?badgeItem.name:badgeId)+'!','evolve');
+    const badgeMsg=icon+' '+aide.name+' earned: '+(badgeItem?badgeItem.name:badgeId)+'!';
+    addLog(badgeMsg,'evolve','gymBadges',aide.id,'badge');
+    addSignificantLog(badgeMsg,'evolve','badge',aide.id);
+    logMilestone('b',badgeMsg,aide.id); // v0.56.4 — kept forever
   }
   if(!row.isGauntlet&&!trophy){ // v0.54 — trophy battles (Red) give no TMs, like the League
     const tmAward=alreadyEarned?1:(tier+4);
     state.professorBag['tm']=(state.professorBag['tm']||0)+tmAward;
-    addLog('Received '+tmAward+' TM'+(tmAward!==1?'s':'')+' for defeating the gym!','catch','gymBadges',aide.id);
+    addLog('Received '+tmAward+' TM'+(tmAward!==1?'s':'')+' for defeating the gym!','catch','gymBadges',aide.id,'tmReward');
   }
   renderBagDisplay();
 }
@@ -1822,7 +1829,7 @@ function runGymEncounter(trainerId,tier,idx=0){
       awardGymWin(trainerId,tier,idx);
       document.getElementById('enc-body').textContent='Won gym battle at '+gymName+' (Tier '+tier+')!';
     } else {
-      addLog('⚔ '+aide.name+' lost to '+gymName+' (Tier '+tier+'). Try again.','fail','gymBadges',aide.id);
+      addLog('⚔ '+aide.name+' lost to '+gymName+' (Tier '+tier+'). Try again.','fail','gymBadges',aide.id,'gymLoss');
       document.getElementById('enc-body').textContent='Lost gym battle at '+gymName+'.';
     }
     aide.currentEncounter=null;
@@ -1840,7 +1847,7 @@ function runGymEncounter(trainerId,tier,idx=0){
     const enemyTeam=buildEnemyTeam(trainerId,tier,leg);
     const result=runOneGymBattle(enemyTeam,idx);
     if(result.winner!=='player'){
-      addLog('⚔ '+aide.name+' lost the Elite Four/Champion gauntlet at leg '+leg+'/5 — attempt reset.','fail','gymBadges',aide.id);
+      addLog('⚔ '+aide.name+' lost the Elite Four/Champion gauntlet at leg '+leg+'/5 — attempt reset.','fail','gymBadges',aide.id,'gymLoss');
       document.getElementById('enc-body').textContent='Lost the gauntlet at leg '+leg+'/5. Try again.';
       aide.currentEncounter=null;
       checkLocationHeal(idx); // v0.44.2
@@ -1851,7 +1858,8 @@ function runGymEncounter(trainerId,tier,idx=0){
     }
     addLog('⚔ Gauntlet leg '+leg+'/5 defeated!','win','gymBadges',aide.id);
   }
-  addLog('🏆 Elite Four and Champion defeated!','evolve','gymBadges',aide.id);
+  addLog('🏆 Elite Four and Champion defeated!','evolve','gymBadges',aide.id,'champion');
+  logMilestone('e','🏆 Elite Four and Champion defeated!',aide.id); // v0.56.4 — kept forever
   awardGymWin(trainerId,tier,idx);
   document.getElementById('enc-body').textContent='🏆 Champion defeated at '+gymName+'!';
   aide.currentEncounter=null;
@@ -1894,7 +1902,12 @@ function awardGymWinSilent(trainerId,tier,summary,idx=0){
     aide.trainerBag[badgeId]=(aide.trainerBag[badgeId]||0)+1;
     recordBadgeEarned(aide,badgeId); // v0.54
     summary.badgesEarned=(summary.badgesEarned||0)+1;
+    // v0.56.4 — offline stays silent in the Full log, but the kept-forever list still records it
+    // (same wording as awardGymWin()), so a badge earned while away is never missing from it.
+    const badgeItem=getItem(badgeId);
+    logMilestone('b',(trophy?'🏆':'🎖')+' '+aide.name+' earned: '+(badgeItem?badgeItem.name:badgeId)+'!',aide.id);
   }
+  if(row.isGauntlet) logMilestone('e','🏆 Elite Four and Champion defeated!',aide.id); // v0.56.4 — same, for the League
   if(!row.isGauntlet&&!trophy){ // v0.54 — trophy battles give no TMs
     const tmAward=alreadyEarned?1:(tier+4);
     state.professorBag['tm']=(state.professorBag['tm']||0)+tmAward;
@@ -2216,10 +2229,10 @@ function finishWatchedBattle(result){
   const won=result.winner==='player';
   if(!won){
     if(watchedBattle.isGauntlet){
-      addLog('⚔ Lost the Elite Four/Champion gauntlet at leg '+watchedBattle.leg+'/5 — attempt reset.','fail','gymBadges',state.aides[watchedBattle.aideIndex||0].id);
+      addLog('⚔ Lost the Elite Four/Champion gauntlet at leg '+watchedBattle.leg+'/5 — attempt reset.','fail','gymBadges',state.aides[watchedBattle.aideIndex||0].id,'gymLoss');
       if(resultArea) resultArea.innerHTML='<div style="color:var(--c-danger);font-size:12px;text-align:center;">Lost at leg '+watchedBattle.leg+'/5. Attempt reset.</div><button onclick="closeWatchedBattle()" style="width:100%;margin-top:8px;">Close</button>';
     } else {
-      addLog('⚔ Lost a gym battle. Try again.','fail','gymBadges',state.aides[watchedBattle.aideIndex||0].id);
+      addLog('⚔ Lost a gym battle. Try again.','fail','gymBadges',state.aides[watchedBattle.aideIndex||0].id,'gymLoss');
       if(resultArea) resultArea.innerHTML='<div style="color:var(--c-danger);font-size:12px;text-align:center;">Defeated. Try again.</div><button onclick="closeWatchedBattle()" style="width:100%;margin-top:8px;">Close</button>';
     }
     saveGame();
@@ -2236,7 +2249,8 @@ function finishWatchedBattle(result){
   const locData=typeof LOCATIONS!=='undefined'?getLocation(state.aides[idx].currentLocation):null;
   const gymName=locData?locData.name:watchedBattle.trainerId;
   if(watchedBattle.isGauntlet){
-    addLog('🏆 Elite Four and Champion defeated!','evolve','gymBadges',state.aides[watchedBattle.aideIndex||0].id);
+    addLog('🏆 Elite Four and Champion defeated!','evolve','gymBadges',state.aides[watchedBattle.aideIndex||0].id,'champion');
+    logMilestone('e','🏆 Elite Four and Champion defeated!',state.aides[watchedBattle.aideIndex||0].id); // v0.56.4 — kept forever
   } else {
     addLog('⚔ Defeated '+gymName+' (Tier '+watchedBattle.tier+')!','win','gymBadges',state.aides[watchedBattle.aideIndex||0].id);
   }
@@ -2549,8 +2563,9 @@ function recordNewSpecies(dexId,name,formName){
     r.firstSeen=true; addFinding('species',name,dexId);
     // v0.33 — previously only reached the separate pendingFindings/Findings Report mechanism,
     // never the Log tab in any form. Now appears in both Full and Condensed.
-    const msg='🆕 New Species: '+name+' first sighted!';
-    addLog(msg,'catch','catches','general'); addSignificantLog(msg,'catch');
+    const msg=newSpeciesSeenMsg(name);
+    addLog(msg,'catch','catches','general','newSeen'); addSignificantLog(msg,'catch','newSeen','general');
+    logMilestone('s',name); // v0.56.4 — kept forever
   }
 }
 // v0.24 — fires "🎯 Captured" on first successful catch of a species (distinct from
@@ -2561,8 +2576,9 @@ function recordCapture(dexId,name,formName){
   if(!r.firstCaught){
     r.firstCaught=true; addFinding('captured',name,dexId);
     // v0.33 — same "newly appears in the Log tab" note as recordNewSpecies above.
-    const msg='🎯 Captured: '+name+' first caught!';
-    addLog(msg,'catch','catches','general'); addSignificantLog(msg,'catch');
+    const msg=newSpeciesCaughtMsg(name);
+    addLog(msg,'catch','catches','general','newCaught'); addSignificantLog(msg,'catch','newCaught','general');
+    logMilestone('c',name); // v0.56.4 — kept forever
   }
 }
 function addFinding(type,...args){ state.pendingFindings.push({type,args,time:Date.now()}); }
@@ -2731,7 +2747,7 @@ function professorAutoTestEvolutions(){
         const oldName=getDisplayName(chosen);
         if(toEntry) applySpeciesSwap(chosen,toEntry);
         const toLabel=toEntry?(br.toFormName?toEntry.name+' ('+br.toFormName+')':toEntry.name):'#'+br.toDexId;
-        addLog('🔬 Research: '+(entry?entry.name:'#'+dexId)+' confirmed to evolve with '+itemName+' → '+toLabel+'! '+oldName+' #'+chosen.id+' evolved into '+getDisplayName(chosen)+'!','evolve','evolutions','general');
+        addLog('🔬 Research: '+(entry?entry.name:'#'+dexId)+' confirmed to evolve with '+itemName+' → '+toLabel+'! '+oldName+' #'+chosen.id+' evolved into '+getDisplayName(chosen)+'!','evolve','evolutions','general','research');
         anyChange=true;
       }
       if(allResolved) r.testedMethods.push(itemName);
@@ -3024,7 +3040,7 @@ function applyExpBatched(pokemon,amount,idx,totals){
       pokemon.level++;
       const om=pokemon.maxHP; recalcStats(pokemon);
       pokemon.currentHP=Math.min(pokemon.maxHP,pokemon.currentHP+(pokemon.maxHP-om));
-      addLog(getDisplayName(pokemon)+' #'+pokemon.id+' -> Lv'+pokemon.level+'!','evolve','levelExp',(state.aides.find(a=>a.name===pokemon.holder)||{}).id||'general');
+      addLog(getDisplayName(pokemon)+' #'+pokemon.id+' -> Lv'+pokemon.level+'!','evolve','levelExp',(state.aides.find(a=>a.name===pokemon.holder)||{}).id||'general','levelUp');
       checkEvolution(pokemon); requestSave(); /* v0.51 batched */
       checkMethodRuleOut(pokemon.pokedexId,pokemon.level,pokemon.friendship,pokemon.formName);
     } else break;
@@ -3065,7 +3081,7 @@ function giveExp(pokemon,amount,idx=0){
       pokemon.level++; levelled=true;
       const om=pokemon.maxHP; recalcStats(pokemon);
       pokemon.currentHP=Math.min(pokemon.maxHP,pokemon.currentHP+(pokemon.maxHP-om));
-      addLog(getDisplayName(pokemon)+' #'+pokemon.id+' -> Lv'+pokemon.level+'!','evolve','levelExp',(state.aides.find(a=>a.name===pokemon.holder)||{}).id||'general');
+      addLog(getDisplayName(pokemon)+' #'+pokemon.id+' -> Lv'+pokemon.level+'!','evolve','levelExp',(state.aides.find(a=>a.name===pokemon.holder)||{}).id||'general','levelUp');
       checkEvolution(pokemon); requestSave(); /* v0.51 batched */
       checkMethodRuleOut(pokemon.pokedexId,pokemon.level,pokemon.friendship,pokemon.formName);
     } else break;
@@ -3170,6 +3186,8 @@ function advanceFriendshipTicks(seconds){
 // shorter interval — no separate code path of its own).
 let aidePriorityFlip=false;
 
+// v0.56.4 note: the per-aide runs below now take turns by simulated time under ONE shared 5 s
+// limit (stepOfflineCatchUp()); the 2,000-per-aide budget described next is gone.
 // v0.39.2 — now loops every aide, not just aides[0]. Each aide gets its own full simulation run
 // (own remaining/nextIn/OFFLINE_LOOP_CAP budget — not split between aides, since 2000 iterations
 // of plain object mutation per aide is still fast; the original Silph Tower slowdown was a
@@ -3178,20 +3196,107 @@ let aidePriorityFlip=false;
 // gameTick() uses — over many sessions neither aide is systematically simulated "first" (and
 // therefore, if a badge-tier gym fight would flip on RNG either way, neither is systematically
 // favored) more than the other.
-function processOfflineTime(secsAway){
-  if(secsAway<10) return null; // v0.26 — idle removed, research is always active; no missionActive gate needed
+// v0.56.4 — offline catch-up is limited by TIME, not by a count (Jack): encounters are simulated
+// until the time away is used up or 5 s of processing have passed, whichever comes first — a faster
+// device covers more time away. Replaces the 2,000-per-aide OFFLINE_LOOP_CAP (v0.33), measured
+// at ~0.5 s (computer) / ~2.4 s (CPU slowed 4x) for 2,000 x 2. Money and friendship still count
+// for the whole time away. See DESIGN.md "Offline Catch-Up — 5-Second Limit & Progress Bar".
+const OFFLINE_TIME_BUDGET_MS=5000;
+const OFFLINE_BAR_AFTER_MS=1000; // progress bar only if catch-up is still running after ~1 s
+const OFFLINE_SLICE_MS=40;       // work per batch before letting the page draw
+function offlineNow(){ return (typeof performance!=='undefined'&&performance.now)?performance.now():Date.now(); }
+function beginOfflineCatchUp(secsAway){
   const summary={encounters:0,catches:0,wins:0,income:0,evolutions:[],heals:0,shinies:0,gymWins:0,gymLosses:0,badgesEarned:0};
   const perMin=1.00+Math.floor(state.totalCatches/100)*0.01;
   const income=Math.round((perMin/60)*secsAway*100)/100;
   state.funds=Math.round((state.funds+income)*100)/100;
   summary.income=income;
-
   aidePriorityFlip=!aidePriorityFlip;
   const order=state.aides.map((_,i)=>i);
   if(aidePriorityFlip) order.reverse();
-  order.forEach(idx=>processAideOfflineTime(idx,secsAway,summary));
-
-  return summary;
+  return {secsAway,summary,runs:order.map(idx=>makeAideOfflineRun(idx,secsAway,summary)),startedAt:offlineNow()};
+}
+// Runs until every aide is done or `deadline` passes. Aides take turns by SIMULATED time (whoever
+// has simulated the least goes next, 25 encounters at a time) so a time limit never starves one
+// aide; aidePriorityFlip's order breaks ties. Returns true when all of the time away is simulated.
+function stepOfflineCatchUp(job,deadline){
+  while(true){
+    let next=null;
+    job.runs.forEach(r=>{ if(!r.done&&(!next||r.simulated()<next.simulated())) next=r; });
+    if(!next) return true;
+    if(offlineNow()>=deadline) return false;
+    next.step(25);
+  }
+}
+function finishOfflineCatchUp(job){
+  job.runs.forEach(r=>r.finish());
+  job.summary.awaySecs=job.secsAway;
+  job.summary.coveredSecs=Math.min(...job.runs.map(r=>r.done?job.secsAway:r.simulated()));
+  return job.summary;
+}
+// Synchronous form (same 5 s limit, no progress bar) — kept for tests and any direct caller.
+function processOfflineTime(secsAway){
+  if(secsAway<10) return null; // v0.26 — idle removed, research is always active; no missionActive gate needed
+  const job=beginOfflineCatchUp(secsAway);
+  stepOfflineCatchUp(job,job.startedAt+OFFLINE_TIME_BUDGET_MS);
+  return finishOfflineCatchUp(job);
+}
+// v0.56.4 — the real entry points (loading a save, coming back to the tab) use this batched form:
+// ~40 ms of work, then a yield so the page can draw; a progress bar after ~1 s; gameTick() pauses
+// while it runs (see _offlineJob there). Time away that arrives while one is running is queued and
+// run right after. onDone(summary|null) shows the banner/redraws.
+let _offlineJob=null, _offlineQueuedSecs=0;
+function runOfflineCatchUp(secsAway,onDone){
+  if(_offlineJob){ _offlineQueuedSecs+=secsAway; return; }
+  if(secsAway<10){ if(onDone) onDone(null); return; }
+  const job=beginOfflineCatchUp(secsAway);
+  _offlineJob=job;
+  const deadline=job.startedAt+OFFLINE_TIME_BUDGET_MS;
+  const slice=()=>{
+    const allDone=stepOfflineCatchUp(job,Math.min(deadline,offlineNow()+OFFLINE_SLICE_MS));
+    const now=offlineNow();
+    if(allDone||now>=deadline){
+      const summary=finishOfflineCatchUp(job);
+      _offlineJob=null; hideOfflineProgress();
+      if(onDone) onDone(summary);
+      const queued=_offlineQueuedSecs; _offlineQueuedSecs=0;
+      if(queued>=10) runOfflineCatchUp(queued,onDone);
+      return;
+    }
+    if(now-job.startedAt>=OFFLINE_BAR_AFTER_MS){
+      const simShare=Math.min(...job.runs.map(r=>r.done?1:r.simulated()/job.secsAway));
+      showOfflineProgress(Math.max(simShare,(now-job.startedAt)/OFFLINE_TIME_BUDGET_MS));
+    }
+    setTimeout(slice,0);
+  };
+  slice();
+}
+function showOfflineProgress(frac){
+  let el=document.getElementById('offline-progress');
+  if(!el){
+    el=document.createElement('div'); el.id='offline-progress';
+    el.style.cssText='position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.6);z-index:1300;display:flex;align-items:center;justify-content:center;padding:16px;';
+    el.innerHTML='<div style="background:var(--main-panel);border:1px solid var(--accent);border-radius:8px;padding:16px;width:100%;max-width:300px;font-family:\'Courier New\',monospace;text-align:center;max-height:90vh;max-height:90dvh;overflow-y:auto;overscroll-behavior:contain;">'
+      +'<div style="color:var(--main-text);font-size:12px;margin-bottom:10px;">Catching up on time away… <span id="offline-progress-pct">0</span>%</div>'
+      +'<div style="background:var(--main-card);border-radius:4px;height:10px;overflow:hidden;"><div id="offline-progress-bar" style="background:var(--accent);height:100%;width:0%;"></div></div></div>';
+    document.body.appendChild(el);
+  }
+  const pct=Math.max(0,Math.min(100,Math.floor(frac*100)));
+  document.getElementById('offline-progress-pct').textContent=pct;
+  document.getElementById('offline-progress-bar').style.width=pct+'%';
+}
+function hideOfflineProgress(){ const el=document.getElementById('offline-progress'); if(el) el.remove(); }
+// Shared finish for both entry points: banner (if there's anything to report), then redraw + save
+// once the game has booted (during loadGame() the boot itself redraws right after).
+function finishOfflineReturn(summary){
+  if(summary&&(summary.encounters>0||summary.income>0)) showOfflineBanner(summary.awaySecs,summary);
+  if(window._booted){ render(); requestSave(); }
+}
+function formatAwayDuration(secs){
+  const d=Math.floor(secs/86400), h=Math.floor((secs%86400)/3600), m=Math.floor((secs%3600)/60);
+  if(d>0) return d+'d '+h+'h';
+  if(h>0) return h+'h '+m+'m';
+  return m+'m';
 }
 
 // v0.38 fix — friendship previously applied as a single bulk pre-check here, gated ONCE by
@@ -3202,20 +3307,18 @@ function processOfflineTime(secsAway){
 // per-iteration heal-checks. Fixed: friendship now advances inside the loop below, in lockstep
 // with the same simulated time/HP-state progression everything else already uses — see
 // advanceFriendshipTicks() above and DESIGN.md "Offline Friendship Tick Parity."
-function processAideOfflineTime(idx,secsAway,summary){
+// v0.56.4 — one aide's catch-up as a stepper: step(n) simulates up to n more encounters (the
+// per-encounter body below is unchanged), finish() folds in any time not simulated. Driven by
+// stepOfflineCatchUp() under the 5 s limit. (Was processAideOfflineTime(): one loop, 2,000 cap.)
+function makeAideOfflineRun(idx,secsAway,summary){
   const aide=state.aides[idx];
   let remaining=secsAway, nextIn=aide.nextEncounterIn;
-  // v0.33 — hard cap on iterations. Without this, a long offline gap combined with TurboMode's
-  // 1-second interval could mean tens of thousands of loop iterations processed synchronously
-  // the instant the app reopens — a real freeze risk, not hypothetical. Past the cap, remaining
-  // offline time simply stops simulating individual encounters; funds already accrue from
-  // secsAway directly elsewhere in this function. Friendship for any leftover time (cap hit, or a
-  // final partial interval) is still folded in as a best-effort trailing chunk after the loop —
-  // see the advanceFriendshipTicks(remaining) call below.
-  let offlineLoopIterations=0;
-  const OFFLINE_LOOP_CAP=2000;
-  while(remaining>=nextIn&&offlineLoopIterations<OFFLINE_LOOP_CAP){
-    offlineLoopIterations++;
+  const run={done:remaining<nextIn, simulated(){ return secsAway-remaining; }, step, finish};
+  return run;
+  function step(maxIter){
+  let n=0;
+  while(n<maxIter&&remaining>=nextIn){
+    n++;
     const consumed=nextIn; // v0.38 — elapsed seconds THIS iteration, before nextIn gets reassigned below
     // v0.38 — fires before this iteration's heal/encounter resolution, mirroring live gameTick()'s
     // own ordering (its friendship tick also runs before that tick's heal/encounter resolution).
@@ -3354,11 +3457,15 @@ function processAideOfflineTime(idx,secsAway,summary){
     }
     advanceTravelPath(idx);
   }
-  // v0.38 — trailing leftover time (loop exited via OFFLINE_LOOP_CAP, or a final partial
-  // interval under one nextIn) still gets folded into the friendship counter, using final HP
-  // state — same accepted best-effort tradeoff the encounter loop already has for this edge case.
+  if(remaining<nextIn) run.done=true;
+  }
+  function finish(){
+  // v0.38 — trailing leftover time (stopped by the v0.56.4 time limit — formerly OFFLINE_LOOP_CAP —
+  // or a final partial interval under one nextIn) still gets folded into the friendship counter,
+  // using final HP state — same accepted best-effort tradeoff the encounter loop already has.
   if(remaining>0) advanceFriendshipTicks(remaining);
   aide.nextEncounterIn=Math.max(1,nextIn-remaining);
+  }
 }
 
 // Silent equivalent of runWildEncounterLoop() — identical rules (real catch formula, ball-first
@@ -3453,6 +3560,8 @@ function showOfflineBanner(secsAway,summary){
   if(summary.gymWins>0) extra+=' · ⚔ '+summary.gymWins+' gym win'+(summary.gymWins>1?'s':'');
   if(summary.gymLosses>0) extra+=' · '+summary.gymLosses+' gym loss'+(summary.gymLosses>1?'es':'');
   if(summary.badgesEarned>0) extra+=' · 🎖'+summary.badgesEarned+' badge'+(summary.badgesEarned>1?'s':'')+' earned';
+  // v0.56.4 — the 5 s catch-up limit stopped short: say how much of the time away was simulated.
+  if(summary.coveredSecs!=null&&summary.coveredSecs<secsAway) extra+=' · encounters cover '+formatAwayDuration(summary.coveredSecs)+' of it';
   document.getElementById('offline-summary').innerHTML=
     'Away for '+mins+'m '+secs+'s · '+summary.encounters+' encounters · '+
     summary.catches+' catches · +$'+summary.income.toFixed(2)+extra;
@@ -3793,7 +3902,7 @@ function checkSpeciesCap(individual,idx=0){
     recalcStats(recipient);
     recipient.currentHP=recipient.maxHP;
     removePokemonFromBoxAndParty(releaseTarget.id);
-    addLog(getDisplayName(recipient)+' #'+recipient.id+' inherited superior IVs from the released '+getDisplayName(releaseTarget)+'!','evolve','roster',(state.aides.find(a=>a.name===recipient.holder)||{}).id||'general');
+    addLog(getDisplayName(recipient)+' #'+recipient.id+' inherited superior IVs from the released '+getDisplayName(releaseTarget)+'!','evolve','roster',(state.aides.find(a=>a.name===recipient.holder)||{}).id||'general','ivInherit');
     return;
   }
   removePokemonFromBoxAndParty(releaseTarget.id);
@@ -3814,14 +3923,14 @@ function checkSpeciesCap(individual,idx=0){
 function onAvoidCappedSpeciesToggleClick(){
   if(state.avoidCappedSpecies){
     state.avoidCappedSpecies=false;
-    addLog('Capped-species catch avoidance turned off.','info','roster','general');
+    addLog('Capped-species catch avoidance turned off.','info','roster','general','capChange');
     saveGame(); renderAvoidCapToggleBtn();
     return;
   }
   const proceed=confirm('Are you sure you would like to restrict capture attempts to Pokémon underneath the species cap?\n\nIncome rate is based on how many total catches you have made.\n\nStronger IVs are passed down to existing Pokémon upon release.');
   if(!proceed) return;
   state.avoidCappedSpecies=true;
-  addLog('Capped-species catch avoidance turned on.','info','roster','general');
+  addLog('Capped-species catch avoidance turned on.','info','roster','general','capChange');
   saveGame(); renderAvoidCapToggleBtn();
 }
 function renderAvoidCapToggleBtn(){
@@ -3840,7 +3949,7 @@ function onSpeciesCapChange(selectEl){
   const oldCap=state.speciesCap||6;
   if(newCap>=oldCap){
     state.speciesCap=newCap;
-    addLog('Per-species cap set to '+newCap+'.','info','roster','general');
+    addLog('Per-species cap set to '+newCap+'.','info','roster','general','capChange');
     saveGame(); render();
     return;
   }
@@ -3853,7 +3962,7 @@ function onSpeciesCapChange(selectEl){
   const dexIds=new Set(state.dex.filter(p=>!p.isShiny).map(p=>p.pokedexId));
   let released=0;
   dexIds.forEach(dexId=>{ released+=sweepSpeciesToCap(dexId,getEffectiveSpeciesCap(dexId)); });
-  addLog('Per-species cap lowered to '+newCap+' — '+released+' excess Pokémon released.','info','roster','general');
+  addLog('Per-species cap lowered to '+newCap+' — '+released+' excess Pokémon released.','info','roster','general','capChange');
   saveGame(); render();
 }
 
@@ -3873,7 +3982,7 @@ function onShinyCapChange(selectEl){
     const dexIds=new Set(state.dex.filter(p=>p.isShiny).map(p=>p.pokedexId));
     dexIds.forEach(dexId=>{ released+=sweepSpeciesToCap(dexId,getEffectiveSpeciesCap(dexId,true),true); });
   }
-  addLog('Shiny cap set to '+newCap+(released?' — '+released+' excess shinies released.':'.'),'info','roster','general');
+  addLog('Shiny cap set to '+newCap+(released?' — '+released+' excess shinies released.':'.'),'info','roster','general','capChange');
   saveGame(); render();
 }
 function setSpeciesCapOverride(dexId,rawValue,shiny=false){
@@ -3895,7 +4004,7 @@ function setSpeciesCapOverride(dexId,rawValue,shiny=false){
   else delete state[key][dexId];
   const released=sweepSpeciesToCap(dexId,newEffective,shiny);
   const entry=getPokemonEntry(dexId);
-  addLog((shiny?'Shiny cap':'Species cap')+' for '+(entry?entry.name:'#'+dexId)+' set to '+newEffective+(released>0?' — '+released+' excess released.':'.'),'info','roster','general');
+  addLog((shiny?'Shiny cap':'Species cap')+' for '+(entry?entry.name:'#'+dexId)+' set to '+newEffective+(released>0?' — '+released+' excess released.':'.'),'info','roster','general','capChange');
   saveGame(); renderDex();
 }
 // v0.38 — clears an override back to the global default, reusing setSpeciesCapOverride()'s
@@ -4000,7 +4109,7 @@ function resolveEncounterStep(idx=0){
       state.locationEncounterLog[aide.currentLocation][shKey].caught++;
     }
     checkSpeciesCap(caught,idx);
-    addLog(aide.emoji+' '+aide.name+': ✨ SHINY '+getDisplayName(caught)+' caught automatically! ✨','evolve','catches',aide.id);
+    addLog(aide.emoji+' '+aide.name+': ✨ SHINY '+getDisplayName(caught)+' caught automatically! ✨','evolve','catches',aide.id,'shiny');
     document.getElementById('total-catches').textContent=state.totalCatches;
     document.getElementById('total-sightings').textContent=state.totalSightings;
     document.getElementById('enc-body').textContent='✨ SHINY '+enc.species+' caught!';
@@ -4128,12 +4237,12 @@ function runWildEncounterLoop(lead,enc,idx=0){
       const move=wild.equippedMoves[0];
       const hit=move?applyCrit(calcBattleDamage(wild,lead,move)):{damage:1,isCrit:false};
       lead.currentHP=Math.max(0,lead.currentHP-hit.damage);
-      addLog(aide.emoji+' '+aide.name+': '+(hit.isCrit?'A critical hit! ':'')+'Ball missed! '+enc.species+' Lv'+enc.level+' deals '+hit.damage+' dmg. ('+getDisplayName(lead)+': '+lead.currentHP+'/'+lead.maxHP+' HP)','fail','wildEncounters',aide.id);
+      addLog(aide.emoji+' '+aide.name+': '+(hit.isCrit?'A critical hit! ':'')+'Ball missed! '+enc.species+' Lv'+enc.level+' deals '+hit.damage+' dmg. ('+getDisplayName(lead)+': '+lead.currentHP+'/'+lead.maxHP+' HP)','fail','wildEncounters',aide.id,'ballMissed');
       document.getElementById('enc-body').textContent='Ball missed! '+getDisplayName(lead)+' at '+lead.currentHP+'/'+lead.maxHP+' HP';
       if(lead.currentHP<=0){
         addLog(aide.emoji+' '+aide.name+': '+getDisplayName(lead)+' #'+lead.id+' fainted!','faint','fainting',aide.id);
         const next=getLeadPokemon(idx);
-        if(!next){ addLog(aide.emoji+' '+aide.name+": Your party was defeated by "+enc.species+'!','fail','fainting',aide.id); aide.currentEncounter=null; endMission('faint',idx); return; }
+        if(!next){ addLog(aide.emoji+' '+aide.name+": Your party was defeated by "+enc.species+'!','fail','fainting',aide.id,'wiped'); aide.currentEncounter=null; endMission('faint',idx); return; }
         addLog(aide.emoji+' '+aide.name+': '+getDisplayName(next)+' #'+next.id+' was sent out!','info','fainting',aide.id);
       }
       continue;
@@ -4172,7 +4281,7 @@ function runWildEncounterLoop(lead,enc,idx=0){
       // No-balls win — EXP only, no catch (matches the old Fight Formula's win outcome).
       const exp=Math.floor(((wild.baseExpYield||51)*enc.level)/7);
       distributeExp(lead,exp,idx,false);
-      addLog(aide.emoji+' '+aide.name+': Won vs '+enc.species+' Lv'+enc.level+'! +'+exp+' EXP','win','wildEncounters',aide.id);
+      addLog(aide.emoji+' '+aide.name+': Won vs '+enc.species+' Lv'+enc.level+'! +'+exp+' EXP','win','wildEncounters',aide.id,'wildWin');
       aide.currentEncounter=null; advanceTravelPath(idx);
       document.getElementById('enc-body').textContent='Won vs '+enc.species+' Lv'+enc.level+'.';
       requestSave(); /* v0.51 batched */
@@ -4181,7 +4290,7 @@ function runWildEncounterLoop(lead,enc,idx=0){
     if(leadFainted){
       addLog(aide.emoji+' '+aide.name+': '+getDisplayName(lead)+' #'+lead.id+' fainted!','faint','fainting',aide.id);
       const next=getLeadPokemon(idx);
-      if(!next){ addLog(aide.emoji+' '+aide.name+": Your party was defeated by "+enc.species+'!','fail','fainting',aide.id); aide.currentEncounter=null; endMission('faint',idx); return; }
+      if(!next){ addLog(aide.emoji+' '+aide.name+": Your party was defeated by "+enc.species+'!','fail','fainting',aide.id,'wiped'); aide.currentEncounter=null; endMission('faint',idx); return; }
       addLog(aide.emoji+' '+aide.name+': '+getDisplayName(next)+' #'+next.id+' was sent out!','info','fainting',aide.id);
     }
   }
@@ -4196,7 +4305,7 @@ function catchPokemon(lead,enc,isShiny,idx=0){
   recordFormDiscovered(caught.pokedexId,caught.formName); // v0.45
   recordAbilityObserved(caught.pokedexId,caught.ability,caught.formName);
   recordGenderObserved(caught.pokedexId,caught.gender,caught.formName);
-  if(isShiny) addLog(aide.emoji+' '+aide.name+': ✨ SHINY '+getDisplayName(caught)+' caught automatically! ✨','evolve','catches',aide.id);
+  if(isShiny) addLog(aide.emoji+' '+aide.name+': ✨ SHINY '+getDisplayName(caught)+' caught automatically! ✨','evolve','catches',aide.id,'shiny');
   logCaptureRarity(caught,true);
   const s_=getPokemonEntry(enc.pokedexId,enc.formName); // v0.45.5 — form-aware EXP-yield lookup
   const exp=Math.floor(((s_?s_.baseExpYield:51)||51)*enc.level/7);
@@ -4261,6 +4370,7 @@ function incomeTick(){
 // play is live, backgrounded, or TurboMode — TurboMode is this same function/loop running on a
 // shorter interval, not a separate code path.
 function gameTick(){
+  if(_offlineJob) return; // v0.56.4 — offline catch-up running: no live encounters mixed into it
   // v0.33 — both run unconditionally, every tick, before any per-aide processing below. Evolution
   // testing: replaces the old event-triggered design (buy item / catch new species) which missed
   // three other catch-creation paths and Day Care hatching entirely — see professorAutoTestEvolutions().
@@ -4335,7 +4445,7 @@ function processAideTick(idx){
       // to record against); just announce the battle. resolveEncounterStep() handles it next tick.
       const locData=typeof LOCATIONS!=='undefined'?getLocation(aide.currentLocation):null;
       const gymName=locData?locData.name:enc.trainerId;
-      addLog(aide.emoji+' '+aide.name+': ⚔ Gym Battle triggered at '+gymName+' (Tier '+enc.tier+')!','info','gymBadges',aide.id);
+      addLog(aide.emoji+' '+aide.name+': ⚔ Gym Battle triggered at '+gymName+' (Tier '+enc.tier+')!','info','gymBadges',aide.id,'gymStart');
       document.getElementById('enc-body').textContent=aide.name+': ⚔ Gym Battle at '+gymName+' (Tier '+enc.tier+')!';
       return;
     }
@@ -4362,7 +4472,7 @@ function processAideTick(idx){
     // see DESIGN.md), so one aide's catch could leave the other stranded with none, reading as one
     // confusing continuous story instead of two parallel ones. Now every message in this whole
     // encounter-resolution chain is prefixed with the aide's own emoji+name.
-    addLog(aide.emoji+' '+aide.name+': Wild '+enc.species+' appeared! Lv'+enc.level+' '+enc.gender,'info','wildEncounters',aide.id);
+    addLog(aide.emoji+' '+aide.name+': Wild '+enc.species+' appeared! Lv'+enc.level+' '+enc.gender,'info','wildEncounters',aide.id,'wildAppeared');
     document.getElementById('enc-body').textContent=aide.name+': Wild '+enc.species+' Lv'+enc.level+' ('+enc.gender+') appeared!';
     state.totalSightings++;
     document.getElementById('total-sightings').textContent=state.totalSightings;
@@ -5231,7 +5341,7 @@ function confirmMission(){
   const locData=typeof LOCATIONS!=='undefined'?getLocation(state.aides[missionModalAideIndex].missionDestination):null;
   // v0.27 — Daycare gets a distinct dispatch message (see selectMissionDest for the modal-preview equivalent).
   const arrivalNote=isDaycareLocation(state.aides[missionModalAideIndex].missionDestination)?'manage breeding on arrival':'research on arrival'; // v0.55
-  addLog(state.aides[missionModalAideIndex].name+' dispatched to '+(locData?locData.name:state.aides[missionModalAideIndex].missionDestination)+' ('+arrivalNote+').','info','travel',state.aides[missionModalAideIndex].id);
+  addLog(state.aides[missionModalAideIndex].name+' dispatched to '+(locData?locData.name:state.aides[missionModalAideIndex].missionDestination)+' ('+arrivalNote+').','info','travel',state.aides[missionModalAideIndex].id,'missionSent');
   state.pendingFindings=[];
   updateAllAideLocations(); render();
 }
@@ -5277,7 +5387,7 @@ function endMission(reason='faint',idx=0){
   const originName=originLoc?originLoc.name:returnLocId;
   const msg=reason==='recall'?(aide.name+' recalled to '+originName+'.'):('All fainted — '+aide.name+' returned to '+originName+'.');
   document.getElementById('enc-body').textContent=msg;
-  addLog(msg,reason==='recall'?'info':'faint',reason==='recall'?'travel':'fainting',state.aides[idx].id);
+  addLog(msg,reason==='recall'?'info':'faint',reason==='recall'?'travel':'fainting',state.aides[idx].id,reason==='recall'?'recalled':'wiped');
   aide.currentLocation=returnLocId;
   // v0.44 — marks this exact spot as "just recalled here by a wipe" so rollEncounter() can skip
   // gym battles here until the aide genuinely leaves (see arriveAtLocation() for where this
@@ -5755,7 +5865,7 @@ function assignDaycarePair(slotIndex,idA,idB){
     p.breeding=true;
   });
   state.daycareSlots.slots[slotIndex]={parentAId:idA,parentBId:idB,resultDexId,nextReadyAt:Date.now()+hatchMinutes*60000,eggsQueued:0};
-  addLog(getDisplayName(pA)+' and '+getDisplayName(pB)+' dropped off at the Day Care.','info','daycare','general');
+  addLog(getDisplayName(pA)+' and '+getDisplayName(pB)+' dropped off at the Day Care.','info','daycare','general','dropOff');
   const modal=document.getElementById('daycare-modal'); if(modal) modal.remove();
   saveGame(); render(); showMapDetail(daycareViewLocId());
 }
@@ -5991,7 +6101,7 @@ function updateResearchModePairs(){
 function toggleResearchMode(){
   const aide=state.aides[missionModalAideIndex];
   aide.researchMode=!aide.researchMode;
-  addLog(aide.name+"'s Day Care Research Mode turned "+(aide.researchMode?'on':'off')+'.','info','daycare',aide.id);
+  addLog(aide.name+"'s Day Care Research Mode turned "+(aide.researchMode?'on':'off')+'.','info','daycare',aide.id,'researchMode');
   if(aide.researchMode) attemptResearchPairSelection(aide);
   saveGame();
 }
@@ -6329,7 +6439,7 @@ function assignToAide(catchId,idx=0){
   }
   p.holder=aide.name;
   aide.party.push(p);
-  addLog(getDisplayName(p)+' #'+p.id+' assigned to '+aide.name+'.','info','roster',aide.id);
+  addLog(getDisplayName(p)+' #'+p.id+' assigned to '+aide.name+'.','info','roster',aide.id,'assigned');
   saveGame(); render();
   const m=document.getElementById('poke-modal'); if(m) m.remove();
 }
@@ -6343,7 +6453,7 @@ function unassignPokemon(catchId){
   if(!isHealLocation(owner.currentLocation)){ addLog('Can only change party at a healing location!','fail','roster',owner.id); return; }
   p.holder=null;
   owner.party=owner.party.filter(x=>x.id!==catchId);
-  addLog(getDisplayName(p)+' #'+p.id+' unassigned.','info','roster',owner.id);
+  addLog(getDisplayName(p)+' #'+p.id+' unassigned.','info','roster',owner.id,'assigned');
   // v0.44 — the moment a Pokemon stops being party-exempt, re-check the species cap: it may have
   // been sitting at (or over) cap in the box the whole time, invisible while this one was held.
   // See DESIGN.md "Universal Species-Cap Enforcement — Box Membership Only".
@@ -6648,7 +6758,7 @@ function confirmNatureChange(catchId,natureName){
   if(state.professorBag['natureMint']<=0) delete state.professorBag['natureMint'];
   p.nature=natureName;
   recalcStats(p);
-  addLog(getDisplayName(p)+"'s Nature changed to "+natureName+'.','info','itemUsage',(state.aides.find(a=>a.name===p.holder)||{}).id||'general');
+  addLog(getDisplayName(p)+"'s Nature changed to "+natureName+'.','info','itemUsage',(state.aides.find(a=>a.name===p.holder)||{}).id||'general','natureMint');
   const modal=document.getElementById('nature-modal'); if(modal) modal.remove();
   saveGame(); render();
   const pokeModal=document.getElementById('poke-modal');
@@ -7064,7 +7174,7 @@ function buildExpShareButtonHtml(aide,idx){
 function toggleExpShare(idx){
   const aide=state.aides[idx]; if(!aide) return;
   aide.expShareActive=!aide.expShareActive;
-  addLog(aide.name+"'s EXP Share turned "+(aide.expShareActive?'on':'off')+'.','info','aideManagement',aide.id);
+  addLog(aide.name+"'s EXP Share turned "+(aide.expShareActive?'on':'off')+'.','info','aideManagement',aide.id,'expShare');
   saveGame(); renderParty();
 }
 
@@ -7387,6 +7497,7 @@ function updateDexChrome(){
     toptabs.style.display='none';
     subnav.style.display='none';
     vaCtrl.style.display='none';
+    applyDexMenusCollapse(); // v0.56.4 — a view change always shows the menus again
     return;
   }
   chooser.style.display='none';
@@ -7424,6 +7535,29 @@ function updateDexChrome(){
     document.getElementById('dextab-'+t).classList.toggle('active',t===activeTab);
   });
   renderDexListControls();
+  applyDexMenusCollapse(); // v0.56.4
+}
+// v0.56.4 — Collapse Menus (Jack): on Family Cards and All Catches, a title-row button hides
+// everything between the top line (PokeProf / money / auto-save) and the title row — the
+// Party/Log/Dex/Map tab bar, the stats line, the top controls and the Pokédex/Families/All Catches
+// tabs — so more of the list fits on a phone. Not remembered: any view change, leaving the Dex or a
+// reload shows the menus again. See DESIGN.md "Dex Navigation".
+let dexMenusCollapsedView=null;
+const DEX_COLLAPSIBLE_VIEWS=['families','viewall'];
+function applyDexMenusCollapse(){
+  if(dexMenusCollapsedView!==null&&dexMenusCollapsedView!==dexView) dexMenusCollapsedView=null;
+  const collapsed=dexMenusCollapsedView!==null;
+  ['tab-bar','dex-stats'].forEach(id=>{ const el=document.getElementById(id); if(el) el.style.display=collapsed?'none':''; });
+  if(collapsed) ['dex-top-controls','dex-toptabs'].forEach(id=>{ const el=document.getElementById(id); if(el) el.style.display='none'; });
+  const btn=document.getElementById('dex-collapse-btn');
+  if(btn){
+    btn.style.display=DEX_COLLAPSIBLE_VIEWS.includes(dexView)?'inline-block':'none';
+    btn.textContent=collapsed?'Expand Menus':'Collapse Menus';
+  }
+}
+function toggleDexMenusCollapse(){
+  dexMenusCollapsedView=(dexMenusCollapsedView===null&&DEX_COLLAPSIBLE_VIEWS.includes(dexView))?dexView:null;
+  updateDexChrome();
 }
 
 // ── EVOLUTION CHAIN VISUAL (v0.22) — shared by Family Cards and Species Detail ──
@@ -8047,7 +8181,7 @@ function buildEncounteredAtHtml(dexId,formName=null){
       const method=getEncounterSubMethod(row.encounterMethod||'grass',row.requiresItem);
       const groupTotal=ENCOUNTERS.filter(e=>e.locationId===locId&&getEncounterSubMethod(e.encounterMethod||'grass',e.requiresItem)===method).reduce((a,e)=>a+(e.encounterRate||0),0);
       const pct=groupTotal>0?formatEncounterPct((row.encounterRate/groupTotal)*100):'0';
-      return method+' '+pct+'%';
+      return encMethodName(method)+' '+pct+'%'; // v0.56.4 — readable name
     });
     html+='<div style="font-size:11px;color:var(--main-text);margin-bottom:4px;"><span style="color:var(--main-text-secondary);">'+locName+'</span> — '+segments.join(' · ')+'</div>';
   });
@@ -8500,6 +8634,7 @@ function showFindingsReport(){
 
 // ── UI HELPERS ──
 function switchTab(name){
+  if(name!=='dex'&&dexMenusCollapsedView!==null){ dexMenusCollapsedView=null; applyDexMenusCollapse(); } // v0.56.4 — never leave the tab bar hidden
   document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
   document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
   document.getElementById('panel-'+name).classList.add('active');
@@ -8519,36 +8654,101 @@ function switchTab(name){
 // that already happened, not a separately-curated "significant events" list.
 let logViewMode='full';
 
-// v0.43 — the 15 trackable categories every addLog() call site is now tagged with.
-const CUSTOM_LOG_CATEGORIES=[
-  {key:'catches',label:'Catches'},
-  {key:'wildEncounters',label:'Wild Encounters'},
-  {key:'evolutions',label:'Evolutions'},
-  {key:'levelExp',label:'Level Ups & EXP'},
-  {key:'gymBadges',label:'Gym Battles & Badges'},
-  {key:'travel',label:'Travel & Discovery'},
-  {key:'healing',label:'Healing'},
-  {key:'fainting',label:'Fainting'},
-  {key:'itemUsage',label:'Item Usage'},
-  {key:'shopPurchases',label:'Shop Purchases'},
-  {key:'daycare',label:'Day Care / Breeding'},
-  {key:'roster',label:'Roster Management'},
-  {key:'moveTm',label:'Move / TM Management'},
-  {key:'aideManagement',label:'Aide Management'},
-  {key:'systemErrors',label:'System / Errors'}
-];
+// v0.43 — every addLog() call site is tagged with one of 15 categories (catches, wildEncounters,
+// evolutions, levelExp, gymBadges, travel, healing, fainting, itemUsage, shopPurchases, daycare,
+// roster, moveTm, aideManagement, systemErrors). v0.56.4 — the old CUSTOM_LOG_CATEGORIES checkbox list
+// is replaced by LOG_FILTER_GROUPS below (one group per category).
 
-// v0.43 — category group: empty selection shows nothing (must actively pick at least one);
-// non-empty ORs together. Aide group: empty selection means no additional narrowing (any aide
-// passes); non-empty ANDs with the category result, narrowing to just those aides/General.
+// v0.56.4 — Custom filters reworked (Jack): 41 toggles in 15 groups (one group per category above)
+// replace the 15 category checkboxes, so e.g. "New species caught" can be shown on its own. Every
+// log entry stores a `kind`; a toggle covers one kind (Badges & TM rewards covers two). See DESIGN.md
+// Log Tab "Custom filters reworked".
+const LOG_FILTER_GROUPS=[
+  {category:'catches',label:'Catches',toggles:[{key:'newSeen',label:'New species seen'},{key:'newCaught',label:'New species caught'},{key:'shiny',label:'Shiny'},{key:'perfect',label:'Perfect IV'},{key:'unicorn',label:'Unicorn'},{key:'otherCatch',label:'Other catches'}]},
+  {category:'wildEncounters',label:'Wild battles',toggles:[{key:'wildAppeared',label:'Wild Pokémon appeared'},{key:'attacks',label:'Attacks'},{key:'wildWin',label:'Wins (+EXP)'},{key:'ballMissed',label:'Ball missed'}]},
+  {category:'fainting',label:'Fainting',toggles:[{key:'fainted',label:'Fainted / sent out'},{key:'wiped',label:'Party wiped'}]},
+  {category:'levelExp',label:'Level ups & EXP',toggles:[{key:'levelUp',label:'Level ups'},{key:'expGain',label:'EXP gains'}]},
+  {category:'evolutions',label:'Evolutions',toggles:[{key:'evolved',label:'Evolutions'},{key:'research',label:'Research confirmations'}]},
+  {category:'gymBadges',label:'Gyms & League',toggles:[{key:'gymStart',label:'Battle started'},{key:'gymWin',label:'Wins'},{key:'gymLoss',label:'Losses'},{key:'badges',label:'Badges & TM rewards',kinds:['badge','tmReward']},{key:'champion',label:'Elite Four / Champion'}]},
+  {category:'travel',label:'Travel',toggles:[{key:'newArea',label:'New areas'},{key:'arrival',label:'Arrivals'},{key:'wanderCourse',label:'Wander course changes'},{key:'missionSent',label:'Missions sent'},{key:'recalled',label:'Recalled'}]},
+  {category:'healing',label:'Healing',toggles:[{key:'healed',label:'Party healed'}]},
+  {category:'itemUsage',label:'Items',toggles:[{key:'potions',label:'Potions & revives'},{key:'natureMint',label:'Nature Mints'}]},
+  {category:'shopPurchases',label:'Shop',toggles:[{key:'purchases',label:'Purchases'}]},
+  {category:'daycare',label:'Day Care',toggles:[{key:'dropOff',label:'Drop-offs'},{key:'eggs',label:'Eggs collected'},{key:'researchMode',label:'Research Mode on/off'}]},
+  {category:'roster',label:'Roster',toggles:[{key:'released',label:'Released'},{key:'ivInherit',label:'IV inheritance'},{key:'assigned',label:'Assigned / unassigned'},{key:'capChange',label:'Cap changes'}]},
+  {category:'moveTm',label:'Moves & TMs',toggles:[{key:'moveChange',label:'Upgrades & changes'}]},
+  {category:'aideManagement',label:'Aides',toggles:[{key:'hiring',label:'Hiring'},{key:'expShare',label:'EXP Share on/off'}]},
+  {category:'systemErrors',label:'Warnings',toggles:[{key:'warning',label:'Warnings'}]}
+];
+// Kind used when a call site passes none: the group's most common kind; any 'fail'-type line without
+// its own kind is a Warning ("can't do that"). Also used for entries saved before v0.56.4.
+const LOG_DEFAULT_KIND={catches:'otherCatch',wildEncounters:'attacks',fainting:'fainted',levelExp:'expGain',evolutions:'evolved',gymBadges:'gymWin',travel:'wanderCourse',healing:'healed',itemUsage:'potions',shopPurchases:'purchases',daycare:'eggs',roster:'released',moveTm:'moveChange',aideManagement:'hiring',systemErrors:'warning'};
+const LOG_KIND_TOGGLE={};
+LOG_FILTER_GROUPS.forEach(g=>g.toggles.forEach(t=>(t.kinds||[t.key]).forEach(k=>{ LOG_KIND_TOGGLE[k]=t.key; })));
+// Where Custom reads each kind: kept-forever kinds from state.logMilestones; Shiny/Perfect IV/Unicorn
+// from state.significantLog (Condensed's last 200 rare events — also holds catches made while away,
+// which never reach state.log); everything else from state.log (last 200).
+const LOG_KIND_SOURCE={newSeen:'milestone',newCaught:'milestone',badge:'milestone',champion:'milestone',shiny:'significant',perfect:'significant',unicorn:'significant'};
+const LOG_MILESTONE_KINDS={s:'newSeen',c:'newCaught',b:'badge',e:'champion'};
+function logKindSource(kind){ return LOG_KIND_SOURCE[kind]||'log'; }
+function resolveLogKind(type,category,kind){ return kind||(type==='fail'?'warning':(LOG_DEFAULT_KIND[category]||'warning')); }
+function logEntryKind(e){ return resolveLogKind(e.type,e.category,e.kind); }
+function significantEntryKind(e){ // Condensed entries saved before v0.56.4 carry no kind
+  if(e.kind) return e.kind;
+  const m=e.msg||'';
+  if(m.startsWith('🦄')) return 'unicorn';
+  if(m.startsWith('💥')) return 'perfect';
+  if(m.startsWith('✨ Shiny Capture')) return 'shiny';
+  return null;
+}
+function newSpeciesSeenMsg(name){ return '🆕 New Species: '+name+' first sighted!'; }
+function newSpeciesCaughtMsg(name){ return '🎯 Captured: '+name+' first caught!'; }
+// Kept forever, never trimmed (Jack): new species seen/caught, badges earned, Elite Four & Champion
+// defeated. Compact rows [code, text, unix seconds, aideId?] — species rows store just the name.
+function logMilestone(code,text,aideId){
+  if(!state.logMilestones) state.logMilestones=[];
+  const row=[code,text,Math.floor(Date.now()/1000)];
+  if(aideId&&aideId!=='general') row.push(aideId);
+  state.logMilestones.push(row);
+  if(logViewMode==='custom'){ const e=milestoneToEntry(row); if(matchesCustomLogFilters(e)) insertLiveLogLine(e,false); }
+}
+function milestoneToEntry(row){
+  const code=row[0];
+  const msg=code==='s'?newSpeciesSeenMsg(row[1]):code==='c'?newSpeciesCaughtMsg(row[1]):row[1];
+  return {msg,type:(code==='s'||code==='c')?'catch':'evolve',kind:LOG_MILESTONE_KINDS[code],aideId:row[3]||'general',t:(row[2]||0)*1000};
+}
+// Toggles: none on shows nothing (pick at least one). Aide group: empty = no narrowing; otherwise
+// it ANDs with the toggles, narrowing to just those aides/General (unchanged from v0.43).
 function matchesCustomLogFilters(entry){
-  const f=state.logCustomFilters||{categories:{},aides:{}};
-  const catKeys=Object.keys(f.categories||{}).filter(k=>f.categories[k]);
-  if(!catKeys.length) return false;
-  if(!catKeys.includes(entry.category)) return false;
+  const f=state.logCustomFilters||{};
+  const toggles=f.toggles||{};
+  const tk=LOG_KIND_TOGGLE[entry.kind];
+  if(!tk||!toggles[tk]) return false;
   const aideKeys=Object.keys(f.aides||{}).filter(k=>f.aides[k]);
   if(aideKeys.length&&!aideKeys.includes(entry.aideId||'general')) return false;
   return true;
+}
+function buildCustomLogEntries(){
+  const out=[];
+  (state.log||[]).forEach(e=>{
+    const kind=logEntryKind(e); if(logKindSource(kind)!=='log') return;
+    const x={msg:e.msg,type:e.type,kind,aideId:e.aideId,t:e.t||0}; if(matchesCustomLogFilters(x)) out.push(x);
+  });
+  (state.significantLog||[]).forEach(e=>{
+    const kind=significantEntryKind(e); if(!kind||logKindSource(kind)!=='significant') return;
+    const x={msg:e.msg,type:e.type,kind,aideId:e.aideId||'general',t:e.t||0}; if(matchesCustomLogFilters(x)) out.push(x);
+  });
+  (state.logMilestones||[]).forEach(row=>{ const x=milestoneToEntry(row); if(matchesCustomLogFilters(x)) out.push(x); });
+  out.sort((a,b)=>b.t-a.t); // newest first; entries saved before v0.56.4 have no time and sort last
+  return out;
+}
+function insertLiveLogLine(e,trim){
+  const el=document.getElementById('log'); if(!el) return;
+  const d=document.createElement('div');
+  d.className='log-entry '+(e.type||'');
+  d.textContent=e.msg;
+  el.insertBefore(d,el.firstChild);
+  if(trim&&el.children.length>200) el.removeChild(el.lastChild);
 }
 
 function renderLogPanel(){
@@ -8561,7 +8761,7 @@ function renderLogPanel(){
   if(filterBtn) filterBtn.style.display=logViewMode==='custom'?'block':'none';
   let source;
   if(logViewMode==='condensed') source=state.significantLog||[];
-  else if(logViewMode==='custom') source=state.log.filter(matchesCustomLogFilters);
+  else if(logViewMode==='custom') source=buildCustomLogEntries(); // v0.56.4 — three sources merged by time
   else source=state.log;
   logEl.innerHTML='';
   // v0.34 fix — source is already newest-first (built via .unshift()), matching the live-update
@@ -8591,22 +8791,42 @@ function openLogFilterPopup(){
 }
 function renderLogFilterPopupContent(){
   const modal=document.getElementById('log-filter-modal'); if(!modal) return;
+  if(!state.logCustomFilters) state.logCustomFilters={categories:{},aides:{},toggles:{}};
   const f=state.logCustomFilters;
-  const catRows=CUSTOM_LOG_CATEGORIES.map(c=>
-    '<label style="display:flex;align-items:center;gap:8px;padding:6px 0;font-size:12px;"><input type="checkbox" '+(f.categories[c.key]?'checked':'')+' onchange="toggleLogCategoryFilter(\''+c.key+'\')"> '+c.label+'</label>'
-  ).join('');
+  if(!f.toggles) f.toggles={};
+  if(!f.aides) f.aides={};
+  // v0.56.4 — one row per group (tap = whole group; a partly-on group shows as "–"), its toggles
+  // wrapped underneath; a one-toggle group is just its header.
+  const catRows=LOG_FILTER_GROUPS.map((g,gi)=>{
+    const on=g.toggles.filter(t=>f.toggles[t.key]).length, all=on===g.toggles.length;
+    let h='<div style="margin:4px 0;"><label style="display:flex;align-items:center;gap:8px;padding:4px 0;font-size:12px;font-weight:bold;"><input type="checkbox" class="log-group-cb" data-partial="'+(on>0&&!all?1:0)+'" '+(all?'checked':'')+' onchange="toggleLogFilterGroup('+gi+')"> '+g.label+'</label>';
+    if(g.toggles.length>1) h+='<div style="display:flex;flex-wrap:wrap;gap:0 14px;padding-left:22px;">'+g.toggles.map(t=>
+      '<label style="display:flex;align-items:center;gap:6px;padding:3px 0;font-size:11px;"><input type="checkbox" '+(f.toggles[t.key]?'checked':'')+' onchange="toggleLogKindFilter(\''+t.key+'\')"> '+t.label+'</label>').join('')+'</div>';
+    return h+'</div>';
+  }).join('');
   const aideRows=state.aides.map(a=>
     '<label style="display:flex;align-items:center;gap:8px;padding:6px 0;font-size:12px;"><input type="checkbox" '+(f.aides[a.id]?'checked':'')+' onchange="toggleLogAideFilter(\''+a.id+'\')"> '+a.emoji+' '+a.name+'</label>'
   ).join('')
   +'<label style="display:flex;align-items:center;gap:8px;padding:6px 0;font-size:12px;"><input type="checkbox" '+(f.aides['general']?'checked':'')+' onchange="toggleLogAideFilter(\'general\')"> General (no single aide)</label>';
   modal.innerHTML='<div style="background:var(--main-panel);border:1px solid var(--accent);border-radius:8px;padding:16px;width:100%;max-width:340px;font-family:\'Courier New\',monospace;max-height:85vh;max-height:85dvh;overflow-y:auto;overscroll-behavior:contain;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><div style="color:var(--accent);font-size:13px;font-weight:bold;">Filter</div><button onclick="document.getElementById(\'log-filter-modal\').remove();renderLogPanel();" style="padding:4px 10px;font-size:12px;">✕</button></div>'
-    +'<div style="color:var(--main-text-secondary);font-size:10px;letter-spacing:1px;text-transform:uppercase;margin:4px 0 2px;">Categories</div>'+catRows
+    +'<div style="color:var(--main-text-secondary);font-size:10px;letter-spacing:1px;text-transform:uppercase;margin:4px 0 2px;">Show</div>'+catRows
     +'<div style="color:var(--main-text-secondary);font-size:10px;letter-spacing:1px;text-transform:uppercase;margin:10px 0 2px;">Aides</div>'+aideRows
     +'</div>';
+  modal.querySelectorAll('.log-group-cb').forEach(cb=>{ cb.indeterminate=cb.dataset.partial==='1'; });
   modal.onclick=(e)=>{ if(e.target===modal){ modal.remove(); renderLogPanel(); } };
 }
-function toggleLogCategoryFilter(key){
-  state.logCustomFilters.categories[key]=!state.logCustomFilters.categories[key];
+// v0.56.4 — a group's checkbox: all on if any toggle in it is off, otherwise all off.
+function toggleLogFilterGroup(gi){
+  const g=LOG_FILTER_GROUPS[gi], f=state.logCustomFilters; if(!f.toggles) f.toggles={};
+  const allOn=g.toggles.every(t=>f.toggles[t.key]);
+  g.toggles.forEach(t=>{ f.toggles[t.key]=!allOn; });
+  saveGame();
+  renderLogFilterPopupContent();
+  renderLogPanel();
+}
+function toggleLogKindFilter(key){
+  const f=state.logCustomFilters; if(!f.toggles) f.toggles={};
+  f.toggles[key]=!f.toggles[key];
   saveGame();
   renderLogFilterPopupContent();
   renderLogPanel();
@@ -8620,36 +8840,26 @@ function toggleLogAideFilter(key){
 // v0.43 — gained category/aideId params, both stored on the log entry so Custom can filter on
 // them later. Every one of the 113 pre-existing call sites was tagged individually — see
 // DESIGN.md "v0.43 #5" for the category list and the aide-attribution rule used throughout.
-function addLog(msg,type='',category='',aideId=null){
-  state.log.unshift({msg,type,category,aideId});
+// v0.56.4 — 5th param `kind` (see LOG_FILTER_GROUPS); omitted = the category's default kind, or
+// Warning for a 'fail' line. Entries also get a time stamp `t` so Custom can merge its sources.
+function addLog(msg,type='',category='',aideId=null,kind=null){
+  kind=resolveLogKind(type,category,kind);
+  const entry={msg,type,category,aideId,kind,t:Date.now()};
+  state.log.unshift(entry);
   if(state.log.length>200) state.log.pop();
-  if(logViewMode==='full'){
-    const el=document.getElementById('log');
-    if(el){
-      const d=document.createElement('div');
-      d.className='log-entry '+type;
-      d.textContent=msg;
-      el.insertBefore(d,el.firstChild);
-      if(el.children.length>200) el.removeChild(el.lastChild);
-    }
-  } else if(logViewMode==='custom'&&matchesCustomLogFilters({category,aideId})){
-    const el=document.getElementById('log');
-    if(el){
-      const d=document.createElement('div');
-      d.className='log-entry '+type;
-      d.textContent=msg;
-      el.insertBefore(d,el.firstChild);
-      if(el.children.length>200) el.removeChild(el.lastChild);
-    }
-  }
+  if(logViewMode==='full') insertLiveLogLine(entry,true);
+  // Custom shows a line live only from the source that owns its kind, so nothing appears twice.
+  else if(logViewMode==='custom'&&logKindSource(kind)==='log'&&matchesCustomLogFilters({kind,aideId})) insertLiveLogLine(entry,false);
 }
 // v0.33 — significant-events log: New Species Found, New Species Captured, Shiny Capture,
 // Perfect IV Capture, Unicorn Capture, Badge Earned. Called alongside addLog() at each of those
 // six trigger points — see call sites. Separately capped from state.log (see note above).
-function addSignificantLog(msg,type=''){
+function addSignificantLog(msg,type='',kind=null,aideId=null){ // v0.56.4 — kind/aideId/t for Custom
   if(!state.significantLog) state.significantLog=[];
-  state.significantLog.unshift({msg,type});
+  const entry={msg,type,kind,aideId,t:Date.now()};
+  state.significantLog.unshift(entry);
   if(state.significantLog.length>200) state.significantLog.pop();
+  if(logViewMode==='custom'&&kind&&logKindSource(kind)==='significant'&&matchesCustomLogFilters({kind,aideId})) insertLiveLogLine(entry,false);
   if(logViewMode==='condensed'){
     const el=document.getElementById('log');
     if(el){
@@ -8668,13 +8878,14 @@ function addSignificantLog(msg,type=''){
 // tallied into the return summary instead) — only the live paths pass true here.
 function logCaptureRarity(caught,alsoFullLog){
   const perfect=isPerfectIV(caught);
-  let msg=null;
-  if(caught.isShiny&&perfect) msg='🦄 UNICORN CAPTURE: '+getDisplayName(caught)+' #'+caught.id+' — shiny AND perfect IV!';
-  else if(perfect) msg='💥 Perfect IV Capture: '+getDisplayName(caught)+' #'+caught.id+'!';
-  else if(caught.isShiny) msg='✨ Shiny Capture: '+getDisplayName(caught)+' #'+caught.id+'!';
+  let msg=null, kind=null;
+  if(caught.isShiny&&perfect){ msg='🦄 UNICORN CAPTURE: '+getDisplayName(caught)+' #'+caught.id+' — shiny AND perfect IV!'; kind='unicorn'; }
+  else if(perfect){ msg='💥 Perfect IV Capture: '+getDisplayName(caught)+' #'+caught.id+'!'; kind='perfect'; }
+  else if(caught.isShiny){ msg='✨ Shiny Capture: '+getDisplayName(caught)+' #'+caught.id+'!'; kind='shiny'; }
   if(!msg) return;
-  addSignificantLog(msg,'evolve');
-  if(alsoFullLog) addLog(msg,'evolve','catches',(state.aides.find(a=>a.name===caught.holder)||{}).id||'general');
+  const aideId=(state.aides.find(a=>a.name===caught.holder)||{}).id||'general';
+  addSignificantLog(msg,'evolve',kind,aideId);
+  if(alsoFullLog) addLog(msg,'evolve','catches',aideId,kind);
 }
 
 // ── SAVE / LOAD / RESET ──
@@ -8747,7 +8958,7 @@ const SAVE_KEY='pokeprof_save';
 // batch-evolve prompt, offline friendship parity, dual-root family breeding, Ditto
 // breeding-placeholder fix, Family IV Inheritance pool fix) is a bug fix or UI/logic-only, no
 // additional schema impact.
-const SAVE_VERSION=40; // v0.56 — Route 10 North ↔ Power Plant now needs Surf: one-time move of any aide stranded at/heading to the Power Plant without Surf; no new fields. Previously 39: v0.54 — per-aide badgeOrder (first-8 badge row) + Sevii Transit Hub removal cleanup. Previously 38: v0.52 — one-time cleanup: HM Fly (removed from items.js) taken out of every aide's bag and refunded; no new fields. Previously 37: v0.51 — storage moved to per-record IndexedDB, no new fields. Previously 36: v0.49 — shinyCap + shinyCapOverrides. Previously 35: v0.48 — state.visitedLocations (Wander unexplored priority). Previously 34: v0.47 — one-time research cleanup (Same-Method Multi-Branch Completeness) + Shedinja backfill; no new fields. Previously 33: v0.45.5 — state.locationEncounterLog re-keyed from bare dexId to dexId+'|'+(formName||'') (see migrateLocationEncounterLogKeys(), "Wild Encounter Form Resolution" in DESIGN.md)
+const SAVE_VERSION=41; // v0.56.4 — Custom log toggles (logCustomFilters.toggles, migrated from categories) + kept-forever state.logMilestones; log entries gain kind/t. Previously 40: v0.56 — Route 10 North ↔ Power Plant now needs Surf: one-time move of any aide stranded at/heading to the Power Plant without Surf; no new fields. Previously 39: v0.54 — per-aide badgeOrder (first-8 badge row) + Sevii Transit Hub removal cleanup. Previously 38: v0.52 — one-time cleanup: HM Fly (removed from items.js) taken out of every aide's bag and refunded; no new fields. Previously 37: v0.51 — storage moved to per-record IndexedDB, no new fields. Previously 36: v0.49 — shinyCap + shinyCapOverrides. Previously 35: v0.48 — state.visitedLocations (Wander unexplored priority). Previously 34: v0.47 — one-time research cleanup (Same-Method Multi-Branch Completeness) + Shedinja backfill; no new fields. Previously 33: v0.45.5 — state.locationEncounterLog re-keyed from bare dexId to dexId+'|'+(formName||'') (see migrateLocationEncounterLogKeys(), "Wild Encounter Form Resolution" in DESIGN.md)
 // v0.45.4 — state.researchLog re-keyed from bare dexId to dexId+'|'+(formName||'') (per-form research identity; see "Research Log — Per-Form Identity" in DESIGN.md)
 let saveTimer=0;
 
@@ -8778,8 +8989,9 @@ function buildSaveObject(){
         dexHistory:state.dexHistory||{},
         formsDiscovered:state.formsDiscovered||{}, // v0.45
         freeSkipsRemaining:state.freeSkipsRemaining||0,
-        significantLog:(state.significantLog||[]).slice(0,50), // v0.33/v0.35
-        logCustomFilters:state.logCustomFilters||{categories:{},aides:{}} // v0.43
+        significantLog:(state.significantLog||[]).slice(0,200), // v0.33/v0.35; v0.56.4 — all 200 kept (Custom reads Shiny/Perfect IV/Unicorn from here)
+        logCustomFilters:state.logCustomFilters||{categories:{},aides:{},toggles:{}}, // v0.43; v0.56.4 toggles
+        logMilestones:state.logMilestones||[] // v0.56.4 — kept forever, saved whole
       }
     };
 }
@@ -8993,13 +9205,14 @@ function loadGame(data){ // v0.51 — takes the parsed save object; storage is r
     // v0.52 — 37 added to the explicit list (SAVE_VERSION is now 38), same rule.
     // v0.54 — 38 added to the explicit list (SAVE_VERSION is now 39), same rule.
     // v0.56 — 39 added to the explicit list (SAVE_VERSION is now 40), same rule.
+    // v0.56.4 — 40 added to the explicit list (SAVE_VERSION is now 41), same rule.
     // v0.45.5 FIX — this explicit list previously jumped straight from the dynamic `!==SAVE_VERSION`
     // check to `!==31`, silently skipping 32 entirely. That was invisible while SAVE_VERSION itself
     // was 32 (the dynamic check covered it), but the moment SAVE_VERSION bumped to 33 here, every
     // genuine v0.45.4 save (version 32) would have been rejected outright on load. Same mechanical
     // gap this comment's own migration-history model is supposed to prevent — see rule 17/19 in
     // workflow.md (grep the old version string, confirm zero unintended hits) — added `!==32` below.
-    if(data.version!==SAVE_VERSION&&data.version!==39&&data.version!==38&&data.version!==37&&data.version!==36&&data.version!==35&&data.version!==34&&data.version!==33&&data.version!==32&&data.version!==31&&data.version!==30&&data.version!==29&&data.version!==28&&data.version!==27&&data.version!==26&&data.version!==25&&data.version!==24&&data.version!==23&&data.version!==22&&data.version!==21&&data.version!==20&&data.version!==19&&data.version!==18&&data.version!==17&&data.version!==16&&data.version!==15&&data.version!==14&&data.version!==13&&data.version!==12&&data.version!==11) return false;
+    if(data.version!==SAVE_VERSION&&data.version!==40&&data.version!==39&&data.version!==38&&data.version!==37&&data.version!==36&&data.version!==35&&data.version!==34&&data.version!==33&&data.version!==32&&data.version!==31&&data.version!==30&&data.version!==29&&data.version!==28&&data.version!==27&&data.version!==26&&data.version!==25&&data.version!==24&&data.version!==23&&data.version!==22&&data.version!==21&&data.version!==20&&data.version!==19&&data.version!==18&&data.version!==17&&data.version!==16&&data.version!==15&&data.version!==14&&data.version!==13&&data.version!==12&&data.version!==11) return false;
     const s=data.state;
     // v0.39.1 — aide-owned fields (party/dex/trainerBag/currentLocation/mission-and-travel/
     // gymProgress/lastHealLocation/wanderMode) now live in state.aides[]. A pre-v26 save has them
@@ -9083,7 +9296,8 @@ function loadGame(data){ // v0.51 — takes the parsed save object; storage is r
       wanderMode:src0.wanderMode??false, wanderMetric:src0.wanderMetric??'encounters', significantLog:s.significantLog??[], // v0.33/v0.35
       researchMode:src0.researchMode??false, researchPair:src0.researchPair??null, // v0.44
       expShareActive:src0.expShareActive??false, // v0.40
-      logCustomFilters:s.logCustomFilters??{categories:{},aides:{}} // v0.43 — absent on any pre-v0.43 save
+      logCustomFilters:s.logCustomFilters??{categories:{},aides:{}}, // v0.43 — absent on any pre-v0.43 save
+      logMilestones:s.logMilestones??[] // v0.56.4 — starts empty on older saves (no backfill, Jack)
     });
     // v0.26 migration — idle removed: a pre-v0.26 save that was sitting Idle (old
     // missionActive===false) may have a stale missionDestination left over from a previous
@@ -9442,6 +9656,14 @@ function loadGame(data){ // v0.51 — takes the parsed save object; storage is r
     // way out is the new Surf gate), so it's moved to Route 10 North with its travel cleared,
     // researching there; its mission origin moves too (a party wipe returns there when there's no
     // heal spot on record). Aides with Surf are untouched. Gated on data.version<40 — runs once.
+    // ── SAVE_VERSION 41 MIGRATION (v0.56.4) ── Custom log filters become 41 toggles in 15 groups: every
+    // group whose old category checkbox was on starts with all its toggles on (System / Errors →
+    // Warnings). Kept-forever log list starts empty. Gated on data.version<41 — runs once.
+    if(!state.logCustomFilters) state.logCustomFilters={categories:{},aides:{}};
+    if(data.version<41||!state.logCustomFilters.toggles){
+      const f=state.logCustomFilters; if(!f.toggles) f.toggles={};
+      LOG_FILTER_GROUPS.forEach(g=>{ if(f.categories&&f.categories[g.category]) g.toggles.forEach(t=>{ f.toggles[t.key]=true; }); });
+    }
     if(data.version<40){
       const PLANT='powerPlant', TO='route10N';
       state.aides.forEach(aide=>{
@@ -9485,8 +9707,9 @@ function loadGame(data){ // v0.51 — takes the parsed save object; storage is r
       state.dex.forEach(p=>{ if(p.pokedexId) recordFormDiscovered(p.pokedexId,p.formName); });
     }
     const secsAway=Math.floor((Date.now()-data.savedAt)/1000);
-    let offSum=null;
-    if(secsAway>10) offSum=processOfflineTime(secsAway); // v0.26 — research is always active, no missionWasActive gate needed
+    // v0.56.4 — batched, time-limited catch-up (runOfflineCatchUp); its first slice runs right here,
+    // the rest after the boot draws the game. finishOfflineReturn shows the banner when it ends.
+    if(secsAway>10) runOfflineCatchUp(secsAway,finishOfflineReturn); // v0.26 — research is always active, no missionWasActive gate needed
     const logEl=document.getElementById('log'); logEl.innerHTML='';
     renderLogPanel();
     document.getElementById('funds-display').textContent=state.funds.toFixed(2);
@@ -9500,7 +9723,6 @@ function loadGame(data){ // v0.51 — takes the parsed save object; storage is r
     const t=new Date(data.savedAt).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
     setSaveIndicator('⬤ Loaded ('+t+')','saving');
     setTimeout(()=>setSaveIndicator('⬤ Auto-save on',''),3000);
-    if(offSum) showOfflineBanner(secsAway,offSum);
     return true;
   } catch(e){ setSaveIndicator('✘ Load error','error'); return false; }
 }
@@ -9942,7 +10164,11 @@ function buildNewGameState(startLoc){
     dexHistory:{},
     formsDiscovered:{}, // v0.45
     freeSkipsRemaining:50, // v0.24 — onboarding-only, brand new saves get 50 free encounter skips
-    significantLog:[] // v0.35 — global, paired with `log`
+    significantLog:[], // v0.35 — global, paired with `log`
+    // v0.56.4 — were missing here (only the module-level state had them), so a brand-new game's
+    // Custom filter pop-up had no filter object until the first reload.
+    logCustomFilters:{categories:{},aides:{},toggles:{}},
+    logMilestones:[]
   };
 }
 // v0.55 — the Preamble's region choice. Kanto keeps the save boot already made; Johto replaces it with
@@ -10980,9 +11206,7 @@ document.addEventListener('visibilitychange',()=>{
     if(_hiddenAt){ // v0.26 — research is always active, no missionActive gate needed
       const secsAway=Math.floor((Date.now()-_hiddenAt)/1000);
       if(secsAway>5){
-        const summary=processOfflineTime(secsAway);
-        if(summary&&(summary.encounters>0||summary.income>0)) showOfflineBanner(secsAway,summary);
-        render(); requestSave(); /* v0.51 batched */
+        runOfflineCatchUp(secsAway,finishOfflineReturn); // v0.56.4 — batched + 5 s limit; banner/render/save when done
       }
     }
     _hiddenAt=null;

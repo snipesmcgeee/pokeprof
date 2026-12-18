@@ -699,7 +699,7 @@ const ENC_INTERVAL_CLOSED = 30;
 // string independently, with nothing forcing them to agree — v0.44.3's delivery updated one and
 // missed the other. Both now render FROM this constant at boot (see init()) — bumping a version
 // is a one-line edit here, and the two displays can no longer drift apart.
-const GAME_VERSION = '0.56.4';
+const GAME_VERSION = '0.56.5';
 const FRIENDSHIP_THRESHOLD = 220;
 // v0.22 — highest level-based evolution across the whole franchise is Zweilous->Hydreigon
 // at level 64; 65 clears it with the minimum safe margin. Used to rule out 'level' as a
@@ -2216,7 +2216,7 @@ function playBattleLog(log,i,playerTeam,enemyTeam,playerHP,enemyHP,setPIdx,setEI
     const isPlayerDefender=playerTeam.some(p=>p.id===entry.defender);
     if(isPlayerDefender) playerHP[entry.defender]=Math.max(0,playerHP[entry.defender]-entry.damage);
     else enemyHP[entry.defender]=Math.max(0,enemyHP[entry.defender]-entry.damage);
-    lineText=(entry.isCrit?'A critical hit! ':'')+(atkEntry?atkEntry.name:'???')+' used '+entry.move.type+' '+entry.move.category+' — '+entry.damage+' dmg!';
+    lineText=(entry.isCrit?'A critical hit! ':'')+(atkEntry?atkEntry.name:'???')+' used '+entry.move.type+' '+entry.move.category+' — '+fmtNum(entry.damage)+' dmg!';
   }
   renderFrame(false);
   const lineEl=document.getElementById('battle-log-line');
@@ -2747,7 +2747,7 @@ function professorAutoTestEvolutions(){
         const oldName=getDisplayName(chosen);
         if(toEntry) applySpeciesSwap(chosen,toEntry);
         const toLabel=toEntry?(br.toFormName?toEntry.name+' ('+br.toFormName+')':toEntry.name):'#'+br.toDexId;
-        addLog('🔬 Research: '+(entry?entry.name:'#'+dexId)+' confirmed to evolve with '+itemName+' → '+toLabel+'! '+oldName+' #'+chosen.id+' evolved into '+getDisplayName(chosen)+'!','evolve','evolutions','general','research');
+        addLog('🔬 Research: '+(entry?entry.name:'#'+dexId)+' confirmed to evolve with '+itemName+' → '+toLabel+'! '+oldName+' #'+fmtNum(chosen.id)+' evolved into '+getDisplayName(chosen)+'!','evolve','evolutions','general','research');
         anyChange=true;
       }
       if(allResolved) r.testedMethods.push(itemName);
@@ -2791,7 +2791,7 @@ function applyItemEvolution(catchId,intoId,toFormName){
   // Apply evolution
   const old=getDisplayName(p);
   applySpeciesSwap(p,newEntry);
-  addLog(old+' #'+p.id+' evolved into '+getDisplayName(p)+' using '+methodName+'!','evolve','evolutions',(state.aides.find(a=>a.name===p.holder)||{}).id||'general');
+  addLog(old+' #'+fmtNum(p.id)+' evolved into '+getDisplayName(p)+' using '+methodName+'!','evolve','evolutions',(state.aides.find(a=>a.name===p.holder)||{}).id||'general');
   document.getElementById('enc-body').textContent=old+' evolved into '+getDisplayName(p)+'!';
   saveGame(); render();
   const m=document.getElementById('poke-modal'); if(m) m.remove();
@@ -2863,6 +2863,15 @@ function flatEdgeSuperseded(p){
   if(p.formName) return false;
   return getEvolutions(p.pokedexId).some(b=>!b.fromFormName&&b.toDexId);
 }
+// v0.56.5 — one rule for all three friendship methods, used by every evolution path (single-target and
+// branching, live and offline). Day = 6:00–17:59 on the device clock, as before.
+function isFriendshipMethodMet(method,p){
+  if(method!=='friendship'&&method!=='friendship-day'&&method!=='friendship-night') return false;
+  if(!(p.friendship>=FRIENDSHIP_THRESHOLD)) return false;
+  if(method==='friendship') return true;
+  const hour=new Date().getHours(), isDay=hour>=6&&hour<18;
+  return method==='friendship-day'?isDay:!isDay;
+}
 function checkEvolution(p){
   if(p.evolveBlocked) return; // v0.20 — per-individual block, skip entirely regardless of path
   // Path 1: dexId-based lookup — simple linear (single-target) evolutions from pokedex.js.
@@ -2877,20 +2886,22 @@ function checkEvolution(p){
       const old=getDisplayName(p); const prevDexId=p.pokedexId; const prevFormName=p.formName||null;
       applySpeciesSwap(p,newEntry);
       recordEvolution(prevDexId,newEntry.dexId,'level',p.level,null,prevFormName);
-      addLog(old+' #'+p.id+' evolved into '+getDisplayName(p)+'!','evolve','evolutions',(state.aides.find(a=>a.name===p.holder)||{}).id||'general');
+      addLog(old+' #'+fmtNum(p.id)+' evolved into '+getDisplayName(p)+'!','evolve','evolutions',(state.aides.find(a=>a.name===p.holder)||{}).id||'general');
       document.getElementById('enc-body').textContent=old+' evolved into '+getDisplayName(p)+'!';
       maybeCreateShedFriend(prevDexId,p); // v0.42 — Nincada->Shedinja; no-ops for every other species
       return;
     }
   }
   // v0.20 — friendship evolution (single-target): was tracked but never checked before this fix
-  if(s&&s.evolveMethod==='friendship'&&s.evolvesIntoId&&p.friendship>=FRIENDSHIP_THRESHOLD){
+  // v0.56.5 — also Friendship (Day)/(Night): Budew, Riolu, Chingling and Snom are single-target
+  // day/night rows and could never evolve (only the EVO_TREE path knew those methods).
+  if(s&&isFriendshipMethodMet(s.evolveMethod,p)&&s.evolvesIntoId){
     const newEntry=getPokemonEntry(s.evolvesIntoId);
     if(newEntry){
       const old=getDisplayName(p); const prevDexId=p.pokedexId; const prevFormName=p.formName||null;
       applySpeciesSwap(p,newEntry);
-      recordEvolution(prevDexId,newEntry.dexId,'friendship',p.level,null,prevFormName);
-      addLog(old+' #'+p.id+' evolved into '+getDisplayName(p)+'!','evolve','evolutions',(state.aides.find(a=>a.name===p.holder)||{}).id||'general');
+      recordEvolution(prevDexId,newEntry.dexId,s.evolveMethod,p.level,null,prevFormName);
+      addLog(old+' #'+fmtNum(p.id)+' evolved into '+getDisplayName(p)+'!','evolve','evolutions',(state.aides.find(a=>a.name===p.holder)||{}).id||'general');
       document.getElementById('enc-body').textContent=old+' evolved into '+getDisplayName(p)+'!';
       maybeCreateShedFriend(prevDexId,p);
       return;
@@ -2903,7 +2914,7 @@ function checkEvolution(p){
       const old=getDisplayName(p); const prevDexId=p.pokedexId; const prevFormName=p.formName||null;
       applySpeciesSwap(p,newEntry);
       recordEvolution(prevDexId,newEntry.dexId,'use-move',p.level,null,prevFormName);
-      addLog(old+' #'+p.id+' evolved into '+getDisplayName(p)+'!','evolve','evolutions',(state.aides.find(a=>a.name===p.holder)||{}).id||'general');
+      addLog(old+' #'+fmtNum(p.id)+' evolved into '+getDisplayName(p)+'!','evolve','evolutions',(state.aides.find(a=>a.name===p.holder)||{}).id||'general');
       document.getElementById('enc-body').textContent=old+' evolved into '+getDisplayName(p)+'!';
       maybeCreateShedFriend(prevDexId,p);
       return;
@@ -2916,7 +2927,7 @@ function checkEvolution(p){
       const old=getDisplayName(p); const prevDexId=p.pokedexId; const prevFormName=p.formName||null;
       applySpeciesSwap(p,newEntry);
       recordEvolution(prevDexId,newEntry.dexId,'in-party',p.level,null,prevFormName);
-      addLog(old+' #'+p.id+' evolved into '+getDisplayName(p)+'!','evolve','evolutions',(state.aides.find(a=>a.name===p.holder)||{}).id||'general');
+      addLog(old+' #'+fmtNum(p.id)+' evolved into '+getDisplayName(p)+'!','evolve','evolutions',(state.aides.find(a=>a.name===p.holder)||{}).id||'general');
       document.getElementById('enc-body').textContent=old+' evolved into '+getDisplayName(p)+'!';
       maybeCreateShedFriend(prevDexId,p);
       return;
@@ -2936,8 +2947,8 @@ function checkEvolution(p){
       if((b.fromFormName||null)!==(p.formName||null)) return false;
       if(b.requiredGender&&p.gender!==b.requiredGender) return false;
       if(b.evolveMethod==='level') return p.level>=b.evolveLevel;
-      if(b.evolveMethod==='friendship-day') return isDay&&p.friendship>=FRIENDSHIP_THRESHOLD;
-      if(b.evolveMethod==='friendship-night') return !isDay&&p.friendship>=FRIENDSHIP_THRESHOLD;
+      // v0.56.5 — plain Friendship added (Alolan Meowth -> Alolan Persian could never evolve).
+      if(/^friendship/.test(b.evolveMethod)) return isFriendshipMethodMet(b.evolveMethod,p);
       if(b.evolveMethod==='use-move') return hasQualifyingMove(p,b.evolveItem);
       if(b.evolveMethod==='in-party') return hasPartyMate(b.evolveItem,(state.aides.find(a=>a.name===p.holder)||state.aides[0]).party);
       return false;
@@ -2953,7 +2964,7 @@ function checkEvolution(p){
         const old=getDisplayName(p); const prevDexId=p.pokedexId; const prevFormName=p.formName||null;
         applySpeciesSwap(p,newEntry);
         recordEvolution(prevDexId,newEntry.dexId,branch.evolveMethod,p.level,branch.toFormName,prevFormName);
-        addLog(old+' #'+p.id+' evolved into '+getDisplayName(p)+'!','evolve','evolutions',(state.aides.find(a=>a.name===p.holder)||{}).id||'general');
+        addLog(old+' #'+fmtNum(p.id)+' evolved into '+getDisplayName(p)+'!','evolve','evolutions',(state.aides.find(a=>a.name===p.holder)||{}).id||'general');
         document.getElementById('enc-body').textContent=old+' evolved into '+getDisplayName(p)+'!';
         maybeCreateShedFriend(prevDexId,p);
       }
@@ -3007,7 +3018,7 @@ function maybeCreateShedFriend(prevDexId,evolvedPokemon){
   recordCapture(shedFriend.pokedexId,shedFriend.species,shedFriend.formName);
   recordAbilityObserved(shedFriend.pokedexId,shedFriend.ability,shedFriend.formName);
   recordGenderObserved(shedFriend.pokedexId,shedFriend.gender,shedFriend.formName);
-  addLog('✨ '+getDisplayName(shedFriend)+' #'+shedFriend.id+' emerged from the discarded shell!','evolve','evolutions',(state.aides.find(a=>a.name===shedFriend.holder)||{}).id||'general');
+  addLog('✨ '+getDisplayName(shedFriend)+' #'+fmtNum(shedFriend.id)+' emerged from the discarded shell!','evolve','evolutions',(state.aides.find(a=>a.name===shedFriend.holder)||{}).id||'general');
 }
 
 // v0.39.5 CRITICAL FIX — previously called getLevelCap() with no argument, which defaults to
@@ -3040,7 +3051,7 @@ function applyExpBatched(pokemon,amount,idx,totals){
       pokemon.level++;
       const om=pokemon.maxHP; recalcStats(pokemon);
       pokemon.currentHP=Math.min(pokemon.maxHP,pokemon.currentHP+(pokemon.maxHP-om));
-      addLog(getDisplayName(pokemon)+' #'+pokemon.id+' -> Lv'+pokemon.level+'!','evolve','levelExp',(state.aides.find(a=>a.name===pokemon.holder)||{}).id||'general','levelUp');
+      addLog(getDisplayName(pokemon)+' #'+fmtNum(pokemon.id)+' -> Lv'+pokemon.level+'!','evolve','levelExp',(state.aides.find(a=>a.name===pokemon.holder)||{}).id||'general','levelUp');
       checkEvolution(pokemon); requestSave(); /* v0.51 batched */
       checkMethodRuleOut(pokemon.pokedexId,pokemon.level,pokemon.friendship,pokemon.formName);
     } else break;
@@ -3053,7 +3064,7 @@ function emitExpSummary(totals,idx){
     const catchId=Number(catchIdStr);
     const p=aide.party.find(x=>x.id===catchId)||state.dex.find(x=>x.id===catchId);
     if(!p) return;
-    addLog(getDisplayName(p)+' #'+p.id+' +'+totals[catchId]+' EXP','exp','levelExp',aide.id);
+    addLog(getDisplayName(p)+' #'+fmtNum(p.id)+' +'+fmtNum(totals[catchId])+' EXP','exp','levelExp',aide.id);
   });
 }
 function distributeExp(pokemon,amount,idx,silent,totals){
@@ -3071,7 +3082,7 @@ function distributeExp(pokemon,amount,idx,silent,totals){
 
 function giveExp(pokemon,amount,idx=0){
   pokemon.exp+=amount;
-  addLog(getDisplayName(pokemon)+' #'+pokemon.id+' +'+amount+' EXP','exp','levelExp',(state.aides.find(a=>a.name===pokemon.holder)||{}).id||'general');
+  addLog(getDisplayName(pokemon)+' #'+fmtNum(pokemon.id)+' +'+fmtNum(amount)+' EXP','exp','levelExp',(state.aides.find(a=>a.name===pokemon.holder)||{}).id||'general');
   let levelled=false;
   while(true){
     const s=getPokemonEntry(pokemon.pokedexId,pokemon.formName)||SPECIES[pokemon.species+'|'+(pokemon.formName||'')]||SPECIES[pokemon.species];
@@ -3081,7 +3092,7 @@ function giveExp(pokemon,amount,idx=0){
       pokemon.level++; levelled=true;
       const om=pokemon.maxHP; recalcStats(pokemon);
       pokemon.currentHP=Math.min(pokemon.maxHP,pokemon.currentHP+(pokemon.maxHP-om));
-      addLog(getDisplayName(pokemon)+' #'+pokemon.id+' -> Lv'+pokemon.level+'!','evolve','levelExp',(state.aides.find(a=>a.name===pokemon.holder)||{}).id||'general','levelUp');
+      addLog(getDisplayName(pokemon)+' #'+fmtNum(pokemon.id)+' -> Lv'+pokemon.level+'!','evolve','levelExp',(state.aides.find(a=>a.name===pokemon.holder)||{}).id||'general','levelUp');
       checkEvolution(pokemon); requestSave(); /* v0.51 batched */
       checkMethodRuleOut(pokemon.pokedexId,pokemon.level,pokemon.friendship,pokemon.formName);
     } else break;
@@ -3121,8 +3132,8 @@ function applyEvolutionSilent(p){
   if(s&&s.evolveMethod==='level'&&s.evolvesIntoId&&p.level>=s.evolveLevel){
     if(tryApply(s.evolvesIntoId,'level')) return;
   }
-  if(s&&s.evolveMethod==='friendship'&&s.evolvesIntoId&&p.friendship>=FRIENDSHIP_THRESHOLD){
-    if(tryApply(s.evolvesIntoId,'friendship')) return;
+  if(s&&isFriendshipMethodMet(s.evolveMethod,p)&&s.evolvesIntoId){ // v0.56.5 — day/night too
+    if(tryApply(s.evolvesIntoId,s.evolveMethod)) return;
   }
   // v0.24 — use-move / in-party (single-target), silent-path equivalents of checkEvolution()
   if(s&&s.evolveMethod==='use-move'&&s.evolvesIntoId&&hasQualifyingMove(p,s.evolveItem)){
@@ -3147,8 +3158,8 @@ function applyEvolutionSilent(p){
       if((b.fromFormName||null)!==(p.formName||null)) return false;
       if(b.requiredGender&&p.gender!==b.requiredGender) return false;
       if(b.evolveMethod==='level') return p.level>=b.evolveLevel;
-      if(b.evolveMethod==='friendship-day') return isDay&&p.friendship>=FRIENDSHIP_THRESHOLD;
-      if(b.evolveMethod==='friendship-night') return !isDay&&p.friendship>=FRIENDSHIP_THRESHOLD;
+      // v0.56.5 — plain Friendship added (Alolan Meowth -> Alolan Persian could never evolve).
+      if(/^friendship/.test(b.evolveMethod)) return isFriendshipMethodMet(b.evolveMethod,p);
       if(b.evolveMethod==='use-move') return hasQualifyingMove(p,b.evolveItem);
       if(b.evolveMethod==='in-party') return hasPartyMate(b.evolveItem,(state.aides.find(a=>a.name===p.holder)||state.aides[0]).party);
       return false;
@@ -3204,6 +3215,10 @@ let aidePriorityFlip=false;
 const OFFLINE_TIME_BUDGET_MS=5000;
 const OFFLINE_BAR_AFTER_MS=1000; // progress bar only if catch-up is still running after ~1 s
 const OFFLINE_SLICE_MS=40;       // work per batch before letting the page draw
+// v0.56.5 — commas in every number over 999 (Jack): money, counts, catch numbers, friendship, BST,
+// EXP, damage, prices. Pokédex numbers stay plain (#1007), like the games. See DESIGN.md "Number Format".
+function fmtNum(n){ const x=Number(n); return Number.isFinite(x)?x.toLocaleString('en-US',{maximumFractionDigits:2}):String(n); }
+function fmtMoney(n){ return (Number(n)||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); }
 function offlineNow(){ return (typeof performance!=='undefined'&&performance.now)?performance.now():Date.now(); }
 function beginOfflineCatchUp(secsAway){
   const summary={encounters:0,catches:0,wins:0,income:0,evolutions:[],heals:0,shinies:0,gymWins:0,gymLosses:0,badgesEarned:0};
@@ -3292,11 +3307,14 @@ function finishOfflineReturn(summary){
   if(summary&&(summary.encounters>0||summary.income>0)) showOfflineBanner(summary.awaySecs,summary);
   if(window._booted){ render(); requestSave(); }
 }
+// v0.56.5 — days, hours, minutes and seconds (Jack), e.g. "15h 37m 58s", "1d 2h 5m 9s"; units that
+// would be zero at the front are left off (never "0d"). Used for "Away for" and "encounters cover".
 function formatAwayDuration(secs){
-  const d=Math.floor(secs/86400), h=Math.floor((secs%86400)/3600), m=Math.floor((secs%3600)/60);
-  if(d>0) return d+'d '+h+'h';
-  if(h>0) return h+'h '+m+'m';
-  return m+'m';
+  secs=Math.max(0,Math.floor(secs));
+  const parts=[[Math.floor(secs/86400),'d'],[Math.floor((secs%86400)/3600),'h'],[Math.floor((secs%3600)/60),'m'],[secs%60,'s']];
+  const first=parts.findIndex(([v])=>v>0);
+  if(first<0) return '0s';
+  return parts.slice(first).map(([v,u])=>fmtNum(v)+u).join(' ');
 }
 
 // v0.38 fix — friendship previously applied as a single bulk pre-check here, gated ONCE by
@@ -3553,18 +3571,17 @@ function runWildEncounterLoopSilent(lead,enc,summary,encLocKey,encDexKey,idx=0){
 }
 
 function showOfflineBanner(secsAway,summary){
-  const mins=Math.floor(secsAway/60), secs=secsAway%60;
   let extra='';
-  if(summary.heals>0) extra+=' · '+summary.heals+' free heals';
-  if(summary.shinies>0) extra+=' · ✨'+summary.shinies+' shiny!';
-  if(summary.gymWins>0) extra+=' · ⚔ '+summary.gymWins+' gym win'+(summary.gymWins>1?'s':'');
-  if(summary.gymLosses>0) extra+=' · '+summary.gymLosses+' gym loss'+(summary.gymLosses>1?'es':'');
+  if(summary.heals>0) extra+=' · '+fmtNum(summary.heals)+' free heals';
+  if(summary.shinies>0) extra+=' · ✨'+fmtNum(summary.shinies)+' shiny!';
+  if(summary.gymWins>0) extra+=' · ⚔ '+fmtNum(summary.gymWins)+' gym win'+(summary.gymWins>1?'s':'');
+  if(summary.gymLosses>0) extra+=' · '+fmtNum(summary.gymLosses)+' gym loss'+(summary.gymLosses>1?'es':'');
   if(summary.badgesEarned>0) extra+=' · 🎖'+summary.badgesEarned+' badge'+(summary.badgesEarned>1?'s':'')+' earned';
   // v0.56.4 — the 5 s catch-up limit stopped short: say how much of the time away was simulated.
   if(summary.coveredSecs!=null&&summary.coveredSecs<secsAway) extra+=' · encounters cover '+formatAwayDuration(summary.coveredSecs)+' of it';
   document.getElementById('offline-summary').innerHTML=
-    'Away for '+mins+'m '+secs+'s · '+summary.encounters+' encounters · '+
-    summary.catches+' catches · +$'+summary.income.toFixed(2)+extra;
+    'Away for '+formatAwayDuration(secsAway)+' · '+fmtNum(summary.encounters)+' encounters · '+ // v0.56.5 — d h m s, commas
+    fmtNum(summary.catches)+' catches · +$'+fmtMoney(summary.income)+extra;
   document.getElementById('offline-banner').style.display='block';
 }
 
@@ -3902,11 +3919,11 @@ function checkSpeciesCap(individual,idx=0){
     recalcStats(recipient);
     recipient.currentHP=recipient.maxHP;
     removePokemonFromBoxAndParty(releaseTarget.id);
-    addLog(getDisplayName(recipient)+' #'+recipient.id+' inherited superior IVs from the released '+getDisplayName(releaseTarget)+'!','evolve','roster',(state.aides.find(a=>a.name===recipient.holder)||{}).id||'general','ivInherit');
+    addLog(getDisplayName(recipient)+' #'+fmtNum(recipient.id)+' inherited superior IVs from the released '+getDisplayName(releaseTarget)+'!','evolve','roster',(state.aides.find(a=>a.name===recipient.holder)||{}).id||'general','ivInherit');
     return;
   }
   removePokemonFromBoxAndParty(releaseTarget.id);
-  addLog('Released '+getDisplayName(releaseTarget)+' #'+releaseTarget.id+' — '+(shiny?'shiny ':'')+'species cap reached ('+cap+' max).','info','roster','general');
+  addLog('Released '+getDisplayName(releaseTarget)+' #'+fmtNum(releaseTarget.id)+' — '+(shiny?'shiny ':'')+'species cap reached ('+cap+' max).','info','roster','general');
 }
 
 // v0.26 — dropdown handler for the editable GLOBAL per-species cap. Raising applies immediately
@@ -4110,8 +4127,8 @@ function resolveEncounterStep(idx=0){
     }
     checkSpeciesCap(caught,idx);
     addLog(aide.emoji+' '+aide.name+': ✨ SHINY '+getDisplayName(caught)+' caught automatically! ✨','evolve','catches',aide.id,'shiny');
-    document.getElementById('total-catches').textContent=state.totalCatches;
-    document.getElementById('total-sightings').textContent=state.totalSightings;
+    document.getElementById('total-catches').textContent=fmtNum(state.totalCatches);
+    document.getElementById('total-sightings').textContent=fmtNum(state.totalSightings);
     document.getElementById('enc-body').textContent='✨ SHINY '+enc.species+' caught!';
     aide.currentEncounter=null; advanceTravelPath(idx); requestSave(); /* v0.51 batched */ return;
   }
@@ -4237,13 +4254,13 @@ function runWildEncounterLoop(lead,enc,idx=0){
       const move=wild.equippedMoves[0];
       const hit=move?applyCrit(calcBattleDamage(wild,lead,move)):{damage:1,isCrit:false};
       lead.currentHP=Math.max(0,lead.currentHP-hit.damage);
-      addLog(aide.emoji+' '+aide.name+': '+(hit.isCrit?'A critical hit! ':'')+'Ball missed! '+enc.species+' Lv'+enc.level+' deals '+hit.damage+' dmg. ('+getDisplayName(lead)+': '+lead.currentHP+'/'+lead.maxHP+' HP)','fail','wildEncounters',aide.id,'ballMissed');
+      addLog(aide.emoji+' '+aide.name+': '+(hit.isCrit?'A critical hit! ':'')+'Ball missed! '+enc.species+' Lv'+enc.level+' deals '+fmtNum(hit.damage)+' dmg. ('+getDisplayName(lead)+': '+lead.currentHP+'/'+lead.maxHP+' HP)','fail','wildEncounters',aide.id,'ballMissed');
       document.getElementById('enc-body').textContent='Ball missed! '+getDisplayName(lead)+' at '+lead.currentHP+'/'+lead.maxHP+' HP';
       if(lead.currentHP<=0){
-        addLog(aide.emoji+' '+aide.name+': '+getDisplayName(lead)+' #'+lead.id+' fainted!','faint','fainting',aide.id);
+        addLog(aide.emoji+' '+aide.name+': '+getDisplayName(lead)+' #'+fmtNum(lead.id)+' fainted!','faint','fainting',aide.id);
         const next=getLeadPokemon(idx);
         if(!next){ addLog(aide.emoji+' '+aide.name+": Your party was defeated by "+enc.species+'!','fail','fainting',aide.id,'wiped'); aide.currentEncounter=null; endMission('faint',idx); return; }
-        addLog(aide.emoji+' '+aide.name+': '+getDisplayName(next)+' #'+next.id+' was sent out!','info','fainting',aide.id);
+        addLog(aide.emoji+' '+aide.name+': '+getDisplayName(next)+' #'+fmtNum(next.id)+' was sent out!','info','fainting',aide.id);
       }
       continue;
     }
@@ -4264,7 +4281,7 @@ function runWildEncounterLoop(lead,enc,idx=0){
         if(!history[lead.id]) history[lead.id]=[];
         history[lead.id].push(move.type+'|'+move.category);
         if(history[lead.id].length>2) history[lead.id].shift();
-        addLog(aide.emoji+' '+aide.name+': '+(hit.isCrit?'A critical hit! ':'')+getDisplayName(lead)+' attacks '+enc.species+' — '+hit.damage+' dmg! ('+wild.currentHP+'/'+wild.maxHP+' HP)','damage','wildEncounters',aide.id);
+        addLog(aide.emoji+' '+aide.name+': '+(hit.isCrit?'A critical hit! ':'')+getDisplayName(lead)+' attacks '+enc.species+' — '+fmtNum(hit.damage)+' dmg! ('+wild.currentHP+'/'+wild.maxHP+' HP)','damage','wildEncounters',aide.id);
         if(wild.currentHP<=0){ wildDefeated=true; break; }
       } else {
         if(lead.currentHP<=0) continue;
@@ -4272,7 +4289,7 @@ function runWildEncounterLoop(lead,enc,idx=0){
         if(!move) continue;
         const hit=applyCrit(calcBattleDamage(wild,lead,move));
         lead.currentHP=Math.max(0,lead.currentHP-hit.damage);
-        addLog(aide.emoji+' '+aide.name+': '+(hit.isCrit?'A critical hit! ':'')+enc.species+' Lv'+enc.level+' attacks '+getDisplayName(lead)+' — '+hit.damage+' dmg! ('+lead.currentHP+'/'+lead.maxHP+' HP)','damage','wildEncounters',aide.id);
+        addLog(aide.emoji+' '+aide.name+': '+(hit.isCrit?'A critical hit! ':'')+enc.species+' Lv'+enc.level+' attacks '+getDisplayName(lead)+' — '+fmtNum(hit.damage)+' dmg! ('+lead.currentHP+'/'+lead.maxHP+' HP)','damage','wildEncounters',aide.id);
         if(lead.currentHP<=0){ leadFainted=true; break; }
       }
     }
@@ -4281,17 +4298,17 @@ function runWildEncounterLoop(lead,enc,idx=0){
       // No-balls win — EXP only, no catch (matches the old Fight Formula's win outcome).
       const exp=Math.floor(((wild.baseExpYield||51)*enc.level)/7);
       distributeExp(lead,exp,idx,false);
-      addLog(aide.emoji+' '+aide.name+': Won vs '+enc.species+' Lv'+enc.level+'! +'+exp+' EXP','win','wildEncounters',aide.id,'wildWin');
+      addLog(aide.emoji+' '+aide.name+': Won vs '+enc.species+' Lv'+enc.level+'! +'+fmtNum(exp)+' EXP','win','wildEncounters',aide.id,'wildWin');
       aide.currentEncounter=null; advanceTravelPath(idx);
       document.getElementById('enc-body').textContent='Won vs '+enc.species+' Lv'+enc.level+'.';
       requestSave(); /* v0.51 batched */
       return;
     }
     if(leadFainted){
-      addLog(aide.emoji+' '+aide.name+': '+getDisplayName(lead)+' #'+lead.id+' fainted!','faint','fainting',aide.id);
+      addLog(aide.emoji+' '+aide.name+': '+getDisplayName(lead)+' #'+fmtNum(lead.id)+' fainted!','faint','fainting',aide.id);
       const next=getLeadPokemon(idx);
       if(!next){ addLog(aide.emoji+' '+aide.name+": Your party was defeated by "+enc.species+'!','fail','fainting',aide.id,'wiped'); aide.currentEncounter=null; endMission('faint',idx); return; }
-      addLog(aide.emoji+' '+aide.name+': '+getDisplayName(next)+' #'+next.id+' was sent out!','info','fainting',aide.id);
+      addLog(aide.emoji+' '+aide.name+': '+getDisplayName(next)+' #'+fmtNum(next.id)+' was sent out!','info','fainting',aide.id);
     }
   }
 }
@@ -4311,9 +4328,9 @@ function catchPokemon(lead,enc,isShiny,idx=0){
   const exp=Math.floor(((s_?s_.baseExpYield:51)||51)*enc.level/7);
   distributeExp(lead,exp,idx,false);
   recordCapture(caught.pokedexId,enc.species,caught.formName);
-  addLog(aide.emoji+' '+aide.name+': Caught '+getDisplayName(caught)+' #'+caught.id+' (Lv'+enc.level+' '+enc.gender+(isShiny?' ✨':'')+')! +'+exp+' EXP','catch','catches',aide.id);
-  document.getElementById('total-catches').textContent=state.totalCatches;
-  document.getElementById('total-sightings').textContent=state.totalSightings;
+  addLog(aide.emoji+' '+aide.name+': Caught '+getDisplayName(caught)+' #'+fmtNum(caught.id)+' (Lv'+enc.level+' '+enc.gender+(isShiny?' ✨':'')+')! +'+fmtNum(exp)+' EXP','catch','catches',aide.id);
+  document.getElementById('total-catches').textContent=fmtNum(state.totalCatches);
+  document.getElementById('total-sightings').textContent=fmtNum(state.totalSightings);
   // Write caught to encounter log — {seen, caught} schema
   if(!state.locationEncounterLog[aide.currentLocation]) state.locationEncounterLog[aide.currentLocation]={};
   const lid=parseInt(caught.pokedexId);
@@ -4344,8 +4361,8 @@ function incomeTick(){
     state.incomeAccumulator-=c/100;
   }
   if(state.funds<0||isNaN(state.funds)) state.funds=0;
-  document.getElementById('funds-display').textContent=state.funds.toFixed(2);
-  document.getElementById('income-display').textContent=perMin.toFixed(2);
+  document.getElementById('funds-display').textContent=fmtMoney(state.funds);
+  document.getElementById('income-display').textContent=fmtMoney(perMin);
 }
 
 // ── GAME TICK ──
@@ -4475,7 +4492,7 @@ function processAideTick(idx){
     addLog(aide.emoji+' '+aide.name+': Wild '+enc.species+' appeared! Lv'+enc.level+' '+enc.gender,'info','wildEncounters',aide.id,'wildAppeared');
     document.getElementById('enc-body').textContent=aide.name+': Wild '+enc.species+' Lv'+enc.level+' ('+enc.gender+') appeared!';
     state.totalSightings++;
-    document.getElementById('total-sightings').textContent=state.totalSightings;
+    document.getElementById('total-sightings').textContent=fmtNum(state.totalSightings);
   }
 }
 
@@ -4932,7 +4949,7 @@ function buildShopItemRowHtml(item){
     return '<div style="margin-bottom:8px;background:var(--main-bg);border-radius:4px;padding:8px;">'
       +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">'
       +'<span style="color:var(--main-text);font-size:11px;">'+item.name+'</span>'
-      +'<span style="color:var(--main-text-secondary);font-size:10px;">$'+displayPrice+'</span>'
+      +'<span style="color:var(--main-text-secondary);font-size:10px;">$'+fmtNum(displayPrice)+'</span>'
       +'</div>'
       +'<button '+(alreadyHired?'disabled':'')+' onclick="hireAide()" style="width:100%;padding:5px 2px;font-size:10px;border-color:#f4d03f;color:#f4d03f;'+(alreadyHired?'opacity:0.4;':'')+'">'+(alreadyHired?'Hired':'Hire')+'</button>'
       +'</div>';
@@ -4947,7 +4964,7 @@ function buildShopItemRowHtml(item){
     return '<div style="margin-bottom:8px;background:var(--main-bg);border-radius:4px;padding:8px;">'
       +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">'
       +'<span style="color:var(--main-text);font-size:11px;">'+item.name+'</span>'
-      +'<span style="color:var(--main-text-secondary);font-size:10px;">$'+displayPrice+'</span>'
+      +'<span style="color:var(--main-text-secondary);font-size:10px;">$'+fmtNum(displayPrice)+'</span>'
       +'</div>'
       +'<button '+(owned?'disabled':'')+' onclick="buyItem(\''+item.itemId+'\',1)" style="width:100%;padding:5px 2px;font-size:10px;border-color:#f4d03f;color:#f4d03f;'+(owned?'opacity:0.4;':'')+'">'+(owned?'Owned':'Buy')+'</button>'
       +'</div>';
@@ -4955,7 +4972,7 @@ function buildShopItemRowHtml(item){
   return '<div style="margin-bottom:8px;background:var(--main-bg);border-radius:4px;padding:8px;">'
     +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">'
     +'<span style="color:var(--main-text);font-size:11px;">'+item.name+'</span>'
-    +'<span style="color:var(--main-text-secondary);font-size:10px;">$'+displayPrice+' ea &nbsp; Bag: <span id="bag-'+item.itemId+'">'+bagQty+'</span></span>'
+    +'<span style="color:var(--main-text-secondary);font-size:10px;">$'+fmtNum(displayPrice)+' ea &nbsp; Bag: <span id="bag-'+item.itemId+'">'+fmtNum(bagQty)+'</span></span>'
     +'</div>'
     +'<div style="display:flex;gap:4px;">'
     +'<button onclick="buyItem(\''+item.itemId+'\',1)" style="flex:1;padding:5px 2px;font-size:10px;border-color:#f4d03f;color:#f4d03f;">×1</button>'
@@ -4966,7 +4983,7 @@ function buildShopItemRowHtml(item){
 function shopHeaderHtml(){
   return '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">'
     +'<div style="color:#f4d03f;font-size:10px;letter-spacing:1px;">🛒 LOCAL SHOP</div>'
-    +'<div style="color:#f4d03f;font-size:11px;font-weight:bold;">$<span id="shop-funds-display">'+state.funds.toFixed(2)+'</span></div>'
+    +'<div style="color:#f4d03f;font-size:11px;font-weight:bold;">$<span id="shop-funds-display">'+fmtMoney(state.funds)+'</span></div>'
     +'</div>';
 }
 function selectShopCategory(catKey){ missionShopCategory=catKey; renderShopSection(state.aides[missionModalAideIndex].currentLocation); }
@@ -5223,7 +5240,7 @@ function renderMethodPrefs(locId){
     const locked=lockedMethods.has(method);
     const checked=method==='gym'?gymChecked:(locked?false:(prefs?(knownMethods.includes(method)?prefs.methods.includes(method):true):defaultChecked.includes(method)));
     const weight=prefs&&prefs.weights?(prefs.weights[method]||1):1;
-    let label=FISH_ROD_LABELS[method]||method;
+    let label=encMethodName(method); // v0.56.5 — readable names (Grass, Cave, Rock Smash…), was raw keys
     if(method==='gym'){
       // Tier is forced/computed live, never player-selectable — shown for information only.
       const tier=getForcedTier(gymTrainerIds[0]);
@@ -5461,7 +5478,7 @@ function updateAideLocationDisplay(idx){
   if(atDest){
     el.textContent='📍 '+curLocName+' — Researching · Next: '+m+':'+s.toString().padStart(2,'0');
   } else {
-    el.textContent='📍 '+curLocName+' (→ '+destLocName+', '+computeTotalEncLeftToDestination(aide)+' enc left) · Next: '+m+':'+s.toString().padStart(2,'0');
+    el.textContent='📍 '+curLocName+' (→ '+destLocName+', '+fmtNum(computeTotalEncLeftToDestination(aide))+' enc left) · Next: '+m+':'+s.toString().padStart(2,'0');
   }
   // v0.24 — onboarding free-skip: a single shared pool (state.freeSkipsRemaining is global), but
   // the button itself is per-aide since it applies to whichever aide's encounter timer it resets.
@@ -5469,7 +5486,7 @@ function updateAideLocationDisplay(idx){
   if(skipBtn){
     if((state.freeSkipsRemaining||0)>0){
       skipBtn.style.display='inline-block';
-      skipBtn.textContent='⏭ Skip to Encounter x'+state.freeSkipsRemaining;
+      skipBtn.textContent='⏭ Skip to Encounter x'+fmtNum(state.freeSkipsRemaining);
     } else {
       skipBtn.style.display='none';
     }
@@ -5539,9 +5556,9 @@ function buyItem(itemId, qty){
   if(!targetBag) return;
   targetBag[itemId]=(targetBag[itemId]||0)+actualQty;
 
-  document.getElementById('funds-display').textContent=state.funds.toFixed(2);
+  document.getElementById('funds-display').textContent=fmtMoney(state.funds);
   const shopFunds=document.getElementById('shop-funds-display');
-  if(shopFunds) shopFunds.textContent=state.funds.toFixed(2);
+  if(shopFunds) shopFunds.textContent=fmtMoney(state.funds);
   const bagEl=document.getElementById('bag-'+itemId);
   if(bagEl) bagEl.textContent=targetBag[itemId];
   renderBagDisplay();
@@ -5549,9 +5566,9 @@ function buyItem(itemId, qty){
   // text update can't express — refresh the whole shop section so that button updates too.
   if(isKeyItem) renderShopSection(state.aides[missionModalAideIndex].currentLocation);
   if(actualQty<qty){
-    addLog('Bought '+actualQty+'× '+item.name+' ($'+totalCost.toFixed(2)+') — could not afford full qty','info','shopPurchases',state.aides[missionModalAideIndex].id);
+    addLog('Bought '+fmtNum(actualQty)+'× '+item.name+' ($'+fmtMoney(totalCost)+') — could not afford full qty','info','shopPurchases',state.aides[missionModalAideIndex].id);
   } else {
-    addLog('Bought '+actualQty+'× '+item.name+' ($'+totalCost.toFixed(2)+')','info','shopPurchases',state.aides[missionModalAideIndex].id);
+    addLog('Bought '+fmtNum(actualQty)+'× '+item.name+' ($'+fmtMoney(totalCost)+')','info','shopPurchases',state.aides[missionModalAideIndex].id);
   }
   // v0.33 — explicit trigger removed here; professorAutoTestEvolutions() now runs unconditionally
   // at the top of every gameTick() instead — one source of truth (see gameTick()).
@@ -5630,7 +5647,7 @@ function autoEvolvePartySingle(itemId,elig){
   const fromDexId=p.pokedexId, preLevel=p.level, old=getDisplayName(p), fromFormName=p.formName||null;
   recordEvolution(fromDexId,branch.toDexId,itemName,preLevel,branch.toFormName,fromFormName);
   applySpeciesSwap(p,toEntry);
-  addLog(old+' #'+p.id+' evolved into '+getDisplayName(p)+' using '+itemName+'!','evolve','evolutions',(state.aides.find(a=>a.name===p.holder)||{}).id||'general');
+  addLog(old+' #'+fmtNum(p.id)+' evolved into '+getDisplayName(p)+' using '+itemName+'!','evolve','evolutions',(state.aides.find(a=>a.name===p.holder)||{}).id||'general');
   saveGame(); render();
 }
 // v0.44 — Party-Priority Reservation: transient (non-saved) map of itemId -> quantity currently
@@ -5661,7 +5678,7 @@ function showBatchEvolveModal(itemId,maxQty){
     const toName=toEntry?(toEntry.name+(branch.toFormName?' ('+branch.toFormName+')':'')):'#'+branch.toDexId;
     return '<label style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--main-card);cursor:pointer;">'
       +'<input type="checkbox" class="batch-evolve-check" data-catchid="'+p.id+'" data-intoid="'+branch.toDexId+'" data-form="'+(branch.toFormName||'')+'" onchange="updateBatchEvolveCount('+maxQty+')">'
-      +'<span style="flex:1;font-size:11px;color:var(--main-text);">'+getDisplayName(p)+' #'+p.id+' → '+toName+'</span>'
+      +'<span style="flex:1;font-size:11px;color:var(--main-text);">'+getDisplayName(p)+' #'+fmtNum(p.id)+' → '+toName+'</span>'
       +'</label>';
   }).join('');
   modal.innerHTML='<div style="background:var(--main-panel);border:1px solid var(--accent);border-radius:8px;padding:16px;width:100%;max-width:340px;font-family:\'Courier New\',monospace;max-height:80vh;max-height:80dvh;overflow-y:auto;overscroll-behavior:contain;">'
@@ -5707,7 +5724,7 @@ function confirmBatchEvolve(itemId,maxQty){
     const fromDexId=p.pokedexId, preLevel=p.level, old=getDisplayName(p), fromFormName=p.formName||null;
     recordEvolution(fromDexId,intoId,itemName,preLevel,toFormName,fromFormName);
     applySpeciesSwap(p,toEntry);
-    addLog(old+' #'+p.id+' evolved into '+getDisplayName(p)+' using '+itemName+'!','evolve','evolutions',(state.aides.find(a=>a.name===p.holder)||{}).id||'general');
+    addLog(old+' #'+fmtNum(p.id)+' evolved into '+getDisplayName(p)+' using '+itemName+'!','evolve','evolutions',(state.aides.find(a=>a.name===p.holder)||{}).id||'general');
   });
   delete itemReservations[itemId]; // v0.44 — release the reservation now that the modal resolved
   const modal=document.getElementById('batch-evolve-modal'); if(modal) modal.remove();
@@ -6308,7 +6325,7 @@ function daycarePickerRowHtml(p,onclickJs,isSelected){
   const borderStyle=isSelected?'border:2px solid var(--accent);':'border:2px solid transparent;';
   return '<div onclick="'+onclickJs+'" style="display:flex;align-items:center;gap:8px;background:var(--main-bg);border-radius:4px;padding:6px 8px;margin-bottom:5px;cursor:pointer;'+borderStyle+'">'+
     '<img src="'+sprite+'" style="width:32px;height:32px;image-rendering:pixelated;flex-shrink:0;" onerror="this.style.display=\'none\'">'+
-    '<div style="flex:1;"><div style="color:#fff;font-size:11px;">'+getDisplayName(p)+' #'+p.id+(getRarityBadge(p)?' '+getRarityBadge(p):'')+'</div>'+
+    '<div style="flex:1;"><div style="color:#fff;font-size:11px;">'+getDisplayName(p)+' #'+fmtNum(p.id)+(getRarityBadge(p)?' '+getRarityBadge(p):'')+'</div>'+
     '<div style="color:var(--main-text-secondary);font-size:9px;">Lv'+p.level+' · '+genderLabel+' · '+(p.holder?'👤 held':'📦 box')+'</div></div></div>';
 }
 
@@ -6351,7 +6368,7 @@ function renderDaycarePicker(){
     if(genderless) note='Genderless Pokémon can only breed with a Ditto.'+(partners.length?'':' No Ditto available.');
     else if(pA.gender==='M') note='A male only passes on his family with a female of his family or a Ditto. To breed with another family, pick a female first.'+(partners.length?'':' No female '+famA.name+' or Ditto available.');
     else if(!partners.length) note='No compatible males or Ditto available.';
-    const head='<div style="color:var(--main-text-secondary);font-size:10px;margin-bottom:6px;">Breeding for '+famA.name+' with '+getDisplayName(pA)+' #'+pA.id+' ('+(pA.gender||'—')+')</div>'+
+    const head='<div style="color:var(--main-text-secondary);font-size:10px;margin-bottom:6px;">Breeding for '+famA.name+' with '+getDisplayName(pA)+' #'+fmtNum(pA.id)+' ('+(pA.gender||'—')+')</div>'+
       (note?'<div class="daycare-note" style="color:#e67e22;font-size:10px;margin-bottom:8px;">'+note+'</div>':'');
     if(daycarePickStep==='fam2'){
       const groups=daycareGroupFamilies(partners,seen);
@@ -6430,16 +6447,16 @@ function assignToAide(catchId,idx=0){
   const aide=state.aides[idx]; if(!aide) return;
   const p=state.dex.find(x=>x.id===catchId); if(!p) return;
   if(!isHealLocation(aide.currentLocation)){ addLog('Can only change party at a healing location!','fail','roster',aide.id); return; }
-  if(p.breeding){ addLog(getDisplayName(p)+' #'+p.id+' is at the Day Care!','fail','roster',aide.id); return; }
+  if(p.breeding){ addLog(getDisplayName(p)+' #'+fmtNum(p.id)+' is at the Day Care!','fail','roster',aide.id); return; }
   if(aide.party.length>=6){ addLog(aide.name+"'s party is full (6 max)!",'fail','roster',aide.id); return; }
   if(p.level>getLevelCap(aide.trainerBag)){
     // v0.54.1 — at 8+ badges only the Elite Four raises the cap (95 -> 100), so say that instead.
     const raise=countRegularBadges(aide.trainerBag)>=8?'the Elite Four is defeated':'more badges are earned';
-    addLog(getDisplayName(p)+' #'+p.id+' is above '+aide.name+"'s level cap (Lv"+getLevelCap(aide.trainerBag)+') — cannot assign until '+raise+'.','fail','roster',aide.id); return;
+    addLog(getDisplayName(p)+' #'+fmtNum(p.id)+' is above '+aide.name+"'s level cap (Lv"+getLevelCap(aide.trainerBag)+') — cannot assign until '+raise+'.','fail','roster',aide.id); return;
   }
   p.holder=aide.name;
   aide.party.push(p);
-  addLog(getDisplayName(p)+' #'+p.id+' assigned to '+aide.name+'.','info','roster',aide.id,'assigned');
+  addLog(getDisplayName(p)+' #'+fmtNum(p.id)+' assigned to '+aide.name+'.','info','roster',aide.id,'assigned');
   saveGame(); render();
   const m=document.getElementById('poke-modal'); if(m) m.remove();
 }
@@ -6453,7 +6470,7 @@ function unassignPokemon(catchId){
   if(!isHealLocation(owner.currentLocation)){ addLog('Can only change party at a healing location!','fail','roster',owner.id); return; }
   p.holder=null;
   owner.party=owner.party.filter(x=>x.id!==catchId);
-  addLog(getDisplayName(p)+' #'+p.id+' unassigned.','info','roster',owner.id,'assigned');
+  addLog(getDisplayName(p)+' #'+fmtNum(p.id)+' unassigned.','info','roster',owner.id,'assigned');
   // v0.44 — the moment a Pokemon stops being party-exempt, re-check the species cap: it may have
   // been sitting at (or over) cap in the box the whole time, invisible while this one was held.
   // See DESIGN.md "Universal Species-Cap Enforcement — Box Membership Only".
@@ -6469,7 +6486,7 @@ function revivePokemon(catchId){
   p.currentHP=p.maxHP;
   saveGame(); render();
   const m=document.getElementById('poke-modal'); if(m) m.remove();
-  addLog('💊 '+getDisplayName(p)+' #'+p.id+' revived!','info','itemUsage',(state.aides.find(a=>a.name===p.holder)||{}).id||'general');
+  addLog('💊 '+getDisplayName(p)+' #'+fmtNum(p.id)+' revived!','info','itemUsage',(state.aides.find(a=>a.name===p.holder)||{}).id||'general');
 }
 
 // v0.31 — HP/ATK/DEF/SATK/SDEF/SPD IV row + Current Stat row for the Pokémon detail modal.
@@ -6558,12 +6575,13 @@ function showPokemonDetail(catchId){
     // individuals, so the old unconditional +(p.formName?...) here doubled it (e.g. "Raichu (Alolan)
     // (Alolan)"). Removed for that case. For the nicknamed case, the species parenthetical is now
     // form-aware too — it previously showed just "(Raichu)", silently dropping form context.
-    +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;"><div style="color:var(--accent);font-size:14px;font-weight:bold;">#'+(p.pokedexId||'?')+' '+getDisplayName(p)+(p.nickname?' <span style="color:var(--main-text-muted);font-size:11px;">('+p.species+(p.formName?' ('+p.formName+')':'')+')</span>':'')+' (catch #'+p.id+')</div><button onclick="document.getElementById(\'poke-modal\').remove()" style="padding:4px 10px;font-size:12px;">✕</button></div>'
+    // v0.56.5 — tapping the name opens this species' page (its own form) in Your Pokédex.
+    +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;"><div onclick="openSpeciesPageFor('+p.id+')" title="Open species page" style="color:var(--accent);font-size:14px;font-weight:bold;cursor:pointer;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px;">#'+(p.pokedexId||'?')+' '+getDisplayName(p)+(p.nickname?' <span style="color:var(--main-text-muted);font-size:11px;">('+p.species+(p.formName?' ('+p.formName+')':'')+')</span>':'')+' (catch #'+fmtNum(p.id)+')</div><button onclick="document.getElementById(\'poke-modal\').remove()" style="padding:4px 10px;font-size:12px;">✕</button></div>'
     +'<div style="color:var(--main-text-secondary);font-size:11px;line-height:2;border-bottom:1px solid var(--main-card);margin-bottom:10px;padding-bottom:10px;">'
     +'<div>Level: <span style="color:#fff">'+p.level+'</span> &nbsp;·&nbsp; Gender: <span style="color:#fff">'+p.gender+'</span></div>'
     +'<div style="margin:2px 0;">'+typeBadgeHtml(entry?entry.type1:null)+typeBadgeHtml(entry?entry.type2:null)+'</div>'
     +'<div>Ability: <span style="color:#fff">'+(p.ability||'Unknown')+'</span> &nbsp;·&nbsp; Nature: <span style="color:#fff">'+(p.nature||'Unknown')+'</span></div>'
-    +'<div>Friendship: <span style="color:#fff">'+(p.friendship||0)+'</span> <button onclick="event.stopPropagation();openNaturePicker('+p.id+')" style="font-size:9px;padding:3px 6px;margin-left:6px;border-color:var(--accent);color:var(--accent);'+((state.professorBag['natureMint']||0)<1?'opacity:0.4;':'')+'">🌿 Change Nature</button></div>'
+    +'<div>Friendship: <span style="color:#fff">'+fmtNum(p.friendship||0)+'</span> <button onclick="event.stopPropagation();openNaturePicker('+p.id+')" style="font-size:9px;padding:3px 6px;margin-left:6px;border-color:var(--accent);color:var(--accent);'+((state.professorBag['natureMint']||0)<1?'opacity:0.4;':'')+'">🌿 Change Nature</button></div>'
     +((entry&&entry.heightM)||(entry&&entry.weightKg)?'<div>'+(entry&&entry.heightM?'Height: <span style="color:#fff">'+(metersToFeetStr(entry.heightM)||entry.heightM+'m')+'</span>':'')+((entry&&entry.heightM&&entry&&entry.weightKg)?' &nbsp;·&nbsp; ':'')+(entry&&entry.weightKg?'Weight: <span style="color:#fff">'+(kgToLbsStr(entry.weightKg)||entry.weightKg+'kg')+'</span>':'')+'</div>':'')
     +buildStatTableHtml(p)
     +'<div>HP: <span style="color:#fff">'+p.currentHP+'/'+p.maxHP+'</span></div>'
@@ -6596,7 +6614,7 @@ function buildCardReleaseHtml(p){
 function releaseFromCard(catchId){
   const p=state.dex.find(x=>x.id===catchId);
   if(!p||p.id===1||p.holder||p.breeding) return;
-  const name=getDisplayName(p)+' #'+p.id;
+  const name=getDisplayName(p)+' #'+fmtNum(p.id);
   if(!confirm('Release '+name+' (Lv '+p.level+')'+(p.isShiny?' ✨':'')+'? This cannot be undone.')) return;
   removePokemonFromBoxAndParty(p.id);
   addLog(name+' released.','info','roster','general');
@@ -6706,7 +6724,7 @@ function performCheatReplace(catchId,targetDexId,formName,isShiny=false){
     const owner=state.aides.find(a=>a.name===holder);
     if(owner) owner.party.push(replacement);
   }
-  addLog('🎩 Cheat activated: released and replaced with '+(isShiny?'✨ SHINY ':'')+getDisplayName(replacement)+' #'+replacement.id+' (Lv'+level+')!','evolve','roster',(state.aides.find(a=>a.name===replacement.holder)||{}).id||'general');
+  addLog('🎩 Cheat activated: released and replaced with '+(isShiny?'✨ SHINY ':'')+getDisplayName(replacement)+' #'+fmtNum(replacement.id)+' (Lv'+level+')!','evolve','roster',(state.aides.find(a=>a.name===replacement.holder)||{}).id||'general');
   const shinyModal=document.getElementById('cheat-shiny-modal'); if(shinyModal) shinyModal.remove();
   const formModal=document.getElementById('cheat-form-modal'); if(formModal) formModal.remove();
   const pokeModal=document.getElementById('poke-modal'); if(pokeModal) pokeModal.remove();
@@ -6929,7 +6947,7 @@ function renderBagDisplay(){
     const tms=state.professorBag['tm']||0;
     const potions=getProfessorItemCountByEffect(['heal-hp','heal-hp-full']);
     const revives=getProfessorItemCountByEffect(['revive-half','revive-full']);
-    summaryEl.textContent=getBallCount()+' Balls | '+tms+' TMs | '+potions+' Potions | '+revives+' Revives';
+    summaryEl.textContent=fmtNum(getBallCount())+' Balls | '+fmtNum(tms)+' TMs | '+fmtNum(potions)+' Potions | '+fmtNum(revives)+' Revives';
   }
   // v0.39.5 — removed dead code here that referenced #aide-info .aide-name and #badge-cap-display,
   // both stale singular-Party-tab element IDs from before the v0.39.1 per-aide roster rebuild.
@@ -6946,7 +6964,7 @@ function buildBagSectionHtml(title,bagObj,excludeCategories){
   const rows=Object.entries(bagObj||{}).filter(([id,qty])=>qty>0).map(([id,qty])=>{
     const item=getItem(id);
     if(item&&excludeCategories&&excludeCategories.includes(item.itemCategory)) return null;
-    return '<div style="display:flex;justify-content:space-between;font-size:11px;padding:3px 0;"><span style="color:var(--main-text);">'+(item?item.name:id)+'</span><span style="color:var(--main-text-secondary);">×'+qty+'</span></div>';
+    return '<div style="display:flex;justify-content:space-between;font-size:11px;padding:3px 0;"><span style="color:var(--main-text);">'+(item?item.name:id)+'</span><span style="color:var(--main-text-secondary);">×'+fmtNum(qty)+'</span></div>';
   }).filter(Boolean);
   return '<div style="margin-bottom:14px;"><div style="color:var(--accent);font-size:11px;font-weight:bold;margin-bottom:4px;border-bottom:1px solid var(--main-border);padding-bottom:4px;">'+title+'</div>'+
     (rows.length?rows.join(''):'<div style="color:#555;font-size:10px;padding-top:4px;">Empty</div>')+'</div>';
@@ -6970,7 +6988,7 @@ function showReleaseModal(dexId,formName){
     return '<label style="display:flex;align-items:center;gap:8px;background:var(--main-bg);border-radius:4px;padding:6px 8px;margin-bottom:5px;cursor:pointer;">'
       +'<input type="checkbox" class="release-checkbox" data-id="'+p.id+'">'
       +'<img src="'+sprite+'" style="width:32px;height:32px;image-rendering:pixelated;flex-shrink:0;" onerror="this.style.display=\'none\'">'
-      +'<div style="flex:1;"><div style="color:#fff;font-size:11px;">'+getDisplayName(p)+' #'+p.id+(rarity?' '+rarity:'')+'</div>'
+      +'<div style="flex:1;"><div style="color:#fff;font-size:11px;">'+getDisplayName(p)+' #'+fmtNum(p.id)+(rarity?' '+rarity:'')+'</div>'
       +'<div style="color:var(--main-text-secondary);font-size:9px;">Lv'+p.level+' · '+p.gender+'</div></div>'
       +'</label>';
   }).join('');
@@ -7109,7 +7127,7 @@ function confirmHireAide(emoji){
   state.aides.push(faraday);
   const modal=document.getElementById('aide-emoji-modal'); if(modal) modal.remove();
   addLog(emoji+' M. Faraday hired! Assign Pokémon from your box to get them started.','evolve','aideManagement','general');
-  document.getElementById('funds-display').textContent=state.funds.toFixed(2);
+  document.getElementById('funds-display').textContent=fmtMoney(state.funds);
   render();
   saveGame();
 }
@@ -7201,7 +7219,7 @@ function renderAidePartyDetail(aide,idx){
     const ePct=nextExp>curExp?Math.min(100,Math.floor(((p.exp-curExp)/(nextExp-curExp))*100)):100;
     const fainted=p.currentHP<=0;
     const spriteUrl=getSpriteUrl(p.pokedexId,p.species,p.isShiny||false,p.formName);
-    return '<div class="party-slot'+(fainted?' fainted':'')+'" onclick="showPokemonDetail('+p.id+')">'+'<div style="display:flex;align-items:flex-start;gap:8px;"><img src="'+spriteUrl+'" class="party-sprite" onerror="this.style.display=\'none\'"><div style="flex:1;"><div class="poke-name">'+(fainted?'💀 ':'')+getDisplayName(p)+' #'+p.id+(getRarityBadge(p)?'<span class="shiny-badge">'+getRarityBadge(p)+'</span>':'')+'</div><div class="poke-level">Lv '+p.level+' · '+p.gender+(p.ability?' · '+p.ability:'')+'</div><div style="color:var(--main-text-muted);font-size:10px;">❤ '+(p.friendship||0)+' friendship</div><div class="hp-bar-wrap"><div class="hp-bar" style="width:'+hpPct+'%;background:'+hpColor+';"></div></div><div class="hp-text">HP: '+p.currentHP+'/'+p.maxHP+'</div><div class="exp-bar-wrap"><div class="exp-bar" style="width:'+ePct+'%;"></div></div></div></div>'+getMoveSlotsHtml(p,true)+'</div>';
+    return '<div class="party-slot'+(fainted?' fainted':'')+'" onclick="showPokemonDetail('+p.id+')">'+'<div style="display:flex;align-items:flex-start;gap:8px;"><img src="'+spriteUrl+'" class="party-sprite" onerror="this.style.display=\'none\'"><div style="flex:1;"><div class="poke-name">'+(fainted?'💀 ':'')+getDisplayName(p)+' #'+fmtNum(p.id)+(getRarityBadge(p)?'<span class="shiny-badge">'+getRarityBadge(p)+'</span>':'')+'</div><div class="poke-level">Lv '+p.level+' · '+p.gender+(p.ability?' · '+p.ability:'')+'</div><div style="color:var(--main-text-muted);font-size:10px;">❤ '+fmtNum(p.friendship||0)+' friendship</div><div class="hp-bar-wrap"><div class="hp-bar" style="width:'+hpPct+'%;background:'+hpColor+';"></div></div><div class="hp-text">HP: '+p.currentHP+'/'+p.maxHP+'</div><div class="exp-bar-wrap"><div class="exp-bar" style="width:'+ePct+'%;"></div></div></div></div>'+getMoveSlotsHtml(p,true)+'</div>';
   }).join(''));
 }
 
@@ -7300,7 +7318,7 @@ function renderLivingDexGrid(c){
     const pct=total?Math.round(n/total*1000)/10:0;
     const sel=dexLivingFilter===f;
     html+='<div onclick="setDexLivingFilter(\''+f+'\')" style="cursor:pointer;border:2px solid '+(sel?'var(--accent-light)':'var(--main-border)')+';border-radius:6px;padding:4px 8px;background:var(--main-card);">'
-      +'<div style="display:flex;justify-content:space-between;font-size:10px;color:var(--main-text);"><span>'+label+'</span><span>'+n+' / '+total+' ('+pct+'%)</span></div>'
+      +'<div style="display:flex;justify-content:space-between;font-size:10px;color:var(--main-text);"><span>'+label+'</span><span>'+fmtNum(n)+' / '+fmtNum(total)+' ('+pct+'%)</span></div>'
       +'<div style="height:5px;background:var(--main-bg);border-radius:3px;margin-top:3px;overflow:hidden;"><div style="height:100%;width:'+pct+'%;background:var(--accent);"></div></div></div>';
   });
   html+='</div>';
@@ -7399,7 +7417,7 @@ function loadDexNav(){
 })();
 
 function renderDex(){
-  document.getElementById('dex-count').textContent=state.dex.length;
+  document.getElementById('dex-count').textContent=fmtNum(state.dex.length);
   // v0.47 — the Dex only rebuilds while its own tab is visible (see DESIGN.md "Render
   // Performance"). The "N caught" header above is shown on every tab, so it's written first,
   // every call. Gate lives HERE, not just in render(), so every direct renderDex() call site is
@@ -7407,14 +7425,14 @@ function renderDex(){
   // always shows current data.
   const dexPanel=document.getElementById('panel-dex');
   if(dexPanel&&!dexPanel.classList.contains('active')) return;
-  document.getElementById('dex-count-detail').textContent=state.totalCatches;
-  document.getElementById('dex-encounters-count').textContent=state.totalSightings;
+  document.getElementById('dex-count-detail').textContent=fmtNum(state.totalCatches);
+  document.getElementById('dex-encounters-count').textContent=fmtNum(state.totalSightings);
   const knownDexIds=Object.keys(state.dexHistory);
-  document.getElementById('dex-species-count').textContent=knownDexIds.length;
+  document.getElementById('dex-species-count').textContent=fmtNum(knownDexIds.length);
   // v0.49.1 — every seen form has its own page: count completed / seen across all research pages.
   const pageKeys=Object.keys(state.researchLog||{});
   const pagesCompleted=pageKeys.filter(k=>{ const bar=k.indexOf('|'); return isDexPageComplete(Number(k.slice(0,bar)),k.slice(bar+1)||null); }).length;
-  document.getElementById('dex-pages-completed').textContent=pagesCompleted+' / '+pageKeys.length;
+  document.getElementById('dex-pages-completed').textContent=fmtNum(pagesCompleted)+' / '+fmtNum(pageKeys.length);
   // v0.26 — keep the species-cap dropdown in sync with state (e.g. after loading a save).
   const capSelect=document.getElementById('species-cap-select');
   if(capSelect&&capSelect.value!=String(state.speciesCap||6)) capSelect.value=state.speciesCap||6;
@@ -7459,6 +7477,21 @@ function dexSwitchThirdTab(){
   renderDex();
 }
 // v0.37 — entry point from the chooser screen. First navigation into a mode defaults to Families.
+// v0.56.5 — from a Pokémon's pop-up (Party, All Catches, Species Detail list…): open its species page
+// (Species Detail) for its own form, in Your Pokédex. Back works as usual — to that family's Species
+// Cards (dexBack()). See DESIGN.md "Species Detail Page".
+function openSpeciesPageFor(catchId){
+  const p=state.dex.find(x=>x.id===catchId); if(!p) return;
+  const entry=getPokemonEntry(p.pokedexId,p.formName||null);
+  const m=document.getElementById('poke-modal'); if(m) m.remove();
+  switchTab('dex');
+  dexMode='your';
+  dexSelectedDexId=p.pokedexId; dexSelectedFormName=p.formName||null;
+  dexSelectedFamily=entry?entry.familyId:null;
+  dexView='detail';
+  saveDexNav();
+  renderDex();
+}
 function dexSwitchMode(mode){
   dexMode=mode;
   dexView='families';
@@ -8010,7 +8043,7 @@ function renderDexFamilies(){
     const baseSprite=getSpriteUrl(baseMember.dexId,baseMember.name,isOfficial&&dexOfficialShinyPreview);
     const d=document.createElement('div');
     d.className='dex-entry'; d.style.cursor='pointer';
-    const detailsLine=isOfficial?(speciesDisplay+' species'):(speciesDisplay+' species · '+totalEverCaught+' total caught');
+    const detailsLine=isOfficial?(speciesDisplay+' species'):(speciesDisplay+' species · '+fmtNum(totalEverCaught)+' total caught');
     d.innerHTML='<div style="display:flex;align-items:center;gap:10px;"><img src="'+baseSprite+'" style="width:48px;height:48px;image-rendering:pixelated;flex-shrink:0;" onerror="this.style.display=\'none\'"><div style="flex:1;"><div class="dex-header"><span class="dex-name">Family #'+famId+' — '+baseMember.name+' Line</span><span class="dex-id">▶</span></div><div class="dex-details">'+detailsLine+'</div></div></div><div onclick="event.stopPropagation();familyChainNodeClick(event)">'+renderEvolutionChainVisual(famId,null)+'</div>';
     d.onclick=()=>{ dexSelectedFamily=famId; dexView='species'; renderDex(); };
     c.appendChild(d);
@@ -8038,8 +8071,8 @@ function renderDexSpecies(){
     const sprite=getSpriteUrl(entry.dexId,entry.name,isOfficial&&dexOfficialShinyPreview);
     const d=document.createElement('div');
     d.className='dex-entry'; d.style.cursor='pointer';
-    const rightLabel=isOfficial?'▶':(totalEver+' total ('+liveCount+' held) ▶');
-    d.innerHTML='<div style="display:flex;align-items:center;gap:10px;"><img src="'+sprite+'" style="width:40px;height:40px;image-rendering:pixelated;flex-shrink:0;" onerror="this.style.display=\'none\'"><div style="flex:1;"><div class="dex-header"><span class="dex-name">#'+entry.dexId+' '+entry.name+'</span><span class="dex-id">'+rightLabel+'</span></div><div class="dex-details">'+(entry.type1||'???')+(entry.type2?' / '+entry.type2:'')+' · BST '+(entry.bst||'?')+'</div>'+(isOfficial?'':'<div style="color:var(--main-text-muted);font-size:10px;margin-top:2px;">'+getEvolutionDisplayText(entry.dexId,entry.formName)+'</div>')+'</div></div>';
+    const rightLabel=isOfficial?'▶':(fmtNum(totalEver)+' total ('+fmtNum(liveCount)+' held) ▶');
+    d.innerHTML='<div style="display:flex;align-items:center;gap:10px;"><img src="'+sprite+'" style="width:40px;height:40px;image-rendering:pixelated;flex-shrink:0;" onerror="this.style.display=\'none\'"><div style="flex:1;"><div class="dex-header"><span class="dex-name">#'+entry.dexId+' '+entry.name+'</span><span class="dex-id">'+rightLabel+'</span></div><div class="dex-details">'+(entry.type1||'???')+(entry.type2?' / '+entry.type2:'')+' · BST '+(entry.bst?fmtNum(entry.bst):'?')+'</div>'+(isOfficial?'':'<div style="color:var(--main-text-muted);font-size:10px;margin-top:2px;">'+getEvolutionDisplayText(entry.dexId,entry.formName)+'</div>')+'</div></div>';
     // v0.41 fix — see renderDexPokedexGrid() above for the full bug explanation; same fix here.
     d.onclick=()=>{ dexSelectedDexId=entry.dexId; dexSelectedFormName=entry.formName||null; dexView='detail'; renderDex(); };
     c.appendChild(d);
@@ -8305,7 +8338,7 @@ function renderDexDetail(){
   const header=document.createElement('div');
   header.className='dex-entry';
   const detailRarityBadge=buildDexRarityBadgeHtml(dexSelectedDexId,isOfficial,dexOfficialShinyPreview);
-  header.innerHTML='<div style="display:flex;gap:12px;align-items:flex-start;"><img src="'+sprite+'" style="width:91px;height:91px;image-rendering:pixelated;flex-shrink:0;" onerror="this.style.display=\'none\'"><div style="flex:1;"><div style="color:#fff;font-size:14px;font-weight:bold;">#'+dexSelectedDexId+' '+(entry?entry.name:'???')+(entry&&entry.formName?'<span style="color:var(--main-text-secondary);font-size:11px;"> ('+entry.formName+')</span>':'')+detailRarityBadge+'</div><div style="color:var(--main-text-secondary);font-size:11px;margin-top:1px;">Dex #'+dexSelectedDexId+'</div>'+(entry&&entry.category?'<div style="color:var(--main-text-secondary);font-size:10px;margin-top:2px;">"'+entry.category+'"</div>':'')+'<div style="display:flex;gap:5px;margin-top:6px;">'+typeBadgeHtml(entry?entry.type1:null)+typeBadgeHtml(entry?entry.type2:null)+'</div><div style="color:var(--main-text-muted);font-size:10px;margin-top:5px;">'+(heightDisplay?'📏 '+heightDisplay:'')+(heightDisplay&&weightDisplay?' · ':'')+(weightDisplay?'⚖️ '+weightDisplay:'')+'</div></div></div>'+formTabHtml+(entry&&entry.flavorText?'<div style="color:#a0c0a0;font-size:11px;font-style:italic;margin-top:10px;padding-top:10px;border-top:1px solid var(--main-border);line-height:1.6;">'+entry.flavorText+'</div>':'')+'<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--main-border);"><div style="color:var(--main-text-secondary);font-size:10px;letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;">Base Stats</div>'+(entry?[{label:'HP',val:entry.baseHP,color:'#2ecc71'},{label:'ATK',val:entry.baseAtk,color:'#e74c3c'},{label:'DEF',val:entry.baseDef,color:'#f4d03f'},{label:'SpATK',val:entry.baseSpatk,color:'#9b59b6'},{label:'SpDEF',val:entry.baseSpdef,color:'#5dade2'},{label:'SPD',val:entry.baseSpd,color:'#2ecc71'}].map(s=>'<div style="display:flex;align-items:center;gap:6px;margin-bottom:3px;"><span style="color:var(--main-text-muted);font-size:10px;width:40px;text-align:right;">'+s.label+'</span><span style="color:#fff;font-size:10px;width:28px;text-align:right;">'+(s.val||'?')+'</span><div style="flex:1;background:var(--main-bg);border-radius:2px;height:6px;overflow:hidden;"><div style="width:'+Math.min(100,Math.round(((s.val||0)/255)*100))+'%;height:100%;background:'+s.color+';border-radius:2px;"></div></div></div>').join(''):'<div style="color:#555;font-size:10px;">No stat data available.</div>')+(entry?'<div style="color:#f4d03f;font-size:10px;text-align:right;margin-top:4px;">BST: '+(entry.bst||'?')+'</div>':'')+'</div>'+evoChainHtml+abilityHtml+genderHtml+buildEvoMethodsHtml(dexSelectedDexId,dexSelectedFormName)+encounteredAtHtml+capOverrideHtml;
+  header.innerHTML='<div style="display:flex;gap:12px;align-items:flex-start;"><img src="'+sprite+'" style="width:91px;height:91px;image-rendering:pixelated;flex-shrink:0;" onerror="this.style.display=\'none\'"><div style="flex:1;"><div style="color:#fff;font-size:14px;font-weight:bold;">#'+dexSelectedDexId+' '+(entry?entry.name:'???')+(entry&&entry.formName?'<span style="color:var(--main-text-secondary);font-size:11px;"> ('+entry.formName+')</span>':'')+detailRarityBadge+'</div><div style="color:var(--main-text-secondary);font-size:11px;margin-top:1px;">Dex #'+dexSelectedDexId+'</div>'+(entry&&entry.category?'<div style="color:var(--main-text-secondary);font-size:10px;margin-top:2px;">"'+entry.category+'"</div>':'')+'<div style="display:flex;gap:5px;margin-top:6px;">'+typeBadgeHtml(entry?entry.type1:null)+typeBadgeHtml(entry?entry.type2:null)+'</div><div style="color:var(--main-text-muted);font-size:10px;margin-top:5px;">'+(heightDisplay?'📏 '+heightDisplay:'')+(heightDisplay&&weightDisplay?' · ':'')+(weightDisplay?'⚖️ '+weightDisplay:'')+'</div></div></div>'+formTabHtml+(entry&&entry.flavorText?'<div style="color:#a0c0a0;font-size:11px;font-style:italic;margin-top:10px;padding-top:10px;border-top:1px solid var(--main-border);line-height:1.6;">'+entry.flavorText+'</div>':'')+'<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--main-border);"><div style="color:var(--main-text-secondary);font-size:10px;letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;">Base Stats</div>'+(entry?[{label:'HP',val:entry.baseHP,color:'#2ecc71'},{label:'ATK',val:entry.baseAtk,color:'#e74c3c'},{label:'DEF',val:entry.baseDef,color:'#f4d03f'},{label:'SpATK',val:entry.baseSpatk,color:'#9b59b6'},{label:'SpDEF',val:entry.baseSpdef,color:'#5dade2'},{label:'SPD',val:entry.baseSpd,color:'#2ecc71'}].map(s=>'<div style="display:flex;align-items:center;gap:6px;margin-bottom:3px;"><span style="color:var(--main-text-muted);font-size:10px;width:40px;text-align:right;">'+s.label+'</span><span style="color:#fff;font-size:10px;width:28px;text-align:right;">'+(s.val||'?')+'</span><div style="flex:1;background:var(--main-bg);border-radius:2px;height:6px;overflow:hidden;"><div style="width:'+Math.min(100,Math.round(((s.val||0)/255)*100))+'%;height:100%;background:'+s.color+';border-radius:2px;"></div></div></div>').join(''):'<div style="color:#555;font-size:10px;">No stat data available.</div>')+(entry?'<div style="color:#f4d03f;font-size:10px;text-align:right;margin-top:4px;">BST: '+(entry.bst?fmtNum(entry.bst):'?')+'</div>':'')+'</div>'+evoChainHtml+abilityHtml+genderHtml+buildEvoMethodsHtml(dexSelectedDexId,dexSelectedFormName)+encounteredAtHtml+capOverrideHtml;
   c.appendChild(header);
   // v0.37 — Official Pokédex hides the caught-individuals list entirely (pure species-level
   // reference, decoupled from ownership) regardless of whether you happen to own any.
@@ -8313,7 +8346,7 @@ function renderDexDetail(){
   if(totalEver>0&&caughtOfSpecies.length===0){
     const el=document.createElement('div');
     el.style.cssText='color:var(--main-text-muted);padding:10px;font-size:11px;';
-    el.textContent=allCaughtOfDexId.length>caughtOfSpecies.length?'No individuals of this form currently held.':'All '+totalEver+' caught specimen(s) have evolved or are no longer held.';
+    el.textContent=allCaughtOfDexId.length>caughtOfSpecies.length?'No individuals of this form currently held.':'All '+fmtNum(totalEver)+' caught specimen(s) have evolved or are no longer held.';
     c.appendChild(el);
     return;
   }
@@ -8326,7 +8359,7 @@ function renderDexDetail(){
   }
   const listHeader=document.createElement('div');
   listHeader.style.cssText='color:var(--main-text-secondary);font-size:10px;letter-spacing:1px;text-transform:uppercase;padding:8px 4px 4px;';
-  listHeader.textContent='Your Catches ('+caughtOfSpecies.length+' held / '+totalEver+' total ever)';
+  listHeader.textContent='Your Catches ('+fmtNum(caughtOfSpecies.length)+' held / '+fmtNum(totalEver)+' total ever)';
   c.appendChild(listHeader);
   caughtOfSpecies.sort((a,b)=>a.id-b.id).forEach(p=>{
     const d=document.createElement('div');
@@ -8336,7 +8369,7 @@ function renderDexDetail(){
     const hpColor=hpPct>50?'#2ecc71':hpPct>20?'#f4d03f':'#e74c3c';
     const catchSprite=getSpriteUrl(p.pokedexId,p.species,p.isShiny||false,p.formName);
     const statusText=p.breeding?'🥚 At Day Care':(p.holder?'👤 '+p.holder:'📦');
-    d.innerHTML='<div style="display:flex;align-items:center;gap:8px;"><img src="'+catchSprite+'" style="width:40px;height:40px;image-rendering:pixelated;flex-shrink:0;" onerror="this.style.display=\'none\'"><div style="flex:1;"><div class="dex-header"><span class="dex-name">'+getDisplayName(p)+' #'+p.id+(getRarityBadge(p)?'<span class="shiny-badge">'+getRarityBadge(p)+'</span>':'')+'</span><span class="dex-id">'+statusText+'</span></div><div class="dex-details">Lv'+p.level+' · '+p.gender+(p.ability?' · '+p.ability:'')+' · Friendship:'+(p.friendship||0)+'</div><div style="background:var(--main-bg);border-radius:2px;height:4px;margin-top:3px;overflow:hidden;"><div style="width:'+hpPct+'%;height:100%;background:'+hpColor+';border-radius:2px;"></div></div></div></div>';
+    d.innerHTML='<div style="display:flex;align-items:center;gap:8px;"><img src="'+catchSprite+'" style="width:40px;height:40px;image-rendering:pixelated;flex-shrink:0;" onerror="this.style.display=\'none\'"><div style="flex:1;"><div class="dex-header"><span class="dex-name">'+getDisplayName(p)+' #'+fmtNum(p.id)+(getRarityBadge(p)?'<span class="shiny-badge">'+getRarityBadge(p)+'</span>':'')+'</span><span class="dex-id">'+statusText+'</span></div><div class="dex-details">Lv'+p.level+' · '+p.gender+(p.ability?' · '+p.ability:'')+' · Friendship:'+fmtNum(p.friendship||0)+'</div><div style="background:var(--main-bg);border-radius:2px;height:4px;margin-top:3px;overflow:hidden;"><div style="width:'+hpPct+'%;height:100%;background:'+hpColor+';border-radius:2px;"></div></div></div></div>';
     d.onclick=()=>showPokemonDetail(p.id);
     c.appendChild(d);
   });
@@ -8554,7 +8587,7 @@ function fillViewAllRow(d,p){
     const statusText=p.breeding?'At Day Care':(p.holder?'Held by: '+p.holder:'Unassigned');
     const entry=getPokemonEntry(p.pokedexId,p.formName);
     const typesHtml=entry?(typeBadgeHtml(entry.type1)+typeBadgeHtml(entry.type2)):'';
-    d.innerHTML='<div style="display:flex;align-items:center;gap:8px;"><img src="'+sprite+'" style="width:36px;height:36px;image-rendering:pixelated;flex-shrink:0;" onerror="this.style.display=\'none\'"><div style="flex:1;"><div class="dex-header"><span class="dex-name">#'+(p.pokedexId||'?')+' '+getDisplayName(p)+(getRarityBadge(p)?'<span class="shiny-badge">'+getRarityBadge(p)+'</span>':'')+' '+typesHtml+'(catch #'+p.id+')</span><span class="dex-id">'+statusIcon+'</span></div><div class="dex-details">Lv'+p.level+' · '+p.gender+' · HP '+p.currentHP+'/'+p.maxHP+' · BST '+calcBST(p.species,p.level,p)+' · Friendship:'+(p.friendship||0)+'</div><div class="dex-holder">'+statusText+'</div></div></div>';
+    d.innerHTML='<div style="display:flex;align-items:center;gap:8px;"><img src="'+sprite+'" style="width:36px;height:36px;image-rendering:pixelated;flex-shrink:0;" onerror="this.style.display=\'none\'"><div style="flex:1;"><div class="dex-header"><span class="dex-name">#'+(p.pokedexId||'?')+' '+getDisplayName(p)+(getRarityBadge(p)?'<span class="shiny-badge">'+getRarityBadge(p)+'</span>':'')+' '+typesHtml+'(catch #'+fmtNum(p.id)+')</span><span class="dex-id">'+statusIcon+'</span></div><div class="dex-details">Lv'+p.level+' · '+p.gender+' · HP '+p.currentHP+'/'+p.maxHP+' · BST '+fmtNum(calcBST(p.species,p.level,p))+' · Friendship:'+fmtNum(p.friendship||0)+'</div><div class="dex-holder">'+statusText+'</div></div></div>';
 }
 
 // v0.37 — Official Pokédex's new Species tab: one row per dexId (forms handled via the existing
@@ -8879,9 +8912,9 @@ function addSignificantLog(msg,type='',kind=null,aideId=null){ // v0.56.4 — ki
 function logCaptureRarity(caught,alsoFullLog){
   const perfect=isPerfectIV(caught);
   let msg=null, kind=null;
-  if(caught.isShiny&&perfect){ msg='🦄 UNICORN CAPTURE: '+getDisplayName(caught)+' #'+caught.id+' — shiny AND perfect IV!'; kind='unicorn'; }
-  else if(perfect){ msg='💥 Perfect IV Capture: '+getDisplayName(caught)+' #'+caught.id+'!'; kind='perfect'; }
-  else if(caught.isShiny){ msg='✨ Shiny Capture: '+getDisplayName(caught)+' #'+caught.id+'!'; kind='shiny'; }
+  if(caught.isShiny&&perfect){ msg='🦄 UNICORN CAPTURE: '+getDisplayName(caught)+' #'+fmtNum(caught.id)+' — shiny AND perfect IV!'; kind='unicorn'; }
+  else if(perfect){ msg='💥 Perfect IV Capture: '+getDisplayName(caught)+' #'+fmtNum(caught.id)+'!'; kind='perfect'; }
+  else if(caught.isShiny){ msg='✨ Shiny Capture: '+getDisplayName(caught)+' #'+fmtNum(caught.id)+'!'; kind='shiny'; }
   if(!msg) return;
   const aideId=(state.aides.find(a=>a.name===caught.holder)||{}).id||'general';
   addSignificantLog(msg,'evolve',kind,aideId);
@@ -9712,9 +9745,9 @@ function loadGame(data){ // v0.51 — takes the parsed save object; storage is r
     if(secsAway>10) runOfflineCatchUp(secsAway,finishOfflineReturn); // v0.26 — research is always active, no missionWasActive gate needed
     const logEl=document.getElementById('log'); logEl.innerHTML='';
     renderLogPanel();
-    document.getElementById('funds-display').textContent=state.funds.toFixed(2);
-    document.getElementById('total-catches').textContent=state.totalCatches;
-    document.getElementById('total-sightings').textContent=state.totalSightings;
+    document.getElementById('funds-display').textContent=fmtMoney(state.funds);
+    document.getElementById('total-catches').textContent=fmtNum(state.totalCatches);
+    document.getElementById('total-sightings').textContent=fmtNum(state.totalSightings);
     // v0.39.1 — old singular #btn-start/#btn-recall no longer exist (renderParty() now builds
     // per-aide #btn-start-{idx}/#btn-recall-{idx} buttons instead). updateAllAideLocations()
     // enables/disables every aide's own buttons correctly; the caller (BOOT) calls the heavier
@@ -11089,7 +11122,7 @@ function showMapDetail(locId,asFloor){
   let encHtml='';
   if(totalEncs>0){
     const sorted=Object.entries(encLog).sort((a,b)=>(b[1].seen||0)-(a[1].seen||0));
-    encHtml='<div style="color:var(--main-text-secondary);font-size:10px;letter-spacing:1px;text-transform:uppercase;margin:10px 0 6px;">Observed Encounters ('+totalEncs+' total)</div>';
+    encHtml='<div style="color:var(--main-text-secondary);font-size:10px;letter-spacing:1px;text-transform:uppercase;margin:10px 0 6px;">Observed Encounters ('+fmtNum(totalEncs)+' total)</div>';
     encHtml+='<div style="display:flex;flex-direction:column;gap:4px;">';
     sorted.forEach(([logKey,counts])=>{
       // v0.45.5 — logKey is now the compound dexId+'|'+(formName||'') key; parseInt correctly
@@ -11107,7 +11140,7 @@ function showMapDetail(locId,asFloor){
       const minLv=encDb.length?Math.min(...encDb.map(e=>e.minLevel)):'?';
       const maxLv=encDb.length?Math.max(...encDb.map(e=>e.maxLevel)):'?';
       const methods=[...new Set(encDb.map(e=>e.encounterMethod).filter(Boolean))].join(', ')||'?';
-      encHtml+='<div style="display:flex;align-items:center;gap:8px;background:var(--main-bg);padding:6px 8px;border-radius:4px;"><img src="'+sprite+'" style="width:48px;height:48px;image-rendering:pixelated;flex-shrink:0;" onerror="this.style.display=\'none\'"><div style="flex:1;"><div style="color:#fff;font-size:11px;font-weight:bold;">'+name+'</div><div style="color:var(--main-text-secondary);font-size:10px;">Lv '+minLv+'–'+maxLv+' · '+methods+'</div><div style="margin-top:3px;background:var(--main-bg);border-radius:2px;height:5px;overflow:hidden;"><div style="width:'+pct+'%;height:100%;background:var(--main-text-secondary);border-radius:2px;"></div></div><div style="color:var(--main-text-secondary);font-size:10px;margin-top:1px;">'+pct+'% ('+seenCount+' seen, '+caughtCount+' caught)</div></div></div>';
+      encHtml+='<div style="display:flex;align-items:center;gap:8px;background:var(--main-bg);padding:6px 8px;border-radius:4px;"><img src="'+sprite+'" style="width:48px;height:48px;image-rendering:pixelated;flex-shrink:0;" onerror="this.style.display=\'none\'"><div style="flex:1;"><div style="color:#fff;font-size:11px;font-weight:bold;">'+name+'</div><div style="color:var(--main-text-secondary);font-size:10px;">Lv '+minLv+'–'+maxLv+' · '+methods+'</div><div style="margin-top:3px;background:var(--main-bg);border-radius:2px;height:5px;overflow:hidden;"><div style="width:'+pct+'%;height:100%;background:var(--main-text-secondary);border-radius:2px;"></div></div><div style="color:var(--main-text-secondary);font-size:10px;margin-top:1px;">'+pct+'% ('+fmtNum(seenCount)+' seen, '+fmtNum(caughtCount)+' caught)</div></div></div>';
     });
     encHtml+='</div>';
   } else {

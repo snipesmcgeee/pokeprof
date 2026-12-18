@@ -153,6 +153,7 @@ proceeds; new entries are appended in the version order they were fixed.
 - Encountered At showed raw method keys (`cave`, `rock-smash`, `fish-old`) — fixed v0.56.4, see Species Detail Page
 - A brand-new game (before its first reload) had no Custom log filter object — `buildNewGameState()` lacked `logCustomFilters` — so opening the Custom Filter pop-up failed — fixed v0.56.4
 - Custom log could not show rare events on their own: new-species lines shared the Catches checkbox with every catch, and Custom only searched the last 200 log lines (rare lines scroll out within minutes; Shiny/Perfect IV/Unicorn catches made while away never reach that log at all) — fixed v0.56.4, see Log Tab "Custom filters reworked"
+- Five friendship evolutions could never fire: Budew→Roselia, Riolu→Lucario (Friendship (Day)), Chingling→Chimecho, Snom→Frosmoth (Friendship (Night)) are single-target rows, whose check only knew plain Friendship; Alolan Meowth→Alolan Persian (plain Friendship) is an EVO_TREE row, whose check only knew Day/Night — fixed v0.56.5, see Move/Friendship evolution notes (`isFriendshipMethodMet()`)
 ---
 
 ## Concept
@@ -311,6 +312,10 @@ that section, rather than left as a second source of truth.
   clearInterval(window._gameTickInterval);
   clearInterval(window._autoSaveInterval);
   ```
+
+### Number Format (SETTLED — v0.56.5, NEW)
+- **Commas in every number over 999 (Jack):** `fmtNum()` (e.g. 283,569 catches, catch #117,541, Friendship 2,305, BST 1,372, ×1,951 balls, $1,000,000 prices, +12,345 EXP, damage) and `fmtMoney()` for money with cents (`$59,284.27`, `$1.21/min`). Used for the header money/rate, catch and sighting counters, Dex stats, Species Cards and Species Detail totals, All Catches rows, the Pokémon pop-up, bag and shop counts and prices, map encounter counts, the welcome-back summary, and log lines (catch numbers, EXP, damage, purchases).
+- **Pokédex numbers stay plain** (`#1007 Koraidon`), like the games (Jack). Levels, IVs, percentages and HP never reach 1,000.
 
 ### Version Display (v0.44.4)
 - `const GAME_VERSION` is the single source of truth for the version shown to
@@ -645,6 +650,7 @@ Each destination button's idle border color is derived the same way `getMapNodeS
 - **Progress bar:** only if catch-up is still running after ~1 s (`OFFLINE_BAR_AFTER_MS`) — a full-screen overlay "Catching up on time away… N%" that blocks taps until it ends. N = the larger of the simulated-time share and elapsed ÷ 5 s.
 - **While it runs:** `gameTick()` does nothing, so live encounters never mix into the simulation. Coming back to the tab while one is running queues that time and runs it right after.
 - **Summary line:** when the 5 s limit stopped it short, the "Welcome back" summary adds ` · encounters cover <time> of it` (the least-covered aide, as d/h/m). Nothing is added when all of the time was simulated.
+- **Time format (v0.56.5, Jack):** "Away for" and "encounters cover" use `formatAwayDuration()`: days, hours, minutes and seconds, e.g. `15h 37m 58s`, `1d 2h 5m 9s`; units that would be zero at the front are left off (never `0d`), under a minute is just seconds. Was `937m 58s`. The banner's counts and money use commas (see "Number Format").
 - **Time not simulated** is handled as the cap was: friendship gets `advanceFriendshipTicks(remaining)` and `aide.nextEncounterIn = max(1, nextIn − remaining)`.
 
 ## Encounter Methods (SETTLED — v0.19 implementation pending)
@@ -682,6 +688,7 @@ The full set of valid `encounterMethod` values in `encounters.js`:
 - Player can optionally assign **relative weights** across checked methods (e.g. 70% fish / 30% grass); if no weights set, defaults to **even split** across all checked methods
 - Selection and weights **persist per location** — remembered on return, not re-prompted each mission
 - **Default on first visit:** all available (non-disabled) methods checked, evenly distributed
+- **Method names (v0.56.5):** the checkboxes use the readable names from Species Detail's Encountered At (`encMethodName()`: Grass, Cave, Surf, Rock Smash, Old Rod, Good Rod, Super Rod). Was the raw keys except for the rods.
 - `state.locationMethodPrefs[locId]` gains an additive `knownMethods` field — every available (non-locked) method ever actually offered as a toggle at that location, independent of its checked state. A method missing from `knownMethods` is treated as genuinely new and defaults to checked at render time; a method already in `knownMethods` respects whatever the player last set.
 - **Implementation Note (roll-time self-heal, v0.44.1):** the `knownMethods` render-time default above only persists into the saved `prefs.methods` array if the panel actually re-renders and the player interacts with some control on it — Wander routes an aide through and past locations without ever reopening their panels, so a newly-unlocked method could display as checked but never get saved as checked, and `pickMethodForLocation()` would keep reading the stale array forever. Fixed structurally: `pickMethodForLocation()` itself now treats any method available right now but absent from `prefs.knownMethods` as checked by default directly in the roll pool, independent of whether the panel ever re-renders — mirroring the display-side default at the point where it actually matters. A method the player genuinely unchecked (present in `knownMethods` but absent from `methods`) still correctly stays excluded. Both the render-time default and this roll-time self-heal must be kept — the first is what the player sees, the second is what actually fires when they never look.
 - In-route resolution is **two-stage**: roll for method first (per player's checked set and weights), then roll within that method's weighted encounter table for the actual Pokémon
@@ -2060,6 +2067,7 @@ A new species with nothing tested shows **"0/N Evolution Methods Tested"** and a
 ### `checkEvolution()` — EVO_TREE (Path 2) expansion
 - `level` branches: unchanged, existing behavior
 - **`friendship-day` / `friendship-night` (new):** auto-fires on the same level-up check as `level`/`friendship`, gated on `p.friendship>=FRIENDSHIP_THRESHOLD` AND the client system clock matching day (6am–6pm) or night (6pm–6am) respectively
+- **v0.56.5 — every path knows all three friendship methods:** `isFriendshipMethodMet(method, p)` is the one rule (threshold, plus day 6:00–17:59 / night on the device clock), used by the single-target and EVO_TREE paths, live (`checkEvolution()`) and offline (`applyEvolutionSilent()`). Before, single-target rows only checked plain `friendship` (so Budew, Riolu, Chingling and Snom never evolved) and EVO_TREE rows only checked day/night (so Alolan Meowth never evolved). Audit (Dec 2026): every other method in both files is handled on both paths; Meltan's `use-item` row has no target (intended).
 - **`use-item` branches:** NOT auto-applied in `checkEvolution()` — confirmed via `professorAutoTestEvolutions()` (see below), then manually triggered per-branch via poke-modal buttons
 - **`use-move` / `in-party` branches (v0.24):** auto-fire on the same level-up check as `level`/`friendship` — fully automatic, no Professor/manual step. See "Move-Based Evolution (`use-move`)" and "Party-Based Evolution (`in-party`)" below.
 
@@ -2999,6 +3007,7 @@ IVs/Nature are rolled at the moment of capture/hatch/creation — **not** when a
 
 ### Pokémon Detail Modal Redesign (SETTLED — v0.31)
 - Header: unchanged (dex#, nickname/species, catch #).
+- **Name opens the species page (v0.56.5, Jack):** tapping the header (dex#, name) — dotted underline — closes the pop-up and opens that species' Species Detail page for the Pokémon's own form (e.g. Alolan Raichu's page) in Your Pokédex (`openSpeciesPageFor()`), wherever the pop-up was opened from. Back works as usual: to that family's Species Cards. (The pop-up has no sprite, so the name is the link.)
 - Level/Gender — one line.
 - Type — image badges (`typeBadge()`, matching the Species Detail page), not text.
 - **Ability/Nature — one line** (moved up from separate lines).
@@ -3278,6 +3287,7 @@ Every item shipped in these versions has been relocated to its topical section �
 | v0.56.2 | 6 | World Map Look (picture re-measured on map size change; fog outlines half a square at 30%), Pop-up Sizing (10 missed pop-ups capped; pinned-button rule), Findings Report (scroll + pinned Got it), Day Care Location & Slots (one slot per Day Care discovered, bought slots kept), Pair Selection UI (goal-first family-box picker, pinned footer), New Region Checklist (Day Care adds a slot), Resolved Bug Index. No save change. |
 | v0.56.3 | 7 | Move-Based Evolution (power rule: own-type move must be maxed, any other type any power; "(Max)" label; all 20 listed; `evolveLevel` cleared on `use-move` rows; Clobbopus Dark Physical), Evolution Display Text (chain-arrow wording; confirmed branches before "Does not evolve"), Three-Bucket UI (N/N shows the methods that work + "All evolution methods tested"; method names), Species Detail Page (Encountered At collapsible, closed by default), Gym System (wording: 16 gyms; badges 9–16 before the Champion), Tyrogue Evolution Fix (method name), Resolved Bug Index (3). No save change. |
 | v0.56.4 | 7 | Offline Catch-Up — 5-Second Limit & Progress Bar (new; replaces the 2,000 cap), Info Menu (Evolution Thresholds text), Species Detail Page (Encountered At method names), Dex Navigation (Collapse Menus), Log Tab (Custom filters: 41 toggles, kinds, kept-forever list, sources), SAVE_VERSION History (41), Resolved Bug Index (3). |
+| v0.56.5 | 7 | Number Format (new: commas over 999, Pokédex numbers plain), Offline Catch-Up (time as d h m s), Mission Modal — Method Selection (readable names), Pokémon Detail Modal (name opens the species page), Friendship evolutions (`isFriendshipMethodMet()` on every path), Resolved Bug Index (1). No save change. |
 
 
 *Note: the v0.45.7 row above shipped to players as **v0.46** (renamed at the last moment before release; there is no live v0.45.7).*

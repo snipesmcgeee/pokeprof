@@ -699,7 +699,7 @@ const ENC_INTERVAL_CLOSED = 30;
 // string independently, with nothing forcing them to agree — v0.44.3's delivery updated one and
 // missed the other. Both now render FROM this constant at boot (see init()) — bumping a version
 // is a one-line edit here, and the two displays can no longer drift apart.
-const GAME_VERSION = '0.56.5';
+const GAME_VERSION = '0.56.6';
 const FRIENDSHIP_THRESHOLD = 220;
 // v0.22 — highest level-based evolution across the whole franchise is Zweilous->Hydreigon
 // at level 64; 65 clears it with the minimum safe margin. Used to rule out 'level' as a
@@ -4853,7 +4853,10 @@ function renderDestList(){
           const badgeHtml=gymBadgeId?(BADGE_SPRITE_MAP[gymBadgeId]
             ?'<img src="'+BADGE_SPRITE_MAP[gymBadgeId]+'" style="width:14px;height:14px;vertical-align:middle;margin-left:5px;" onerror="this.style.display=\'none\'">'
             :'<span style="margin-left:5px;">🏆</span>'):'';
-          return '<button onclick="selectMissionDest(\''+loc+'\')" style="display:block;width:100%;margin-bottom:6px;padding:10px;text-align:left;'+selStyle+'">'+name+levelStr+badgeHtml+'</button>';
+          // v0.56.6 — the leader's type (items.js `gymType` on the badge) as the Dex's type chip.
+          const gymType=gymBadgeId?(getItem(gymBadgeId)||{}).gymType:null;
+          const gymTypeHtml=gymType?'<span style="margin-left:6px;vertical-align:middle;">'+typeBadgeHtml(gymType)+'</span>':'';
+          return '<button onclick="selectMissionDest(\''+loc+'\')" style="display:block;width:100%;margin-bottom:6px;padding:10px;text-align:left;'+selStyle+'">'+name+levelStr+badgeHtml+gymTypeHtml+'</button>';
         }).join('')
       : '<div style="color:#e67e22;font-size:11px;padding:8px 0;">No destinations reachable from here.</div>';
   }
@@ -8535,14 +8538,14 @@ function renderDexViewAll(){
   // (DEX_SORT_DEFAULT_DIR), while making every field reversible via the new toggle button.
   const dir=dexCatchesSortDir;
   if(sort==='id') entries.sort((a,b)=>{ const cmp=a.id-b.id; return dir==='asc'?cmp:-cmp; });
-  else if(sort==='dexid') entries.sort((a,b)=>{ const cmp=(a.pokedexId||0)-(b.pokedexId||0); return dir==='asc'?cmp:-cmp; });
+  else if(sort==='dexid') entries.sort((a,b)=>{ const cmp=(a.pokedexId||0)-(b.pokedexId||0)||compareFormNames(a.formName,b.formName); return dir==='asc'?cmp:-cmp; });
   else if(sort==='level') entries.sort((a,b)=>{ const cmp=a.level-b.level; return dir==='asc'?cmp:-cmp; });
   else if(sort==='stats') entries.sort((a,b)=>{ const cmp=calcBST(a.species,a.level,a)-calcBST(b.species,b.level,b); return dir==='asc'?cmp:-cmp; });
   else if(sort==='bst') entries.sort((a,b)=>{ const cmp=((getPokemonEntry(a.pokedexId,a.formName)||{}).bst||0)-((getPokemonEntry(b.pokedexId,b.formName)||{}).bst||0); return dir==='asc'?cmp:-cmp; });
   else if(sort==='ivtotal') entries.sort((a,b)=>{ const cmp=ivTotal(a)-ivTotal(b); return dir==='asc'?cmp:-cmp; });
   else if(sort==='family') entries.sort((a,b)=>{
     const fa=(getPokemonEntry(a.pokedexId)||{}).familyId||0, fb=(getPokemonEntry(b.pokedexId)||{}).familyId||0;
-    const cmp=fa-fb||(a.pokedexId||0)-(b.pokedexId||0);
+    const cmp=fa-fb||(a.pokedexId||0)-(b.pokedexId||0)||compareFormNames(a.formName,b.formName); // v0.56.6 — forms in order
     return dir==='asc'?cmp:-cmp;
   });
   // v0.48 — update in place instead of rebuilding every tick (see DESIGN.md "Render Performance").
@@ -8606,6 +8609,18 @@ function matchesSpeciesSearch(entry,q){
   if(!q) return true;
   q=q.toLowerCase();
   return (entry.name||'').toLowerCase().includes(q)||String(entry.dexId).includes(q);
+}
+// v0.56.6 — form order within a species (All Catches Dex #/Family # sorts): base form first, then forms
+// alphabetically (Alolan before Galarian, Unown A -> Z), symbol forms after letters in the games'
+// order (Unown ! then ?). Equal forms return 0, so the stable sort keeps catch order.
+function compareFormNames(a,b){
+  a=a||null; b=b||null;
+  const rank=f=>f===null?0:(/^[A-Za-z0-9]/.test(f)?1:2);
+  const ra=rank(a), rb=rank(b);
+  if(ra!==rb) return ra-rb;
+  if(ra===0) return 0;
+  if(ra===2){ const order=['!','?']; const ia=order.indexOf(a), ib=order.indexOf(b); if(ia!==ib) return (ia<0?99:ia)-(ib<0?99:ib); }
+  return a.localeCompare(b,'en',{sensitivity:'base'});
 }
 function renderDexOfficialSpeciesList(){
   const c=document.getElementById('dex-list'); c.innerHTML='';

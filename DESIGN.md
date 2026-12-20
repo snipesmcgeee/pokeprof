@@ -550,6 +550,7 @@ Each destination button's label appends a combined level range, e.g. `Route 1 (L
 
 ### Mission Modal — Location Markers to Match Map (SETTLED — v0.44)
 Each destination button's idle border color is derived the same way `getMapNodeStyle()` derives map node colors: shop-tier `#2ecc71` (green), heal-only `#e63946` (red), shop wins on combined heal+shop locations, routes/other unchanged. Gym locations (any location with a `TRAINERS_DATA` row, `!isGauntlet`, and a `badgeItemId`) show that badge's sprite next to the location name via the existing `BADGE_SPRITE_MAP` (+ emoji fallback) pattern, shown regardless of whether the badge has been earned yet. The existing 2px accent "selected" border still overrides the idle color for the current pick.
+- **Leader's type next to the badge (v0.56.6, Jack):** a gym destination shows its badge sprite (v0.44, `getGymBadgeItemIdForLocation()`) followed by the leader's type as the same colored type chip the Dex uses (`typeBadgeHtml()`). The type comes from the badge's row in `items.js`, new field `gymType` — the games' types: Boulder Rock, Cascade Water, Thunder Electric, Rainbow Grass, Soul Poison, Marsh Psychic, Volcano Fire, Earth Ground; Zephyr Flying, Hive Bug, Plain Normal, Fog Ghost, Storm Fighting, Mineral Steel, Glacier Ice, Rising Dragon. Indigo Plateau (gauntlet — no badge shown) and Red (no `gymType`) show none (Jack). Display-only, no save change.
 
 ### Pop-up Sizing on Phones + Pinned Mission Buttons (SETTLED — v0.48.1, NEW)
 - **Bug:** on iPhone browsers, `vh` is measured as if the browser toolbars were hidden, so a pop-up capped at `max-height:90vh` (or 85/80) extended under Safari's/Chrome's bottom bar. On the mission screen that hid **Cancel / Dispatch** — scrolling down revealed them, but the page sprang back on release, so they couldn't be tapped (reported by Jack).
@@ -1400,6 +1401,7 @@ The single `state.bag` is replaced with two separate inventories:
 
 ### `bagType` Field on Items
 - Every item in `items.js` has a `bagType` column: `"Professor"` or `"Trainer"`
+- **`gymType` (v0.56.6):** set only on the 16 gym badges — the leader's type, shown on the mission screen (see "Mission Modal — Location Markers to Match Map"); `null`/absent everywhere else, including the Champion Badge.
 - This is the authoritative routing field — shop purchases, item consumption, and `requiresItem` checks all reference `bagType`
 - Adding a new item requires explicitly setting `bagType` in the spreadsheet
 
@@ -1733,6 +1735,7 @@ Read-only "Research Pairs" section on the Day Care screen — sprite row (reusin
 
 ### All Catches View — Sorting, Filtering, Search (SETTLED — v0.22, extended v0.36, overhauled v0.37)
 - `sort-select` gains a `family` option alongside Catch #/Dex #/Level/HP/BST — sorts by `familyId` (via `getPokemonEntry(p.pokedexId).familyId`), with `dexId` as a secondary tiebreaker so same-family members stay grouped and ordered sensibly.
+- **Forms in order (v0.56.6, Jack):** Dex # and Family # break ties within a species by form — base form first, then forms alphabetically (Alolan before Galarian; Unown A → Z), with symbol forms after letters in the games' order (Unown `!` then `?`) — `compareFormNames()`. Flipping the sort direction reverses the form order; copies of the same form always keep catch order (stable sort). Was: same-species Pokémon stayed in catch order, so forms were mixed. All Catches only; the Official Species list is unchanged.
 - **v0.36:** filter dropdown gains **💥 Perfect IV** (`isPerfectIV(p)`, inclusive of unicorns) and **🦄 Shiny+Perfect** (exact intersection). Sort dropdown gains **Sort: IV Total** (sum of the 6 IVs, descending — matches the existing Level/HP/BST convention). No SAVE_VERSION impact.
 - **v0.37 — full sort/filter/search overhaul:**
   - **Sort** (unchanged dropdown, left side): Dex #, Family #, Stats (individual's actual current stat total via `calcBST(individual)` — HP+ATK+DEF+SpATK+SpDEF+SPD at current level/IV/nature), BST (species' static base stat total, `entry.bst` — distinct from Stats), Level, IV Total, Catch #.
@@ -3288,6 +3291,7 @@ Every item shipped in these versions has been relocated to its topical section �
 | v0.56.3 | 7 | Move-Based Evolution (power rule: own-type move must be maxed, any other type any power; "(Max)" label; all 20 listed; `evolveLevel` cleared on `use-move` rows; Clobbopus Dark Physical), Evolution Display Text (chain-arrow wording; confirmed branches before "Does not evolve"), Three-Bucket UI (N/N shows the methods that work + "All evolution methods tested"; method names), Species Detail Page (Encountered At collapsible, closed by default), Gym System (wording: 16 gyms; badges 9–16 before the Champion), Tyrogue Evolution Fix (method name), Resolved Bug Index (3). No save change. |
 | v0.56.4 | 7 | Offline Catch-Up — 5-Second Limit & Progress Bar (new; replaces the 2,000 cap), Info Menu (Evolution Thresholds text), Species Detail Page (Encountered At method names), Dex Navigation (Collapse Menus), Log Tab (Custom filters: 41 toggles, kinds, kept-forever list, sources), SAVE_VERSION History (41), Resolved Bug Index (3). |
 | v0.56.5 | 7 | Number Format (new: commas over 999, Pokédex numbers plain), Offline Catch-Up (time as d h m s), Mission Modal — Method Selection (readable names), Pokémon Detail Modal (name opens the species page), Friendship evolutions (`isFriendshipMethodMet()` on every path), Resolved Bug Index (1). No save change. |
+| v0.56.6 | 4 | Mission Modal — Location Markers (leader's type chip), `gymType` field on Items (new), All Catches View — Sorting (forms in order). No save change. |
 
 
 *Note: the v0.45.7 row above shipped to players as **v0.46** (renamed at the last moment before release; there is no live v0.45.7).*

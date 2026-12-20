@@ -220,7 +220,7 @@
     <div id="dex-top-controls" style="background:var(--main-panel);border-bottom:1px solid var(--main-card);padding:6px 12px;display:none;align-items:center;gap:8px;flex-shrink:0;flex-wrap:wrap;">
       <button id="dex-mode-back-btn" onclick="dexBackToChooser()" style="padding:5px 10px;font-size:10px;">◀ Back to Dex Types</button>
       <button id="dex-shiny-toggle-btn" onclick="toggleDexShinyPreview()" style="display:none;padding:5px 10px;font-size:10px;">✨ Shiny</button>
-      <button id="dex-hide-researched-btn" onclick="toggleDexHideResearched()" style="padding:5px 10px;font-size:10px;border-color:#555;color:#777;">🔬 Hide Researched: OFF</button>
+      <button id="dex-hide-researched-btn" onclick="toggleDexHideResearched()" style="padding:5px 10px;font-size:10px;border-color:#555;color:#777;">🔬 Researched: All</button>
       <button id="dex-living-btn" onclick="toggleDexLivingDex()" style="display:none;padding:5px 10px;font-size:10px;">📗 Living Dex</button>
       <span id="dex-cap-label" style="color:var(--main-text-secondary);font-size:10px;margin-left:auto;">Per-Species Cap:</span>
       <select id="species-cap-select" onchange="onSpeciesCapChange(this)" style="background:var(--main-card);border:1px solid var(--main-border);color:var(--main-text);font-family:'Courier New',monospace;font-size:11px;padding:4px 8px;border-radius:4px;">
@@ -699,7 +699,7 @@ const ENC_INTERVAL_CLOSED = 30;
 // string independently, with nothing forcing them to agree — v0.44.3's delivery updated one and
 // missed the other. Both now render FROM this constant at boot (see init()) — bumping a version
 // is a one-line edit here, and the two displays can no longer drift apart.
-const GAME_VERSION = '0.56.6';
+const GAME_VERSION = '0.56.7';
 const FRIENDSHIP_THRESHOLD = 220;
 // v0.22 — highest level-based evolution across the whole franchise is Zweilous->Hydreigon
 // at level 64; 65 clears it with the minimum safe margin. Used to rule out 'level' as a
@@ -2491,6 +2491,7 @@ function checkMethodRuleOut(dexId,level,friendship,formName){
       if(!r.testedMethods.includes(m)&&isMethodResolvedForForm(dexId,formName,r,m)) r.testedMethods.push(m);
     });
   }
+  noteResearchProgress(dexId,formName); // v0.56.7
 }
 // Records one confirmed evolution branch for a species. A species can accumulate
 // multiple confirmed branches (e.g. Eevee: Water Stone AND Thunder Stone both confirmed).
@@ -2514,6 +2515,7 @@ function recordEvolution(fromDexId,toDexId,method,level,toFormName,fromFormName)
     const fromEntry=getPokemonEntry(fromDexId,fromFormName);
     const toEntry=getPokemonEntry(toDexId,toFormName);
     addFinding('evolution',fromEntry?fromEntry.name:'#'+fromDexId,toEntry?toEntry.name:'#'+toDexId,method,level);
+    noteResearchProgress(fromDexId,fromFormName); // v0.56.7
   }
 }
 // Records that a given ability slot has been observed at least once for a species+form.
@@ -2526,6 +2528,7 @@ function recordAbilityObserved(dexId,abilityName,formName){
   if(entry.ability1&&entry.ability1===abilityName) r.abilitiesObserved.ability1=true;
   if(entry.ability2&&entry.ability2===abilityName) r.abilitiesObserved.ability2=true;
   if(entry.hiddenAbility&&entry.hiddenAbility===abilityName) r.abilitiesObserved.hiddenAbility=true;
+  noteResearchProgress(dexId,formName); // v0.56.7
 }
 // v0.36 — mirrors recordAbilityObserved() above. Persists independently of held-Pokemon state,
 // same rationale — the old Gender line on Species Detail was built from currently-held
@@ -2556,6 +2559,43 @@ function isDexPageComplete(dexId,formName){
   if(entry.ability2&&!obs.ability2) return false;
   if(entry.hiddenAbility&&!obs.hiddenAbility) return false;
   return true;
+}
+// v0.56.7 — "📗 … fully researched!" (Jack): written once per research page, the moment
+// isDexPageComplete() first turns true. r.completeLogged remembers it was written, so a page that
+// later reopens and completes again is never announced twice. Full + Condensed + kept forever
+// (milestone code 'r'); Custom reads it from the kept-forever list only. See DESIGN.md Log Tab.
+function researchPageLabel(dexId,formName){
+  const entry=getPokemonEntry(dexId,formName||null);
+  const name=entry?entry.name:'#'+dexId;
+  return formName?name+' ('+formName+')':name;
+}
+function fullyResearchedMsg(label){ return '📗 '+label+' fully researched!'; }
+let _researchNotesMuted=false;
+function noteResearchProgress(dexId,formName){
+  if(!dexId||_researchNotesMuted) return;
+  const r=state.researchLog[getResearchKey(dexId,formName)];
+  if(!r||r.completeLogged||!isDexPageComplete(dexId,formName||null)) return;
+  r.completeLogged=true;
+  const label=researchPageLabel(dexId,formName);
+  const msg=fullyResearchedMsg(label);
+  addLog(msg,'evolve','evolutions','general','researched');
+  addSignificantLog(msg,'evolve','researched','general');
+  logMilestone('r',label);
+}
+// v0.56.7 — every complete page without completeLogged. backfill=true (SAVE_VERSION 42 upgrade): marked
+// and added to the kept-forever list only, time 0 ("before v0.56.7"), in Pokédex order. Otherwise each
+// is logged normally (a page completed by a load-time research migration).
+function sweepResearchCompletions(backfill){
+  const keys=Object.keys(state.researchLog||{}).map(k=>{ const bar=k.indexOf('|'); return {dexId:Number(k.slice(0,bar)),formName:k.slice(bar+1)||null,r:state.researchLog[k]}; })
+    .filter(x=>x.r&&!x.r.completeLogged&&isDexPageComplete(x.dexId,x.formName))
+    .sort((a,b)=>a.dexId-b.dexId||compareFormNames(a.formName,b.formName));
+  keys.forEach(x=>{
+    if(!backfill){ noteResearchProgress(x.dexId,x.formName); return; }
+    x.r.completeLogged=true;
+    if(!state.logMilestones) state.logMilestones=[];
+    state.logMilestones.push(['r',researchPageLabel(x.dexId,x.formName),0]);
+  });
+  return keys.length;
 }
 function recordNewSpecies(dexId,name,formName){
   const r=getResearch(dexId,formName);
@@ -2706,6 +2746,7 @@ function professorAutoTestEvolutions(){
 
       if(!path1Matched&&!path2Branches.length){
         r.testedMethods.push(itemName); // no matching branch exists at all — a data fact, rule out immediately
+        noteResearchProgress(dexId,formName); // v0.56.7
         continue;
       }
 
@@ -2750,7 +2791,7 @@ function professorAutoTestEvolutions(){
         addLog('🔬 Research: '+(entry?entry.name:'#'+dexId)+' confirmed to evolve with '+itemName+' → '+toLabel+'! '+oldName+' #'+fmtNum(chosen.id)+' evolved into '+getDisplayName(chosen)+'!','evolve','evolutions','general','research');
         anyChange=true;
       }
-      if(allResolved) r.testedMethods.push(itemName);
+      if(allResolved){ r.testedMethods.push(itemName); noteResearchProgress(dexId,formName); } // v0.56.7
     }
   }
   if(anyChange){ renderDex(); renderBagDisplay(); }
@@ -7241,12 +7282,26 @@ let dexOfficialShinyPreview=false; // v0.37 — Official Pokédex only, forces e
 // to research (per isDexPageComplete()'s existing per-form definition: every evolution method
 // tested + every ability observed). Species Detail itself is never filtered — you can always still
 // look up a fully-researched species directly. See DESIGN.md "'Hide Fully Researched' Toggle".
-let dexHideResearched=false;
+// v0.56.7 — three settings (Jack): 'off' → 'hide' (Hide researched) → 'only' (Only researched).
+// Each view's test is unchanged; 'only' keeps exactly what 'hide' would drop. See DESIGN.md.
+let dexResearchFilter='off';
 function toggleDexHideResearched(){
-  dexHideResearched=!dexHideResearched;
+  dexResearchFilter=dexResearchFilter==='off'?'hide':dexResearchFilter==='hide'?'only':'off';
   renderDexHideResearchedBtn();
   renderDex();
 }
+// true = keep this row/cell under the current setting, given whether it is fully researched.
+function passesResearchFilter(done){
+  return dexResearchFilter==='hide'?!done:dexResearchFilter==='only'?!!done:true;
+}
+// v0.56.7 — Families open in place (Jack): family ids whose held Pokémon are listed under their card.
+// JS only: kept while in the Dex, cleared on switching to another main tab (switchTab) or a reload.
+let dexOpenFamilies=new Set();
+function toggleDexFamilyOpen(famId){
+  if(dexOpenFamilies.has(famId)) dexOpenFamilies.delete(famId); else dexOpenFamilies.add(famId);
+  renderDex();
+}
+function openFamilySpeciesCards(famId){ dexSelectedFamily=famId; dexView='species'; renderDex(); }
 // v0.49 — Living Dex toggle on the Pokédex Grid (Your Pokédex only). Transient, not saved.
 let dexLivingDex=false;
 let dexLivingFilter='owned'; // 'owned'|'researched'|'perfect'|'shiny'|'unicorn' — which progress bar is selected
@@ -7329,7 +7384,7 @@ function renderLivingDexGrid(c){
   const grid=document.createElement('div');
   grid.style.cssText='display:grid;grid-template-columns:repeat(3,1fr);gap:6px;';
   info.forEach(x=>{
-    if(dexHideResearched&&x.researched) return;
+    if(!passesResearchFilter(x.researched)) return; // v0.56.7
     const cell=document.createElement('div');
     cell.style.cssText='display:flex;flex-direction:column;align-items:center;background:var(--main-card);border:1px solid var(--main-border);border-radius:6px;padding:6px;'+(x.seen?'cursor:pointer;':'opacity:0.5;');
     if(x.seen){
@@ -7349,13 +7404,10 @@ function renderLivingDexGrid(c){
 }
 function renderDexHideResearchedBtn(){
   const btn=document.getElementById('dex-hide-researched-btn'); if(!btn) return;
-  if(dexHideResearched){
-    btn.textContent='🔬 Hide Researched: ON';
-    btn.style.cssText='padding:5px 10px;font-size:10px;border-color:var(--accent);color:var(--accent);';
-  } else {
-    btn.textContent='🔬 Hide Researched: OFF';
-    btn.style.cssText='padding:5px 10px;font-size:10px;border-color:#555;color:#777;';
-  }
+  btn.textContent=dexResearchFilter==='hide'?'🔬 Hide Researched':dexResearchFilter==='only'?'🔬 Only Researched':'🔬 Researched: All'; // v0.56.7
+  btn.style.cssText=dexResearchFilter!=='off'
+    ?'padding:5px 10px;font-size:10px;border-color:var(--accent);color:var(--accent);'
+    :'padding:5px 10px;font-size:10px;border-color:#555;color:#777;';
 }
 // v0.37 — All Catches sort/filter/search state. v0.52 — sort, direction and filters are saved in the
 // save file (dexListPrefs, see buildDexListPrefs()/applyDexListPrefs()); the search box stays transient.
@@ -7950,8 +8002,8 @@ function renderDexPokedexGrid(){
   const isOfficial=dexMode==='official';
   if(!isOfficial&&dexLivingDex){ renderLivingDexGrid(c); return; } // v0.49
   // v0.46 — "Hide Fully Researched" toggle. v0.49 — any relevant form with research left keeps it.
-  if(dexHideResearched) roster=roster.filter(entry=>speciesHasOpenResearch(entry,isOfficial));
-  if(!roster.length){ c.innerHTML='<div style="color:#555;padding:12px;font-size:11px;">Nothing left to research!</div>'; return; }
+  if(dexResearchFilter!=='off') roster=roster.filter(entry=>passesResearchFilter(!speciesHasOpenResearch(entry,isOfficial))); // v0.56.7 — Hide / Only
+  if(!roster.length){ c.innerHTML='<div style="color:#555;padding:12px;font-size:11px;">'+(dexResearchFilter==='only'?'Nothing fully researched yet.':'Nothing left to research!')+'</div>'; return; }
   const grid=document.createElement('div');
   grid.style.cssText='display:grid;grid-template-columns:repeat(3,1fr);gap:6px;';
   roster.forEach(entry=>{
@@ -8039,18 +8091,49 @@ function renderDexFamilies(){
     // (every real member in Official mode; every currently-known member in Your Pokédex) has
     // nothing left to research. A family with an undiscovered next stage still has something left
     // (that stage itself), so it's never hidden just because everything caught so far is complete.
-    if(dexHideResearched){
+    // v0.56.7 — Only researched keeps exactly the families Hide researched drops (whole line).
+    if(dexResearchFilter!=='off'){
       const relevantMembers=isOfficial?allMembers:allMembers.filter(m=>speciesSeen.has(m.dexId));
-      if(relevantMembers.length&&relevantMembers.every(m=>!speciesHasOpenResearch(m,isOfficial))) return; // v0.49 — forms count
+      const lineDone=relevantMembers.length>0&&relevantMembers.every(m=>!speciesHasOpenResearch(m,isOfficial)); // v0.49 — forms count
+      if(!passesResearchFilter(lineDone)) return;
     }
     const baseSprite=getSpriteUrl(baseMember.dexId,baseMember.name,isOfficial&&dexOfficialShinyPreview);
     const d=document.createElement('div');
     d.className='dex-entry'; d.style.cursor='pointer';
     const detailsLine=isOfficial?(speciesDisplay+' species'):(speciesDisplay+' species · '+fmtNum(totalEverCaught)+' total caught');
-    d.innerHTML='<div style="display:flex;align-items:center;gap:10px;"><img src="'+baseSprite+'" style="width:48px;height:48px;image-rendering:pixelated;flex-shrink:0;" onerror="this.style.display=\'none\'"><div style="flex:1;"><div class="dex-header"><span class="dex-name">Family #'+famId+' — '+baseMember.name+' Line</span><span class="dex-id">▶</span></div><div class="dex-details">'+detailsLine+'</div></div></div><div onclick="event.stopPropagation();familyChainNodeClick(event)">'+renderEvolutionChainVisual(famId,null)+'</div>';
-    d.onclick=()=>{ dexSelectedFamily=famId; dexView='species'; renderDex(); };
+    const isOpen=!isOfficial&&dexOpenFamilies.has(famId); // v0.56.7
+    d.innerHTML='<div style="display:flex;align-items:center;gap:10px;"><img src="'+baseSprite+'" style="width:48px;height:48px;image-rendering:pixelated;flex-shrink:0;" onerror="this.style.display=\'none\'"><div style="flex:1;"><div class="dex-header"><span class="dex-name">Family #'+famId+' — '+baseMember.name+' Line</span><span class="dex-id">'+(isOpen?'▼':'▶')+'</span></div><div class="dex-details">'+detailsLine+'</div></div></div><div onclick="event.stopPropagation();familyChainNodeClick(event)">'+renderEvolutionChainVisual(famId,null)+'</div>';
+    // v0.56.7 — Your Pokédex: the card opens/closes its held list in place; Official keeps the old drill-down.
+    d.onclick=isOfficial?(()=>openFamilySpeciesCards(famId)):(()=>toggleDexFamilyOpen(famId));
     c.appendChild(d);
+    if(isOpen) c.appendChild(buildFamilyOpenList(famId,liveByFamily.get(famId)||[]));
   });
+}
+// v0.56.7 — the list under an open Family Card: every held Pokémon of the line as All Catches rows
+// (dex #, then form, then catch #), then a "Species ›" link to the family's Species Cards.
+function buildFamilyOpenList(famId,held){
+  const wrap=document.createElement('div');
+  wrap.className='dex-family-open';
+  wrap.style.cssText='margin:-4px 0 8px 14px;padding-left:8px;border-left:2px solid var(--accent);';
+  const mons=[...held].sort((a,b)=>(a.pokedexId||0)-(b.pokedexId||0)||compareFormNames(a.formName,b.formName)||a.id-b.id);
+  if(!mons.length){
+    const none=document.createElement('div');
+    none.style.cssText='color:#555;padding:6px 4px;font-size:11px;';
+    none.textContent='None held';
+    wrap.appendChild(none);
+  }
+  mons.forEach(p=>{
+    const row=document.createElement('div');
+    fillViewAllRow(row,p);
+    row.onclick=()=>showPokemonDetail(p.id);
+    wrap.appendChild(row);
+  });
+  const link=document.createElement('div');
+  link.style.cssText='text-align:right;padding:4px 6px 2px;font-size:11px;color:var(--accent);cursor:pointer;';
+  link.textContent='Species ›';
+  link.onclick=()=>openFamilySpeciesCards(famId);
+  wrap.appendChild(link);
+  return wrap;
 }
 
 function renderDexSpecies(){
@@ -8531,7 +8614,7 @@ function renderDexViewAll(){
   const c=document.getElementById('dex-list');
   let entries=state.dex.filter(p=>matchesCatchesFilters(p,dexCatchesFilters)&&matchesCatchesSearch(p,dexCatchesSearch));
   // v0.46 — "Hide Fully Researched" toggle.
-  if(dexHideResearched) entries=entries.filter(p=>!isDexPageComplete(p.pokedexId,p.formName));
+  if(dexResearchFilter!=='off') entries=entries.filter(p=>passesResearchFilter(isDexPageComplete(p.pokedexId,p.formName))); // v0.56.7 — per Pokémon (Jack)
   const sort=dexCatchesSort;
   // v0.43 — every comparator now expressed as a canonical ASCENDING diff, then wrapped by dir —
   // preserves each field's exact pre-v0.43 default behavior when dir matches its default
@@ -8628,7 +8711,7 @@ function renderDexOfficialSpeciesList(){
   if(!roster.length){ c.innerHTML='<div style="color:var(--c-danger);padding:12px;font-size:11px;">Database not loaded. Check pokedex.js is in GitHub.</div>'; return; }
   let entries=roster.filter(e=>matchesSpeciesFilters(e,dexSpeciesFilters)&&matchesSpeciesSearch(e,dexSpeciesSearch));
   // v0.46 — "Hide Fully Researched" toggle.
-  if(dexHideResearched) entries=entries.filter(e=>!isDexPageComplete(e.dexId,e.formName));
+  if(dexResearchFilter!=='off') entries=entries.filter(e=>passesResearchFilter(isDexPageComplete(e.dexId,e.formName))); // v0.56.7
   const sort=dexSpeciesSort;
   // v0.43 — same canonical-ascending + dir-wrapper treatment as renderDexViewAll() above.
   const dir=dexSpeciesSortDir;
@@ -8683,6 +8766,7 @@ function showFindingsReport(){
 // ── UI HELPERS ──
 function switchTab(name){
   if(name!=='dex'&&dexMenusCollapsedView!==null){ dexMenusCollapsedView=null; applyDexMenusCollapse(); } // v0.56.4 — never leave the tab bar hidden
+  if(name!=='dex') dexOpenFamilies.clear(); // v0.56.7 — open families last only while in the Dex
   document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
   document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
   document.getElementById('panel-'+name).classList.add('active');
@@ -8716,7 +8800,7 @@ const LOG_FILTER_GROUPS=[
   {category:'wildEncounters',label:'Wild battles',toggles:[{key:'wildAppeared',label:'Wild Pokémon appeared'},{key:'attacks',label:'Attacks'},{key:'wildWin',label:'Wins (+EXP)'},{key:'ballMissed',label:'Ball missed'}]},
   {category:'fainting',label:'Fainting',toggles:[{key:'fainted',label:'Fainted / sent out'},{key:'wiped',label:'Party wiped'}]},
   {category:'levelExp',label:'Level ups & EXP',toggles:[{key:'levelUp',label:'Level ups'},{key:'expGain',label:'EXP gains'}]},
-  {category:'evolutions',label:'Evolutions',toggles:[{key:'evolved',label:'Evolutions'},{key:'research',label:'Research confirmations'}]},
+  {category:'evolutions',label:'Evolutions',toggles:[{key:'evolved',label:'Evolutions'},{key:'research',label:'Research confirmations'},{key:'researched',label:'Fully researched'}]}, // v0.56.7 — Fully researched
   {category:'gymBadges',label:'Gyms & League',toggles:[{key:'gymStart',label:'Battle started'},{key:'gymWin',label:'Wins'},{key:'gymLoss',label:'Losses'},{key:'badges',label:'Badges & TM rewards',kinds:['badge','tmReward']},{key:'champion',label:'Elite Four / Champion'}]},
   {category:'travel',label:'Travel',toggles:[{key:'newArea',label:'New areas'},{key:'arrival',label:'Arrivals'},{key:'wanderCourse',label:'Wander course changes'},{key:'missionSent',label:'Missions sent'},{key:'recalled',label:'Recalled'}]},
   {category:'healing',label:'Healing',toggles:[{key:'healed',label:'Party healed'}]},
@@ -8736,8 +8820,8 @@ LOG_FILTER_GROUPS.forEach(g=>g.toggles.forEach(t=>(t.kinds||[t.key]).forEach(k=>
 // Where Custom reads each kind: kept-forever kinds from state.logMilestones; Shiny/Perfect IV/Unicorn
 // from state.significantLog (Condensed's last 200 rare events — also holds catches made while away,
 // which never reach state.log); everything else from state.log (last 200).
-const LOG_KIND_SOURCE={newSeen:'milestone',newCaught:'milestone',badge:'milestone',champion:'milestone',shiny:'significant',perfect:'significant',unicorn:'significant'};
-const LOG_MILESTONE_KINDS={s:'newSeen',c:'newCaught',b:'badge',e:'champion'};
+const LOG_KIND_SOURCE={newSeen:'milestone',newCaught:'milestone',badge:'milestone',champion:'milestone',researched:'milestone',shiny:'significant',perfect:'significant',unicorn:'significant'};
+const LOG_MILESTONE_KINDS={s:'newSeen',c:'newCaught',b:'badge',e:'champion',r:'researched'}; // v0.56.7 — r
 function logKindSource(kind){ return LOG_KIND_SOURCE[kind]||'log'; }
 function resolveLogKind(type,category,kind){ return kind||(type==='fail'?'warning':(LOG_DEFAULT_KIND[category]||'warning')); }
 function logEntryKind(e){ return resolveLogKind(e.type,e.category,e.kind); }
@@ -8762,7 +8846,8 @@ function logMilestone(code,text,aideId){
 }
 function milestoneToEntry(row){
   const code=row[0];
-  const msg=code==='s'?newSpeciesSeenMsg(row[1]):code==='c'?newSpeciesCaughtMsg(row[1]):row[1];
+  const msg=code==='s'?newSpeciesSeenMsg(row[1]):code==='c'?newSpeciesCaughtMsg(row[1])
+    :code==='r'?fullyResearchedMsg(row[1])+(row[2]?'':' (before v0.56.7)'):row[1]; // v0.56.7 — time 0 = added at the upgrade
   return {msg,type:(code==='s'||code==='c')?'catch':'evolve',kind:LOG_MILESTONE_KINDS[code],aideId:row[3]||'general',t:(row[2]||0)*1000};
 }
 // Toggles: none on shows nothing (pick at least one). Aide group: empty = no narrowing; otherwise
@@ -9006,7 +9091,7 @@ const SAVE_KEY='pokeprof_save';
 // batch-evolve prompt, offline friendship parity, dual-root family breeding, Ditto
 // breeding-placeholder fix, Family IV Inheritance pool fix) is a bug fix or UI/logic-only, no
 // additional schema impact.
-const SAVE_VERSION=41; // v0.56.4 — Custom log toggles (logCustomFilters.toggles, migrated from categories) + kept-forever state.logMilestones; log entries gain kind/t. Previously 40: v0.56 — Route 10 North ↔ Power Plant now needs Surf: one-time move of any aide stranded at/heading to the Power Plant without Surf; no new fields. Previously 39: v0.54 — per-aide badgeOrder (first-8 badge row) + Sevii Transit Hub removal cleanup. Previously 38: v0.52 — one-time cleanup: HM Fly (removed from items.js) taken out of every aide's bag and refunded; no new fields. Previously 37: v0.51 — storage moved to per-record IndexedDB, no new fields. Previously 36: v0.49 — shinyCap + shinyCapOverrides. Previously 35: v0.48 — state.visitedLocations (Wander unexplored priority). Previously 34: v0.47 — one-time research cleanup (Same-Method Multi-Branch Completeness) + Shedinja backfill; no new fields. Previously 33: v0.45.5 — state.locationEncounterLog re-keyed from bare dexId to dexId+'|'+(formName||'') (see migrateLocationEncounterLogKeys(), "Wild Encounter Form Resolution" in DESIGN.md)
+const SAVE_VERSION=42; // v0.56.7 — research pages gain completeLogged; pages already complete added once to the kept-forever list (milestone code 'r', time 0). Previously 41: v0.56.4 — Custom log toggles (logCustomFilters.toggles, migrated from categories) + kept-forever state.logMilestones; log entries gain kind/t. Previously 40: v0.56 — Route 10 North ↔ Power Plant now needs Surf: one-time move of any aide stranded at/heading to the Power Plant without Surf; no new fields. Previously 39: v0.54 — per-aide badgeOrder (first-8 badge row) + Sevii Transit Hub removal cleanup. Previously 38: v0.52 — one-time cleanup: HM Fly (removed from items.js) taken out of every aide's bag and refunded; no new fields. Previously 37: v0.51 — storage moved to per-record IndexedDB, no new fields. Previously 36: v0.49 — shinyCap + shinyCapOverrides. Previously 35: v0.48 — state.visitedLocations (Wander unexplored priority). Previously 34: v0.47 — one-time research cleanup (Same-Method Multi-Branch Completeness) + Shedinja backfill; no new fields. Previously 33: v0.45.5 — state.locationEncounterLog re-keyed from bare dexId to dexId+'|'+(formName||'') (see migrateLocationEncounterLogKeys(), "Wild Encounter Form Resolution" in DESIGN.md)
 // v0.45.4 — state.researchLog re-keyed from bare dexId to dexId+'|'+(formName||'') (per-form research identity; see "Research Log — Per-Form Identity" in DESIGN.md)
 let saveTimer=0;
 
@@ -9245,6 +9330,7 @@ async function finishStorageBoot(source){
 
 
 function loadGame(data){ // v0.51 — takes the parsed save object; storage is read by readSaveForBoot()
+  _researchNotesMuted=true; // v0.56.7 — load-time research sweeps don't announce; sweepResearchCompletions() below decides
   try{
     if(!data) return false;
 
@@ -9254,13 +9340,14 @@ function loadGame(data){ // v0.51 — takes the parsed save object; storage is r
     // v0.54 — 38 added to the explicit list (SAVE_VERSION is now 39), same rule.
     // v0.56 — 39 added to the explicit list (SAVE_VERSION is now 40), same rule.
     // v0.56.4 — 40 added to the explicit list (SAVE_VERSION is now 41), same rule.
+    // v0.56.7 — 41 added to the explicit list (SAVE_VERSION is now 42), same rule.
     // v0.45.5 FIX — this explicit list previously jumped straight from the dynamic `!==SAVE_VERSION`
     // check to `!==31`, silently skipping 32 entirely. That was invisible while SAVE_VERSION itself
     // was 32 (the dynamic check covered it), but the moment SAVE_VERSION bumped to 33 here, every
     // genuine v0.45.4 save (version 32) would have been rejected outright on load. Same mechanical
     // gap this comment's own migration-history model is supposed to prevent — see rule 17/19 in
     // workflow.md (grep the old version string, confirm zero unintended hits) — added `!==32` below.
-    if(data.version!==SAVE_VERSION&&data.version!==40&&data.version!==39&&data.version!==38&&data.version!==37&&data.version!==36&&data.version!==35&&data.version!==34&&data.version!==33&&data.version!==32&&data.version!==31&&data.version!==30&&data.version!==29&&data.version!==28&&data.version!==27&&data.version!==26&&data.version!==25&&data.version!==24&&data.version!==23&&data.version!==22&&data.version!==21&&data.version!==20&&data.version!==19&&data.version!==18&&data.version!==17&&data.version!==16&&data.version!==15&&data.version!==14&&data.version!==13&&data.version!==12&&data.version!==11) return false;
+    if(data.version!==SAVE_VERSION&&data.version!==41&&data.version!==40&&data.version!==39&&data.version!==38&&data.version!==37&&data.version!==36&&data.version!==35&&data.version!==34&&data.version!==33&&data.version!==32&&data.version!==31&&data.version!==30&&data.version!==29&&data.version!==28&&data.version!==27&&data.version!==26&&data.version!==25&&data.version!==24&&data.version!==23&&data.version!==22&&data.version!==21&&data.version!==20&&data.version!==19&&data.version!==18&&data.version!==17&&data.version!==16&&data.version!==15&&data.version!==14&&data.version!==13&&data.version!==12&&data.version!==11) return false;
     const s=data.state;
     // v0.39.1 — aide-owned fields (party/dex/trainerBag/currentLocation/mission-and-travel/
     // gymProgress/lastHealLocation/wanderMode) now live in state.aides[]. A pre-v26 save has them
@@ -9735,6 +9822,12 @@ function loadGame(data){ // v0.51 — takes the parsed save object; storage is r
     // object too. This line is the actual fix: always restore whatever the save has, unconditionally.
     state.formsDiscovered=s.formsDiscovered||{};
     applyDexListPrefs(s.dexListPrefs); // v0.52 — absent on older saves: defaults kept
+    // ── SAVE_VERSION 42 MIGRATION (v0.56.7) ── pages already complete get completeLogged and one
+    // kept-forever "fully researched" row (time 0, Pokédex order) — not Full or Condensed. Every later
+    // load: any complete page still unlogged (completed by a research migration above) is logged
+    // normally. After every research migration, before offline catch-up.
+    _researchNotesMuted=false;
+    sweepResearchCompletions(data.version<42);
     // v0.45 -> v0.45.1 — backfill trigger broadened from "field is missing" to "field is missing
     // OR empty". A save already damaged by the bug above has a *present* but empty object, which
     // needs the exact same recovery as a genuinely pre-v0.45 save — dexHistory and state.dex are
@@ -9773,6 +9866,7 @@ function loadGame(data){ // v0.51 — takes the parsed save object; storage is r
     setTimeout(()=>setSaveIndicator('⬤ Auto-save on',''),3000);
     return true;
   } catch(e){ setSaveIndicator('✘ Load error','error'); return false; }
+  finally{ _researchNotesMuted=false; }
 }
 
 async function resetGame(){

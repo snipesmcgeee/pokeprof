@@ -1,6 +1,6 @@
 // PokeProf — Info Topics
-// Hand-maintained since v0.52 (Excel + converter.html retired); last edited v0.55
-// Topics: 11
+// Hand-maintained since v0.52 (Excel + converter.html retired); last edited v0.57
+// Topics: 12, plus WHATS_NEW (newest first) at the end
 
 const INFO_TOPICS = [
   {
@@ -9,23 +9,28 @@ const INFO_TOPICS = [
     "sections": [
       {
         "header": "Complete the Pokedex",
-        "text": "Find every Pokemon through catching them through wild encounters, evolution, and breeding."
+        "text": "Find every Pokemon through catching them through wild encounters, evolution, and breeding.",
+        "progress": "pokedex"
       },
       {
         "header": "Pokemon League",
-        "text": "Earn 8 gym badges from any Gym in Kanto and/or Johto, in any order, then take on the Elite Four to become the Champion!"
+        "text": "Earn 8 gym badges from any Gym in Kanto and/or Johto, in any order, then take on the Elite Four to become the Champion!",
+        "progress": "league"
       },
       {
         "header": "Collect Every Badge",
-        "text": "Earn every gym badge in Kanto and Johto. Track each Aide's progress with 🏅 All on its badge row."
+        "text": "Earn every gym badge in Kanto and Johto. Track each Aide's progress with 🏅 All on its badge row.",
+        "progress": "badges"
       },
       {
         "header": "Defeat Red",
-        "text": "After becoming the Champion, climb to the summit of Mt. Silver and defeat Red to earn the Legend Ribbon."
+        "text": "After becoming the Champion, climb to the summit of Mt. Silver and defeat Red to earn the Legend Ribbon.",
+        "progress": "red"
       },
       {
         "header": "Shiny Hunting",
-        "text": "There is a 1:4096 chance that you will encounter a \"shiny\" Pokemon, which you will catch with 100% success regardless of how many pokeballs you own and species cap. Collect them all!"
+        "text": "There is a 1:4096 chance that you will encounter a \"shiny\" Pokemon, which you will catch with 100% success regardless of how many pokeballs you own and species cap. Collect them all!",
+        "progress": "shiny"
       }
     ]
   },
@@ -203,6 +208,36 @@ const INFO_TOPICS = [
         "header": "Create a Pokemon",
         "text": "Nickname any Pokemon \"Cheat#\" to release the nicknamed Pokemon and generate a new one. For example Cheat1 would create a Bulbasaur and Cheat359 would create an Absol. A pop-up will ask you which form you desire."
       }
+    ]
+  },
+  {
+    "id": "About",
+    "title": "About PokeProf",
+    "sections": [
+      {
+        "header": "Fan Project",
+        "text": "PokeProf is a free, non-commercial fan project. It is not affiliated with, endorsed by or connected to Nintendo, Game Freak, Creatures or The Pokémon Company. Pokémon and its characters belong to their owners."
+      },
+      {
+        "header": "Privacy and Support",
+        "text": "What cloud save stores, how to delete it and how to get help: <a href=\"privacy.html\" target=\"_blank\" rel=\"noopener\" style=\"color:var(--accent-light);\">Privacy and support</a>."
+      }
+    ]
+  }
+];
+
+// Shown once after an update and under Info > What's New. Match the Discord patch notes.
+const WHATS_NEW = [
+  {
+    "version": "0.57",
+    "items": [
+      "Add PokeProf to your Home Screen and bring your save with you. Info > Save & Cloud explains how.",
+      "Safer saves: a save that won't load is never replaced, and signing in never overwrites a cloud save without asking.",
+      "Sell items you don't need at any shop for half price.",
+      "Objectives now show your progress.",
+      "The Living Dex shows shiny sprites when you pick the ✨ bar. That's your Shinydex.",
+      "Rare radio and swarm Pokémon in Johto now have one or two homes each instead of being almost everywhere.",
+      "Bigger map labels, and a lock on every path you can't use yet."
     ]
   }
 ];

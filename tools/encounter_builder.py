@@ -401,9 +401,13 @@ def build(cfg, dex=None, sources=None):
     dex = dex or load_dex()
     sources = sources or Sources(cfg)
     rows = []
+    placed = set()
     for loc_id, loc in cfg['locations'].items():
         weights = cfg['regions'][loc['region']]['weights']
         extras = extra_species(sources, weights, loc['sources']) if loc.get('extras') else {}
+        homes = {norm(sp) for sp, spots in cfg['extraHomes'].items() if loc_id in spots}   # v0.57 — only the listed species keep a home here
+        extras = {kind: {sp: r for sp, r in found.items() if norm(sp) in homes} for kind, found in extras.items()}
+        placed.update((sp2, loc_id) for sp2 in homes if any(norm(sp) == sp2 for found in extras.values() for sp in found))
         for t in loc['tables']:
             canon = canonical(sources, weights, t.get('sources') or loc['sources'], t['kind'], dex)
             total = sum(r[0] for r in canon.values())
@@ -415,6 +419,9 @@ def build(cfg, dex=None, sources=None):
                 for form, fw in forms:
                     rows.append({'locationId': loc_id, 'dexId': d, 'minLevel': lo, 'maxLevel': hi, 'encounterRate': clean(fw),
                                  'encounterMethod': t['method'], 'requiresItem': t['requiresItem'], 'formName': form})
+    # v0.57 — a home must be a place the games really have that species by radio, swarm or Headbutt (Jack's rule).
+    unreal = {(norm(sp), l) for sp, spots in cfg['extraHomes'].items() for l in spots} - placed
+    if unreal: raise SystemExit(f'extraHomes lists places the games never have these species: {sorted(unreal)}')
     for a in cfg['added']:
         rows.append(dict(a))
     for mt in cfg['manualTables']:

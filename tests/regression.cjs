@@ -10,16 +10,19 @@ const root=path.resolve(process.argv[2]||'.');
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const pageErrors=[];
 
-async function openGame(idb){
+async function openGame(idb,opt){
+  opt=opt||{};
   const vc=new VirtualConsole();
   vc.on('jsdomError',e=>{ if(!/Not implemented/.test(e.message)) pageErrors.push(String((e.cause||e).message||e.message)); });
   vc.on('error',(...a)=>pageErrors.push(a.map(String).join(' ')));
   const dom=await JSDOM.fromFile(path.join(root,'pokeprof.html'),{
     url:'file://'+root+'/pokeprof.html',runScripts:'dangerously',resources:'usable',pretendToBeVisual:true,virtualConsole:vc,
-    beforeParse(w){ w.indexedDB=idb; w.confirm=()=>true; w.alert=()=>{}; w.scrollTo=()=>{}; }
+    beforeParse(w){ w.indexedDB=idb; const kv=new Map(); Object.defineProperty(w,'localStorage',{value:{getItem:k=>kv.has(k)?kv.get(k):null,setItem:(k,v)=>{ kv.set(String(k),String(v)); },removeItem:k=>{ kv.delete(k); },clear:()=>kv.clear()}}); // pages opened from a file have no localStorage of their own
+      w.confirm=()=>true; w.alert=()=>{}; w.scrollTo=()=>{}; if(opt.before) opt.before(w); }
   });
   const w=dom.window;
-  for(let i=0;i<300&&!w._booted;i++) await sleep(100);
+  for(let i=0;i<300&&!w._booted&&!w._bootFailed&&!(opt.mayFail&&i>30);i++) await sleep(100);
+  if(opt.mayFail&&!w._booted) return w;
   if(!w._booted) throw new Error('game did not finish starting in 30 s');
   await sleep(50);
   w.eval('clearInterval(window._gameTickInterval);clearInterval(window._autoSaveInterval);');
@@ -182,6 +185,44 @@ function pageTests(){
     return trips<3?'only '+trips+' trips':all(bad,()=>true);
   });
 
+  // ── v0.57 ──
+  const EXTRA_HOMES={Absol:'darkCaveE mtSilverMountainside',Bidoof:'route31 route43',Bronzor:'mtMortar cliffCave',Budew:'ilexForest',Buizel:'route32 route44',Carnivine:'ilexForest',Chatot:'sproutTower bellTower',Chingling:'slowpokeWell icePathB1F',Linoone:'route47',Luvdisc:'route27',Makuhita:'mtMortarB1F cliffCave',Meditite:'sproutTower burnedTower',Minun:'route46 route38',Numel:'ilexForest',Plusle:'route29 route39',Ralts:'route34',Shinx:'route33 route48',Spinda:'burnedTower bellTower',Spoink:'ilexForest',Swablu:'route45',Whiscash:'violetCity',Whismur:'route42 ruinsOfAlph',Zigzagoon:'safariZoneGate'};
+  test('v0.57 radio and swarm species live only at the approved Johto homes',()=>all(Object.entries(EXTRA_HOMES),([n,h])=>{ const d=POKEDEX_DATA.find(e=>e.name===n).dexId; return [...new Set(ENCOUNTERS.filter(e=>e.dexId===d).map(e=>e.locationId))].sort().join(' ')!==h.split(' ').sort().join(' '); }));
+  test('v0.57 every picture comes from our own copy, except the 9 HG/SS portraits',()=>{
+    const urls=[...POKEDEX_DATA.flatMap(e=>[false,true].map(x=>getSpriteUrl(e.dexId,e.name,x,e.formName))),...Object.values(BADGE_SPRITE_MAP),...Object.values(TRAINER_SPRITE_MAP)];
+    const other=[...new Set(urls)].filter(u=>!u.startsWith('https://snipesmcgeee.github.io/pokeprof-assets/')); return same([other.length,other.every(u=>/Spr_HGSS_/.test(u))],[9,true]);
+  });
+  const shop=()=>{ if(!a.party.length) strong(); a.currentLocation='viridianCity'; startMission(0); missionModalAideIndex=0; };
+  const closeAll=()=>document.querySelectorAll('[id$="-modal"]').forEach(m=>m.remove());
+  test('v0.57 selling pays half, and never more than is held',()=>{
+    shop(); state.funds=10; state.professorBag={'ultra-ball':3,tm:2,'poke-ball':1}; sellItem('ultra-ball',1); const x=[state.funds,state.professorBag['ultra-ball']]; sellItem('ultra-ball',100); x.push(state.funds,'ultra-ball' in state.professorBag); sellItem('tm','all'); sellItem('poke-ball',1); x.push(state.funds); sellItem('poke-ball',1); x.push(state.funds); closeAll();
+    return same(x,[20,2,40,false,65.5,65.5]);
+  });
+  test('v0.57 badges, HMs, key items and hiring can\'t be sold; AdminMode sells for $0',()=>{
+    const no=ITEMS_DATA.filter(i=>String(i.bagType).toLowerCase()==='trainer'||i.itemCategory==='aide-hire').filter(i=>getSellPrice(i)!==null).map(i=>i.itemId); starter.nickname='AdminMode'; const free=getSellPrice(getItem('ultra-ball')); starter.nickname=null; return same([no,free],[[],0]);
+  });
+  test('v0.57 every shop has a Sell list',()=>{ const bad=[]; strong(); ['viridianCity','celadonCity'].forEach(l=>{ a.currentLocation=l; startMission(0); missionModalAideIndex=0; state.professorBag={potion:4}; const c=$('shop-section-container'); renderShopSection(l); if(!/Sell items/.test(c.textContent)) bad.push(l); selectShopCategory('sell'); if(!/Potion.*Sell all/.test(c.textContent)) bad.push(l+' list'); shopCategoryBack(); closeAll(); }); return all(bad,()=>true); });
+  test('v0.57 Shinydex: the Living Dex ✨ bar counts forms and shows shiny sprites',()=>{
+    add(26,10,{shiny:true}); add(26,10,{shiny:true,form:'Alolan'}); add(26,10,{shiny:true,form:'Alolan'}); const d=livingDexInfo(); openShinydex(); const t=$('dex-list').textContent, imgs=[...$('dex-list').querySelectorAll('img')].map(i=>i.src);
+    const r=[d.count('shiny'),d.total===getObtainableForms().size,t.includes('✨2 / '+d.total),imgs.length>0&&imgs.every(u=>u.includes('/pokemon/shiny/'))]; dexLivingDex=false; dexLivingFilter='owned'; return same(r,[2,true,true,true]);
+  });
+  test('v0.57 Objectives show live progress for each aide',()=>{
+    const b=getAllGymBadgeIds(); getAllGymBadgeIds().forEach(i=>delete a.trainerBag[i]); b.slice(0,3).forEach(i=>a.trainerBag[i]=1); const f2=makeAide('faraday','M. Faraday','F','route1'); f2.trainerBag={[getChampionBadgeId()]:1,'legend-ribbon':1}; state.aides.push(f2);
+    showInfoMenu(); renderInfoTopicPage('Objectives'); const t=$('info-modal').textContent; closeAll(); return all(['Carl Oak: 3 / 8 badges','M. Faraday: Champion ✅','Carl Oak: 3 / 16 badges','M. Faraday: Legend Ribbon ✅','Carl Oak: not yet','Owned: '],x=>!t.includes(x));
+  });
+  test('v0.57 "coming later" notes on the map and the mission screen',()=>{ const bad=[]; ['battleFrontier','pokeathlonDome','trainerTower'].forEach(l=>{ switchTab('map'); showMapDetail(l); if(!/Coming later/.test($('map-detail-content').textContent)) bad.push(l+' map'); shop(); selectMissionDest(l); if(!/Coming later/.test($('method-prefs').textContent)) bad.push(l+' mission'); closeAll(); }); return all(bad,()=>true); });
+  test('v0.57 locked paths carry a lock, open ones don\'t',()=>{ activeMapRegion=MAP_ALL_REGIONS; switchTab('map'); const open=document.querySelectorAll('.map-lock').length; a.trainerBag={}; renderMap(); const one=document.querySelectorAll('.map-lock').length; state.aides.push(makeAide('faraday','M. Faraday','F','route1')); renderMap(); return (open===0&&one>10&&document.querySelectorAll('.map-lock').length===one*2)||[open,one].join(); });
+  test('v0.57 a species seen at a place it has left is still listed',()=>{ state.locationEncounterLog.route30={'399|':{seen:4,caught:1}}; switchTab('map'); showMapDetail('route30'); const m=$('map-detail-content').textContent; dexMode='your'; return (/No longer found here/.test(m)&&/4 seen/.test(m)&&/no longer found here/.test(buildEncounteredAtHtml(399,null)))||m.slice(-160); });
+  test('v0.57 the second aide\'s Pokémon: nickname, nature, moves and party evolution',()=>{
+    const f2=makeAide('faraday','M. Faraday','F','route1'); state.aides.push(f2); a.party=[]; const p=add(1,10); p.holder=f2.name; f2.party=[p]; state.professorBag={natureMint:1,tm:3}; const x=[];
+    showPokemonDetail(p.id); $('nickname-input').value='Zed'; saveNickname(p.id); x.push(p.nickname); confirmNatureChange(p.id,p.nature==='Bold'?'Calm':'Bold'); x.push(/Bold|Calm/.test(p.nature)); p.equippedMoves=[{type:'Grass',category:'Special',power:40},null,null,null]; confirmMoveAction(p.id,0,'upgrade',null,null,2); x.push(p.equippedMoves[0].power); confirmMoveAction(p.id,1,'add','Normal','Physical'); x.push(p.equippedMoves[1].type,state.professorBag.tm||0);
+    const m=add(458,20); m.holder=f2.name; const rem=add(223,20); rem.holder=f2.name; f2.party=[p,m,rem]; checkEvolution(m); x.push(m.pokedexId); closeAll(); switchTab('party'); x.push($('aide-roster').textContent.includes('Zed')); return same(x,['Zed',true,50,'Normal',0,226,true]);
+  });
+  test('v0.57 the crash log counts repeats, keeps 20, and skips network errors',()=>{
+    localStorage.removeItem('pokeprof_error_log'); const fire=m=>window.dispatchEvent(Object.assign(new Event('error'),{error:new Error(m),message:m})); for(let i=0;i<5;i++) fire('same'); const x=[PokeProfCrash.read().length,PokeProfCrash.read()[0].n,document.querySelectorAll('#crash-notice').length]; $('crash-notice').remove(); fire('Failed to fetch'); fire('again'); x.push(PokeProfCrash.read().length,!!$('crash-notice')); for(let i=0;i<30;i++) fire('e'+i); x.push(PokeProfCrash.read().length); localStorage.removeItem('pokeprof_error_log'); return same(x,[1,5,1,2,false,20]);
+  });
+  test('v0.57 backup reminder: 100+ catches, no cloud, no export in 14 days',()=>{ const day=864e5, now=Date.now(), ask=(c,meta,cloud)=>{ state.totalCatches=c; localStorage.setItem('pokeprof_backup_meta',JSON.stringify(meta)); setCloudMeta({signedIn:cloud}); return needsBackupReminder(now); }; const x=[ask(99,{},false),ask(100,{},false),ask(100,{},true),ask(100,{lastExport:now-13*day},false),ask(100,{lastExport:now-15*day},false),ask(100,{snoozeUntil:now+day},false)]; localStorage.clear(); return same(x,[false,true,false,false,true,false]); });
+
   // ── Set up a save for the reload test ──
   reset(); switchTab('party');
   const f=makeAide('faraday','M. Faraday','👩🏽','route1'); state.aides.push(f);
@@ -195,15 +236,47 @@ function saveSnapshot(){
     box:state.dex.length,log:state.locationEncounterLog,bag:state.professorBag,places:[state.discoveredLocations.size,state.visitedLocations.size],sort:[dexCatchesSort,dexCatchesSortDir],forms:state.formsDiscovered});
 }
 
+// v0.57 — start-up and cloud tests: they need their own page, storage or a pretend cloud.
+const idbRun=(idb,mode,f)=>new Promise((res,rej)=>{ const q=idb.open('pokeprof'); q.onerror=()=>rej(q.error); q.onsuccess=()=>{ const db=q.result, tx=db.transaction('records',mode), st=tx.objectStore('records'), out=f(st); tx.oncomplete=()=>{ db.close(); res(out&&out.result); }; }; });
+async function startupTests(results){
+  const check=async(name,f)=>{ let r; try{ r=await f(); }catch(e){ r='threw '+e.message; } results.push([r===true,name,r===true?'':String(r)]); };
+  const same=(got,want)=>JSON.stringify(got)===JSON.stringify(want)||'got '+JSON.stringify(got)+', want '+JSON.stringify(want);
+  const saved=async()=>{ const idb=new IDBFactory(), w=await openGame(idb); w.eval('state.funds=4321'); await w.eval('saveGame()'); w.close(); return idb; };
+  for(const [name,key,val] of [['a save from a newer version','meta','{"version":999,"savedAt":5}'],['a damaged save','core','{"dexOrder":["mon:77"],"researchOrder":[],"funds":4321}'],['a save the game trips over','core','{"dexOrder":[],"researchOrder":[],"funds":4321,"aides":7}']])
+    await check('v0.57 '+name+' is never replaced by a new game',async()=>{
+      const idb=await saved(); await idbRun(idb,'readwrite',st=>st.put(val,key)); const w=await openGame(idb,{mayFail:true}); await sleep(200);
+      const r=[!!w._booted,!!w.document.getElementById('boot-failure'),(await idbRun(idb,'readonly',st=>st.get(key)))===val]; w.close(); return same(r,[false,true,true]);
+    });
+  await check('v0.57 a Home Screen app\'s first launch asks to bring the save over, and keeps asking',async()=>{
+    const idb=new IDBFactory(), store={}, before=w=>{ Object.defineProperty(w.navigator,'standalone',{value:true}); Object.entries(store).forEach(([k,v])=>w.localStorage.setItem(k,v)); };
+    let w=await openGame(idb,{before}); const has=id=>!!w.document.getElementById(id), r=[has('transfer-modal'),has('preamble-modal')]; await w.eval('saveGame()'); store.pokeprof_transfer_pending=w.localStorage.getItem('pokeprof_transfer_pending'); w.close();
+    w=await openGame(idb,{before}); r.push(has('transfer-modal')); w.eval('transferStartNew()'); r.push(has('transfer-modal'),has('preamble-modal'),w.localStorage.getItem('pokeprof_transfer_pending')); w.close(); return same(r,[true,false,true,false,true,null]);
+  });
+  await check('v0.57 a browser\'s first launch doesn\'t ask, and What\'s New waits for an update',async()=>{ const idb=new IDBFactory(); let w=await openGame(idb,{before:w=>w.localStorage.clear()}); const has=id=>!!w.document.getElementById(id), r=[has('transfer-modal'),has('preamble-modal'),has('whats-new-modal')]; await w.eval('saveGame()'); w.close(); w=await openGame(idb,{before:w=>w.localStorage.setItem('pokeprof_seen_version','0.56.8')}); r.push(has('whats-new-modal')); w.close(); w=await openGame(idb,{before:w=>w.localStorage.setItem('pokeprof_seen_version',w0)}); r.push(has('whats-new-modal')); w.close(); return same(r,[false,true,false,true,false]); });
+  await check('v0.57 signing in on a new game never uploads over the account\'s cloud save unasked',async()=>{
+    const w=await openGame(new IDBFactory(),{before:w=>w.localStorage.clear()});
+    const r=await w.eval(`(async()=>{ let uploads=0; const u={uid:'jack',email:'j@x'}; const cloud={savedAt:1000,storedBytes:5,chunkCount:1};
+      _fb={auth:{currentUser:u},db:{},authM:{},fsM:{doc:()=>0,getDoc:async()=>({exists:()=>true,data:()=>cloud}),writeBatch:()=>({set(){},commit:async()=>{uploads++;}}),Bytes:{fromUint8Array:x=>x},serverTimestamp:()=>0}};
+      loadFirebase=async()=>_fb; gzipString=async()=>null; if(typeof TextEncoder==='undefined') window.TextEncoder=class{encode(x){return new Uint8Array(x.length);}};
+      cloudUser=u; _bootLocalSavedAt=Date.now(); const has=()=>!!document.getElementById('cloud-newer-modal'), out=[];
+      await cloudCheckNewer(); out.push(has()); cloudAutoCheck(); await cloudUpload(true); await cloudSaveManual(); out.push(uploads);
+      document.getElementById('cloud-newer-keep').click(); out.push(has()); await cloudUpload(true); out.push(uploads);
+      await cloudCheckNewer(); out.push(has()); return JSON.stringify(out); })()`); w.close(); return same(JSON.parse(r),[true,0,false,1,false]);
+  });
+  await check('v0.57 pop-ups are announced as dialogs with named close buttons',async()=>{ const w=await openGame(new IDBFactory()); w.eval('showInfoMenu()'); await sleep(20); const m=w.document.getElementById('info-modal'), bad=[...m.querySelectorAll('button')].filter(b=>b.textContent.trim().length<2&&!b.getAttribute('aria-label')).length, r=[m.getAttribute('role'),bad]; w.close(); return same(r,['dialog',0]); });
+}
+let w0='';
+
 (async()=>{
   let results=[];
   try{
     const idb=new IDBFactory(); let w=await openGame(idb);
-    console.log('PokeProf v'+w.eval('GAME_VERSION'));
+    w0=w.eval('GAME_VERSION'); console.log('PokeProf v'+w0);
     results=JSON.parse(w.eval('('+pageTests+')()'));
     const before=w.eval('('+saveSnapshot+')()'); await w.eval('saveGame()'); w.close();
     w=await openGame(idb); const after=w.eval('('+saveSnapshot+')()'); w.close();
     results.push([before===after,'v0.39.4 a two-aide save survives a reload',before===after?'':'before '+before.slice(0,400)+' after '+after.slice(0,400)]);
+    await startupTests(results);
   }catch(e){ results.push([false,'suite finished',e.message]); }
   const errs=[...new Set(pageErrors)];
   results.push([!errs.length,'no page errors',errs.slice(0,3).join(' | ')]);

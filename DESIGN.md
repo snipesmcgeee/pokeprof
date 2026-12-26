@@ -665,7 +665,7 @@ Each destination button's idle border color is derived the same way `getMapNodeS
 ## Encounter Methods (SETTLED — v0.19 implementation pending)
 
 ### Method Enum
-The full set of valid `encounterMethod` values in `encounters.js`:
+The full set of valid `encounterMethod` values in `encounters.js` (all five are in use):
 
 | Method | Notes |
 |---|---|
@@ -673,12 +673,9 @@ The full set of valid `encounterMethod` values in `encounters.js`:
 | `surf` | Water surface encounters |
 | `fish` | Fishing encounters (requires rod in aide inventory). **v0.21: split into three independently-selectable sub-methods in the mission modal** — see "Fishing Rod-Tier Split" below. The underlying `encounterMethod` value in `encounters.js` rows stays `fish`; the split is derived at runtime from each row's `requiresItem`. |
 | `cave` | Cave/dungeon encounters |
-| `headbutt` | Not actually implemented, despite being in this enum — no rows in `encounters.js` use it, and no code path is confirmed to handle it. Future-proofing only, same status as `swarm`/`honey` below, do not rely on it working. |
 | `rock-smash` | Rock smash encounters |
-| `gift` | Not actually implemented — same status as `headbutt` above. Future-proofing only, do not rely on it working. |
-| `static` | Not actually implemented — same status as `headbutt` above. Future-proofing only, do not rely on it working. |
-| `swarm` | Future-proofing only — mechanic undefined, do not implement |
-| `honey` | Future-proofing only — requires honey item, possibly wait/return timer, do not implement |
+
+**Purposely left out (Jack, Dec 2026):** `headbutt`, `gift`, `static`, `swarm`, `honey`. Aides find Pokémon by rolling a place's regular encounter table, so one-time or special-trigger encounters don't need their own method. Those Pokémon go in the regular tables instead: starters have a set wild spot, and Snorlax and Sudowoodo need an item to appear (Poké Flute, SquirtBottle). Headbutt-only species in Johto (Aipom, Heracross, Pineco, Exeggcute) can be caught in Kanto or Sevii. These five were listed here as "future-proofing" but never had any rows or code; don't add them back without a new decision.
 
 ### `defaultEncounterMethod` (Planned — v0.19)
 - A new column `defaultEncounterMethod` on the Locations spreadsheet/`locations.js`
@@ -3331,8 +3328,7 @@ Every item shipped in these versions has been relocated to its topical section �
 - Shinydex completion tracking UI
 - ~~Per-species dex completion tracking UI~~ — **partially resolved v0.31** (🔬 grid icon only on the Pokédex overview; no dedicated tracking screen).
 - Distribution charts for height/weight on species detail page
-- `swarm` encounter method — future-proofing only; mechanic undefined (possible time/rotation-based active swarm). Not implemented.
-- `honey` encounter method — future-proofing only; would require `requiresItem: honey`-type item placed on a tree, possibly with a wait/return timer. Not implemented.
+- ~~`swarm` and `honey` encounter methods~~ — **purposely left out (Dec 2026, Jack)**; see Encounter Methods → Method Enum.
 - ~~**`hasLab` boolean field on location data**~~ — **resolved v0.44.** Pallet Town's `shopTier` changed to `'full'` directly (see "Pallet Town → Full Shop; Aide Hiring Relocated to Key Items" under Shop UI); the Hire Second Aide button was removed and its purchase relocated into the generic shop's Key Items category, gated by the existing `state.aides.length>1` check instead of a hardcoded `currentLocation==='palletTown'` check.
 - **New, v0.39.2: aide-aware Pokédex rendering, and nickname/nature/move-editing.** Currently all still hardcoded to `aides[0]` (default-param fallback) — Jack confirmed fine to defer, to be revisited later. *(Daycare/breeding specifically resolved v0.40 — see above.)*
 
@@ -3340,14 +3336,22 @@ Every item shipped in these versions has been relocated to its topical section �
 
 ## Road to v1.0 (PLANNED — Dec 2026, Jack)
 
-What v1.0 needs besides new regions. Each item still goes through the usual flow (design here first, approved change list and version, then code). Tick items off here as they ship.
+**No rush (Jack):** finishing this list doesn't mean 1.0 ships. 1.0 happens only when Jack decides it's ready.
+
+**Build plan (Jack, Dec 2026):** everything still open in items 1–18 below (except 16, which is the launch itself) is built as **one version, v0.57**, delivered once — a long list is no reason to split versions. Save protection (1 and 3) is built first inside it. Then:
+1. v0.57 ships with the full list.
+2. Jack exports a backup, then plays it on his real save.
+3. Bugs found are fixed in v0.57.1, v0.57.2 and so on.
+4. If and when Jack is happy with it, it's labelled v1.0 and launched. No separate v0.99 release candidate.
+
+What v1.0 needs. New regions wait until after 1.0. Each item still goes through the usual flow (design here first, approved change list and version, then code). Tick items off here as they ship.
 
 **Must-have**
 1. **Save safety on iPhones.** Safari deletes a site's stored data (IndexedDB included) after 7 days of Safari use without visiting it; Home Screen web apps are exempt. PokeProf has no web app manifest and never asks for persistent storage (`navigator.storage.persist()`). Plan: make it installable to the Home Screen (manifest + icons, standalone), ask for persistent storage, and remind players who aren't signed in to cloud save to back up (Export).
 2. **Self-host images.** Sprites, badges and trainer portraits load from Bulbagarden Archives and PokeAPI on GitHub (`BADGE_SPRITE_MAP`, `TRAINER_SPRITE_MAP`, sprite URLs). Copy them into the repo (or the snipesmcgeee.github.io helper repo) so a change on those sites can't blank them.
 3. **Crash safety net.** No global error handler exists. Add one: a "something went wrong — your save is safe" notice with an Export button, and a short error log the player can send.
 4. ~~**Test suite in the repo.**~~ — **done Dec 2026** (`tests/regression.cjs`, see Tech Stack → Regression Suite). Rebuilt from this document's rules and Resolved Bug Index; the older harness was never recovered, so it isn't a copy of it.
-5. **Cheat codes decision.** AdminMode (free shop) and TurboMode work for anyone who nicknames Catch #1 (see Cheat Codes). Keep as a secret, remove, or put behind a developer switch.
+5. ~~**Cheat codes decision.**~~ — **settled Dec 2026 (Jack): no change.** It's a single-player game, so cheating doesn't matter. AdminMode, TurboMode and Cheat# stay as they are, listed openly in the Info tab (`info.js` → Cheat Codes).
 6. **Housekeeping.** Remove the dead `formtriggers.js` file and its `<script>` tag (see CRITICAL: External Script Tags); retire `converter.html` from the repo; write a real `README.md` (currently just the title).
 7. **Privacy and support page.** Google sign-in stores account details for cloud save; add a short privacy note and the support contact (the separate support account on the Firebase project).
 
@@ -3355,19 +3359,21 @@ What v1.0 needs besides new regions. Each item still goes through the usual flow
 8. **Two-aide gaps:** Pokédex rendering and nickname/nature/move editing still default to the first aide (see Things That Are Future Goals).
 9. **Endgame tracking:** a Shinydex screen; Info → Objectives with live progress instead of plain text.
 10. **Item selling UI** (see Things That Are Future Goals).
-11. **Unfinished encounter methods:** `headbutt`, `gift` and `static` are in the Method Enum but not implemented — build or drop them. Settle the Johto radio/swarm/Headbutt backlog (Outstanding Data Tasks).
-12. **Places with nothing of their own:** Battle Frontier and Trainer Tower are wild-encounter spots only (no trainers); the Pokéathlon Dome minigames are on the backlog. Give each a purpose or mark it "coming later".
+11. **Johto encounter extras trim** (Outstanding Data Tasks — trim settled; Jack approves the homes list before any rows are cut). The unused encounter methods are settled: purposely left out (see Encounter Methods → Method Enum).
+12. **"Coming later" notes** on places missing their main feature (settled Dec 2026, Jack): Battle Frontier (heals; no battles, no wild Pokémon), Pokéathlon Dome (no minigames, no wild Pokémon) and Trainer Tower (Surf and fishing Pokémon; no trainers). The real features come after 1.0.
 13. **Accessibility:** gate lines are red vs. green only (colorblind players can't tell them apart — add a second cue); map labels are 9 px; no screen-reader labels.
 14. **Balance run:** one full new-save-to-Red playthrough checking money, level caps and time to finish. Long simulation — needs Jack's OK before it runs.
 15. **Pokédex regen + alternate-forms pass** (Outstanding Data Tasks).
 
 **Launch**
-16. **Define 1.0:** feature freeze, then a release candidate (e.g. v0.99) played on Jack's own save first.
+16. **Define 1.0:** v0.57 plus its fixes, played on Jack's own save, labelled v1.0 when Jack says so (see Build plan above).
 17. **In-game "What's new"** shown once after an update, matching the Discord patch notes.
 18. **IP risk:** Nintendo / The Pokémon Company regularly take down Pokémon fan games and fan-game sites. Stay non-commercial, add a "fan project, not affiliated with Nintendo, Game Freak or The Pokémon Company" note, keep backups of the repo. (Not legal advice.)
 19. **Cloud save limits:** fine for launch — about 10,000 daily players before the Spark plan's write limit (see Quota Math).
 
-**After 1.0:** more than two aides, trainer recruitment and abilities, gym sub-trainers, player-controlled battles, Mega/Gmax, sound, big region names and the condensed world map (World Map Look → Later).
+**After 1.0 — regions (Jack, Dec 2026):** Hoenn is next, then Sinnoh. Hoenn is split the way Johto was: map, links and wild Pokémon first, gyms and trainers in a later version. Kyogre, Groudon and Rayquaza were held for it, and the S.S. Aqua lane already leaves room for it.
+
+**After 1.0 — everything else:** Battle Frontier, Trainer Tower and Pokéathlon Dome features, more than two aides, trainer recruitment and abilities, gym sub-trainers, player-controlled battles, Mega/Gmax, sound, big region names and the condensed world map (World Map Look → Later).
 
 ---
 
@@ -3375,9 +3381,9 @@ What v1.0 needs besides new regions. Each item still goes through the usual flow
 
 *v0.52: these were "Jack's side — spreadsheet, not code" while Excel was the source of truth. With Excel retired (see "Data Pipeline"), they're now direct edits to the repo's data files, done by Claude in a versioned pull request once Jack picks them up.*
 
-- **Backlog: radio / swarm / Headbutt extras (audit Dec 2026, Jack — revisit later).** They add 400 rows across 67 Johto places (radio 229, Headbutt 153, swarm 18). Heaviest: Routes 26/27 grass +16 species (~11% of encounters), Route 34 +15 (~10%), Routes 35/38/39 +14 (~9.5%); caves +4 each (~3%). **23 species exist only through them**, all Gen 3–4 — radio: Absol, Bidoof, Bronzor, Budew, Buizel, Carnivine, Chatot, Chingling, Linoone, Makuhita, Meditite, Minun, Numel, Plusle, Shinx, Spinda, Spoink, Whismur, Zigzagoon; swarm: Luvdisc (Route 27 Surf), Ralts (Route 34), Swablu (Route 45), Whiscash (Violet City rods). Aipom, Heracross, Pineco and Exeggcute are Headbutt-only in Johto (normal in Kanto/Sevii). Only 104 rows are species Johto already has normally. **Parked option B:** each exclusive species keeps one or two homes, the rest cut (~400 → ~40 rows). Other options considered: separate Headbutt/Radio/Swarm methods toggled per place.
+- **Backlog: radio / swarm / Headbutt extras (audit Dec 2026) — TRIM SETTLED (Jack, Dec 2026: option B), not built yet; part of v0.57.** Each of the 23 species found no other way keeps one or two homes; every other radio, swarm and Headbutt row goes (~400 → ~40). Jack sees and approves the list of homes before anything is cut. Bug-Catching Contest rows aren't part of this. When it ships, update Wild Encounter Table Rules and Added Species for Johto to match. *Audit:* They add 400 rows across 67 Johto places (radio 229, Headbutt 153, swarm 18). Heaviest: Routes 26/27 grass +16 species (~11% of encounters), Route 34 +15 (~10%), Routes 35/38/39 +14 (~9.5%); caves +4 each (~3%). **23 species exist only through them**, all Gen 3–4 — radio: Absol, Bidoof, Bronzor, Budew, Buizel, Carnivine, Chatot, Chingling, Linoone, Makuhita, Meditite, Minun, Numel, Plusle, Shinx, Spinda, Spoink, Whismur, Zigzagoon; swarm: Luvdisc (Route 27 Surf), Ralts (Route 34), Swablu (Route 45), Whiscash (Violet City rods). Aipom, Heracross, Pineco and Exeggcute are Headbutt-only in Johto (normal in Kanto/Sevii). Only 104 rows are species Johto already has normally. **Chosen: option B** (above). Other options considered: separate Headbutt/Radio/Swarm methods toggled per place.
 - **Map look — built v0.56** for Kanto, Johto and Sevii (Map System → World Map Look). Big region names and the condensed all-regions world are listed there under Later.
-- **Backlog: Pokéathlon Dome minigames (Dec 2026, Jack).** Not scoped yet.
+- **Backlog: Pokéathlon Dome minigames (Dec 2026, Jack).** Not scoped yet; after 1.0. v0.57 adds a "coming later" note.
 - **Backlog: full Pokédex regen + form-hunting pass.** `fetcher.html` has no concept of hand-added alternate-form rows — any range re-fetch silently drops alternate forms sitting in that Excel row range (see Resolved Bug Index, v0.39 data corruption fix, for the standing limitation this task addresses). Planned: redo the full Pokédex from scratch, then a dedicated pass to re-add every alternate form by hand. Not urgent; not blocking any current version.
 
 *Cleaned up v0.54 (the list had also been pasted twice):* Charjabug's evolution (already `use-item` + Thunder Stone in the data), the six Sevii places with `region: null` (already tagged), and Unown's 28 sprites (already set) were done in earlier data passes; Unown's last two `formNature` rows (Y, Z) moved from `"Permanent"` to `"Cosmetic"` in v0.54, so all 28 are Cosmetic.

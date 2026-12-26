@@ -190,6 +190,11 @@
 
   <!-- LOG TAB -->
   <div class="panel" id="panel-log">
+    <div style="background:var(--main-panel);border-bottom:1px solid var(--main-card);padding:6px 8px;display:flex;gap:6px;flex-shrink:0;">
+      <span id="log-title" style="color:var(--main-text-secondary);font-size:10px;padding:6px 4px;flex:1;">Log — Full</span>
+      <button id="log-collapse-btn" onclick="toggleMenusCollapse('log')" style="padding:5px 10px;font-size:10px;flex-shrink:0;">Collapse Menus</button>
+    </div>
+    <div id="log-menus" style="flex-shrink:0;">
     <div id="encounter-display">
       <div class="enc-title">⚔ Encounter</div>
       <div class="enc-body" id="enc-body">No active encounter.</div>
@@ -200,6 +205,7 @@
       <button id="log-tab-custom" onclick="setLogViewMode('custom')" style="flex:1;padding:6px 2px;font-size:10px;">Custom</button>
     </div>
     <button id="log-custom-filter-btn" onclick="openLogFilterPopup()" style="display:none;width:100%;margin-bottom:6px;font-size:11px;padding:6px;">Filter ▾</button>
+    </div>
     <div id="log"></div>
   </div>
 
@@ -242,7 +248,7 @@
     <div id="dex-subnav" style="background:var(--main-panel);border-bottom:1px solid var(--main-card);padding:6px 8px;display:flex;gap:6px;flex-shrink:0;">
       <button id="dex-back-btn" onclick="dexBack()" style="display:none;padding:5px 10px;font-size:10px;">◀ Back</button>
       <span id="dex-breadcrumb" style="color:var(--main-text-secondary);font-size:10px;padding:6px 4px;flex:1;">Pokédex — Families</span>
-      <button id="dex-collapse-btn" onclick="toggleDexMenusCollapse()" style="display:none;padding:5px 10px;font-size:10px;flex-shrink:0;">Collapse Menus</button>
+      <button id="dex-collapse-btn" onclick="toggleMenusCollapse('dex')" style="padding:5px 10px;font-size:10px;flex-shrink:0;">Collapse Menus</button>
     </div>
     <!-- v0.37 — sort dropdown + Filter popup trigger + live search bar, shared by All Catches and the new Species tab -->
     <div id="dex-viewall-controls" style="display:none;flex-direction:column;gap:6px;padding:6px 8px;border-bottom:1px solid var(--main-card);flex-shrink:0;background:var(--main-panel);">
@@ -258,8 +264,9 @@
 
   <!-- MAP TAB -->
   <div class="panel" id="panel-map">
-    <div style="background:var(--main-card);border-bottom:1px solid var(--main-border);padding:6px 12px;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--main-text-secondary);flex-shrink:0;">
-      🗺️ Discovered Locations
+    <div style="background:var(--main-card);border-bottom:1px solid var(--main-border);padding:6px 8px 6px 12px;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--main-text-secondary);flex-shrink:0;display:flex;align-items:center;gap:6px;">
+      <span style="flex:1;">🗺️ Discovered Locations</span>
+      <button id="map-collapse-btn" onclick="toggleMenusCollapse('map')" style="padding:5px 10px;font-size:10px;flex-shrink:0;">Collapse Menus</button>
     </div>
     <div id="map-region-tabs" style="display:flex;gap:2px;background:var(--main-card);border-bottom:1px solid var(--main-border);padding:4px 8px;flex-shrink:0;"></div>
     <div id="map-container" style="flex:1;overflow:hidden;position:relative;background:var(--main-bg);touch-action:none;">
@@ -699,7 +706,7 @@ const ENC_INTERVAL_CLOSED = 30;
 // string independently, with nothing forcing them to agree — v0.44.3's delivery updated one and
 // missed the other. Both now render FROM this constant at boot (see init()) — bumping a version
 // is a one-line edit here, and the two displays can no longer drift apart.
-const GAME_VERSION = '0.56.7';
+const GAME_VERSION = '0.56.8';
 const FRIENDSHIP_THRESHOLD = 220;
 // v0.22 — highest level-based evolution across the whole franchise is Zweilous->Hydreigon
 // at level 64; 65 clears it with the minimum safe margin. Used to rule out 'level' as a
@@ -1053,7 +1060,11 @@ function locationDwell(locId){
 }
 // Cheapest-path search from fromId over item-satisfied connections (discovered places only, unless
 // ignoreDiscovery). Returns {dist:Map, prev:Map}. Ties go to fewer stops. Stops early at targetId.
-function travelCostSearch(fromId,trainerBag,ignoreDiscovery,targetId){
+// avoidShips (v0.56.8): every sailing also costs SHIP_AVOID_COST in this search, so the winner has the
+// fewest sailings first, then the fewest encounters. dist is then not a real trip length — callers
+// that pass it only read prev. See DESIGN.md "Pathfinding".
+const SHIP_AVOID_COST=1000000;
+function travelCostSearch(fromId,trainerBag,ignoreDiscovery,targetId,avoidShips=false){
   const dist=new Map([[fromId,0]]), hops=new Map([[fromId,0]]), prev=new Map(), done=new Set();
   const heap=[[0,0,fromId]];
   const less=(a,b)=>a[0]<b[0]||(a[0]===b[0]&&a[1]<b[1]);
@@ -1071,7 +1082,7 @@ function travelCostSearch(fromId,trainerBag,ignoreDiscovery,targetId){
       if(v===fromId||done.has(v)) continue;
       if(!ignoreDiscovery&&!state.discoveredLocations.has(v)) continue;
       if(c.requiresItem&&!hasGateItems(trainerBag,c.requiresItem)) continue; // v0.53 — one item or a list
-      const nc=cost+wait+(c.travelTime?Math.max(1,parseInt(c.travelTime)||1):0), nh=h+1;
+      const nc=cost+wait+(c.travelTime?Math.max(1,parseInt(c.travelTime)||1)+(avoidShips?SHIP_AVOID_COST:0):0), nh=h+1;
       if(!dist.has(v)||nc<dist.get(v)||(nc===dist.get(v)&&nh<hops.get(v))){
         dist.set(v,nc); hops.set(v,nh); prev.set(v,u); push([nc,nh,v]);
       }
@@ -1088,10 +1099,11 @@ function travelCostSearch(fromId,trainerBag,ignoreDiscovery,targetId){
 // straight through and to undiscovered nodes. requiresItem gating is untouched either way.
 // v0.54 — cheapest path by encounter cycles (travelCostSearch above), was fewest-stops BFS.
 // Path excludes fromId and ends at toId; [] when unreachable.
-function buildTravelPath(fromId,toId,trainerBag=state.aides[0].trainerBag,ignoreDiscovery=false){
+// v0.56.8 — avoidShips (Wander only, Jack): by land whenever a boat-free route is open to this aide.
+function buildTravelPath(fromId,toId,trainerBag=state.aides[0].trainerBag,ignoreDiscovery=false,avoidShips=false){
   if(typeof CONNECTIONS_DATA!=='undefined'){
     if(fromId===toId) return [];
-    const {dist,prev}=travelCostSearch(fromId,trainerBag,ignoreDiscovery,toId);
+    const {dist,prev}=travelCostSearch(fromId,trainerBag,ignoreDiscovery,toId,avoidShips);
     if(!dist.has(toId)) return [];
     const path=[];
     for(let n=toId;n!==fromId;n=prev.get(n)) path.unshift(n);
@@ -4159,12 +4171,13 @@ function resolveEncounterStep(idx=0){
     logCaptureRarity(caught,false);
     // v0.50 — live parity with the offline shiny path: count the catch at this location (Wander's
     // "lowest catches" reads this) and run the species/shiny cap check.
-    if(!state.locationEncounterLog[aide.currentLocation]) state.locationEncounterLog[aide.currentLocation]={};
+    const seenAt=enc.seenAt||aide.currentLocation; // v0.56.8 — where it appeared
+    if(!state.locationEncounterLog[seenAt]) state.locationEncounterLog[seenAt]={};
     const shLid=parseInt(caught.pokedexId)||0;
     if(shLid){
       const shKey=encLogKey(shLid,caught.formName);
-      if(!state.locationEncounterLog[aide.currentLocation][shKey]) state.locationEncounterLog[aide.currentLocation][shKey]={seen:0,caught:0};
-      state.locationEncounterLog[aide.currentLocation][shKey].caught++;
+      if(!state.locationEncounterLog[seenAt][shKey]) state.locationEncounterLog[seenAt][shKey]={seen:0,caught:0};
+      state.locationEncounterLog[seenAt][shKey].caught++;
     }
     checkSpeciesCap(caught,idx);
     addLog(aide.emoji+' '+aide.name+': ✨ SHINY '+getDisplayName(caught)+' caught automatically! ✨','evolve','catches',aide.id,'shiny');
@@ -4373,12 +4386,13 @@ function catchPokemon(lead,enc,isShiny,idx=0){
   document.getElementById('total-catches').textContent=fmtNum(state.totalCatches);
   document.getElementById('total-sightings').textContent=fmtNum(state.totalSightings);
   // Write caught to encounter log — {seen, caught} schema
-  if(!state.locationEncounterLog[aide.currentLocation]) state.locationEncounterLog[aide.currentLocation]={};
+  const seenAt=enc.seenAt||aide.currentLocation; // v0.56.8 — where it appeared
+  if(!state.locationEncounterLog[seenAt]) state.locationEncounterLog[seenAt]={};
   const lid=parseInt(caught.pokedexId);
   const lidFormKey=encLogKey(lid,caught.formName); // v0.45.5 — dexId+'|'+(formName||'')
   if(lid){
-    if(!state.locationEncounterLog[aide.currentLocation][lidFormKey]) state.locationEncounterLog[aide.currentLocation][lidFormKey]={seen:0,caught:0};
-    state.locationEncounterLog[aide.currentLocation][lidFormKey].caught++;
+    if(!state.locationEncounterLog[seenAt][lidFormKey]) state.locationEncounterLog[seenAt][lidFormKey]={seen:0,caught:0};
+    state.locationEncounterLog[seenAt][lidFormKey].caught++;
   }
   // Per-species cap: catch-then-release overflow non-shinies
   checkSpeciesCap(caught,idx);
@@ -4511,6 +4525,7 @@ function processAideTick(idx){
     if(!state.locationEncounterLog[aide.currentLocation]) state.locationEncounterLog[aide.currentLocation]={};
     const encDexKey=parseInt(enc.pokedexId)||0;
     const encFormKey=encLogKey(encDexKey,enc.formName); // v0.45.5 — dexId+'|'+(formName||'')
+    enc.seenAt=aide.currentLocation; // v0.56.8 — a time-away catch-up can move the aide before this resolves; the catch is logged here
     if(encDexKey){
       if(!state.locationEncounterLog[aide.currentLocation][encFormKey]) state.locationEncounterLog[aide.currentLocation][encFormKey]={seen:0,caught:0};
       state.locationEncounterLog[aide.currentLocation][encFormKey].seen++;
@@ -4749,7 +4764,7 @@ function wanderRepickAfterWipe(aide,returnLocId,silent,headingTo,wipedAt){
     aide.missionDestination=returnLocId; aide.travelPath=[]; aide.travelPathIndex=0; aide.travelCyclesRemaining=0;
     return true;
   }
-  const path=buildTravelPath(returnLocId,pick.loc,aide.trainerBag,false);
+  const path=buildTravelPath(returnLocId,pick.loc,aide.trainerBag,false,true); // v0.56.8 — by land if possible
   if(!path.length){ aide.missionDestination=returnLocId; aide.travelPath=[]; aide.travelPathIndex=0; aide.travelCyclesRemaining=0; return true; }
   aide.missionDestination=pick.loc;
   beginTravel(aide,returnLocId,path); // v0.54 — a first ship leg is a departure wait
@@ -4791,7 +4806,7 @@ function evaluateWanderTarget(idx=0){
   if(!pick) return; // nothing visible qualifies — nothing to do
   const best=pick.loc;
   if(best===aide.missionDestination) return; // current target is still the best — no redirect
-  const path=buildTravelPath(currentLoc,best,aide.trainerBag,false);
+  const path=buildTravelPath(currentLoc,best,aide.trainerBag,false,true); // v0.56.8 — by land if possible
   if(!path.length) return; // defensive — the pool is already walkable
   // v0.34 fix — the current location is about to stop being the destination, so it must be
   // *departed* like any other waypoint: pay its own travelTime as a dwell cost before the new
@@ -5389,7 +5404,7 @@ function confirmMission(){
     // v0.48 — discovery-gated for every dispatch, Wander included (Wander's v0.43 ignoreDiscovery
     // reversed — see DESIGN.md "Wander v0.48").
     const mAide=state.aides[missionModalAideIndex];
-    const path=buildTravelPath(mAide.missionOrigin,mAide.missionDestination,mAide.trainerBag,false);
+    const path=buildTravelPath(mAide.missionOrigin,mAide.missionDestination,mAide.trainerBag,false,mAide.wanderMode); // v0.56.8 — Wander goes by land if possible; a picked trip takes the fastest route
     if(path.length===0){
       mAide.travelPath=[];
       addLog('⚠ Cannot reach that destination — missing required item.','fail','systemErrors',mAide.id);
@@ -7421,7 +7436,7 @@ let dexSpeciesSearch='';
 // v0.43 — bidirectional dex sorting. Shared lookup of each sort field's own pre-existing default
 // direction (unchanged behavior from before this version — only reversibility is new). No key
 // collisions between the two views' field sets, so one shared object covers both.
-const DEX_SORT_DEFAULT_DIR={id:'asc',dexid:'asc',family:'asc',level:'desc',stats:'desc',bst:'desc',ivtotal:'desc',total:'desc',hp:'desc',atk:'desc',def:'desc',spatk:'desc',spdef:'desc',spd:'desc'};
+const DEX_SORT_DEFAULT_DIR={id:'asc',dexid:'asc',family:'asc',level:'desc',stats:'desc',bst:'desc',ivtotal:'desc',friendship:'desc',total:'desc',hp:'desc',atk:'desc',def:'desc',spatk:'desc',spdef:'desc',spd:'desc'};
 let dexCatchesSortDir=DEX_SORT_DEFAULT_DIR[dexCatchesSort];
 let dexSpeciesSortDir=DEX_SORT_DEFAULT_DIR[dexSpeciesSort];
 // v0.52 — the two lists' sort field, direction and filters, saved with the game (search excluded).
@@ -7585,7 +7600,7 @@ function updateDexChrome(){
     toptabs.style.display='none';
     subnav.style.display='none';
     vaCtrl.style.display='none';
-    applyDexMenusCollapse(); // v0.56.4 — a view change always shows the menus again
+    applyMenusCollapse();
     return;
   }
   chooser.style.display='none';
@@ -7605,7 +7620,7 @@ function updateDexChrome(){
 
   backBtn.style.display=(dexView==='species'||dexView==='detail')?'inline-block':'none';
   vaCtrl.style.display=(dexView==='viewall'||dexView==='officialSpeciesList')?'flex':'none';
-  subnav.style.display=(dexView==='grid')?'none':'flex';
+  subnav.style.display='flex'; // v0.56.8 — the grid too, for its Collapse Menus button
   if(dexView==='grid') crumb.textContent=(isOfficial?'Official':'Your')+' Pokédex — National Dex';
   else if(dexView==='families') crumb.textContent=(isOfficial?'Official':'Your')+' Pokédex — Families';
   else if(dexView==='species'&&dexSelectedFamily!==null){
@@ -7623,29 +7638,30 @@ function updateDexChrome(){
     document.getElementById('dextab-'+t).classList.toggle('active',t===activeTab);
   });
   renderDexListControls();
-  applyDexMenusCollapse(); // v0.56.4
+  applyMenusCollapse();
 }
-// v0.56.4 — Collapse Menus (Jack): on Family Cards and All Catches, a title-row button hides
-// everything between the top line (PokeProf / money / auto-save) and the title row — the
-// Party/Log/Dex/Map tab bar, the stats line, the top controls and the Pokédex/Families/All Catches
-// tabs — so more of the list fits on a phone. Not remembered: any view change, leaving the Dex or a
-// reload shows the menus again. See DESIGN.md "Dex Navigation".
-let dexMenusCollapsedView=null;
-const DEX_COLLAPSIBLE_VIEWS=['families','viewall'];
-function applyDexMenusCollapse(){
-  if(dexMenusCollapsedView!==null&&dexMenusCollapsedView!==dexView) dexMenusCollapsedView=null;
-  const collapsed=dexMenusCollapsedView!==null;
-  ['tab-bar','dex-stats'].forEach(id=>{ const el=document.getElementById(id); if(el) el.style.display=collapsed?'none':''; });
-  if(collapsed) ['dex-top-controls','dex-toptabs'].forEach(id=>{ const el=document.getElementById(id); if(el) el.style.display='none'; });
-  const btn=document.getElementById('dex-collapse-btn');
-  if(btn){
-    btn.style.display=DEX_COLLAPSIBLE_VIEWS.includes(dexView)?'inline-block':'none';
-    btn.textContent=collapsed?'Expand Menus':'Collapse Menus';
-  }
+// v0.56.4 — Collapse Menus (Jack): a title-row button hides everything between the top line (PokeProf /
+// money / auto-save) and the title row, so more of the list fits on a phone. v0.56.8 — on every Dex
+// screen, the Log and the Map. One setting per main tab (both Pokédexes share theirs), kept while moving
+// around the Dex, not saved. See DESIGN.md "Dex Navigation".
+const menusCollapsed={dex:false,log:false,map:false};
+// The tab bar is shared, so it follows the ACTIVE tab's setting: call this on every tab switch and Dex
+// view change, or a jump made by code could leave the bar hidden on a tab that isn't collapsed.
+function applyMenusCollapse(){
+  const show=(id,on)=>{ const el=document.getElementById(id); if(el) el.style.display=on?'':'none'; };
+  const dexCollapsed=menusCollapsed.dex&&dexView!=='chooser';
+  const tab=['party','log','dex','map'].find(t=>document.getElementById('panel-'+t).classList.contains('active'));
+  show('tab-bar',!(tab==='dex'?dexCollapsed:menusCollapsed[tab]));
+  show('dex-stats',!dexCollapsed);
+  if(dexCollapsed){ show('dex-top-controls',false); show('dex-toptabs',false); } // updateDexChrome() shows them again
+  show('log-menus',!menusCollapsed.log);
+  Object.keys(menusCollapsed).forEach(t=>{ const b=document.getElementById(t+'-collapse-btn'); if(b) b.textContent=menusCollapsed[t]?'Expand Menus':'Collapse Menus'; });
 }
-function toggleDexMenusCollapse(){
-  dexMenusCollapsedView=(dexMenusCollapsedView===null&&DEX_COLLAPSIBLE_VIEWS.includes(dexView))?dexView:null;
-  updateDexChrome();
+function toggleMenusCollapse(tab){
+  menusCollapsed[tab]=!menusCollapsed[tab];
+  if(tab==='dex'){ updateDexChrome(); return; }
+  if(tab==='map') renderMapRegionTabs();
+  applyMenusCollapse();
 }
 
 // ── EVOLUTION CHAIN VISUAL (v0.22) — shared by Family Cards and Species Detail ──
@@ -8471,7 +8487,7 @@ function renderDexListControls(){
   const dirBtn=document.getElementById('dex-sort-dir-btn');
   if(!sortEl||!searchEl) return;
   if(dexView==='viewall'){
-    sortEl.innerHTML='<option value="dexid">Sort: Dex #</option><option value="family">Sort: Family #</option><option value="stats">Sort: Stats</option><option value="bst">Sort: BST</option><option value="level">Sort: Level</option><option value="ivtotal">Sort: IV Total</option><option value="id">Sort: Catch #</option>';
+    sortEl.innerHTML='<option value="dexid">Sort: Dex #</option><option value="family">Sort: Family #</option><option value="stats">Sort: Stats</option><option value="bst">Sort: BST</option><option value="level">Sort: Level</option><option value="ivtotal">Sort: IV Total</option><option value="friendship">Sort: Friendship</option><option value="id">Sort: Catch #</option>';
     sortEl.value=dexCatchesSort;
     searchEl.value=dexCatchesSearch;
     if(dirBtn) dirBtn.textContent=dexCatchesSortDir==='asc'?'▲':'▼';
@@ -8626,6 +8642,8 @@ function renderDexViewAll(){
   else if(sort==='stats') entries.sort((a,b)=>{ const cmp=calcBST(a.species,a.level,a)-calcBST(b.species,b.level,b); return dir==='asc'?cmp:-cmp; });
   else if(sort==='bst') entries.sort((a,b)=>{ const cmp=((getPokemonEntry(a.pokedexId,a.formName)||{}).bst||0)-((getPokemonEntry(b.pokedexId,b.formName)||{}).bst||0); return dir==='asc'?cmp:-cmp; });
   else if(sort==='ivtotal') entries.sort((a,b)=>{ const cmp=ivTotal(a)-ivTotal(b); return dir==='asc'?cmp:-cmp; });
+  // v0.56.8 — ties stay in Pokédex order (then form) in both directions, so only the friendship part flips.
+  else if(sort==='friendship') entries.sort((a,b)=>{ const cmp=(a.friendship||0)-(b.friendship||0); return (dir==='asc'?cmp:-cmp)||(a.pokedexId||0)-(b.pokedexId||0)||compareFormNames(a.formName,b.formName); });
   else if(sort==='family') entries.sort((a,b)=>{
     const fa=(getPokemonEntry(a.pokedexId)||{}).familyId||0, fb=(getPokemonEntry(b.pokedexId)||{}).familyId||0;
     const cmp=fa-fb||(a.pokedexId||0)-(b.pokedexId||0)||compareFormNames(a.formName,b.formName); // v0.56.6 — forms in order
@@ -8765,12 +8783,12 @@ function showFindingsReport(){
 
 // ── UI HELPERS ──
 function switchTab(name){
-  if(name!=='dex'&&dexMenusCollapsedView!==null){ dexMenusCollapsedView=null; applyDexMenusCollapse(); } // v0.56.4 — never leave the tab bar hidden
   if(name!=='dex') dexOpenFamilies.clear(); // v0.56.7 — open families last only while in the Dex
   document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
   document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
   document.getElementById('panel-'+name).classList.add('active');
   document.getElementById('tab-'+name).classList.add('active');
+  applyMenusCollapse(); // v0.56.8 — the tab bar follows the tab being opened
   if(name==='map'){ activeMapRegion=null; _mapFitPending=true; renderMap(); } // v0.54 — opens on the selected aide's region
   if(name==='dex') renderDex();
   if(name==='party') renderParty(); // v0.50 — Party only draws while visible; refresh on open
@@ -8890,6 +8908,8 @@ function renderLogPanel(){
   if(fullBtn) fullBtn.style.cssText='flex:1;padding:6px 2px;font-size:10px;'+(logViewMode==='full'?'border-color:var(--main-text-secondary);color:var(--main-text);':'');
   if(condBtn) condBtn.style.cssText='flex:1;padding:6px 2px;font-size:10px;'+(logViewMode==='condensed'?'border-color:var(--main-text-secondary);color:var(--main-text);':'');
   if(customBtn) customBtn.style.cssText='flex:1;padding:6px 2px;font-size:10px;'+(logViewMode==='custom'?'border-color:var(--main-text-secondary);color:var(--main-text);':'');
+  const logTitle=document.getElementById('log-title');
+  if(logTitle) logTitle.textContent='Log — '+({full:'Full',condensed:'Condensed',custom:'Custom'}[logViewMode]||'Full'); // v0.56.8 — still says which log when collapsed
   const filterBtn=document.getElementById('log-custom-filter-btn');
   if(filterBtn) filterBtn.style.display=logViewMode==='custom'?'block':'none';
   let source;
@@ -10440,7 +10460,7 @@ function renderMapRegionTabs(){
   if(!c) return;
   const regions=getMapRegions();
   if(regions.length<2){ c.innerHTML=''; c.style.display='none'; return; }
-  c.style.display='flex';
+  c.style.display=menusCollapsed.map?'none':'flex'; // v0.56.8 — Collapse Menus
   c.innerHTML=[...regions,MAP_ALL_REGIONS].map(r=>{
     const discovered=isRegionDiscovered(r);
     const active=r===activeMapRegion;
@@ -11244,12 +11264,12 @@ function showMapDetail(locId,asFloor){
       const sprite=getSpriteUrl(dexId,pEntry?pEntry.name:name,false,formName);
       const seenCount=counts.seen||0;
       const caughtCount=counts.caught||0;
-      const pct=Math.round((seenCount/totalEncs)*100);
+      const share=(seenCount/totalEncs)*100, pct=formatEncounterPct(share); // v0.56.8 — decimals under 1%, like Encountered At
       const encDb=typeof ENCOUNTERS!=='undefined'?ENCOUNTERS.filter(e=>e.locationId===locId&&e.dexId===dexId&&(e.formName||null)===(formName||null)):[];
       const minLv=encDb.length?Math.min(...encDb.map(e=>e.minLevel)):'?';
       const maxLv=encDb.length?Math.max(...encDb.map(e=>e.maxLevel)):'?';
       const methods=[...new Set(encDb.map(e=>e.encounterMethod).filter(Boolean))].join(', ')||'?';
-      encHtml+='<div style="display:flex;align-items:center;gap:8px;background:var(--main-bg);padding:6px 8px;border-radius:4px;"><img src="'+sprite+'" style="width:48px;height:48px;image-rendering:pixelated;flex-shrink:0;" onerror="this.style.display=\'none\'"><div style="flex:1;"><div style="color:#fff;font-size:11px;font-weight:bold;">'+name+'</div><div style="color:var(--main-text-secondary);font-size:10px;">Lv '+minLv+'–'+maxLv+' · '+methods+'</div><div style="margin-top:3px;background:var(--main-bg);border-radius:2px;height:5px;overflow:hidden;"><div style="width:'+pct+'%;height:100%;background:var(--main-text-secondary);border-radius:2px;"></div></div><div style="color:var(--main-text-secondary);font-size:10px;margin-top:1px;">'+pct+'% ('+fmtNum(seenCount)+' seen, '+fmtNum(caughtCount)+' caught)</div></div></div>';
+      encHtml+='<div style="display:flex;align-items:center;gap:8px;background:var(--main-bg);padding:6px 8px;border-radius:4px;"><img src="'+sprite+'" style="width:48px;height:48px;image-rendering:pixelated;flex-shrink:0;" onerror="this.style.display=\'none\'"><div style="flex:1;"><div style="color:#fff;font-size:11px;font-weight:bold;">'+name+'</div><div style="color:var(--main-text-secondary);font-size:10px;">Lv '+minLv+'–'+maxLv+' · '+methods+'</div><div style="margin-top:3px;background:var(--main-bg);border-radius:2px;height:5px;overflow:hidden;"><div style="width:'+share+'%;height:100%;background:var(--main-text-secondary);border-radius:2px;"></div></div><div style="color:var(--main-text-secondary);font-size:10px;margin-top:1px;">'+pct+'% ('+fmtNum(seenCount)+' seen, '+fmtNum(caughtCount)+' caught)</div></div></div>';
     });
     encHtml+='</div>';
   } else {

@@ -3350,7 +3350,7 @@ What v1.0 needs. New regions wait until after 1.0. Each item still goes through 
 
 **Must-have**
 1. **Save safety on iPhones.** Safari deletes a site's stored data (IndexedDB included) after 7 days of Safari use without visiting it; Home Screen web apps are exempt. PokeProf has no web app manifest and never asks for persistent storage (`navigator.storage.persist()`). Plan: make it installable to the Home Screen (manifest + icons, standalone), ask for persistent storage, and remind players who aren't signed in to cloud save to back up (Export).
-2. **Self-host images.** Sprites, badges and trainer portraits load from Bulbagarden Archives and PokeAPI on GitHub (`BADGE_SPRITE_MAP`, `TRAINER_SPRITE_MAP`, sprite URLs). Copy them into a repo of our own (which one is open — see v0.57 Spec → Images) so a change on those sites can't blank them.
+2. **Self-host images.** Sprites, badges and trainer portraits load from Bulbagarden Archives and PokeAPI on GitHub (`BADGE_SPRITE_MAP`, `TRAINER_SPRITE_MAP`, sprite URLs). Copy them into our own `pokeprof-assets` repo (see v0.57 Spec → Images) so a change on those sites can't blank them.
 3. **Crash safety net.** No global error handler exists. Add one: a "something went wrong — your save is safe" notice with an Export button, and a short error log the player can send.
 4. ~~**Test suite in the repo.**~~ — **done Dec 2026** (`tests/regression.cjs`, see Tech Stack → Regression Suite). Rebuilt from this document's rules and Resolved Bug Index; the older harness was never recovered, so it isn't a copy of it.
 5. ~~**Cheat codes decision.**~~ — **settled Dec 2026 (Jack): no change.** It's a single-player game, so cheating doesn't matter. AdminMode, TurboMode and Cheat# stay as they are, listed openly in the Info tab (`info.js` → Cheat Codes).
@@ -3377,9 +3377,9 @@ What v1.0 needs. New regions wait until after 1.0. Each item still goes through 
 
 **After 1.0 — everything else:** Battle Frontier, Trainer Tower and Pokéathlon Dome features, more than two aides, trainer recruitment and abilities, gym sub-trainers, player-controlled battles, Mega/Gmax, sound, big region names and the condensed world map (World Map Look → Later).
 
-### v0.57 Spec (PLANNED — list approved by Jack Dec 26, 2026; not built yet)
+### v0.57 Spec (APPROVED by Jack Dec 26, 2026; being built on branch `v0.57`)
 
-One delivery. Build order is the order below. When it ships, each part moves to its own topical section and this block shrinks to a pointer. Lines marked **NEW** were found while writing this spec and weren't on the list Jack approved; lines marked **OPEN** need his answer before that part is built.
+One delivery. Build order is the order below. When it ships, each part moves to its own topical section and this block shrinks to a pointer. Lines marked **OPEN** still need something from Jack.
 
 #### 1. Save protection (built first)
 - **Crash notice.** Global `error` and `unhandledrejection` handlers. Shows one notice: something went wrong, your last save is still on this device, with **Export save** and **Dismiss**. At most one notice every 10 minutes. Firebase/network failures and images that fail to load never trigger it (cloud save has its own messages).
@@ -3393,7 +3393,7 @@ One delivery. Build order is the order below. When it ships, each part moves to 
   - The choice stays pending in `localStorage['pokeprof_transfer_pending']` until one is made or completed. Home Screen sign-in uses a redirect that reloads the page, and by then the placeholder new game counts as a save, so "no save" alone can't be the test.
   - Cloud and file both go through the existing shared replace path.
   - The install tip in Save & Cloud says to back up first, and to stop playing in Safari after moving: the two copies don't sync with each other.
-- **NEW — signing in must never overwrite a cloud save without asking.** Today the newer-save check only asks when the cloud copy is *newer*. A new game that has been reloaded once (always the case after a redirect sign-in, and possible in any browser) is newer than the cloud copy, so nothing is asked, and the first automatic backup then replaces the real cloud save.
+- **Signing in must never overwrite a cloud save without asking.** Today the newer-save check only asks when the cloud copy is *newer*. A new game that has been reloaded once (always the case after a redirect sign-in, and possible in any browser) is newer than the cloud copy, so nothing is asked, and the first automatic backup then replaces the real cloud save.
   - Rule: the first time an account is used on a device and that account already has a cloud save, always ask which one to keep, whatever the dates. Show each save's date and size. No upload, automatic or manual, until answered. Which account a device has settled with is stored in `pokeprof_cloud_meta`.
   - An existing player whose device already uploaded to that account counts as settled and isn't asked.
   - One account holds one cloud save. Two games (a real one and a test one) on the same account still overwrite each other; the panel says so.
@@ -3404,7 +3404,7 @@ One delivery. Build order is the order below. When it ships, each part moves to 
 
 #### 3. Images
 - About 2,750 Pokémon sprites (normal and shiny), 16 gym badges, the Legend Ribbon and 22 trainer portraits stop loading from other people's sites. Not kept in this repo: the Claude Project that syncs it is at 1.8 of 2.0 MB.
-- **OPEN — which repo.** The approved plan said `snipesmcgeee.github.io`. Recommended instead: a separate repo, `pokeprof-assets`. A copyright takedown on GitHub hits a whole repo, and `snipesmcgeee.github.io` also holds the landing page and the Google sign-in helper.
+- **Repo (approved Dec 26, 2026):** a separate repo, `pokeprof-assets`, served by GitHub Pages at `snipesmcgeee.github.io/pokeprof-assets/`. Not `snipesmcgeee.github.io`: a copyright takedown on GitHub hits a whole repo, and that one also holds the landing page and the Google sign-in helper.
 - Sprites, badges and the ribbon: copied from the PokéAPI sprites repo at a pinned commit. The 343 hand-set `spriteUrl` values keep pointing at the same pictures at the new address, and shiny still swaps `/pokemon/` for `/pokemon/shiny/`.
 - Kanto portraits (13): FireRed's own trainer pictures from pret's `pokefirered` (already the encounter source), background made transparent. Same art as today's.
 - **OPEN — Johto leaders and Red (9).** Bulbagarden answers automated downloads with a "prove you're human" page, so these can't be copied by script. They keep loading from Bulbagarden until Jack attaches the 9 files; the build doesn't wait for them.
@@ -3471,6 +3471,8 @@ One delivery. Build order is the order below. When it ships, each part moves to 
 - Each part adds its own lines to `tests/regression.cjs`, then the full suite and the quick check run once.
 - **Balance run (approved):** after everything passes, one simulated new Kanto save played through to beating Red. Reports money, level caps and time at each badge, the League and Red. It only reports; any balance change is a separate decision.
 - **Needs a real iPhone (Jack, after delivery):** adding to the Home Screen, moving a save by cloud and by file, and Google sign-in inside the Home Screen app. Export/Import is the fallback if sign-in fails there.
+
+- **OPEN — cloud account check (Jack put this off Dec 26, 2026; ask again at delivery):** if his Chrome test game is signed in to the same Google account as his real Safari save, the two overwrite each other's one cloud save. Sign the test game out, then Save to Cloud from Safari. The local saves aren't affected.
 
 **No SAVE_VERSION change planned** (stays 42): every new record is device-local.
 

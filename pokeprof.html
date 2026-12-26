@@ -10530,7 +10530,7 @@ function renderCloudPanel(){
     +(signedIn?'<div style="font-size:10px;color:var(--main-text-secondary);margin-top:8px;line-height:1.5;">One account holds one cloud save. Two games on the same account overwrite each other.</div>':'')
     +(isHomeScreenApp()?'':'<div style="font-size:10px;color:var(--main-text-secondary);margin-top:8px;line-height:1.5;">📱 On iPhone, Safari can delete a site\'s data after 7 days of use without a visit. Adding PokeProf to your Home Screen avoids that. It starts empty there, so back up first, then bring your save over and stop playing in Safari.</div>')
     +'<button onclick="copyErrorReport()" style="'+btn+'margin-top:10px;">📋 Copy error report</button>'
-    +'<div style="font-size:9px;color:var(--main-text-muted);margin-top:10px;line-height:1.5;">Signing in stores your save under your Google account in Firebase. Nothing else is collected. <a href="privacy.html" target="_blank" rel="noopener" style="color:var(--accent-light);">Privacy and support</a></div>'
+    +'<div style="font-size:9px;color:var(--main-text-muted);margin-top:10px;line-height:1.5;">Signing in stores your save and basic Google sign-in details, like your email, in Firebase. <a href="privacy.html" target="_blank" rel="noopener" style="color:var(--accent-light);">Privacy and support</a></div>'
     +'</div>';
   _cloudPanelMsg='';
   // v0.51 — browser's own estimate of everything this site stores; watches for storage growth.
@@ -11282,7 +11282,7 @@ function renderMap(){
     // aides the marks sit apart along the line (their lines are only 8 px from each other).
     state.aides.slice(0,2).forEach((aide,i,two)=>{
       if(gates.some(g=>aideOwnsGate(aide,g))) return;
-      const t=two.length<2?0.5:(i?0.62:0.38);
+      const t=two.length<2?0.5:(i?0.66:0.34);
       lockMarks.push([x1+(x2-x1)*t,y1+(y2-y1)*t]);
     });
     if(state.aides.length<2){
@@ -11296,8 +11296,9 @@ function renderMap(){
 
   lockMarks.forEach(([x,y])=>{ // v0.57 — drawn after every line, so none is crossed out
     const m=document.createElementNS('http://www.w3.org/2000/svg','text');
-    m.setAttribute('x',x); m.setAttribute('y',y+3.5); m.setAttribute('text-anchor','middle');
-    m.setAttribute('font-size','10'); m.setAttribute('pointer-events','none'); m.setAttribute('class','map-lock');
+    m.setAttribute('x',x); m.setAttribute('y',y+4.5); m.setAttribute('text-anchor','middle');
+    m.setAttribute('font-size','13'); m.setAttribute('pointer-events','none'); m.setAttribute('class','map-lock');
+    m.setAttribute('stroke','#0a0a1a'); m.setAttribute('stroke-width','3'); m.setAttribute('paint-order','stroke');
     m.textContent='🔒';
     zoomGroup.appendChild(m);
   });

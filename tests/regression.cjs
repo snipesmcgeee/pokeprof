@@ -192,14 +192,18 @@ function pageTests(){
     const urls=[...POKEDEX_DATA.flatMap(e=>[false,true].map(x=>getSpriteUrl(e.dexId,e.name,x,e.formName))),...Object.values(BADGE_SPRITE_MAP),...Object.values(TRAINER_SPRITE_MAP)];
     const other=[...new Set(urls)].filter(u=>!u.startsWith('https://snipesmcgeee.github.io/pokeprof-assets/')); return same([other.length,other.every(u=>/Spr_HGSS_/.test(u))],[9,true]);
   });
+  test('v0.57 no Totems; Dunsparce can become either Dudunsparce, or the one it is nicknamed for',()=>{
+    const totems=POKEDEX_DATA.filter(e=>/totem/i.test(e.formName||'')).length, got=(nick,n)=>{ const s=new Set(); for(let i=0;i<n;i++){ const p=add(206,30); p.nickname=nick; p.holder=a.name; a.party=[p]; p.equippedMoves=[{type:'Normal',category:'Physical',power:150},null,null,null]; checkEvolution(p); s.add(p.pokedexId+'|'+(p.formName||'')); } return [...s].sort().join(); };
+    return same([totems,got(null,60),got('Three-Segment',12),got('Dudunsparce',12),getObtainableForms().has('982|Three-Segment'),getPokemonEntry(718,'10%').ability1],[0,'982|,982|Three-Segment','982|Three-Segment','982|',true,'Aura Break']);
+  });
   const shop=()=>{ if(!a.party.length) strong(); a.currentLocation='viridianCity'; startMission(0); missionModalAideIndex=0; };
   const closeAll=()=>document.querySelectorAll('[id$="-modal"]').forEach(m=>m.remove());
   test('v0.57 selling pays half, and never more than is held',()=>{
-    shop(); state.funds=10; state.professorBag={'ultra-ball':3,tm:2,'poke-ball':1}; sellItem('ultra-ball',1); const x=[state.funds,state.professorBag['ultra-ball']]; sellItem('ultra-ball',100); x.push(state.funds,'ultra-ball' in state.professorBag); sellItem('tm','all'); sellItem('poke-ball',1); x.push(state.funds); sellItem('poke-ball',1); x.push(state.funds); closeAll();
-    return same(x,[20,2,40,false,65.5,65.5]);
+    shop(); state.funds=10; state.professorBag={'ultra-ball':3,tm:2,'poke-ball':1}; sellItem('ultra-ball',1); const x=[state.funds,state.professorBag['ultra-ball']]; sellItem('ultra-ball',100); x.push(state.funds,'ultra-ball' in state.professorBag); sellItem('tm','all'); x.push(state.professorBag.tm); sellItem('poke-ball',1); x.push(state.funds); sellItem('poke-ball',1); x.push(state.funds); closeAll();
+    return same(x,[20,2,40,false,2,40.5,40.5]);
   });
-  test('v0.57 badges, HMs, key items and hiring can\'t be sold; AdminMode sells for $0',()=>{
-    const no=ITEMS_DATA.filter(i=>String(i.bagType).toLowerCase()==='trainer'||i.itemCategory==='aide-hire').filter(i=>getSellPrice(i)!==null).map(i=>i.itemId); starter.nickname='AdminMode'; const free=getSellPrice(getItem('ultra-ball')); starter.nickname=null; return same([no,free],[[],0]);
+  test('v0.57 TMs, badges, HMs, key items and hiring can\'t be sold; AdminMode sells for $0',()=>{
+    const no=ITEMS_DATA.filter(i=>String(i.bagType).toLowerCase()==='trainer'||i.itemCategory==='aide-hire'||i.itemId==='tm').filter(i=>getSellPrice(i)!==null).map(i=>i.itemId); starter.nickname='AdminMode'; const free=getSellPrice(getItem('ultra-ball')); starter.nickname=null; return same([no,free],[[],0]);
   });
   test('v0.57 every shop has a Sell list',()=>{ const bad=[]; strong(); ['viridianCity','celadonCity'].forEach(l=>{ a.currentLocation=l; startMission(0); missionModalAideIndex=0; state.professorBag={potion:4}; const c=$('shop-section-container'); renderShopSection(l); if(!/Sell items/.test(c.textContent)) bad.push(l); selectShopCategory('sell'); if(!/Potion.*Sell all/.test(c.textContent)) bad.push(l+' list'); shopCategoryBack(); closeAll(); }); return all(bad,()=>true); });
   test('v0.57 Shinydex: the Living Dex ✨ bar counts forms and shows shiny sprites',()=>{
@@ -247,6 +251,7 @@ async function startupTests(results){
       const idb=await saved(); await idbRun(idb,'readwrite',st=>st.put(val,key)); const w=await openGame(idb,{mayFail:true}); await sleep(200);
       const r=[!!w._booted,!!w.document.getElementById('boot-failure'),(await idbRun(idb,'readonly',st=>st.get(key)))===val]; w.close(); return same(r,[false,true,true]);
     });
+  await check('v0.57 a corrected ability name is updated on a Pokemon already held',async()=>{ const idb=new IDBFactory(); let w=await openGame(idb); await w.eval("(()=>{ const p=makePokemon('Grimer',20,'M',null,88,'Alolan'); p.ability='Power Of Alchemy'; p.abilitySlot='hidden'; state.dex.push(p); return saveGame(); })()"); w.close(); w=await openGame(idb); const r=w.eval("state.dex.find(p=>p.pokedexId===88).ability"); w.close(); return same(r,'Power of Alchemy'); });
   await check('v0.57 a Home Screen app\'s first launch asks to bring the save over, and keeps asking',async()=>{
     const idb=new IDBFactory(), store={}, before=w=>{ Object.defineProperty(w.navigator,'standalone',{value:true}); Object.entries(store).forEach(([k,v])=>w.localStorage.setItem(k,v)); };
     let w=await openGame(idb,{before}); const has=id=>!!w.document.getElementById(id), r=[has('transfer-modal'),has('preamble-modal')]; await w.eval('saveGame()'); store.pokeprof_transfer_pending=w.localStorage.getItem('pokeprof_transfer_pending'); w.close();

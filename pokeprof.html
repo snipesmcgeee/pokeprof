@@ -5111,6 +5111,7 @@ function buildShopItemRowHtml(item){
 // what the shop charges right now, so $0 under AdminMode; items.js `sellPrice` overrides when filled in.
 function getSellPrice(item){
   if(!item||!item.shopPrice||item.itemCategory==='aide-hire') return null;
+  if(item.itemCategory==='tm') return null; // Jack: an aide idling at a beaten gym wins 120 TMs an hour
   if(String(item.bagType||'').toLowerCase()!=='professor') return null;
   if(isAdminModeActive()) return 0;
   const own=parseFloat(item.sellPrice);
@@ -9627,6 +9628,11 @@ function loadGame(data){ // v0.51 — takes the parsed save object; storage is r
     // Backfill missing fields on loaded pokemon
     state.dex.forEach(p=>{
       if(p.ability===undefined) p.ability=null;
+      else if(p.ability){ // v0.57 — ability names whose capitals/punctuation were corrected ("Power Of Alchemy" -> "Power of Alchemy")
+        const plain=x=>String(x||'').toLowerCase().replace(/[^a-z]/g,''), e=getPokemonEntry(p.pokedexId,p.formName);
+        const now=e&&[e.ability1,e.ability2,e.hiddenAbility].find(x=>x&&plain(x)===plain(p.ability));
+        if(now) p.ability=now;
+      }
       if(p.friendship===undefined) p.friendship=0;
       if(p.isShiny===undefined) p.isShiny=false;
       if(p.nickname===undefined) p.nickname=null; // v0.20

@@ -237,6 +237,7 @@ const WHATS_NEW = [
       "Objectives now show your progress.",
       "The Living Dex shows shiny sprites when you pick the ✨ bar. That's your Shinydex.",
       "Rare radio and swarm Pokémon in Johto now have one or two homes each instead of being almost everywhere.",
+      "Dunsparce can now become Two-Segment or Three-Segment Dudunsparce, plus small Pokédex corrections.",
       "Bigger map labels, and a lock on every path you can't use yet."
     ]
   }

@@ -1,6 +1,6 @@
 // PokeProf — Evolution Tree (branching evolutions)
-// Auto-generated: 9/26/2026, 9:06:20 PM
-// Entries: 119
+// Edited directly since v0.52
+// Entries: 121
 
 const EVO_TREE = [
   {
@@ -607,6 +607,28 @@ const EVO_TREE = [
     "requiredGender": null,
     "toFormName": null,
     "evolveNickname": null
+  },
+  {
+    "fromDexId": 206,
+    "fromFormName": null,
+    "toDexId": 982,
+    "evolveMethod": "use-move",
+    "evolveLevel": null,
+    "evolveItem": "normal-physical",
+    "requiredGender": null,
+    "toFormName": null,
+    "evolveNickname": "Dudunsparce"
+  },
+  {
+    "fromDexId": 206,
+    "fromFormName": null,
+    "toDexId": 982,
+    "evolveMethod": "use-move",
+    "evolveLevel": null,
+    "evolveItem": "normal-physical",
+    "requiredGender": null,
+    "toFormName": "Three-Segment",
+    "evolveNickname": "Three-Segment"
   },
   {
     "fromDexId": 211,

@@ -236,8 +236,8 @@ There is no survival element. Aides do not need food, sleep, or anything like th
 - Omitting any of the other 9 causes total game failure: no sprites, no destinations, no encounters. This has happened in rewrites — verify these are present before deploying any rewrite.
 - **`formtriggers.js`** (a scrapped feature's empty file) and its tag were removed in v0.57. Not one of the required files.
 - Map "Observed Encounters" showed 0% for anything seen under 0.5% of the time — fixed v0.56.8
-- A save that failed to load was replaced by a new game — fixed v0.57, see v0.57 Spec → Save protection
-- Signing in on a new game could overwrite the account's cloud save without asking — fixed v0.57, see v0.57 Spec → Save protection
+- A save that failed to load was replaced by a new game — fixed v0.57, see Save Protection
+- Signing in on a new game could overwrite the account's cloud save without asking — fixed v0.57, see Save Protection
 - A live catch could be logged at the wrong place (e.g. Bell Tower "Magikarp: 0 seen, 1 caught") when a time-away catch-up moved the aide between the encounter appearing and resolving — fixed v0.56.8
 
 ---
@@ -475,6 +475,25 @@ that section, rather than left as a second source of truth.
 
 ### Quota Math (Spark plan, shared across all players)
 - 20,000 writes / 50,000 reads per day. Daily auto-backup ≈ 2 writes per active player per day → ~10,000 daily players before writes are the limit. Only matters if the game grows a lot; the failure mode is "cloud paused until reset," never lost local progress.
+
+### Save Protection (SETTLED — v0.57, NEW)
+- **Crash notice.** Global `error` and `unhandledrejection` handlers. Shows one notice: something went wrong, your last save is still on this device, with **Export save** and **Dismiss**. At most one notice every 10 minutes. Firebase/network failures and images that fail to load never trigger it (cloud save has its own messages).
+- **Error log.** The last 20 different errors (message, stack, game version, time, repeat count), device-local in `localStorage['pokeprof_error_log']`, never in the save. A **Copy error report** button in Save & Cloud. A repeating error raises its count instead of adding rows — `gameTick()` runs every second, so one bad line would otherwise flood it. Nothing is sent anywhere automatically.
+- **Crash during boot.** If `bootGame()` itself fails, the page shows the same notice instead of a dead screen, and Export reads the stored records directly (`exportStoredSave()`), because `state` can't be trusted at that point. Nothing may be written to storage in this state.
+- **A save that is there but won't load is never treated as "no save".** Up to v0.56.8, `bootGame()` started a new game whenever `loadGame()` returned false (damaged save, a save from a newer version, or any bug in the load code) and `finishStorageBoot('none')` then cleared the real records. Proven by tests on v0.56.8. Now boot stops with the notice above and `_booted` stays false, which blocks every write. A brought-in save that won't load is dropped, so the next start uses the one that was there.
+- **Persistent storage.** Ask once per page load with `navigator.storage.persist()` where it exists, after the save has loaded. Save & Cloud shows whether it was granted. It lowers the risk; it is not a promise from the browser.
+- **Backup reminder.** For players not signed in: a small dismissible line when the last Export is more than 14 days old, or there has never been one, and the save has 100+ catches. Dismissing hides it for 14 days. Dates are device-local.
+- **Home Screen install.** `manifest.webmanifest` (standalone, `start_url` = `pokeprof.html`, `scope` = `/` so Google's hand-back page at `/__/auth/` stays inside the app), an Apple touch icon, and 192/512 px icons drawn for PokeProf (no Pokémon artwork). No service worker: the game still needs a connection to start.
+- **Bring your save over.** On iPhone a Home Screen app has its own storage, separate from Safari, so the first launch has no save.
+  - Launched standalone with no save, the game asks before the New Player Preamble: **Sign in and load my cloud save** · **Import a save file** · **Start a new game**. It says that the Safari game is still safe in Safari.
+  - The choice stays pending in `localStorage['pokeprof_transfer_pending']` until one is made or completed. Home Screen sign-in uses a redirect that reloads the page, and by then the placeholder new game counts as a save, so "no save" alone can't be the test.
+  - Cloud and file both go through the existing shared replace path.
+  - The install tip in Save & Cloud says to back up first, and to stop playing in Safari after moving: the two copies don't sync with each other.
+- **Signing in must never overwrite a cloud save without asking.** Before v0.57 the newer-save check only asked when the cloud copy was *newer*. A new game that had been reloaded once (always the case after a redirect sign-in) counted as newer, so nothing was asked and the first automatic backup replaced the real cloud save.
+  - Rule: the first time an account is used on a device and that account already has a cloud save, always ask which one to keep, whatever the dates. Show each save's date and size. No upload, automatic or manual, until answered. Which account a device has settled with is stored in `pokeprof_cloud_meta`.
+  - An existing player whose device already uploaded to that account counts as settled and isn't asked.
+  - One account holds one cloud save. Two games (a real one and a test one) on the same account still overwrite each other; the panel says so.
+- No SAVE_VERSION change: every record here is device-local.
 
 ---
 
@@ -765,7 +784,7 @@ Every wild table in `encounters.js` is generated by `tools/encounter_builder.py`
 - **Radio/swarm/Headbutt weight scales with the table:** weight 3 on a 400 table means 0.75% of the table, so HG/SS-only places (tables of about 100) get the same share.
 - **Ruins of Alph** has two land tables: `grass` from the outside map and `cave` (Unown) from the chambers; radio/swarm/Headbutt species go only to the outside table.
 - **Time of day — averaged.** Morning, day and night count equally within each game before the games are summed; `encounters.js` has no time field. Time-limited species on Johto land: night only — Hoothoot, Noctowl, Spinarak, Ariados, Gastly, Misdreavus, Oddish, Venomoth (plus Poliwag, Poliwhirl and Psyduck on land; all day on water); morning only — Ledyba, Ledian; day only — Sunkern; morning and night — Venonat; morning and day — Pidgey, Pidgeotto, Sentret, Furret, Doduo, Dodrio, Farfetch'd, Metapod, Kakuna, Arbok; about 40 more are time-limited in one game only (mostly Crystal); GSC fishing has Corsola by day and Staryu at night. The game is idle (offline catch-up runs around the clock), so the real clock would also have worked; averaging was chosen because it needs no code.
-- **HG/SS radio (Hoenn and Sinnoh Sound), swarms (GSC and HG/SS) and Headbutt trees:** each species gets weight 3 in the area where it appears, unless it's already in that table. This adds 34 species Johto otherwise lacks — 28 Gen 3–4 species (included by Jack's call) plus Aipom, Heracross, Pineco, Exeggcute, Butterfree and Beedrill.
+- **HG/SS radio (Hoenn and Sinnoh Sound), swarms (GSC and HG/SS) and Headbutt trees (v0.53–v0.56.8; since v0.57 only the 23 species in "Radio, Swarm and Headbutt Homes" get this, and only at their homes):** each species gets weight 3 in the area where it appears, unless it's already in that table. This adds 34 species Johto otherwise lacks — 28 Gen 3–4 species (included by Jack's call) plus Aipom, Heracross, Pineco, Exeggcute, Butterfree and Beedrill.
 - **Celebi:** Ilex Forest grass at 1 in 5,000 (about weight 0.08 on a 400 table), Lv 30 — about 14 h live or 42 h offline camping Ilex Forest with only grass checked.
 - **Raikou, Entei, Suicune:** on every Johto route's grass table, Lv 40, about 1 in 800 each per route (birds-and-beasts tier with the 6–30 spots discount — see the legendary tiers above; v0.52 had planned 1 in 4,000).
 - **Other added species** (starters, gifts, legendaries, trade-only species) follow the Kanto rules above. Johto's placements were settled in Dec 2026 — see Johto Region → Added Species for Johto.
@@ -972,13 +991,47 @@ Each location's game maps, matched by warps (Gold/Silver/Crystal: pret pokecryst
 
 **Whirl Islands structure (settled Dec 2026 — kept as drawn).** In both games Lugia's room is entered from B2F (and in HG/SS, B3F also branches off B2F), but Jack keeps his chain B2F → B3F → Bottom: Lugia being at the bottom matters more than the exact branch. Both options were drawn for him first.
 
+### Radio, Swarm and Headbutt Homes (SETTLED — v0.57, NEW)
+- **Johto trim.** The 23 species found no other way keep the homes below; every other radio, swarm and Headbutt row goes. 400 rows → 37; `encounters.js` 3,526 → 3,163. No row was added, 66 places changed, and no species in the game loses its last wild spot.
+  - **Rule (Jack):** a species' home must be a place it can really be found by radio, swarm or Headbutt in the games. Among those places, pick the one that fits its type best. Never invent a home for theme.
+
+  | Species | Homes | Real spots in Johto |
+  |---|---|---|
+  | Numel, Spoink, Budew, Carnivine | Ilex Forest | only Ilex Forest |
+  | Luvdisc | Route 27 Surf | only there (swarm) |
+  | Ralts | Route 34 | only there (swarm) |
+  | Swablu | Route 45 | only there (swarm) |
+  | Whiscash | Violet City, Good and Super Rod | only there (swarm) |
+  | Absol | Dark Cave East, Mt. Silver Mountainside | caves |
+  | Bronzor | Mt. Mortar 1F, Cliff Cave 1F | caves |
+  | Chingling | Slowpoke Well, Ice Path B1F | caves |
+  | Makuhita | Mt. Mortar B1F, Cliff Cave 1F | caves |
+  | Chatot | Sprout Tower, Bell Tower | the three towers |
+  | Meditite | Sprout Tower, Burned Tower | the three towers |
+  | Spinda | Burned Tower, Bell Tower | the three towers |
+  | Zigzagoon | Safari Zone Gate | the three towers, Safari Zone Gate |
+  | Bidoof | Routes 31, 43 | 16 places, mostly routes |
+  | Buizel | Routes 32, 44 | 15 places, mostly routes |
+  | Linoone | Route 47 | 15 places, mostly routes |
+  | Whismur | Route 42, Ruins of Alph (outside) | 15 places, mostly routes |
+  | Minun | Routes 46, 38 | 9 places |
+  | Plusle | Routes 29, 39 | 9 places |
+  | Shinx | Routes 33, 48 | 9 places |
+
+  - Numel's only other spot in the games is Viridian Forest, so it can't be matched by type.
+  - Odds and levels at each kept home don't change (0.75% weight share, about 1 in 140).
+  - Built in the builder, not by hand: `encounter_config.json` gets a homes list, and the builder adds an extra only where the list says so.
+  - Past sightings and catches at removed places stay in the player's records.
+  - Bug-Catching Contest rows are untouched.
+  - The builder stops with an error if the homes list names a place the games never have that species.
+
 ### Added Species for Johto (settled)
 - **Rule:** after the Johto build, list every species that is neither catchable anywhere nor breedable from one that is; place only those, at weight 3, where the games give them plus a natural fit (Jack's Kanto method). Babies (Pichu, Cleffa, Igglybuff, Smoochum, Elekid, Magby, Tyrogue) are covered by PokeProf's breeding, as in Kanto.
 - **Starters (one spot each, weight 3):** Chikorita in Ilex Forest grass, Cyndaquil in Burned Tower, Totodile in Route 27 Surf. Not on Route 29.
 - **Ho-Oh** in the Bell Tower table and **Lugia** in the Whirl Islands Bottom table, cover-legend tier: 1 in 750 each (levels by the levels rule — Gold/Silver 40, Crystal 60, HG/SS 45 or 70). Both spots have regular wild tables in Gold/Silver/Crystal (Tin Tower 2F–9F, Lugia's chamber). If floor matching shows a spot has none, it gets a hand table of nearby species, the way Jack built Mt. Ember Summit's.
 - **Moltres** also at Mt. Silver (HG/SS's Moltres chamber, area to be found in floor matching), Lv 50 — birds tier with the 2–5 spots discount, about 1 in 480 like its two Kanto/Sevii spots. Articuno and Zapdos stay Kanto-only: in HG/SS they keep their Kanto spots (Seafoam Islands; Route 10 by the Power Plant), and only Johto locations count toward Johto.
 - **Sudowoodo:** Route 36 grass table with `requiresItem: squirtBottle`, so only aides holding the SquirtBottle meet it — the same way Snorlax works with the Poké Flute (about 1 in 200 with the item, Lv 20). Route 36's links have no gate.
-- **Celebi, Raikou/Entei/Suicune and the radio/swarm/Headbutt species:** per Wild Encounter Table Rules (legendary tiers; radio/swarm/Headbutt = weight 3, about 1 in 133 encounters with that method).
+- **Celebi, Raikou/Entei/Suicune and the radio/swarm/Headbutt species (homes only since v0.57):** per Wild Encounter Table Rules (legendary tiers; radio/swarm/Headbutt = weight 3, about 1 in 133 encounters with that method).
 - **Left out:** Kyogre, Groudon and Rayquaza (left for Hoenn), Latios/Latias (roam Kanto in HG/SS), the Sinjoh Ruins event legendaries.
 - **Bug-Catching Contest (v0.54, Jack: "like radio/swarm"):** every contest species not already in the National Park table gets a 0.75% row there (weight 3): from Gold/Silver/Crystal (and HG/SS before the National Dex) Butterfree, Beedrill, Paras, Scyther, Pinsir; from HG/SS after the National Dex (Thursday/Saturday contests) Wurmple, Silcoon, Cascoon, Beautifly, Dustox, Nincada, Volbeat, Illumise, Kricketot, Kricketune, Combee.
 - **Gifts get the rare rate where the games give them (v0.54, Jack):** the Johto gifts whose family isn't catchable in Johto, at weight 3: **Eevee** (Bill, Goldenrod — no wild table there, so Routes 34 and 35 next door, like Kanto's Eevee on Routes 7 and 8), **Tyrogue** (Kiyo, Mt. Mortar B1F), **Togepi** (the egg from Elm's aide in Violet — Route 32 only, the way out of Violet toward the next gym; Kanto's Togepi is also in one place), **Pichu** and **Elekid** (Crystal's Odd Egg, Route 34 by the Day Care).
@@ -1733,6 +1786,7 @@ Read-only "Research Pairs" section on the Day Care screen — sprite row (reusin
 - **Progress bars at the top, which are also the filter:** Owned · 🔬 · 💥 · ✨ · 🦄, each `X / total (percent)`. Tapping a bar selects it; the selected bar gets a **secondary-color outline** (`var(--accent-light)` border — the theme's secondary accent; no separate "secondary" variable exists). The selected bar decides which cells show full sprites: cells meeting that bar's condition are full color, the rest are dimmed silhouettes; never-seen forms stay `?` (no identity leak, same as the normal Grid). **Default: Owned.** Hide Fully Researched still applies on top.
 - **Total = every obtainable form in the current data**, computed at boot (not hardcoded), so it grows when new regions are added: start from every `encounters.js` (dexId, formName); repeatedly add every evolution edge target (`getFormEvolutionEdges`), every `shed` result, and the family root (`getFamilyRootDexId`, base form) of any form that isn't Undiscovered-egg-group-only (`isUndiscoveredOnly`), until nothing new is added. **As of v0.49 data: 252 species / 284 forms** (251 base forms + 28 Unown letters — Unown has no letterless form — + Alolan Raichu, Exeggutor, Marowak + Galarian Weezing, Mr. Mime). *(The pre-build estimate of 285 wrongly let "No eggs" species breed, adding a letterless Unown that doesn't exist; the build uses the game's own `isUndiscoveredOnly()`.)* Cheat-only species (Nincada, Ninjask, Shedinja today — no wild row and nothing evolves into Nincada) aren't counted; if a cheat-only form is held it still shows a cell, but the totals don't include it. All five bars use the same total.
 - No `SAVE_VERSION` impact.
+- **Shinydex = the Living Dex ✨ bar, finished off.** The Living Dex already counts held shinies with every obtainable form as its own entry, out of the same total as the other four bars. That is the count Jack asked for, so there is no second screen and no second total. v0.57 added two things: with ✨ or 🦄 selected, cells show the **shiny** sprite; and Objectives opens straight to it.
 
 ### Pokédex Grid View (SETTLED — v0.22)
 - New `renderDexPokedexGrid()`. **3 cells per row**, one slot per unique dexId (form-deduped identically to `getFamilyMembers()` — Mega/Alolan/regional variants collapse to their base slot), ordered by dex # ascending, covering the **full roster** including never-encountered species.
@@ -2063,7 +2117,7 @@ A new species with nothing tested shows **"0/N Evolution Methods Tested"** and a
 - **Bug this replaces:** research was tracked per *method*, not per *branch*. Confirming one branch pushed its method into `testedMethods`, which closed the method for every other branch sharing it. Tyrogue's three branches are all `level` (Lv20, chosen by Atk vs Def): confirming Hitmonlee marked `level` tested, so once the other methods were ruled out Tyrogue's page counted as **complete** with Hitmonchan and Hitmontop still undiscovered — also unlocking the dex-complete IV bonus and hiding it under Hide Fully Researched. Reproduced in the harness on live v0.46. Same exposure for the friendship rule-out (≥220 friendship pushed all three friendship variants at once — an evolve-blocked Eevee could close `friendship-night` with Umbreon unconfirmed).
 - **Invariant — a method is in a form's `testedMethods` only when either:** (a) that form has **no** real evolution edge using the method (ruled out), or (b) **every** edge on that form using the method is in `confirmedBranches`. This is the rule `professorAutoTestEvolutions()` already enforced for items ("every branch must resolve"); v0.47 applies it to the non-item methods too, so there is one rule everywhere.
 - **Where it's enforced:** `recordEvolution()` (pushes the method only once the last same-method edge confirms) and `checkMethodRuleOut()` (rule-out only for methods with zero edges on that form). Both read one new helper, `getFormEvolutionEdges(dexId, formName)` — the same edge set the Evolution Chain Visual draws for that node (EVO_TREE rows for that `fromFormName`, plus the flat `pokedex.js` edge for the base form under the existing "Per-Form Edge Resolution" rule), with each edge's method key as stored in `confirmedBranches` (item name for `use-item`, the method string otherwise).
-- **Affected species in today's data** (2+ non-item edges sharing a method on one form): Cubone, Koffing, Quilava, Tyrogue, Wurmple, Burmy, Mime Jr., Dewott, Rufflet, Espurr, Sliggoo, Bergmite, Dartrix, Rockruff, Cosmoem. Every one of those branches is reachable (random pick among qualifying branches, Tyrogue's stat rule, gender restriction, or a nickname lock) — none becomes permanently incomplete. Hitmontop specifically needs an Atk = Def tie or a "Hitmontop" nickname lock.
+- **Affected species in today's data** (2+ non-item edges sharing a method on one form): Dunsparce (v0.57: Two- or Three-Segment, an even pick like the others; the games make Three-Segment 1 in 100), Cubone, Koffing, Quilava, Tyrogue, Wurmple, Burmy, Mime Jr., Dewott, Rufflet, Espurr, Sliggoo, Bergmite, Dartrix, Rockruff, Cosmoem. Every one of those branches is reachable (random pick among qualifying branches, Tyrogue's stat rule, gender restriction, or a nickname lock) — none becomes permanently incomplete. Hitmontop specifically needs an Atk = Def tie or a "Hitmontop" nickname lock.
 - **`isDexPageComplete()` needs no change of its own** — it already requires every method in `testedMethods`, which now implies every branch confirmed.
 - **Species Detail methods panel:** a method that is confirmed on at least one branch but not yet resolved shows as `Level ✓ +?` in the Confirmed bucket — tells the player there is more to find without revealing how many branches exist. It counts toward neither "Ruled Out" nor the X/N tested total until resolved.
 - **Migration:** SAVE_VERSION 33→34 one-time cleanup — see the Versioning table. Existing saves' affected pages correctly drop back to not-complete; anything already earned through them (e.g. IV-bonus rolls on individuals already created) stays.
@@ -2332,13 +2386,19 @@ Two structural gaps existed once `use-move`/`in-party` became real, functional m
 ### Missing-Item Gates in Map Detail Panel (SETTLED — v0.43)
 `showMapDetail()` uses a `getMissingItemGatesForLocation(locId)` helper — scans `CONNECTIONS_DATA` for any row touching `locId` where `requiresItem` is set and the same `gatedOwned` ownership check `renderMap()`'s line-coloring already uses evaluates false. Renders one `🔒 Requires: {getItem(itemId).name}` line per missing item (v0.53: each item of a two-item gate that no aide owns gets its own line), listed regardless of whether another already-open connection also reaches the node. Direct connections only, matching the map's existing line-coloring scope, not a full path trace.
 
+### Locks, Label Size and "Coming Later" Notes (SETTLED — v0.57, NEW)
+- **Gate lines:** a locked line gets a small lock mark (with two aides, a third and two thirds of the way along); an open one has none. Colors and dashes stay. With two aides, each line gets its own mark.
+- **Map labels:** 9 → 11 px, checked with phone-width screenshots of the crowded areas; the stagger distances didn't need to change.
+- **"Coming later" notes.** A `note` field in `locations.js`, shown in the map's detail panel and the mission screen, for Battle Frontier, Pokéathlon Dome and Trainer Tower.
+- Known gap: the green/red rings on towns and cities have the same color problem as the lines had.
+
 ### Fixed Palette Restoration (SETTLED — v0.36, reverses part of v0.35 theming)
 - `MAP_COLORS` and all map rendering colors are fixed constants, joining type colors, HP bars, success-green, and currency-gold — see "Fixed Constants" list in Theming System.
 - Node fill: uniform bright navy (`#22406b`) for all location types — type is conveyed by the stroke ring alone (green/red/blue). Current-location fill: `#245a8a`.
 - Labels: uniform bright near-white (`#f0f0f0`) for all locations. Current-location label stays gold (`#f4d03f`) — state indicator, not type indicator.
 - Selected-node ring: fixed gold (`#f4d03f`) — never tied to the theme's Accent color.
 - Default connector lines: fixed `#4a5a6a`. Gated/purple dashed lines unchanged.
-- Node size (r=14) and label font (9px) unchanged — map is adaptive/zoomable. No SAVE_VERSION impact.
+- Node size (r=14) and label font (9px, 11px since v0.57) unchanged — map is adaptive/zoomable. No SAVE_VERSION impact.
 - **Implementation Note:** see Theming System's "Fixed Constants" section for the general rule this follows (any new subsystem's colors must be added to that list explicitly, or a theme sweep will silently absorb them) — this section is the specific incident that established the rule.
 
 ### Gym Badge Display — Map Node & Detail Panel (SETTLED — v0.41, NEW)
@@ -2470,7 +2530,7 @@ Built for Kanto, Johto and the Sevii Islands from previews Jack approved region 
 ### Aide Panel — Badge Sprite Display (SETTLED — v0.27)
 - The aide panel layout changes to two lines: **Line 1** is the aide name (e.g. "🧑‍🔬 Carl Oak") followed inline by sprite icons for every badge currently held in that aide's `aide.trainerBag`. **Line 2** is the party Pokémon mini-sprites, moved down from their previous spot on the name line.
 - Badge sprites are resolved via a hardcoded `BADGE_SPRITE_MAP` in `pokeprof.html` (itemId → image URL), **not** the Items sheet's `sprite` column — that column is currently unused dead data (a slug intended for a future general item-sprite pipeline against a different base path) and doesn't fit the Kanto badge sprites' numbered (not slug-named) filenames in the source repo anyway.
-  - Source: `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/badges/` — `1.png`–`8.png` map to Boulder/Cascade/Thunder/Rainbow/Soul/Marsh/Volcano/Earth respectively (verified visually against Bulbapedia's official badge images).
+  - Source: `ASSET_BASE + 'badges/'` (our own copy since v0.57; originally PokéAPI's) — `1.png`–`8.png` map to Boulder/Cascade/Thunder/Rainbow/Soul/Marsh/Volcano/Earth respectively (verified visually against Bulbapedia's official badge images).
   - `champion-badge` has no real-game sprite (it's a PokeProf-original item) — renders as a 🏆 emoji fallback instead of an image.
 - The `#aide-bag-items` "Aide bag: ..." text row is **removed as of v0.30** — see "Party Tab — Bag Summary & Full Inventory Modal" below.
 - The `🎖 Badges: X/8 · Level Cap: X` summary line is unchanged, unaffected by this display change.
@@ -2536,12 +2596,20 @@ Built for Kanto, Johto and the Sevii Islands from previews Jack approved region 
 - Koraidon/Miraidon alternate build/mode form variants have no sprites in the source repository. *(Flagging for a look, not resolving: this game is Kanto-scoped — worth confirming whether this note is still relevant to anything reachable, or a leftover from an earlier broader-scope draft.)*
 - **Shiny-aware `spriteUrl` resolution (SETTLED — v0.43):** `getSpriteUrl()`'s early-return path for a populated `entry.spriteUrl` must still branch on `isShiny` — `return isShiny?entry.spriteUrl.replace('/pokemon/','/pokemon/shiny/'):entry.spriteUrl;` — rather than returning the stored URL unconditionally. Dormant until `spriteURL` values are populated in the data, but required before shiny form sprites can ever work correctly; this is the only read site of `entry.spriteUrl` in the codebase.
 
+### Images — Our Own Copy (SETTLED — v0.57, NEW)
+- 2,710 Pokémon sprites (normal and shiny), 16 gym badges, the Legend Ribbon and 22 trainer portraits load from our own copy, not other people's sites. Not kept in this repo: the Claude Project that syncs it is at 1.8 of 2.0 MB.
+- **Repo (approved Dec 26, 2026):** a separate repo, `pokeprof-assets`, served by GitHub Pages at `snipesmcgeee.github.io/pokeprof-assets/`. Not `snipesmcgeee.github.io`: a copyright takedown on GitHub hits a whole repo, and that one also holds the landing page and the Google sign-in helper.
+- Sprites, badges and the ribbon: copied from the PokéAPI sprites repo at a pinned commit. The hand-set `spriteUrl` values keep pointing at the same pictures at the new address, and shiny still swaps `/pokemon/` for `/pokemon/shiny/`.
+- Kanto portraits (13): FireRed's own trainer pictures from pret's `pokefirered` (already the encounter source), background made transparent. Same art as today's.
+- **Johto leaders and Red (9) still load from Bulbagarden.** It answers automated downloads with a "prove you're human" page, so these can't be copied by script. If Jack attaches the 9 files, they go in `trainers/` with the others.
+- The images go live before the game that points at them. A test checks that every picture address points at our copy. A new form needs its normal and shiny sprite added there first.
+
 ### Testing Infrastructure
 - jsdom smoke testing: use `win.eval()` / `window.eval()` to work around the jsdom quirk where `let`/`const` are not attached to `window` — all data files plus the game script are combined into a single eval call.
 
 ### Data Pipeline (SETTLED — v0.52, Excel retired)
 - **The data files on GitHub `main` are the source of truth** (`pokedex.js`, `evotree.js`, `encounters.js`, `locations.js`, `connections.js`, `items.js`, `trainers.js`, `typechart.js`, `info.js`). Claude edits them directly and delivers changes by pull request; Jack merges. Data fixes go through the normal versioned workflow, same as code.
-- **Excel and `converter.html` are retired.** Do not run `converter.html` — it would overwrite the repo's data with the old workbook. Its version-label pre-delivery check is retired with it.
+- **Excel and `converter.html` are retired.** `converter.html` was deleted in v0.57.
 - **`encounters.js` is never hand-edited:** it is generated by `tools/encounter_builder.py` from the games' own data plus `tools/encounter_config.json` (see "Wild Encounter Table Rules"). Change the config and re-run; `--check` confirms the file matches a fresh build.
 - The other data files keep the converter's formatting (2-space JSON objects, header comment with an entry count) so diffs stay readable; update the `// Entries:` count when rows are added or removed.
 - **History (Excel era, through v0.51):** master data lived in Excel and was converted by `converter.html`; the generated JS files were never hand-edited. The column notes below still describe the files' fields.
@@ -2550,6 +2618,15 @@ Built for Kanto, Johto and the Sevii Islands from previews Jack approved region 
 - **`Trainers` tab (v0.25)** — required for the Gym Battle System; see "Data Model — `trainers.js`" under Gym / Trainer Battle System for the full column schema. Converter bumped to **v7** (v6 added `convertTrainers()`; v7 revised the move columns to combined type+category strings).
 - **`Info` tab (v0.43)** — required for the Info Menu; see "`INFO_TOPICS` Extracted to `info.js`" under Info Menu. Converter bumped to **v9** (v8 added shiny-URL auto-building for `spriteUrl`; v9 added `convertInfo()`).
 - **`formNature` column on `pokedex.js` (v0.45.5)** — Converter bumped to **v10**. `convertPokedex()` is a hand-written, explicit-field converter (unlike `convertEncounters()`, which is a genuine generic pass-through), so the new Excel column needed a dedicated line — `formNature: val(r[col('formNature')])` — added to its output object; without this the column is silently dropped no matter what the Excel sheet contains.
+
+### Pokédex Compared with PokéAPI (SETTLED — v0.57, NEW)
+- Every `pokedex.js` row was compared with PokéAPI's data (commit acf7a9d): types, base stats, abilities, height, weight, catch rate, EXP yield, growth rate, gender ratio, egg groups, egg cycles, and which forms exist. Replaces the planned full regen (Jack, Dec 2026).
+- Never overwritten by a comparison: `familyId`, evolution fields, `formNature`, `spriteUrl`, names, flavor text.
+- **Corrected (approved by Jack):** Dipplin's weight (9.7 → 4.4 kg); gender ratios of 88 and 13 → 87.5 and 12.5 (169 rows); 15 rows of ability names with wrong capitals or punctuation; abilities filled in on 9 Mega rows. Everything else matched. Calyrex's "As One Glastrier" and "As One Spectrier" stay as they are, so the two can be told apart.
+- `loadGame()` updates a held Pokémon's stored ability when the only difference from its species' ability is capitals or punctuation.
+- **Forms added:** Dudunsparce Three-Segment (Permanent, obtainable) and Zygarde 10% (Permanent, not obtainable yet).
+- **No Totem forms (Jack, Dec 2026).** Totems don't belong in the game. The 11 Totem rows were removed; don't add them back from PokéAPI.
+- Look-only forms (Burmy, Shellos, Vivillon, Alcremie and so on) are added with the region that has them.
 
 ### Data Corruption Incident — `pokedex.js` dexId 659–784 (v0.39)
 `pokedex.js` dexId 659–784 (126 species, Bunnelby through Kommo-o) had every row's content (stats, category, flavor text, abilities, `isLegendary`/`isMythical` flags — everything except `name`/`dexId`) shifted +1 relative to its label, from a manual Excel paste misalignment. Found via a full dex-wide diff against an independent reference dataset; fixed by re-fetching the range fresh. Re-verified clean: 0 mismatches across the full national dex.
@@ -2893,6 +2970,12 @@ A second one-time modal chains immediately after the welcome preamble (same `!ha
 - All copy was verified against the actual live game constants before being locked in: shiny rate 1/4096, income formula ($1.00/min base + $0.01 per 100 catches), and tick intervals (10s open / 30s closed) all match code exactly. **Level cap formula:** the "Level Caps" topic must track the live formula in "Level Cap" above (currently `min(95, 15 + badges×10)` — v0.54; `15 + badges×10` from v0.33, `10 + badges×10` before) — this copy was updated to match at that time; re-verify this line whenever the Level Cap formula changes again, since it's easy for topic copy to silently drift from a game constant it merely quotes.
 - Full topic copy lives in the v0.27 change-request thread / commit message — not duplicated here to avoid drift between two copies of the same text; treat the in-code strings as canonical once implemented.
 
+### Live Objectives, What's New, Privacy (SETTLED — v0.57, NEW)
+- **Live Objectives.** The Info → Objectives page keeps its text and gains a progress line under each: Pokédex (owned and fully researched forms, from the Living Dex counts) · Pokémon League (each aide's badges out of 8, then Champion ✅) · Every badge (each aide, out of 16) · Defeat Red (each aide's Legend Ribbon) · Shiny Hunting (the ✨ count). Computed when the page opens; nothing new is saved. One shared function supplies the Living Dex numbers to both screens.
+- **What's New:** shown once per version on a device that already has a save, and any time from the Info menu. Text lives in `info.js` and matches the Discord notes. The last version seen is device-local.
+- **Privacy and support:** a short `privacy.html`, linked from Save & Cloud. Says what cloud save stores, that it's optional, how to have it deleted, and the support account's address.
+- **Fan-project note** in the Info menu, `README.md` and `privacy.html`: free, non-commercial, not affiliated with Nintendo, Game Freak or The Pokémon Company.
+
 ### `INFO_TOPICS` Extracted to `info.js` (SETTLED — v0.43)
 - **Hand-maintained since v0.52** (Excel and `converter.html` retired — see Data Pipeline): edit `info.js` directly, same `{id, title, sections:[{header, text}]}` shape. Its header comment says so as of v0.54.1. The converter history below is kept for reference. **v0.55 copy:** Map → *"You start in Pallet Town (Kanto) or New Bark Town (Johto) and can only see the places right next to it."*; both cheat codes say *"Nickname your starter (Catch #1)…"*; Daycare → Interaction lists all three Day Cares and says they share slots and pairs; Daycare → Slots typo fixed ("purchased").
 - **Objectives (v0.54.1, Jack's wording):** Complete the Pokedex · Pokemon League — *"Earn 8 gym badges from any Gym in Kanto and/or Johto, in any order, then take on the Elite Four to become the Champion!"* · Collect Every Badge (new) — *"Earn every gym badge in Kanto and Johto. Track each Aide's progress with 🏅 All on its badge row."* · Defeat Red (new) — *"After becoming the Champion, climb to the summit of Mt. Silver and defeat Red to earn the Legend Ribbon."* · Shiny Hunting.
@@ -2947,6 +3030,9 @@ The following stay hardcoded regardless of theme choice, for the same legibility
 - **Persistence:** device-local, **outside the save file** — a deliberate choice since this is a purely cosmetic, no-gameplay-impact preference. Consequence: the theme choice does not travel with an exported/imported save to a different browser/device (progress is unaffected, only the color scheme resets to default there). No SAVE_VERSION impact.
 - **Default ("Classic") values:** Main = Blue, Accent = Red — chosen to most closely match the pre-v0.35 look, though not pixel-identical (the pre-v0.35 game used both red *and* light-blue as brand/interactive colors across different elements; Accent now unifies those under one seed).
 
+### Screen Readers (SETTLED — v0.57, NEW)
+- Buttons that only show a symbol get a spoken name, and pop-ups (`…-modal`, `…-popup`) are marked as dialogs, by one watcher on `<body>` (`watchPopups()`). Pictures have empty `alt` text because the name is always written beside them.
+
 ---
 
 ## Shop UI (SETTLED — v0.27, NEW)
@@ -2975,6 +3061,12 @@ Applies to every item where `SHOP_CATEGORY_MAP[item.itemCategory]==='keyItems'` 
 - `getShopItems()` filters items with `i.shopTier<=loc.shopTier`, comparing tier values as **strings**, not by rank. Since `"basic"<="full"` is true lexicographically, a `full`-tier location's shop actually shows the union of `basic`-tier and `full`-tier items combined — not just its own tier, and `lab`-tier items are similarly excluded from `full` shops via the same string-ordering accident rather than deliberate rank logic.
 - Concretely: Celadon City's category-condensed shop (see above) currently also surfaces Poké Balls, Potions, Revives, and TMs — all `basic`-tier — folded in alongside the intended `full`-tier catalog, because of this comparison, not because of the v0.27 category design itself.
 - **Deliberately left unfixed in v0.27** — out of scope for the shop condensing change; flagged here for a future pass. Fix would replace the string comparison with an explicit rank map (`{basic:1, full:2, lab:3}` or similar).
+
+### Selling Items (SETTLED — v0.57, NEW)
+- **Selling.** A **Sell** view in every shop, listing what's in the Professor's bag that has a shop price: ×1, ×100, All. "All" asks first.
+  - Price: half of what the shop charges right now, so $0 under AdminMode (otherwise free items could be sold for money). `sellPrice` in `items.js` overrides the half when it's filled in; all are empty today.
+  - Never sellable: anything in an aide's own bag (badges, trophies, HMs, key items, rods, tools) and Hire Second Aide.
+  - **TMs can't be sold (Jack, Dec 2026).** An aide left at a gym it has already beaten wins 1 TM per encounter, 120 an hour while away. At half price that would be $1,500 an hour against a normal income of about $60.
 
 ---
 
@@ -3312,6 +3404,7 @@ Every item shipped in these versions has been relocated to its topical section �
 | v0.56.6 | 4 | Mission Modal — Location Markers (leader's type chip), `gymType` field on Items (new), All Catches View — Sorting (forms in order). No save change. |
 | v0.56.7 | 5 | Log Tab (Fully researched line + toggle, kept forever, Condensed), Dex Navigation (Families open in place, "Species ›" link), "Hide Fully Researched" Toggle (three settings: Off / Hide / Only), SAVE_VERSION History (42 — `completeLogged`, backfill of pages already complete), Versioning (current save version line corrected). |
 | v0.56.8 | 5 | Wander v0.48 + Pathfinding (land route whenever there is one, `avoidShips`), All Catches View — Sorting (Friendship), Dex Navigation (Collapse Menus on every Dex screen, Log and Map; stays collapsed) + Log Tab, Map Detail Panel (decimals in Observed Encounters), Encounter Log (catches logged where seen), Resolved Bug Index (2). No save change. |
+| v0.57 | 14 | Save Protection (new), Images — Our Own Copy (new), Radio, Swarm and Headbutt Homes (new), Pokédex Compared with PokéAPI (new), Selling Items (new), Living Dex Toggle (Shinydex), Info Menu (live Objectives, What's New, privacy), Map System (locks, label size, notes), Theming System (screen readers), Branching Evolutions (Dunsparce), Data Pipeline, Future Goals, Road to v1.0, Resolved Bug Index. No save change. |
 
 
 *Note: the v0.45.7 row above shipped to players as **v0.46** (renamed at the last moment before release; there is no live v0.45.7).*
@@ -3326,13 +3419,13 @@ Every item shipped in these versions has been relocated to its topical section �
 - Gauntlet-style sub-trainers within regular gyms (mainline-game precedent) — deferred from v0.25.
 - Trainer innate abilities / type affinities
 - New trainer recruitment mechanics
-- Item selling UI
-- Shinydex completion tracking UI
+- ~~Item selling UI~~ — **built v0.57** (Shop UI → Selling Items).
+- ~~Shinydex completion tracking UI~~ — **resolved v0.57** (Living Dex ✨ bar).
 - ~~Per-species dex completion tracking UI~~ — **partially resolved v0.31** (🔬 grid icon only on the Pokédex overview; no dedicated tracking screen).
 - Distribution charts for height/weight on species detail page
 - ~~`swarm` and `honey` encounter methods~~ — **purposely left out (Dec 2026, Jack)**; see Encounter Methods → Method Enum.
 - ~~**`hasLab` boolean field on location data**~~ — **resolved v0.44.** Pallet Town's `shopTier` changed to `'full'` directly (see "Pallet Town → Full Shop; Aide Hiring Relocated to Key Items" under Shop UI); the Hire Second Aide button was removed and its purchase relocated into the generic shop's Key Items category, gated by the existing `state.aides.length>1` check instead of a hardcoded `currentLocation==='palletTown'` check.
-- **New, v0.39.2: aide-aware Pokédex rendering, and nickname/nature/move-editing.** Currently all still hardcoded to `aides[0]` (default-param fallback) — Jack confirmed fine to defer, to be revisited later. *(Daycare/breeding specifically resolved v0.40 — see above.)*
+- ~~Aide-aware Pokédex rendering, and nickname/nature/move editing~~ — **resolved.** Tested in v0.57 with a Pokémon held by the second aide: nickname, nature, moves and party evolution all work.
 
 ---
 
@@ -3340,163 +3433,47 @@ Every item shipped in these versions has been relocated to its topical section �
 
 **No rush (Jack):** finishing this list doesn't mean 1.0 ships. 1.0 happens only when Jack decides it's ready.
 
-**Build plan (Jack, Dec 2026):** everything still open in items 1–18 below (except 16, which is the launch itself) is built as **one version, v0.57**, delivered once — a long list is no reason to split versions. Save protection (1 and 3) is built first inside it. Then:
+**Build plan (Jack, Dec 2026):** everything on the pre-1.0 list is built as **one version, v0.57**, delivered once — a long list is no reason to split versions. Then:
 1. v0.57 ships with the full list.
 2. Jack exports a backup, then plays it on his real save.
 3. Bugs found are fixed in v0.57.1, v0.57.2 and so on.
 4. If and when Jack is happy with it, it's labelled v1.0 and launched. No separate v0.99 release candidate.
 
-The full design for every open item is in **v0.57 Spec** at the end of this section; where a line below differs from it, the spec wins.
+**Status (Dec 26, 2026): v0.57 is built on branch `v0.57`; not live.** Everything on the pre-1.0 list is in it:
+- Save safety, crash notice, Home Screen install → Save System → Save Protection
+- Own copy of the images → Data Architecture → Images
+- `formtriggers.js` and `converter.html` removed; README written
+- Privacy page, What's New, fan-project note, live Objectives → Info Menu
+- Selling → Shop UI · Shinydex → Living Dex Toggle · two-aide check (tested, no gaps found)
+- Johto trim → Johto Region → Radio, Swarm and Headbutt Homes · Pokédex check → Data Architecture
+- "Coming later" notes, locks, bigger map labels → Map System · screen readers → Theming System
 
-What v1.0 needs. New regions wait until after 1.0. Each item still goes through the usual flow (design here first, approved change list and version, then code). Tick items off here as they ship.
+**Before v0.57 can go live:**
+1. **`pokeprof-assets` must be live first, or every picture breaks.** Jack creates the empty public repo, Claude uploads the 2,740 images, Jack turns on Pages.
+2. Jack merges the pull request.
 
-**Must-have**
-1. **Save safety on iPhones.** Safari deletes a site's stored data (IndexedDB included) after 7 days of Safari use without visiting it; Home Screen web apps are exempt. PokeProf has no web app manifest and never asks for persistent storage (`navigator.storage.persist()`). Plan: make it installable to the Home Screen (manifest + icons, standalone), ask for persistent storage, and remind players who aren't signed in to cloud save to back up (Export).
-2. **Self-host images.** Sprites, badges and trainer portraits load from Bulbagarden Archives and PokeAPI on GitHub (`BADGE_SPRITE_MAP`, `TRAINER_SPRITE_MAP`, sprite URLs). Copy them into our own `pokeprof-assets` repo (see v0.57 Spec → Images) so a change on those sites can't blank them.
-3. **Crash safety net.** No global error handler exists. Add one: a "something went wrong — your save is safe" notice with an Export button, and a short error log the player can send.
-4. ~~**Test suite in the repo.**~~ — **done Dec 2026** (`tests/regression.cjs`, see Tech Stack → Regression Suite). Rebuilt from this document's rules and Resolved Bug Index; the older harness was never recovered, so it isn't a copy of it.
-5. ~~**Cheat codes decision.**~~ — **settled Dec 2026 (Jack): no change.** It's a single-player game, so cheating doesn't matter. AdminMode, TurboMode and Cheat# stay as they are, listed openly in the Info tab (`info.js` → Cheat Codes).
-6. **Housekeeping.** Remove the dead `formtriggers.js` file and its `<script>` tag (see CRITICAL: External Script Tags); retire `converter.html` from the repo; write a real `README.md` (currently just the title).
-7. **Privacy and support page.** Google sign-in stores account details for cloud save; add a short privacy note and the support contact (the separate support account on the Firebase project).
+**After it's live (Jack):**
+- On a real iPhone: add to the Home Screen, move a save by cloud and by file, and sign in with Google inside the Home Screen app. Export/Import is the fallback if sign-in fails there.
+- **Cloud account check (put off Dec 26, 2026; ask again at delivery):** if the Chrome test game is signed in to the same Google account as the real Safari save, the two overwrite each other's one cloud save. Sign the test game out, then Save to Cloud from Safari. The local saves aren't affected.
 
-**Should-have**
-8. **Two-aide gaps:** Pokédex rendering and nickname/nature/move editing still default to the first aide (see Things That Are Future Goals).
-9. **Endgame tracking:** the Shinydex (settled Dec 2026: every form counts, same total as the other dexes — the Living Dex ✨ bar already does this, so no separate screen); Info → Objectives with live progress instead of plain text.
-10. **Item selling UI** — settled Dec 2026 (Jack): half price.
-11. **Johto encounter extras trim** (homes list approved Dec 26, 2026 — see v0.57 Spec → Data). The unused encounter methods are settled: purposely left out (see Encounter Methods → Method Enum).
-12. **"Coming later" notes** on places missing their main feature (settled Dec 2026, Jack): Battle Frontier (heals; no battles, no wild Pokémon), Pokéathlon Dome (no minigames, no wild Pokémon) and Trainer Tower (Surf and fishing Pokémon; no trainers). The real features come after 1.0.
-13. **Accessibility:** gate lines are red vs. green only (colorblind players can't tell them apart — add a second cue); map labels are 9 px; no screen-reader labels.
-14. **Balance run:** one full new-save-to-Red playthrough checking money, level caps and time to finish. Approved Dec 26, 2026, to run once everything else is built.
-15. **Pokédex check and fix** (settled Dec 2026, Jack: compare and correct, not a regen).
+**Balance run (Dec 26, 2026; 4 simulated players, one aide, always away, Kanto start):**
+- First badge 18–22 h, 8 badges 122–127 h, League 140–146 h, Red 148–154 h. With the game open, encounters come 3 times as fast, so Red is roughly 45 h by encounter count. Money stayed tight until badge 7 (under about $500 most of the time) and was never short enough to block progress. Level caps were reached at every step.
+- The League isn't a wall: a Lv 95 team with all four moves maxed won every one of 480 test fights, even with common early-route Pokémon. With only one good move each, the same teams mostly lost.
+- The simulated player goes straight for badges. It doesn't fill the Pokédex, watch fights or make a person's mistakes, so real players will take longer.
 
-**Launch**
-16. **Define 1.0:** v0.57 plus its fixes, played on Jack's own save, labelled v1.0 when Jack says so (see Build plan above).
-17. **In-game "What's new"** shown once after an update, matching the Discord patch notes.
-18. **IP risk:** Nintendo / The Pokémon Company regularly take down Pokémon fan games and fan-game sites. Stay non-commercial, add a "fan project, not affiliated with Nintendo, Game Freak or The Pokémon Company" note, keep backups of the repo. (Not legal advice.)
-19. **Cloud save limits:** fine for launch — about 10,000 daily players before the Spark plan's write limit (see Quota Math).
+**Settled for launch:** cheat codes stay listed openly (single-player game). IP risk: Nintendo / The Pokémon Company regularly take down fan games, so stay non-commercial, keep the fan-project note and keep backups (not legal advice). Cloud save's free plan covers about 10,000 daily players (see Quota Math). The regression suite is in the repo (`tests/regression.cjs`).
 
 **After 1.0 — regions (Jack, Dec 2026):** Hoenn is next, then Sinnoh. Hoenn is split the way Johto was: map, links and wild Pokémon first, gyms and trainers in a later version. Kyogre, Groudon and Rayquaza were held for it, and the S.S. Aqua lane already leaves room for it.
 
 **After 1.0 — everything else:** Battle Frontier, Trainer Tower and Pokéathlon Dome features, more than two aides, trainer recruitment and abilities, gym sub-trainers, player-controlled battles, Mega/Gmax, sound, big region names and the condensed world map (World Map Look → Later).
 
-### v0.57 Spec (APPROVED by Jack Dec 26, 2026; being built on branch `v0.57`)
-
-**Build status (Dec 26, 2026):** sections 1–7 are built on the branch, with 20 new tests (74 in all, passing). Still open: the `pokeprof-assets` repo (the 2,745 images and 13 Kanto portraits are ready to go in; **don't merge before it is live, or every picture breaks**), the Pokédex fixes, the TM selling decision, and moving these specs to their topical sections.
-
-One delivery. Build order is the order below. When it ships, each part moves to its own topical section and this block shrinks to a pointer. Lines marked **OPEN** still need something from Jack.
-
-#### 1. Save protection (built first)
-- **Crash notice.** Global `error` and `unhandledrejection` handlers. Shows one notice: something went wrong, your last save is still on this device, with **Export save** and **Dismiss**. At most one notice every 10 minutes. Firebase/network failures and images that fail to load never trigger it (cloud save has its own messages).
-- **Error log.** The last 20 different errors (message, stack, game version, time, repeat count), device-local in `localStorage['pokeprof_error_log']`, never in the save. A **Copy error report** button in Save & Cloud. A repeating error raises its count instead of adding rows — `gameTick()` runs every second, so one bad line would otherwise flood it. Nothing is sent anywhere automatically.
-- **Crash during boot.** If `bootGame()` itself fails, the page shows the same notice instead of a dead screen, and Export reads the stored records directly (`exportStoredSave()`), because `state` can't be trusted at that point. Nothing may be written to storage in this state.
-- **A save that is there but won't load is never treated as "no save".** Up to v0.56.8, `bootGame()` started a new game whenever `loadGame()` returned false (damaged save, a save from a newer version, or any bug in the load code) and `finishStorageBoot('none')` then cleared the real records. Proven by tests on v0.56.8. Now boot stops with the notice above and `_booted` stays false, which blocks every write. A brought-in save that won't load is dropped, so the next start uses the one that was there.
-- **Persistent storage.** Ask once per page load with `navigator.storage.persist()` where it exists, after the save has loaded. Save & Cloud shows whether it was granted. It lowers the risk; it is not a promise from the browser.
-- **Backup reminder.** For players not signed in: a small dismissible line when the last Export is more than 14 days old, or there has never been one, and the save has 100+ catches. Dismissing hides it for 14 days. Dates are device-local.
-- **Home Screen install.** `manifest.webmanifest` (standalone, `start_url` = `pokeprof.html`, `scope` = `/` so Google's hand-back page at `/__/auth/` stays inside the app), an Apple touch icon, and 192/512 px icons drawn for PokeProf (no Pokémon artwork). No service worker: v0.57 doesn't add offline play.
-- **Bring your save over.** On iPhone a Home Screen app has its own storage, separate from Safari, so the first launch has no save.
-  - Launched standalone with no save, the game asks before the New Player Preamble: **Sign in and load my cloud save** · **Import a save file** · **Start a new game**. It says that the Safari game is still safe in Safari.
-  - The choice stays pending in `localStorage['pokeprof_transfer_pending']` until one is made or completed. Home Screen sign-in uses a redirect that reloads the page, and by then the placeholder new game counts as a save, so "no save" alone can't be the test.
-  - Cloud and file both go through the existing shared replace path.
-  - The install tip in Save & Cloud says to back up first, and to stop playing in Safari after moving: the two copies don't sync with each other.
-- **Signing in must never overwrite a cloud save without asking.** Today the newer-save check only asks when the cloud copy is *newer*. A new game that has been reloaded once (always the case after a redirect sign-in, and possible in any browser) is newer than the cloud copy, so nothing is asked, and the first automatic backup then replaces the real cloud save.
-  - Rule: the first time an account is used on a device and that account already has a cloud save, always ask which one to keep, whatever the dates. Show each save's date and size. No upload, automatic or manual, until answered. Which account a device has settled with is stored in `pokeprof_cloud_meta`.
-  - An existing player whose device already uploaded to that account counts as settled and isn't asked.
-  - One account holds one cloud save. Two games (a real one and a test one) on the same account still overwrite each other; the panel says so.
-
-#### 2. Cleanup
-- Delete `formtriggers.js` and its `<script>` tag. Delete `converter.html`. Update Tech Stack, External Script Tags and Data Pipeline to match.
-- `README.md`: what the game is, the link, how to back up, the data files, how to run the tests, the fan-project note.
-
-#### 3. Images
-- About 2,750 Pokémon sprites (normal and shiny), 16 gym badges, the Legend Ribbon and 22 trainer portraits stop loading from other people's sites. Not kept in this repo: the Claude Project that syncs it is at 1.8 of 2.0 MB.
-- **Repo (approved Dec 26, 2026):** a separate repo, `pokeprof-assets`, served by GitHub Pages at `snipesmcgeee.github.io/pokeprof-assets/`. Not `snipesmcgeee.github.io`: a copyright takedown on GitHub hits a whole repo, and that one also holds the landing page and the Google sign-in helper.
-- Sprites, badges and the ribbon: copied from the PokéAPI sprites repo at a pinned commit. The 343 hand-set `spriteUrl` values keep pointing at the same pictures at the new address, and shiny still swaps `/pokemon/` for `/pokemon/shiny/`.
-- Kanto portraits (13): FireRed's own trainer pictures from pret's `pokefirered` (already the encounter source), background made transparent. Same art as today's.
-- **OPEN — Johto leaders and Red (9).** Bulbagarden answers automated downloads with a "prove you're human" page, so these can't be copied by script. They keep loading from Bulbagarden until Jack attaches the 9 files; the build doesn't wait for them.
-- The images go live before the game that points at them. A test checks that every sprite the game can ask for exists in the copy.
-
-#### 4. Data
-- **Johto trim.** The 23 species found no other way keep the homes below; every other radio, swarm and Headbutt row goes. 400 rows → 37; `encounters.js` 3,526 → 3,163. Dry run done: no row is added, 66 places change, and no species in the game loses its last wild spot.
-  - **Rule (Jack):** a species' home must be a place it can really be found by radio, swarm or Headbutt in the games. Among those places, pick the one that fits its type best. Never invent a home for theme.
-
-  | Species | Homes | Real spots in Johto |
-  |---|---|---|
-  | Numel, Spoink, Budew, Carnivine | Ilex Forest | only Ilex Forest |
-  | Luvdisc | Route 27 Surf | only there (swarm) |
-  | Ralts | Route 34 | only there (swarm) |
-  | Swablu | Route 45 | only there (swarm) |
-  | Whiscash | Violet City, Good and Super Rod | only there (swarm) |
-  | Absol | Dark Cave East, Mt. Silver Mountainside | caves |
-  | Bronzor | Mt. Mortar 1F, Cliff Cave 1F | caves |
-  | Chingling | Slowpoke Well, Ice Path B1F | caves |
-  | Makuhita | Mt. Mortar B1F, Cliff Cave 1F | caves |
-  | Chatot | Sprout Tower, Bell Tower | the three towers |
-  | Meditite | Sprout Tower, Burned Tower | the three towers |
-  | Spinda | Burned Tower, Bell Tower | the three towers |
-  | Zigzagoon | Safari Zone Gate | the three towers, Safari Zone Gate |
-  | Bidoof | Routes 31, 43 | 16 places, mostly routes |
-  | Buizel | Routes 32, 44 | 15 places, mostly routes |
-  | Linoone | Route 47 | 15 places, mostly routes |
-  | Whismur | Route 42, Ruins of Alph (outside) | 15 places, mostly routes |
-  | Minun | Routes 46, 38 | 9 places |
-  | Plusle | Routes 29, 39 | 9 places |
-  | Shinx | Routes 33, 48 | 9 places |
-
-  - Numel's only other spot in the games is Viridian Forest, so it can't be matched by type.
-  - Odds and levels at each kept home don't change (0.75% weight share, about 1 in 140).
-  - Built in the builder, not by hand: `encounter_config.json` gets a homes list, and the builder adds an extra only where the list says so.
-  - Past sightings and catches at removed places stay in the player's records.
-  - Bug-Catching Contest rows are untouched.
-- **Pokédex check and fix (not a regen).** Compare every `pokedex.js` row with PokéAPI's data at a pinned commit: types, base stats, abilities, height, weight, catch rate, EXP yield, growth rate, gender ratio, egg groups, egg cycles, and which forms exist.
-  - Never overwritten: `familyId`, all evolution fields, `formNature`, `spriteUrl`, names and flavor text. These hold Jack's own decisions.
-  - **Jack sees the list of differences and missing forms before any row changes.** An ability change can reopen a finished research page, so those are listed separately.
-  - **OPEN — results (compared at PokéAPI acf7a9d; nothing changed yet).** Types, base stats, heights, catch rates, EXP, growth, egg groups and egg cycles: no differences in any row. Differences found: Dipplin's weight (ours 9.7 kg, theirs 4.4); gender ratios stored rounded (88 and 13 instead of 87.5 and 12.5) on 169 rows; 15 ability names with wrong capitals or punctuation (e.g. "Power Of Alchemy", "Soul Heart"), leaving Calyrex's two "As One" names as they are; 9 Mega rows with no ability yet (Absol Z, Garchomp Z, Lucario Z, Heatran, Golisopod, Baxcalibur, and Tatsugiri's three). Renaming an ability must also rename it on Pokémon already held.
-  - Missing forms: Dudunsparce Three-Segment (Permanent), Zygarde 10%, Totem Alolan Raticate. Look-only forms (Burmy, Shellos, Vivillon, Alcremie and so on) belong with the region that adds them.
-
-#### 5. Features
-- **Selling.** A **Sell** view in every shop, listing what's in the Professor's bag that has a shop price: ×1, ×100, All. "All" asks first.
-  - Price: half of what the shop charges right now, so $0 under AdminMode (otherwise free items could be sold for money). `sellPrice` in `items.js` overrides the half when it's filled in; all are empty today.
-  - Never sellable: anything in an aide's own bag (badges, trophies, HMs, key items, rods, tools) and Hire Second Aide.
-  - **OPEN — TMs.** An aide left at a gym it has already beaten wins 1 TM per encounter: 120 an hour while away, at any point in the game. At $12.50 each that is $1,500 an hour against a normal income of about $60. Recommended: TMs can't be sold. Built as sellable for now; one line in `getSellPrice()` changes it.
-- **Shinydex = the Living Dex ✨ bar, finished off.** The Living Dex already counts held shinies with every obtainable form as its own entry, out of the same total as the other four bars. That is the count Jack asked for, so there is no second screen and no second total. v0.57 adds two things: with ✨ or 🦄 selected, cells show the **shiny** sprite; and Objectives opens straight to it.
-- **Live Objectives.** The Info → Objectives page keeps its text and gains a progress line under each: Pokédex (owned and fully researched forms, from the Living Dex counts) · Pokémon League (each aide's badges out of 8, then Champion ✅) · Every badge (each aide, out of 16) · Defeat Red (each aide's Legend Ribbon) · Shiny Hunting (the ✨ count). Computed when the page opens; nothing new is saved. One shared function supplies the Living Dex numbers to both screens.
-- **Two-aide check.** The code no longer has nickname, nature or move editing tied to the first aide, so the Future Goals note looks out of date. Test each with a Pokémon held by the second aide: nickname, nature mint, move add/raise/replace, party-based evolution, Pokédex pages. Fix only what fails, then remove the note.
-- **"Coming later" notes.** A `note` field in `locations.js`, shown in the map's detail panel and the mission screen, for Battle Frontier, Pokéathlon Dome and Trainer Tower.
-
-#### 6. Readability
-- **Gate lines:** a locked line gets a small lock mark at its middle; an open one has none. Colors and dashes stay. With two aides, each line gets its own mark.
-- **Map labels:** 9 → 11 px, checked with phone-width screenshots of the crowded areas; the stagger distance changes if labels touch.
-- **Screen readers:** names on icon-only buttons, pop-ups marked as dialogs, `alt` text on sprites.
-- Not included: the green/red rings on towns and cities have the same color problem. Listed here so it isn't forgotten.
-
-#### 7. Launch text
-- **What's New:** shown once per version on a device that already has a save, and any time from the Info menu. Text lives in `info.js` and matches the Discord notes. The last version seen is device-local.
-- **Privacy and support:** a short `privacy.html`, linked from Save & Cloud. Says what cloud save stores, that it's optional, how to have it deleted, and the support account's address.
-- **Fan-project note** in the Info menu, `README.md` and `privacy.html`: free, non-commercial, not affiliated with Nintendo, Game Freak or The Pokémon Company.
-
-#### 8. Tests and the balance run
-- Each part adds its own lines to `tests/regression.cjs`, then the full suite and the quick check run once.
-- **Balance run (approved):** after everything passes, one simulated new Kanto save played through to beating Red. Reports money, level caps and time at each badge, the League and Red. It only reports; any balance change is a separate decision.
-  - **Results (4 runs, Dec 26, 2026; one aide, always away, Kanto start, no selling):** first badge 18–22 h, 8 badges 122–127 h, League 140–146 h, Red 148–154 h. With the game open, encounters come 3 times as fast, so Red is roughly 45 h by encounter count. Money stayed tight until badge 7 (under about $500 most of the time) and was never short enough to block progress. Level caps were reached at every step.
-  - The League isn't a wall: a Lv 95 team with all four moves maxed won every one of 480 test fights, even with common early-route Pokémon. With only one good move each, the same teams mostly lost.
-  - The simulated player goes straight for badges. It doesn't fill the Pokédex, watch fights or make a person's mistakes, so real players will take longer.
-- **Needs a real iPhone (Jack, after delivery):** adding to the Home Screen, moving a save by cloud and by file, and Google sign-in inside the Home Screen app. Export/Import is the fallback if sign-in fails there.
-
-- **OPEN — cloud account check (Jack put this off Dec 26, 2026; ask again at delivery):** if his Chrome test game is signed in to the same Google account as his real Safari save, the two overwrite each other's one cloud save. Sign the test game out, then Save to Cloud from Safari. The local saves aren't affected.
-
-**No SAVE_VERSION change planned** (stays 42): every new record is device-local.
-
-**New files:** `manifest.webmanifest`, `privacy.html`, app icons. **Removed:** `formtriggers.js`, `converter.html`.
-
----
-
 ## Outstanding Data Tasks
 
 *v0.52: these were "Jack's side — spreadsheet, not code" while Excel was the source of truth. With Excel retired (see "Data Pipeline"), they're now direct edits to the repo's data files, done by Claude in a versioned pull request once Jack picks them up.*
 
-- **Backlog: radio / swarm / Headbutt extras (audit Dec 2026) — TRIM SETTLED (Jack, Dec 2026: option B), not built yet; part of v0.57.** Each of the 23 species found no other way keeps one or two homes; every other radio, swarm and Headbutt row goes (~400 → ~40). **Homes approved by Jack, Dec 26, 2026 — the list and its rule are in v0.57 Spec → Data.** Bug-Catching Contest rows aren't part of this. When it ships, update Wild Encounter Table Rules and Added Species for Johto to match. *Audit:* They add 400 rows across 67 Johto places (radio 229, Headbutt 153, swarm 18). Heaviest: Routes 26/27 grass +16 species (~11% of encounters), Route 34 +15 (~10%), Routes 35/38/39 +14 (~9.5%); caves +4 each (~3%). **23 species exist only through them**, all Gen 3–4 — radio: Absol, Bidoof, Bronzor, Budew, Buizel, Carnivine, Chatot, Chingling, Linoone, Makuhita, Meditite, Minun, Numel, Plusle, Shinx, Spinda, Spoink, Whismur, Zigzagoon; swarm: Luvdisc (Route 27 Surf), Ralts (Route 34), Swablu (Route 45), Whiscash (Violet City rods). Aipom, Heracross, Pineco and Exeggcute are Headbutt-only in Johto (normal in Kanto/Sevii). Only 104 rows are species Johto already has normally. **Chosen: option B** (above). Other options considered: separate Headbutt/Radio/Swarm methods toggled per place.
+- **Radio / swarm / Headbutt extras — trimmed v0.57** (Johto Region → Radio, Swarm and Headbutt Homes).
 - **Map look — built v0.56** for Kanto, Johto and Sevii (Map System → World Map Look). Big region names and the condensed all-regions world are listed there under Later.
 - **Backlog: Pokéathlon Dome minigames (Dec 2026, Jack).** Not scoped yet; after 1.0. v0.57 adds a "coming later" note.
-- **Pokédex check and fix — part of v0.57** (replaces the full regen, Jack, Dec 2026). The regen was planned around the Excel sheet, and `fetcher.html` drops hand-added alternate-form rows on any re-fetch. All 1,025 species and 354 form rows are already in `pokedex.js`, so the data is compared and corrected in place instead. See v0.57 Spec → Data.
+- **Pokédex regen — replaced by the v0.57 comparison** (Data Architecture → Pokédex Compared with PokéAPI).
 
 *Cleaned up v0.54 (the list had also been pasted twice):* Charjabug's evolution (already `use-item` + Thunder Stone in the data), the six Sevii places with `region: null` (already tagged), and Unown's 28 sprites (already set) were done in earlier data passes; Unown's last two `formNature` rows (Y, Z) moved from `"Permanent"` to `"Cosmetic"` in v0.54, so all 28 are Cosmetic.

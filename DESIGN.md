@@ -195,7 +195,7 @@ There is no survival element. Aides do not need food, sleep, or anything like th
   - `evotree.js` — evolution branches
   - `typechart.js` — type effectiveness
   - `info.js` — Info-menu topic/section content (v0.43)
-- Dev tools: `tools/encounter_builder.py` + `tools/encounter_config.json` (v0.52 — builds `encounters.js`, see "Wild Encounter Table Rules"), `converter.html` (Excel → JS — retired v0.52, **removed v0.57**), `fetcher.html` (PokéAPI sprite/data fetcher), `tools/map_build.py` (v0.56 — builds `mapart.js`, see Map System → World Map Look), `MoveFetcher.html` (cross-game learnset fetcher — see "MoveFetcher.html — Cross-Game Learnset Tool" under Trainer Battle System), `FullFetcher.html` (exists, out of scope for now — see below)
+- Dev tools: `tools/encounter_builder.py` + `tools/encounter_config.json` (v0.52 — builds `encounters.js`, see "Wild Encounter Table Rules"), `converter.html` (Excel → JS — retired v0.52, **removed v0.57**), `fetcher.html` (PokéAPI sprite/data fetcher), `tools/map_build.py` (v0.56 — builds `mapart.js`, see Map System → World Map Look), `tools/world_map.py` (planning only — draws the whole-world picture, see World Map Look → World Plan; never writes a game file), `MoveFetcher.html` (cross-game learnset fetcher — see "MoveFetcher.html — Cross-Game Learnset Tool" under Trainer Battle System), `FullFetcher.html` (exists, out of scope for now — see below)
 - **Regression Suite (`tests/regression.cjs`, Dec 2026, Jack):** starts the real `pokeprof.html` and checks past fixes and settled rules. Run it once before every pull request that touches the game or its data, on top of the quick check (`.claude/skills/verify/`), never instead of it: `NODE_PATH=/tmp/pokeprof-verify/node_modules node tests/regression.cjs .` (same two libraries as the quick check; takes seconds). Every line must say PASS.
   - **Every version adds its own tests** — one per change or bug fix, named with the version. A bug-fix test must fail on the version before the fix. Never loosen a test to make it pass; if a settled rule changes, change this document first, then the test.
   - **Not covered:** how screens look (needs a phone-width screenshot), real iPhone behaviour, cloud save, Day Care breeding results, and long-run balance.
@@ -1293,7 +1293,7 @@ Each link goes both ways unless its gate says otherwise.
 6. **No bikes.** The Mach and Acro Bikes only block links in Ruby/Sapphire/Emerald; ORAS opens those same links without one.
 7. **Floors that share one wild table are one place** (the Bell Tower rule): Mt. Pyre 1F–3F and 4F–6F, Magma Hideout, Mirage Tower, Artisan Cave, Seafloor Cavern's rooms, Cave of Origin B1F–B3F.
 8. **Abandoned Ship and Sea Mauville are one place** (same spot on Route 108), as are the Battle Tower, Battle Frontier and Battle Resort.
-9. **Left out:** Southern Island (empty, since the Latis roam), Altering Cave (Sevii already has it), Mr. Briney's boat (only runs for part of the story), Trick House, Trainer Hill, Contest Halls, Seaside Cycling Road, Birth Island, Faraway Island, Navel Rock. Mauville's Game Corner has no Pokémon prizes, so there's no Game Corner place.
+9. **Left out:** Southern Island (empty, since the Latis roam), Altering Cave (Sevii already has it), Mr. Briney's boat (only runs for part of the story), Trick House, Trainer Hill, Contest Halls, Seaside Cycling Road, Birth Island, Navel Rock. Faraway Island isn't a place either, but it is drawn on the world map as scenery (Map System → World Map Look → World Plan). Mauville's Game Corner has no Pokémon prizes, so there's no Game Corner place.
 
 ### Sources
 - **Ruby, Sapphire, Emerald:** `pokeruby` and `pokeemerald` (pret), pinned in the config — wild tables, map files and scripts.
@@ -1335,15 +1335,15 @@ Each link goes both ways unless its gate says otherwise.
 - **To switch Hoenn on:** remove `planned` from the config and rebuild; add the places, links and items; then the code below.
 - **Code changes needed:** `dive` in `ENC_METHOD_NAMES`; a third button in the start-region pop-up and its "the other region" wording; `START_REGIONS.Hoenn`; both Day Cares in `DAYCARE_LOCATION_IDS`; Info wording that names regions by hand.
 - **`defaultEncounterMethod`:** the land method, else `surf`, else `grass`, as in Johto.
-- **Not started:** ship sailing times (they need the approved map), Hoenn's gyms.
+- **Not started:** ship sailing times (they need the final map), Hoenn's gyms.
 
-### Map Draft (Dec 26, 2026 — previewed, not approved yet)
+### Map Draft (Dec 26, 2026 — position and look approved with the World Plan; the dots haven't been reviewed one by one)
 - **Position:** Hoenn sits southwest, below Johto, across open sea: columns 62.5–97.5, rows 107.5–125. The world map grows about 16 squares to the west and 1 to the south.
-- **Shape:** from the real in-game map, stitched from the Emerald map files. The mainland is 1 square to 20 tiles; the eastern sea is squeezed to 30 tiles a square.
+- **Shape:** from the real in-game map, stitched from the Emerald map files. The mainland is 1 square to 20 tiles; the eastern sea is squeezed to 30 tiles a square. The coast was then loosened in the World Plan's land style (the first preview was close to a rectangle). Dots, links and land shapes are in `tools/world_map.py`.
 - **Rules:** all 98 drawn lines run straight or at 45°, no two dots are closer than 1 square, and no line crosses another place's dot.
 - **Dungeon dots:** Meteor Falls (5 places); Granite Cave (4 places); New Mauville (2 places); Mt. Pyre (4 places); Shoal Cave (3 places); Seafloor Cavern (2 places); Cave of Origin (4 places); Sky Pillar (4 places); Victory Road (3 places). The Safari Zone keeps a dot per area, like Kanto and Johto. The Cable Car is an ordinary line for now.
 - **Ferry lane:** Slateport → south coast → Battle Resort; a branch runs north between Routes 132 and Pacifidlog, past Lilycove, and joins the S.S. Aqua lane at (90, 105.5).
-- **Next, once the look is approved:** move the land shapes into `tools/map_build.py`, set `mapCol`/`mapRow`, then compute sailing times.
+- **Next:** review the dots, decide how the new land style goes into `mapart.js` (World Plan), move the land shapes from `tools/world_map.py` into `tools/map_build.py`, set `mapCol`/`mapRow`, then compute sailing times.
 - **Dots (column, row):** Route 115 (63.5, 112.5), Meteor Falls (63.5, 110.5), Route 114 (65, 109), Desert Underpass (64, 108), Fallarbor Town (66.5, 107.5), Route 113 (69.5, 107.5), Route 111 North (73, 107.5), Route 111 Desert (73, 110), Mirage Tower (74, 109), Desert Ruins (74, 111), Route 111 South (73, 112.5), Mauville City (73, 114.5), Route 112 North (71.5, 109), Fiery Path (71.5, 110), Route 112 South (71.5, 111), Mt. Chimney (69.5, 109), Jagged Pass (69.5, 111), Magma Hideout (68.5, 110), Lavaridge Town (70, 112.5), Rustboro City (63.5, 114.5), Route 116 (65.5, 114.5), Rusturf Tunnel (67, 114.5), Verdanturf Town (68.5, 114.5), Route 117 (70.5, 114.5), Pokemon Daycare Hoenn (70.5, 113.5), Route 104 North (63.5, 116.5), Petalburg Woods (63.5, 118), Route 104 South (63.5, 119.5), Petalburg City (65, 119.5), Route 102 (67, 119.5), Oldale Town (68.5, 119.5), Route 101 (68.5, 120.5), Littleroot Town (68.5, 121.5), Route 103 (70, 118), Route 110 (73, 118), New Mauville (74, 117), Slateport City (73, 121), Route 109 (73, 123.5), Route 108 (71.5, 125), Abandoned Ship (71.5, 124), Route 107 (68.5, 125), Dewford Town (66, 125), Route 106 (65, 124), Granite Cave (64, 125), Route 105 (63.5, 122.5), Island Cave (62.5, 121.5), Route 118 (77.5, 114.5), Route 119 (77.5, 110.5), Fortree City (80.5, 107.5), Route 120 (82, 109), Ancient Tomb (81, 110), Scorched Slab (83, 108), Route 121 (85, 112), Area 1 (86, 111), Area 2 (85, 111), Area 3 (85, 110), Area 4 (86, 110), Area 5 (87, 111), Area 6 (87, 110), Route 122 (85, 113), Mt. Pyre (86, 113), Route 123 (83.5, 114.5), Lilycove City (88, 112), Team Aqua Hideout (89, 111), Route 124 (91, 112), Route 125 (93, 110), Shoal Cave (93, 109), Mossdeep City (95, 112), Route 126 (91, 115), Sootopolis City (91, 116.5), Cave of Origin (92, 116.5), Route 127 (95, 115), Route 128 (95, 119), Seafloor Cavern (93.5, 119), Ever Grande City (97.5, 119), Victory Road (97.5, 117.5), Pokémon League (97.5, 116), Route 129 (95, 121), Route 130 (92, 121), Mirage Island (92, 122), Route 131 (89.5, 121), Sky Pillar (89.5, 120), Pacifidlog Town (87, 121), Route 132 (84, 121), Route 133 (80.5, 121), Route 134 (76.5, 121), Sealed Chamber (76.5, 122), S.S. Tidal (74, 122), Battle Resort (88, 124), Artisan Cave (89, 124), Pokemon Daycare Battle Resort (88, 123).
 
 ### Places (113)
@@ -2893,16 +2893,60 @@ Built for Kanto, Johto and the Sevii Islands from previews Jack approved region 
 
 #### Later — not in v0.56
 - **Big region names** ("KANTO", "JOHTO", "SEVII ISLANDS") across the land in the All view, fading as you zoom in (Jack) — wait for the version that adds the next region; they need their own placement and a preview.
-- **Condensed world layout for every region** (from Jack's fan world map), as planned Dec 5, 2026:
-  - **Condensed All view.** Regions sit close together, laid out from Jack's fan world map (a composite of every region) used **for arrangement only**, with these edits:
-    - **Dropped (not from a game):** Orange Islands, Decolore Islands, Pokélantis (anime), Holon (card sets), Guyana (real-world place), "Tokyo City" (no source found).
-    - **Added (game regions it lacks):** Kitakami, Blueberry Academy (offshore near Unova), Tumblecube Island (Quest), Aeos Island (Unite).
-    - **Hoenn is reached by sea** through the strait between Hoenn and Johto — the S.S. Aqua lane (DESIGN "Ships", `MAP_SEA_LANES`) stays as built; Hoenn's east coast goes on the far side of it.
-    - **Hisui is not on the world map** — it is Sinnoh in the past (may be added later as its own content).
-  - **Placement rule (Jack: option A):** game hints first (e.g. the Ranger games put Fiore/Almia/Oblivia near Sinnoh), real-world inspiration otherwise (Bulbapedia's real-world maps: Ferrum ↔ Iriomote, Fiore ↔ Okayama/Hyōgo/Shōdo Island, Almia ↔ Izu Ōshima, Kitakami ↔ North Honshu, Lental ↔ Galápagos, Orre ↔ Arizona).
-  - **Regions that can never be played** (viability 1 below): a standalone island is **not drawn**; land that is part of a bigger landmass is drawn as plain land with no places or routes, just so the map looks real.
-  - **Region scope and viability** (Dec 2026 snapshot — viability = fit with PokeProf's wild-table + routes + gyms model, out of 5): Kanto 5 (built), Johto 5 (built), Sevii Islands 5 (built), Hoenn 5, Sinnoh 5, Unova 4, Kalos 4, Faraway Island 3 (a Hoenn extra place, Mew), Alola 3, Galar 3, Paldea 3, Isle of Armor 2, Crown Tundra 2, Kitakami 2, Blueberry Academy 2, Orre 2, Hisui 2 (not on the map); spin-off settings 1 — White City (Stadium), Fiore/Almia/Oblivia (Ranger), Ransei (Conquest), Ferrum (Pokkén), Lental (New Snap), Pokémon Island (Snap), Pasio (Masters EX), Ryme City (Detective Pikachu), Carmonte Island (Duel), Mintale Town (the reference's "Milote Town"; spelling unconfirmed), TCG Islands (TCG Game Boy), Tumblecube Island, Aeos Island.
+- **Condensed All view:** every region sits close together on one map. Where each one goes, and how the land looks, is the World Plan below.
 - **New Region Checklist link:** when a region is built, its terrain drawing (and fog) is part of "Map" on the checklist.
+
+#### World Plan (layout and land style approved by Jack, Dec 26, 2026 — a picture only, not in the game)
+Where every region goes and how the land is drawn. `python3 tools/world_map.py OUT.png` draws it (`--no-names` for the land alone). It replaces the Dec 5, 2026 plan, which followed Jack's first fan world map.
+
+**Arrangement.** From a later fan map Jack picked (Mossen1998's world map, updated to 2023's Kitakami), used **for arrangement only**; the land itself is our own drawing. Three changes to it:
+1. The **Crown Tundra** is on Galar's south end (that map had it in the north; Postwick is north of it in the game).
+2. **Blueberry Academy** is added, in the sea off Unova.
+3. An **open sea channel** separates Johto from Unova, so it never looks like you can walk between them.
+
+Also different from that map, and accepted with the plan: Hoenn stays southwest of Johto (the map has it due south), Alola keeps Sun/Moon's own island arrangement instead of a long chain, and Galar and Alola are pulled closer so there's less empty sea.
+
+| Region | Where | Columns | Rows | Status |
+|---|---|---|---|---|
+| Kanto, Johto, Sevii Islands | unchanged | 74–130 | 83–129.5 | Built |
+| Hoenn | southwest of Johto, by sea | 61–98 | 104–126 | Next (Hoenn Region → Map Draft) |
+| Sinnoh | north of Kitakami, by sea; Battle Zone island northeast | 89–136 | 35–66 | Later (after Hoenn) |
+| Kitakami | the land north of Johto and Kanto | 73–125 | 67–88 | Later |
+| Kalos, Paldea, Unova | one western continent: Kalos north, Paldea west, Unova south | 2–71 | 55–127 | Later |
+| Blueberry Academy | sea south of Unova | 56 | 125 | Later |
+| Galar + Crown Tundra | island in the far northwest | -1–17 | 36–76 | Later |
+| Isle of Armor | off Galar's east coast | 17–23 | 53–59 | Later |
+| Alola | due east of Kanto | 136–163 | 79–103 | Later |
+| Winds and Waves (2027 games) | open sea kept free, southwest | 7–38 | 129–139 | Unknown region |
+
+Positions are the rough outlines in the tool; real coasts vary by about a square.
+
+**Scenery only — drawn, with no places or routes:** Orre (west of Unova), Fiore (southwest Sinnoh), Almia (southeast Sinnoh) and Faraway Island (south of the map, around 102, 131).
+
+**Not drawn:** Oblivia, Pasio, Tumblecube Island, Aeos Island and every other standalone spin-off island. **Hisui** is Sinnoh in the past, so it isn't on the map (it may come later as its own content). Not from any game, so also left out: Orange Islands, Decolore Islands, Pokélantis, Holon, Guyana, "Tokyo City".
+
+**Rules**
+- **Which regions:** every mainline region and its DLC. A region that can never be played is drawn as plain land only if it's part of a bigger landmass; a standalone island isn't drawn. Faraway Island is Jack's exception.
+- **Hoenn is reached by sea** through the strait between it and Johto. The S.S. Aqua lane (`MAP_SEA_LANES`) stays as built.
+- **Placing something new:** game hints first, real-world inspiration otherwise (Bulbapedia's real-world maps).
+
+**Land style** (why: the first draft's smooth outlines with mountains and lakes dropped on top didn't look believable)
+- **Coasts** have bays, capes, inlets and small offshore islands. No long straight or perfectly round edges.
+- **Mountains are ranges, not patches.** They run on from one region to the next: Kalos → Paldea, Kalos → Unova → Orre, and Kitakami → Mt. Silver → Johto. Each has foothills, a body and higher peaks.
+- **Rivers** start in the hills, join, and run downhill to the sea.
+- **Climate changes gradually:** snow in the far north and on high peaks; desert fading through dry grass to green; woods in patches that thin out at the edge.
+- **Sea:** shallows around land, deeper water between regions.
+- **Places come first.** Beside a place or road the land is held still. No place, road or ship lane has moved, no new island sits on a ship lane, and Mt. Silver, Icefall Cave and the autumn woods keep their look.
+- Colours are the live map's own, plus a few in-between shades.
+
+**Still rough:** town markers in regions not built yet are approximate, and each region's coast will move a little once its real routes go in.
+
+**Before any of this goes in the game** (each is a separate version with its own approved change list):
+- Kanto, Johto and Sevii are drawn in the new style in the picture. The live map (`mapart.js`) is unchanged.
+- **Not tested in the game:** the picture is a flat image, while `mapart.js` is shapes kept under about 1 MB. The new style has far more detail, so it needs a way to store it and a check that the map still pans and zooms as smoothly as v0.55 (see Drawn as a picture).
+- The world is about three times as wide as today's map, so 32 pixels per square will be too much for the whole picture.
+
+**Fit with PokeProf** (Dec 2026 snapshot — wild tables + routes + gyms, out of 5): Kanto, Johto, Sevii 5 (built); Hoenn, Sinnoh 5; Unova, Kalos 4; Alola, Galar, Paldea 3; Isle of Armor, Crown Tundra, Kitakami, Blueberry Academy 2; Orre 2 (scenery: only three spots with wild Pokémon, no gyms); Hisui 2 (not on the map); Faraway Island 3 (scenery: Jack doubts he'll want it as a place); spin-off settings 1 — Fiore, Almia, Oblivia (Ranger), White City (Stadium), Ransei (Conquest), Ferrum (Pokkén), Lental (New Snap), Pokémon Island (Snap), Pasio (Masters EX), Ryme City (Detective Pikachu), Carmonte Island (Duel), Mintale Town (the first fan map's "Milote Town"; spelling unconfirmed), TCG Islands (TCG Game Boy), Tumblecube Island (Quest), Aeos Island (Unite).
 
 ## Trainer / Aide System (SETTLED)
 
@@ -3308,7 +3352,7 @@ When a region is added, check each of these against the region's own games befor
 - **Shops and healing:** full and basic shops (`shopTier`), Pokémon Centers (`heals`); aide hiring comes free with any full shop.
 - **Gyms:** leaders, badges (item order, `BADGE_SPRITE_MAP`), trainer portraits, the Gym Building Guide rules, Info → Objectives wording (the League and Collect Every Badge lines name regions by hand).
 - **Other places:** Safari Zone and its pass, gifts/contests/special encounters (Added Species), legendaries (tiers).
-- **Map:** free grid spots, sea lanes for any ferry (straight or 45°, never over land), region button (automatic). **v0.56:** a terrain preview approved by Jack, then regenerated into `mapart.js` (terrain, roads and bridges per connection, town squares, tunnels, dungeon `groups`); dots placed by the World Map Look placement rules; ship sailing times recomputed on the drawn map (Ships).
+- **Map:** free grid spots, sea lanes for any ferry (straight or 45°, never over land), region button (automatic). **v0.56:** a terrain preview approved by Jack, then regenerated into `mapart.js` (terrain, roads and bridges per connection, town squares, tunnels, dungeon `groups`); dots placed by the World Map Look placement rules; ship sailing times recomputed on the drawn map (Ships). The region goes where the World Plan puts it.
 - **Start option:** decide whether the region gets its own entry in `START_REGIONS` (town + starter).
 - **Johto audit (v0.55):** everything above exists in Kanto and Johto except what v0.55 added (Johto/Sevii Day Cares, Goldenrod Game Corner).
 
@@ -3851,14 +3895,14 @@ Every item shipped in these versions has been relocated to its topical section �
 
 **After 1.0 — regions (Jack, Dec 2026):** Hoenn is next, then Sinnoh. Hoenn is split the way Johto was: map, links and wild Pokémon first, gyms and trainers in a later version. Kyogre, Groudon and Rayquaza were held for it, and the S.S. Aqua lane already leaves room for it. **The full plan is in Hoenn Region (drafted Dec 26, 2026).**
 
-**After 1.0 — everything else:** Battle Frontier, Trainer Tower and Pokéathlon Dome features, more than two aides, trainer recruitment and abilities, gym sub-trainers, player-controlled battles, Mega/Gmax, sound, big region names and the condensed world map (World Map Look → Later).
+**After 1.0 — everything else:** Battle Frontier, Trainer Tower and Pokéathlon Dome features, more than two aides, trainer recruitment and abilities, gym sub-trainers, player-controlled battles, Mega/Gmax, sound, big region names and the condensed world map (World Map Look → Later, World Plan).
 
 ## Outstanding Data Tasks
 
 *v0.52: these were "Jack's side — spreadsheet, not code" while Excel was the source of truth. With Excel retired (see "Data Pipeline"), they're now direct edits to the repo's data files, done by Claude in a versioned pull request once Jack picks them up.*
 
 - **Radio / swarm / Headbutt extras — trimmed v0.57** (Johto Region → Radio, Swarm and Headbutt Homes).
-- **Map look — built v0.56** for Kanto, Johto and Sevii (Map System → World Map Look). Big region names and the condensed all-regions world are listed there under Later.
+- **Map look — built v0.56** for Kanto, Johto and Sevii (Map System → World Map Look). Big region names are listed there under Later; the all-regions world is there as the World Plan (approved Dec 26, 2026, not in the game).
 - **Backlog: Pokéathlon Dome minigames (Dec 2026, Jack).** Not scoped yet; after 1.0. v0.57 adds a "coming later" note.
 - **Pokédex regen — replaced by the v0.57 comparison** (Data Architecture → Pokédex Compared with PokéAPI).
 

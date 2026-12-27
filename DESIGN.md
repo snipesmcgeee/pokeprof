@@ -3449,9 +3449,7 @@ Every item shipped in these versions has been relocated to its topical section �
 - Johto trim → Johto Region → Radio, Swarm and Headbutt Homes · Pokédex check → Data Architecture
 - "Coming later" notes, locks, bigger map labels → Map System · screen readers → Theming System
 
-**Before v0.57 can go live:**
-1. **`pokeprof-assets` must be live first, or every picture breaks.** The repo exists and the 2,740 images are uploaded (Dec 27, 2026). Left: Jack turns on Pages for it (Settings → Pages → branch `main`, folder `/ (root)`), then Claude checks that the images load and opens the pull request.
-2. Jack merges the pull request.
+**Before v0.57 can go live:** `pokeprof-assets` is live (checked Dec 27, 2026: sprites, shinies, badges, ribbon, portraits). Only the merge is left.
 
 **After it's live (Jack):**
 - On a real iPhone: add to the Home Screen, move a save by cloud and by file, and sign in with Google inside the Home Screen app. Export/Import is the fallback if sign-in fails there.

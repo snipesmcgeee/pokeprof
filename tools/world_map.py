@@ -1,11 +1,15 @@
 #!/usr/bin/env python3
-"""PokeProf - whole-world map picture (planning tool, nothing in the game uses it).
+"""PokeProf - whole-world map picture (planning tool, nothing in the game uses it yet).
 
     python3 tools/world_map.py OUT.png              the world plan with names
     python3 tools/world_map.py OUT.png --no-names   the land only
+    python3 tools/world_map.py OUT.json --game=COL,ROW,WIDTH,HEIGHT
+        that rectangle of the land in mapart.js's format: {bounds, terrain, outline}. Roads, towns and places
+        are not included (tools/map_build.py makes those). Today's map is 74,83,56,46.5; with Hoenn, 57.5,83,72.5,47.
 
-Needs: pip install numpy opencv-python-headless shapely cairocffi (and the DejaVu Sans font for the names).
-Same inputs give the same picture. It only writes OUT.png: never mapart.js or any other game file.
+Needs: pip install numpy opencv-python-headless shapely cairocffi (and the DejaVu Sans font for the names);
+--game also needs scikit-image. Same inputs give the same result. It only writes the OUT file you name, and
+refuses mapart.js: putting the land in the game is its own version.
 
 What it does (DESIGN.md: Map System -> World Map Look -> World Plan):
   1. LAYOUT, below: every region's rough outline, mountain ranges, climate, lakes, towns and names, in map
@@ -17,7 +21,7 @@ What it does (DESIGN.md: Map System -> World Map Look -> World Plan):
      and woods follow the climate list. Close to a place or road the land is held still.
 It prints any place on the wrong side of the coast and any ship lane that crosses land.
 """
-import sys, os, re, math, heapq, random, io, contextlib
+import sys, os, re, json, math, heapq, random, io, contextlib
 import numpy as np, cv2
 import cairocffi as cairo
 from shapely.geometry import Polygon, Point, LineString, box
@@ -26,7 +30,9 @@ from shapely.affinity import translate
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ARGS = [a for a in sys.argv[1:] if not a.startswith('--')]
-if len(ARGS) != 1: sys.exit('usage: python3 tools/world_map.py OUT.png [--no-names]')
+if len(ARGS) != 1 or os.path.basename(ARGS[0]) == 'mapart.js': sys.exit('usage: python3 tools/world_map.py OUT.png [--no-names]  or  OUT.json --game=COL,ROW,WIDTH,HEIGHT')
+GAME = next(([float(v) for v in a[7:].split(',')] for a in sys.argv if a.startswith('--game=')), None)
+if GAME and len(GAME) != 4: sys.exit('--game needs four numbers: COL,ROW,WIDTH,HEIGHT')
 NAMES = '--no-names' not in sys.argv
 
 # ------------------------------------------------------------------ LAYOUT (map squares)
@@ -392,7 +398,29 @@ hexc=lambda c:np.array([int(c[i:i+2],16) for i in(5,3,1)],np.float32)
 img=np.empty((HT,W,3),np.float32); img[:]=hexc('#2aa6c8')
 def cov(f,t=0.0):
     gy,gx=np.gradient(f.astype(np.float32)); g=np.sqrt(gx*gx+gy*gy)+1e-4; return np.clip((f-t)/g+.5,0,1)
+def trace(a,rect,tol=.3,minlen=5):
+    """Outline of a painted layer inside rect as one SVG path: 0.01-square units from rect's corner, smooth curves."""
+    from skimage.measure import find_contours,approximate_polygon
+    mg=.6; i0,j0=int((rect[0]-mg-X0)*S),int((rect[1]-mg-Y0)*S); i1,j1=int(i0+(rect[2]+2*mg)*S),int(j0+(rect[3]+2*mg)*S)  # a little past the edge
+    b=np.pad(a[max(j0,0):j1,max(i0,0):i1],1); ox=(max(i0,0)/S+X0-rect[0])*100; oy=(max(j0,0)/S+Y0-rect[1])*100; out=[]
+    if b.max()<.5: return ''
+    for q in find_contours(b.astype(np.float32),.5):
+        if len(q)<minlen: continue
+        q=approximate_polygon(q,tol)
+        if len(q)<4: continue
+        x=np.round((q[:,1]-.5)*100/S+ox).astype(int)[:-1]; y=np.round((q[:,0]-.5)*100/S+oy).astype(int)[:-1]
+        k=np.r_[True,(np.diff(x)!=0)|(np.diff(y)!=0)]; x,y=x[k],y[k]
+        if len(x)<3: continue
+        mx=np.round((x+np.roll(x,-1))/2).astype(int); my=np.round((y+np.roll(y,-1))/2).astype(int)  # curves through the middle of each edge
+        cx,cy=mx[0],my[0]; o=[]
+        for t in list(range(1,len(x)))+[0]: o.append(f'{x[t]-cx} {y[t]-cy} {mx[t]-cx} {my[t]-cy}'); cx,cy=mx[t],my[t]
+        out.append(f'M{mx[0]} {my[0]}q'+' '.join(o).replace(' -','-')+'z')
+    return ''.join(out)
+LAYERS=[]  # --game: each painted layer as (colour, path)
 def paint(a,c):
+    if GAME:
+        d=trace(a,GAME)
+        if d: LAYERS.append((c,d))
     a=a[...,None]; img[:]=img*(1-a)+hexc(c)*a
 def nz(wl,seed):
     r=np.random.default_rng(seed); o=0
@@ -549,5 +577,61 @@ if NAMES:
     for q in LAB: lab(*q)
     for x,col,t in((112,BUILT,'Built'),(122.8,NEXT,'Next'),(133,LATER,'Later'),(144.2,SCENE,'Scenery only')):
         c.arc(x,137.6,.9,0,6.3); rgb(col); c.fill_preserve(); rgb('#14324a'); c.set_line_width(.2); c.stroke(); lab(t,x+1.6,138.4,2.2,'#ffffff',False,'l')
-sf.flush(); out=buf[:,:,:3]; cv2.imwrite(ARGS[0],out)
-print('wrote',ARGS[0],'%dx%d'%(W,HT))
+if not GAME:
+    sf.flush(); out=buf[:,:,:3]; cv2.imwrite(ARGS[0],out)
+    print('wrote',ARGS[0],'%dx%d'%(W,HT))
+
+# ------------------------------------------------------------------ --game: the same land as shapes for mapart.js
+if GAME:
+    rr=random.Random(3); R=GAME; uses=[]
+    def peak(l,d,k,cap):
+        s=f'<path d="M-1 .5 0-.5 .12 .5z" fill="{l}"/><path d="M0-.5 1 .5 .12 .5z" fill="{d}"/>'
+        if cap: q=cap; s+=f'<path d="M0-.5 {-q:.2f} {-.5+q:.2f} {-q*.3:.2f} {-.5+q*.8:.2f} {q*.1:.2f} {-.5+q*1.15:.2f} {q*.5:.2f} {-.5+q*.85:.2f} {q:.2f} {-.5+q:.2f}z" fill="#f6fafc"/>'
+        return s+f'<path d="M-1 .5 0-.5 1 .5" fill="none" stroke="{k}" stroke-opacity=".8" stroke-width=".1"/>'
+    SY={}
+    def sym(key,make):
+        if key not in SY: SY[key]=('s%d'%len(SY),make())
+        return SY[key][0]
+    SZ=lambda s:round(s*8)/8
+    for it in items:
+        _,k,x,y,s,q,h=it
+        if k==0:
+            s=max(SZ(s),.6); w,hh=15*s,21*s*(1.18 if h>1 else 1)
+            if q>0: key=('i',s,h>1); f=lambda:(w,hh,peak('#ffffff','#b9c8d3','#7d8f9c',0))
+            else:
+                t=round(min(max((h-.75)/.7,0),1)*4)/4; cap=.5 if h>1.12 else(.34 if h>1 else 0); key=('m',s,t,cap,h>1)
+                f=lambda:(w,hh,peak(lerp('#ead19a','#d3c8b1',t),lerp('#a97f47','#87796a',t),lerp('#7d5a32','#55585a',t),cap))
+            i=sym(key,lambda:(lambda a:f'<g transform="scale({a[0]:.1f} {a[1]:.1f})">{a[2]}</g>')(f()))
+        elif k==1:
+            r=7.8*(1 if s>1 else .9)
+            if q>0: a,b='#6f97a0','#dfeef2'
+            elif 91.5<x<99.8 and 83<y<89.5 and fall.buffer(.3).contains(Point(x,y)):
+                t=round(min(max((x-96.3)/3.2,0),1)*3)/3; p=rr.choice([('#9a561f','#d98a38'),('#93681d','#cfa23c'),('#8e4423','#c7683a')]); a,b=lerp(p[0],'#2f7d2e',t),lerp(p[1],'#4fae46',t)
+            else: a,b='#2a7430',rr.choice(['#4fae46','#48a441','#5ab64f'])
+            i=sym(('t',r,a,b),lambda:f'<circle cx="1.4" cy="2.2" r="{r*1.12:.1f}" fill="{a}"/><circle r="{r*.92:.1f}" fill="{b}"/>')
+        elif k==2: i=sym('d',lambda:'<path d="M-11 0C-4-7 5-7 11 0" fill="none" stroke="#c9a85a" stroke-width="2.5"/>')
+        elif k==4: i=sym('silver',lambda:'<g transform="scale(78 135)">'+peak('#e6e9ea','#8d99a3','#4f5b66',.62)+'</g>')
+        else: i=sym(('v',s),lambda:f'<g transform="scale({20*s:.1f} {20*s:.1f})">'+peak('#c9967a','#8a5240','#5e2f22',0)+'<path d="M-.3-.2-.12-.5 .12-.5 .3-.2 0-.34z" fill="#e4552f"/></g>')
+        if R[0]-.5<x<R[0]+R[2]+.5 and R[1]-.5<y<R[1]+R[3]+.5: uses.append(f'<use href="#{i}" x="{round((x-R[0])*100)}" y="{round((y-R[1])*100)}"/>')
+    def polyd(gm,R):
+        d=''
+        for p in(gm.geoms if hasattr(gm,'geoms') else [gm]):
+            if hasattr(p,'exterior') and not p.is_empty: d+=''.join('M'+' '.join(f'{round((x-R[0])*100)} {round((y-R[1])*100)}' for x,y in ring.coords)+'z' for ring in [p.exterior]+list(p.interiors))
+        return d
+    riv={}
+    for r in RV:
+        last=None
+        for (x,y,a),(u,v,b) in zip(r,r[1:]):
+            if at(L,(x+u)/2,(y+v)/2)<-.015 or not(R[0]-1<x<R[0]+R[2]+1 and R[1]-1<y<R[1]+R[3]+1): last=None; continue
+            w=max(1,round(wid((a+b)/2)*100/3))*3; pt=lambda x,y:f'{round((x-R[0])*100)} {round((y-R[1])*100)}'
+            if w!=last: riv.setdefault(w,[]).append('M'+pt(x,y)); last=w
+            riv[w].append(' '+pt(u,v))
+    rs=''.join(f'<path d="{"".join(d)}" fill="none" stroke="#3b9ac4" stroke-width="{w+5}" stroke-linecap="round" stroke-linejoin="round"/>' for w,d in sorted(riv.items()))+''.join(f'<path d="{"".join(d)}" fill="none" stroke="#4fb4dc" stroke-width="{w}" stroke-linecap="round" stroke-linejoin="round"/>' for w,d in sorted(riv.items()))
+    wat=''.join(f'<path d="{polyd(gm,R)}" fill="#4fb4dc" stroke="#3b9ac4" stroke-width="2"/>' for gm in(B['water_in'],ht(H['water'])))
+    defs='<defs>'+''.join(f'<symbol id="{i}" overflow="visible">{mk}</symbol>' for i,mk in SY.values())+'</defs>'
+    shapes=''.join(f'<path d="{d}" fill="{col}" fill-rule="evenodd"/>' for col,d in LAYERS); at0=f'<g transform="translate({R[0]:g} {R[1]:g}) scale(.01)">'
+    terrain=f'<rect x="{R[0]:g}" y="{R[1]:g}" width="{R[2]:g}" height="{R[3]:g}" fill="#2aa6c8"/>{defs}{at0}{shapes}{rs}{wat}{"".join(uses)}</g>'
+    soft=lambda f:trace(cv2.GaussianBlur(f.astype(np.float32),(0,0),1),R,.6,20)  # coast and mountain edges, for the faint outlines in the fog
+    lines=f'{at0}<path d="{soft(L>0)}{soft((m>.2)&(L>0))}" fill="none" stroke="#7fa7b8" stroke-width="5"/></g>'
+    json.dump(dict(bounds=R,terrain=terrain,outline=lines),open(ARGS[0],'w',encoding='utf-8'),ensure_ascii=False,separators=(',',':'))
+    print('wrote',ARGS[0],'land',len(terrain)//1024,'KB, outlines',len(lines)//1024,'KB,',len(uses),'trees and peaks')

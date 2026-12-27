@@ -195,7 +195,7 @@ There is no survival element. Aides do not need food, sleep, or anything like th
   - `evotree.js` — evolution branches
   - `typechart.js` — type effectiveness
   - `info.js` — Info-menu topic/section content (v0.43)
-- Dev tools: `tools/encounter_builder.py` + `tools/encounter_config.json` (v0.52 — builds `encounters.js`, see "Wild Encounter Table Rules"), `converter.html` (Excel → JS — retired v0.52, **removed v0.57**), `fetcher.html` (PokéAPI sprite/data fetcher), `tools/map_build.py` (v0.56 — builds `mapart.js`, see Map System → World Map Look), `tools/world_map.py` (planning only — draws the whole-world picture, see World Map Look → World Plan; never writes a game file), `MoveFetcher.html` (cross-game learnset fetcher — see "MoveFetcher.html — Cross-Game Learnset Tool" under Trainer Battle System), `FullFetcher.html` (exists, out of scope for now — see below)
+- Dev tools: `tools/encounter_builder.py` + `tools/encounter_config.json` (v0.52 — builds `encounters.js`, see "Wild Encounter Table Rules"), `converter.html` (Excel → JS — retired v0.52, **removed v0.57**), `fetcher.html` (PokéAPI sprite/data fetcher), `tools/map_build.py` (v0.56 — builds `mapart.js`, see Map System → World Map Look), `tools/world_map.py` (draws the whole-world picture, and with `--game` makes the new land in `mapart.js`'s format, see World Map Look → World Plan; never writes a game file itself), `MoveFetcher.html` (cross-game learnset fetcher — see "MoveFetcher.html — Cross-Game Learnset Tool" under Trainer Battle System), `FullFetcher.html` (exists, out of scope for now — see below)
 - **Regression Suite (`tests/regression.cjs`, Dec 2026, Jack):** starts the real `pokeprof.html` and checks past fixes and settled rules. Run it once before every pull request that touches the game or its data, on top of the quick check (`.claude/skills/verify/`), never instead of it: `NODE_PATH=/tmp/pokeprof-verify/node_modules node tests/regression.cjs .` (same two libraries as the quick check; takes seconds). Every line must say PASS.
   - **Every version adds its own tests** — one per change or bug fix, named with the version. A bug-fix test must fail on the version before the fix. Never loosen a test to make it pass; if a settled rule changes, change this document first, then the test.
   - **Not covered:** how screens look (needs a phone-width screenshot), real iPhone behaviour, cloud save, Day Care breeding results, and long-run balance.
@@ -1343,7 +1343,7 @@ Each link goes both ways unless its gate says otherwise.
 - **Rules:** all 98 drawn lines run straight or at 45°, no two dots are closer than 1 square, and no line crosses another place's dot.
 - **Dungeon dots:** Meteor Falls (5 places); Granite Cave (4 places); New Mauville (2 places); Mt. Pyre (4 places); Shoal Cave (3 places); Seafloor Cavern (2 places); Cave of Origin (4 places); Sky Pillar (4 places); Victory Road (3 places). The Safari Zone keeps a dot per area, like Kanto and Johto. The Cable Car is an ordinary line for now.
 - **Ferry lane:** Slateport → south coast → Battle Resort; a branch runs north between Routes 132 and Pacifidlog, past Lilycove, and joins the S.S. Aqua lane at (90, 105.5).
-- **Next:** review the dots, decide how the new land style goes into `mapart.js` (World Plan), move the land shapes from `tools/world_map.py` into `tools/map_build.py`, set `mapCol`/`mapRow`, then compute sailing times.
+- **Next:** review the dots, put the new land into `mapart.js` for the whole map at once (`tools/world_map.py --game`, see World Plan → Going into the game), set `mapCol`/`mapRow`, then compute sailing times.
 - **Dots (column, row):** Route 115 (63.5, 112.5), Meteor Falls (63.5, 110.5), Route 114 (65, 109), Desert Underpass (64, 108), Fallarbor Town (66.5, 107.5), Route 113 (69.5, 107.5), Route 111 North (73, 107.5), Route 111 Desert (73, 110), Mirage Tower (74, 109), Desert Ruins (74, 111), Route 111 South (73, 112.5), Mauville City (73, 114.5), Route 112 North (71.5, 109), Fiery Path (71.5, 110), Route 112 South (71.5, 111), Mt. Chimney (69.5, 109), Jagged Pass (69.5, 111), Magma Hideout (68.5, 110), Lavaridge Town (70, 112.5), Rustboro City (63.5, 114.5), Route 116 (65.5, 114.5), Rusturf Tunnel (67, 114.5), Verdanturf Town (68.5, 114.5), Route 117 (70.5, 114.5), Pokemon Daycare Hoenn (70.5, 113.5), Route 104 North (63.5, 116.5), Petalburg Woods (63.5, 118), Route 104 South (63.5, 119.5), Petalburg City (65, 119.5), Route 102 (67, 119.5), Oldale Town (68.5, 119.5), Route 101 (68.5, 120.5), Littleroot Town (68.5, 121.5), Route 103 (70, 118), Route 110 (73, 118), New Mauville (74, 117), Slateport City (73, 121), Route 109 (73, 123.5), Route 108 (71.5, 125), Abandoned Ship (71.5, 124), Route 107 (68.5, 125), Dewford Town (66, 125), Route 106 (65, 124), Granite Cave (64, 125), Route 105 (63.5, 122.5), Island Cave (62.5, 121.5), Route 118 (77.5, 114.5), Route 119 (77.5, 110.5), Fortree City (80.5, 107.5), Route 120 (82, 109), Ancient Tomb (81, 110), Scorched Slab (83, 108), Route 121 (85, 112), Area 1 (86, 111), Area 2 (85, 111), Area 3 (85, 110), Area 4 (86, 110), Area 5 (87, 111), Area 6 (87, 110), Route 122 (85, 113), Mt. Pyre (86, 113), Route 123 (83.5, 114.5), Lilycove City (88, 112), Team Aqua Hideout (89, 111), Route 124 (91, 112), Route 125 (93, 110), Shoal Cave (93, 109), Mossdeep City (95, 112), Route 126 (91, 115), Sootopolis City (91, 116.5), Cave of Origin (92, 116.5), Route 127 (95, 115), Route 128 (95, 119), Seafloor Cavern (93.5, 119), Ever Grande City (97.5, 119), Victory Road (97.5, 117.5), Pokémon League (97.5, 116), Route 129 (95, 121), Route 130 (92, 121), Mirage Island (92, 122), Route 131 (89.5, 121), Sky Pillar (89.5, 120), Pacifidlog Town (87, 121), Route 132 (84, 121), Route 133 (80.5, 121), Route 134 (76.5, 121), Sealed Chamber (76.5, 122), S.S. Tidal (74, 122), Battle Resort (88, 124), Artisan Cave (89, 124), Pokemon Daycare Battle Resort (88, 123).
 
 ### Places (113)
@@ -2897,7 +2897,7 @@ Built for Kanto, Johto and the Sevii Islands from previews Jack approved region 
 - **New Region Checklist link:** when a region is built, its terrain drawing (and fog) is part of "Map" on the checklist.
 
 #### World Plan (layout and land style approved by Jack, Dec 26, 2026 — a picture only, not in the game)
-Where every region goes and how the land is drawn. `python3 tools/world_map.py OUT.png` draws it (`--no-names` for the land alone). It replaces the Dec 5, 2026 plan, which followed Jack's first fan world map.
+Where every region goes and how the land is drawn. `python3 tools/world_map.py OUT.png` draws it (`--no-names` for the land alone; `--game` for the game's format). It replaces the Dec 5, 2026 plan, which followed Jack's first fan world map.
 
 **Arrangement.** From a later fan map Jack picked (Mossen1998's world map, updated to 2023's Kitakami), used **for arrangement only**; the land itself is our own drawing. Three changes to it:
 1. The **Crown Tundra** is on Galar's south end (that map had it in the north; Postwick is north of it in the game).
@@ -2941,10 +2941,28 @@ Positions are the rough outlines in the tool; real coasts vary by about a square
 
 **Still rough:** town markers in regions not built yet are approximate, and each region's coast will move a little once its real routes go in.
 
-**Before any of this goes in the game** (each is a separate version with its own approved change list):
-- Kanto, Johto and Sevii are drawn in the new style in the picture. The live map (`mapart.js`) is unchanged.
-- **Not tested in the game:** the picture is a flat image, while `mapart.js` is shapes kept under about 1 MB. The new style has far more detail, so it needs a way to store it and a check that the map still pans and zooms as smoothly as v0.55 (see Drawn as a picture).
-- The world is about three times as wide as today's map, so 32 pixels per square will be too much for the whole picture.
+**Going into the game** (decided by Jack, Dec 26, 2026)
+- **The whole map switches together.** Kanto, Johto and Sevii change to the new land in the same version that adds Hoenn, with its own approved change list. Until then the live map (`mapart.js`) stays as it is.
+- **Still a picture under the dots.** The new land uses the same method as today (see Drawn as a picture): the land is drawn once as one picture, dragging and zooming move that picture, and the dots, lines and names sit on top. Only the land shapes in `mapart.js` change.
+- **Making the land for the game:** `python3 tools/world_map.py OUT.json --game=57.5,83,72.5,47` gives `bounds`, `terrain` and `outline` for the map with Hoenn. `tools/map_build.py` still makes roads, towns and places.
+
+**Speed test (Dec 26, 2026).** Test copies of the game with only map data changed (Hoenn's 91 dots added where it says so), every place discovered, in Chrome at iPhone screen size with the processor slowed 4×, three runs each. The frame times are the middle one / the slowest 5%; 17 ms is 60 frames a second.
+
+| | Live map | New land | New land + Hoenn | Whole world as one picture | Whole world, fixed (below) |
+|---|---|---|---|---|---|
+| Drag, zoomed out | 17 / 17 ms | 17 / 17 | 17 / 17 | 17 / 67 | 17 / 17 |
+| Drag, zoomed in | 17 / 17 ms | 17 / 17 | 17 / 17 | 17 / 67 | 17 / 33 |
+| Pinch zoom | 17 / 17 ms | 17 / 17 | 17 / 33 | 50 / 83 | 17 / 17 |
+| First opening of the map | 1.4 s | 1.2 s | 1.6 s | 6.6 s | 1.5 s |
+| Longest freeze while it sharpens after a stop (4× zoom) | 0.68 s | 0.65 s | 0.80 s | 2.0 s | 0.68 s |
+| `mapart.js` | 620 KB | 589 KB | 736 KB | 2.5 MB | — |
+
+- The new land is **not heavier** than the live map: 4,727 trees and peaks against about 6,600, and a slightly smaller file.
+- **Not tested on a real iPhone or in Safari.** Jack tries it on his phone before that version ships.
+
+**Whole world, for regions after Hoenn:** one picture at 32 pixels per square would be 5472 × 3520 (19.3 million pixels). iPhones before iOS 18 can't show a canvas over about 16.8 million, and it's choppy anyway. What worked in the test: a small ready-made overview image (16 pixels per square, 277 KB) as the picture under the dots, and close-ups drawn only from the pieces of land on screen (the world cut into 54 pieces). This needs game code changes, and that test code is not in the repo.
+
+**To settle when Hoenn is built:** the map with Hoenn also catches the edges of places that aren't in the game: a corner of the western continent at the top left and the top of Faraway Island at the bottom. Hide them or keep them as scenery.
 
 **Fit with PokeProf** (Dec 2026 snapshot — wild tables + routes + gyms, out of 5): Kanto, Johto, Sevii 5 (built); Hoenn, Sinnoh 5; Unova, Kalos 4; Alola, Galar, Paldea 3; Isle of Armor, Crown Tundra, Kitakami, Blueberry Academy 2; Orre 2 (scenery: only three spots with wild Pokémon, no gyms); Hisui 2 (not on the map); Faraway Island 3 (scenery: Jack doubts he'll want it as a place); spin-off settings 1 — Fiore, Almia, Oblivia (Ranger), White City (Stadium), Ransei (Conquest), Ferrum (Pokkén), Lental (New Snap), Pokémon Island (Snap), Pasio (Masters EX), Ryme City (Detective Pikachu), Carmonte Island (Duel), Mintale Town (the first fan map's "Milote Town"; spelling unconfirmed), TCG Islands (TCG Game Boy), Tumblecube Island (Quest), Aeos Island (Unite).
 

@@ -617,7 +617,8 @@ const EVO_TREE = [
     "evolveItem": "normal-physical",
     "requiredGender": null,
     "toFormName": null,
-    "evolveNickname": "Dudunsparce"
+    "evolveNickname": "Dudunsparce",
+    "evolveWeight": 99
   },
   {
     "fromDexId": 206,
@@ -628,7 +629,8 @@ const EVO_TREE = [
     "evolveItem": "normal-physical",
     "requiredGender": null,
     "toFormName": "Three-Segment",
-    "evolveNickname": "Three-Segment"
+    "evolveNickname": "Three-Segment",
+    "evolveWeight": 1
   },
   {
     "fromDexId": 211,

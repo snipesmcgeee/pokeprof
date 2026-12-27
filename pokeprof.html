@@ -2974,7 +2974,12 @@ function selectEvolutionBranch(p,branches){
     const tyrogueMatch=branches.find(b=>b.toDexId===target);
     if(tyrogueMatch) return tyrogueMatch;
   }
-  return branches[Math.floor(Math.random()*branches.length)];
+  // v0.57 — `evolveWeight` in evotree.js sets uneven odds (Three-Segment Dudunsparce is 1 in 100, as in
+  // the games). Rows without it count as 1, so every other species keeps its even pick.
+  const w=branches.map(b=>b.evolveWeight||1);
+  let roll=Math.random()*w.reduce((x,y)=>x+y,0);
+  for(let i=0;i<branches.length;i++){ roll-=w[i]; if(roll<0) return branches[i]; }
+  return branches[branches.length-1];
 }
 // v0.50 — true when a base-form individual's species has EVO_TREE rows with no fromFormName, so the
 // flat pokedex.js edge must not fire ahead of them (it made every Espurr a male Meowstic and blocked

@@ -192,9 +192,10 @@ function pageTests(){
     const urls=[...POKEDEX_DATA.flatMap(e=>[false,true].map(x=>getSpriteUrl(e.dexId,e.name,x,e.formName))),...Object.values(BADGE_SPRITE_MAP),...Object.values(TRAINER_SPRITE_MAP)];
     const other=[...new Set(urls)].filter(u=>!u.startsWith('https://snipesmcgeee.github.io/pokeprof-assets/')); return same([other.length,other.every(u=>/Spr_HGSS_/.test(u))],[9,true]);
   });
-  test('v0.57 no Totems; Dunsparce can become either Dudunsparce, or the one it is nicknamed for',()=>{
+  test('v0.57 no Totems; Dudunsparce is Three-Segment 1 time in 100, or always when nicknamed for it',()=>{
     const totems=POKEDEX_DATA.filter(e=>/totem/i.test(e.formName||'')).length, got=(nick,n)=>{ const s=new Set(); for(let i=0;i<n;i++){ const p=add(206,30); p.nickname=nick; p.holder=a.name; a.party=[p]; p.equippedMoves=[{type:'Normal',category:'Physical',power:150},null,null,null]; checkEvolution(p); s.add(p.pokedexId+'|'+(p.formName||'')); } return [...s].sort().join(); };
-    return same([totems,got(null,60),got('Three-Segment',12),got('Dudunsparce',12),getObtainableForms().has('982|Three-Segment'),getPokemonEntry(718,'10%').ability1],[0,'982|,982|Three-Segment','982|Three-Segment','982|',true,'Aura Break']);
+    const real=Math.random, pick=r=>{ Math.random=()=>r; try{ const x=selectEvolutionBranch({pokedexId:206},getEvolutions(206)); return x.toFormName; }finally{ Math.random=real; } }, evens=['Silcoon','Cascoon'].map((n,i)=>{ Math.random=()=>i?0.51:0.49; try{ return getPokemonEntry(selectEvolutionBranch({pokedexId:265},getEvolutions(265)).toDexId).name===n; }finally{ Math.random=real; } });
+    return same([totems,[pick(0),pick(0.9899),pick(0.9901),pick(0.9999),...evens],got('Three-Segment',12),got('Dudunsparce',12),getObtainableForms().has('982|Three-Segment'),getPokemonEntry(718,'10%').ability1],[0,[null,null,'Three-Segment','Three-Segment',true,true],'982|Three-Segment','982|',true,'Aura Break']);
   });
   const shop=()=>{ if(!a.party.length) strong(); a.currentLocation='viridianCity'; startMission(0); missionModalAideIndex=0; };
   const closeAll=()=>document.querySelectorAll('[id$="-modal"]').forEach(m=>m.remove());

@@ -115,11 +115,11 @@ window.PokeProfCrash=(function(){
      Top: iOS 26+ blurs the top of an installed web app unless a solid bar over 10px tall is fixed there.
      Bottom: keeps the last row clear of the rounded corners and the swipe bar. */
   #ios-top-bar { display:none; }
-  .ios-app #ios-top-bar { display:block; position:fixed; top:0; left:0; right:0; height:14px; background-color:var(--main-panel); z-index:10; pointer-events:none; }
-  .ios-app body { padding-top:14px; background:var(--main-panel); }
-  .ios-round body { padding-bottom:34px; }
-  .ios-round #info-btn { bottom:50px; }
-  .ios-round #crash-notice, .ios-round #boot-failure { padding-bottom:46px !important; }
+  .ios-app #ios-top-bar { display:block; position:fixed; top:0; left:0; right:0; height:12px; background-color:var(--main-panel); z-index:10; pointer-events:none; }
+  .ios-app body { padding-top:4px; background:var(--main-panel); }
+  .ios-round body { padding-bottom:22px; }
+  .ios-round #info-btn { bottom:38px; }
+  .ios-round #crash-notice, .ios-round #boot-failure { padding-bottom:34px !important; }
 
   #header { background:var(--main-panel); border-bottom:2px solid var(--accent); padding:8px 12px; display:flex; align-items:center; justify-content:space-between; flex-shrink:0; }
   #header h1 { font-size:15px; color:var(--accent); letter-spacing:2px; text-transform:uppercase; }

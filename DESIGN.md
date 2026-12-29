@@ -1337,13 +1337,13 @@ Each link goes both ways unless its gate says otherwise.
 - **`defaultEncounterMethod`:** the land method, else `surf`, else `grass`, as in Johto.
 - **Not started:** ship sailing times (they need the final map), Hoenn's gyms.
 
-### Map Draft (Dec 26, 2026 — position and look approved with the World Plan; the dots haven't been reviewed one by one)
+### Map Draft (APPROVED by Jack — position and look Dec 26, 2026; every dot Dec 29, 2026)
 - **Position:** Hoenn sits southwest, below Johto, across open sea: columns 62.5–97.5, rows 107.5–125. The world map grows about 16 squares to the west and 1 to the south.
-- **Shape:** from the real in-game map, stitched from the Emerald map files. The mainland is 1 square to 20 tiles; the eastern sea is squeezed to 30 tiles a square. The coast was then loosened in the World Plan's land style (the first preview was close to a rectangle). Dots, links and land shapes are in `tools/world_map.py`.
+- **Shape:** from the real in-game map, stitched from the Emerald map files. The mainland is 1 square to 20 tiles; the eastern sea is squeezed to 30 tiles a square. The coast was then loosened in the World Plan's land style (the first preview was close to a rectangle), with fixes from Jack's Dec 29, 2026 review (World Plan → Land review). Dots, links and land shapes are in `tools/world_map.py`.
 - **Rules:** all 98 drawn lines run straight or at 45°, no two dots are closer than 1 square, and no line crosses another place's dot.
 - **Dungeon dots:** Meteor Falls (5 places); Granite Cave (4 places); New Mauville (2 places); Mt. Pyre (4 places); Shoal Cave (3 places); Seafloor Cavern (2 places); Cave of Origin (4 places); Sky Pillar (4 places); Victory Road (3 places). The Safari Zone keeps a dot per area, like Kanto and Johto. The Cable Car is an ordinary line for now.
 - **Ferry lane:** Slateport → south coast → Battle Resort; a branch runs north between Routes 132 and Pacifidlog, past Lilycove, and joins the S.S. Aqua lane at (90, 105.5).
-- **Next:** review the dots, put the new land into `mapart.js` for the whole map at once (`tools/world_map.py --game`, see World Plan → Going into the game), set `mapCol`/`mapRow`, then compute sailing times.
+- **Next:** put the new land into `mapart.js` for the whole map at once (`tools/world_map.py --game`, see World Plan → Going into the game), set `mapCol`/`mapRow`, then compute sailing times.
 - **Dots (column, row):** Route 115 (63.5, 112.5), Meteor Falls (63.5, 110.5), Route 114 (65, 109), Desert Underpass (64, 108), Fallarbor Town (66.5, 107.5), Route 113 (69.5, 107.5), Route 111 North (73, 107.5), Route 111 Desert (73, 110), Mirage Tower (74, 109), Desert Ruins (74, 111), Route 111 South (73, 112.5), Mauville City (73, 114.5), Route 112 North (71.5, 109), Fiery Path (71.5, 110), Route 112 South (71.5, 111), Mt. Chimney (69.5, 109), Jagged Pass (69.5, 111), Magma Hideout (68.5, 110), Lavaridge Town (70, 112.5), Rustboro City (63.5, 114.5), Route 116 (65.5, 114.5), Rusturf Tunnel (67, 114.5), Verdanturf Town (68.5, 114.5), Route 117 (70.5, 114.5), Pokemon Daycare Hoenn (70.5, 113.5), Route 104 North (63.5, 116.5), Petalburg Woods (63.5, 118), Route 104 South (63.5, 119.5), Petalburg City (65, 119.5), Route 102 (67, 119.5), Oldale Town (68.5, 119.5), Route 101 (68.5, 120.5), Littleroot Town (68.5, 121.5), Route 103 (70, 118), Route 110 (73, 118), New Mauville (74, 117), Slateport City (73, 121), Route 109 (73, 123.5), Route 108 (71.5, 125), Abandoned Ship (71.5, 124), Route 107 (68.5, 125), Dewford Town (66, 125), Route 106 (65, 124), Granite Cave (64, 125), Route 105 (63.5, 122.5), Island Cave (62.5, 121.5), Route 118 (77.5, 114.5), Route 119 (77.5, 110.5), Fortree City (80.5, 107.5), Route 120 (82, 109), Ancient Tomb (81, 110), Scorched Slab (83, 108), Route 121 (85, 112), Area 1 (86, 111), Area 2 (85, 111), Area 3 (85, 110), Area 4 (86, 110), Area 5 (87, 111), Area 6 (87, 110), Route 122 (85, 113), Mt. Pyre (86, 113), Route 123 (83.5, 114.5), Lilycove City (88, 112), Team Aqua Hideout (89, 111), Route 124 (91, 112), Route 125 (93, 110), Shoal Cave (93, 109), Mossdeep City (95, 112), Route 126 (91, 115), Sootopolis City (91, 116.5), Cave of Origin (92, 116.5), Route 127 (95, 115), Route 128 (95, 119), Seafloor Cavern (93.5, 119), Ever Grande City (97.5, 119), Victory Road (97.5, 117.5), Pokémon League (97.5, 116), Route 129 (95, 121), Route 130 (92, 121), Mirage Island (92, 122), Route 131 (89.5, 121), Sky Pillar (89.5, 120), Pacifidlog Town (87, 121), Route 132 (84, 121), Route 133 (80.5, 121), Route 134 (76.5, 121), Sealed Chamber (76.5, 122), S.S. Tidal (74, 122), Battle Resort (88, 124), Artisan Cave (89, 124), Pokemon Daycare Battle Resort (88, 123).
 
 ### Places (113)
@@ -2934,10 +2934,18 @@ Positions are the rough outlines in the tool; real coasts vary by about a square
 - **Coasts** have bays, capes, inlets and small offshore islands. No long straight or perfectly round edges.
 - **Mountains are ranges, not patches.** They run on from one region to the next: Kalos → Paldea, Kalos → Unova → Orre, and Kitakami → Mt. Silver → Johto. Each has foothills, a body and higher peaks.
 - **Rivers** start in the hills, join, and run downhill to the sea.
+- **Rivers and lakes are cut into the land, never painted on top** (Dec 29, 2026). They share the sea's colours and open out at the mouth, and sand stops there. Painted on top, they left a blunt end and a different blue at every river mouth.
+- **Check every new region's coast against its official map** before showing it, islands included (Dec 29, 2026: a real island off Slateport was nearly removed as a mistake).
 - **Climate changes gradually:** snow in the far north and on high peaks; desert fading through dry grass to green; woods in patches that thin out at the edge.
 - **Sea:** shallows around land, deeper water between regions.
 - **Places come first.** Beside a place or road the land is held still. No place, road or ship lane has moved, no new island sits on a ship lane, and Mt. Silver, Icefall Cave and the autumn woods keep their look.
 - Colours are the live map's own, plus a few in-between shades.
+
+**Land review (Dec 29, 2026, Jack; labelled close-ups of all four regions).** No dot, link or ship lane moved.
+- **Hoenn:** the island off Slateport, east of Route 110, is real (it's on the official map) and now has that map's shape and place. The bay between Routes 103 and 110 sits on the road, so Surf makes sense there. Route 119's river runs beside the road to the sea at Route 118. Sootopolis's lagoon is a round lake. Mt. Pyre is its own island.
+- **Kanto and Johto:** the Lake of Rage is one lake, the rivers by Cerulean and the Power Plant reach the sea, and three unnamed islands east of Kanto are gone.
+- **Sevii Islands:** Six Island's forest no longer has a straight edge. Small cave islands (Lost Cave, Altering Cave, and Hoenn's Shoal Cave, Sky Pillar and Island Cave) show rock around the cave.
+- **Left to clean up before it goes in the game:** a few tiny sand dots around the snow on Four Island.
 
 **Still rough:** town markers in regions not built yet are approximate, and each region's coast will move a little once its real routes go in.
 
@@ -3916,6 +3924,8 @@ Every item shipped in these versions has been relocated to its topical section �
 **After 1.0 — everything else:** Battle Frontier, Trainer Tower and Pokéathlon Dome features, more than two aides, trainer recruitment and abilities, gym sub-trainers, player-controlled battles, Mega/Gmax, sound, big region names and the condensed world map (World Map Look → Later, World Plan).
 
 ## Outstanding Data Tasks
+
+- **Next version: fix the name "Vermillion City"** in `locations.js` (it should be "Vermilion City"). Found Dec 29, 2026.
 
 *v0.52: these were "Jack's side — spreadsheet, not code" while Excel was the source of truth. With Excel retired (see "Data Pipeline"), they're now direct edits to the repo's data files, done by Claude in a versioned pull request once Jack picks them up.*
 

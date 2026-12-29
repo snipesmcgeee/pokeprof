@@ -111,6 +111,14 @@ CANALS = [[(47.6,97.0),(45.2,100.2),(43.4,103.2),(43.6,106.4),(42.8,109.6),(42.4
 # water kept open (from, to, half-width): Johto - Unova channel, Hoenn - Johto strait, Kitakami - Almia, Cianwood's strait
 CHANNELS = [((71.5,72),(70.5,90),1.7),((70.5,90),(66.5,101),1.7),((66.5,101),(60.8,108),1.2),((60.8,108),(60.2,124),1.0),((66.5,102.4),(90,103.6),.75),((101,65.2),(118,68.6),1.0),
  ((73.5,92.3),(83.0,92.05),.38),((83.0,92.05),(85.6,94.4),.38),((85.6,94.4),(87.2,97.6),.42)]
+# hand fixes to the finished coast, sea first (Dec 29, 2026 review)
+SEA_FIXES = [[(75.25,116.0),(76.4,116.0),(78.9,116.5),(79.0,119.2),(76.6,119.2),(75.7,118.3),(75.2,117.1)], [(80.8,116.4),(83.4,116.4),(83.4,119.0),(80.8,119.0)],  # clears the stray shapes east of Route 110
+ [(122.95,87.1),(125.3,87.1),(125.3,88.72),(122.95,88.72)], [(123.9,99.5),(125.9,99.5),(125.9,101.1),(123.9,101.1)], [(123.9,102.2),(126.3,102.2),(126.3,104.9),(123.9,104.9)]]  # unnamed islands east of Kanto
+LAND_FIXES = [[(78.4,117.5),(79.5,117.6),(80.5,118.1),(81.4,119.0),(81.6,119.7),(80.9,120.05),(79.8,119.95),(79.1,119.4),(78.7,118.5)],  # the island off Slateport, shaped like the official Hoenn map's
+ [(99.9,87.0),(101,86.6),(102.1,87.0),(102.2,88.1),(101.6,88.75),(100.4,88.75),(99.8,88.1)]]  # solid ground under the Lake of Rage; the lake is drawn on top
+RAGE_LAKE = [(100.15,87.1),(100.5,86.65),(101.1,86.45),(101.75,86.65),(102.0,87.2),(101.85,87.85),(101.45,88.3),(100.95,88.4),(100.45,88.2),(100.15,87.7)]
+CERULEAN_RIVER = [(118.5,89.55),(119.3,89.45),(120.0,89.5),(120.8,89.58),(121.6,89.4),(122.2,89.0),(122.8,88.5)]
+POWER_PLANT_RIVER = [(123.5,91.0),(123.44,90.4),(123.55,89.8),(123.45,89.2),(123.55,88.3)]
 CRATER = (18.8,90.4)  # Paldea's Great Crater
 VOLCANOES = [(128.0,37.2,2.6),(152.8,81.4,2.4),(121.0,61.0,2.4)]  # Stark Mountain, Wela Volcano, Almia's
 # town markers in regions not built yet (x, y, size) - approximate
@@ -179,22 +187,22 @@ def hoenn_shapes(shape, chaikin):
      (23.2,5.45),(22.2,5.6),(21.7,6.1),(21.9,6.7),(22.7,7.0),(23.4,7.2),(23.5,7.9),(22.6,8.3),(20,8.35),(17.5,8.25),(15.6,8.3),(14.4,8.2),(13.9,7.9),(13.2,8.3),(12.7,9.1),(12.75,10.4),(12.45,11.6),(12.2,12.6),(12.1,13.6),
      (11.75,14.7),(11.6,15.6),(11.4,16.6),(11.0,16.9),(10.5,16.5),(10.2,15.6),(9.6,15.2),(8.4,15.4),(7.2,15.55),(5.8,15.45),(4.6,15.0),(3.6,14.2),(2.8,13.6),(2.1,13.5),(1.4,13.7),(.9,13.2),(.75,12.0),(.6,10.8),(.75,9.6),(.6,8.4),(.45,7.0),(.6,5.6),(.35,4.2),(.1,2.4),(-.2,.8)]
     main=shape(MAINW,.07,3)
-    bay103=shape([(8.9,11.6),(9.6,11.45),(10.1,11.6),(10.0,12.2),(9.3,12.35),(8.8,12.1)],.03,5,2)
+    bay103=shape([(9.0,10.5),(9.7,10.25),(10.2,10.6),(10.15,11.3),(10.3,12.0),(9.8,12.5),(9.1,12.35),(8.85,11.6)],.04,5,2)  # the water between Routes 103 and 110
     inlet118=shape([(13.0,8.6),(12.95,7.9),(13.15,7.2),(13.5,6.95),(13.85,7.3),(13.95,8.0),(14.0,8.6)],.03,7,2)
     main=main.difference(inlet118)
     def isl(cx,cy,r,s,sq=1.0): return shape([(cx+r*math.cos(t)*(1+.12*math.sin(3*t+s)),cy+sq*r*math.sin(t)*(1+.1*math.cos(2*t+s))) for t in [k*math.pi/6 for k in range(12)]],.03,s,2)
     dewford=shape([(1.3,17.6),(2.0,17.35),(2.7,17.65),(3.5,17.55),(4.5,17.5),(4.75,18.1),(4.4,18.6),(3.4,18.55),(2.5,18.7),(1.5,18.5)],.04,11,2)
     moss=shape([(31.9,4.5),(32.6,4.35),(33.6,4.3),(34.3,4.6),(34.4,5.3),(33.8,5.75),(32.8,5.7),(32.1,5.45)],.04,13,2)
     pyre=isl(24.08,6.12,.56,17,.85)
-    crater=isl(29.5,9.5,1.45,19,.72); lagoon=isl(29.5,9.52,.38,20,1.0)
+    crater=isl(29.5,9.5,1.45,19,.72); lagoon=Point(29.5,9.5).buffer(.36,24)
     grande=shape([(34.9,8.2),(35.8,8.1),(36.3,8.9),(36.35,10.4),(36.2,11.8),(36.0,12.5),(35.4,12.6),(35.0,12.1),(34.85,10.6),(34.7,9.2)],.05,23,2)
     shoal=isl(31,1.85,.5,25,.8); sky=isl(27.5,12.85,.45,27,.8); resort=shape([(25.2,15.7),(26.2,15.45),(27.3,15.9),(27.8,16.8),(27.5,17.6),(26.4,17.85),(25.4,17.5),(25.0,16.6)],.05,29,2)
     mirage=isl(30,15,.45,31,.75); iscave=isl(.45,14.45,.4,33,.8)
-    isles=[isl(*q) for q in [(27.7,6.6,.18,41),(30.2,6.7,.16,42),(31.4,7.0,.14,43),(34.2,7.1,.2,44),(31.6,9.6,.2,45),(32.0,10.6,.15,46),(34.0,13.1,.18,47),(16.6,13.4,.2,48),(17.3,14.7,.16,49),(19.9,14.6,.22,50),(20.6,13.4,.18,51),(1.9,16.6,.12,53),(5.2,18.7,.12,54),(8.0,17.6,.14,55),(28.2,3.6,.2,56)]]
-    land=unary_union([main,dewford,moss,pyre,crater,grande,shoal,sky,resort,mirage,iscave]+isles).difference(lagoon)
+    isles=[isl(*q) for q in [(27.7,6.6,.18,41),(30.2,6.7,.16,42),(31.4,7.0,.14,43),(34.2,7.1,.2,44),(31.6,9.6,.2,45),(32.0,10.6,.15,46),(34.0,13.1,.18,47),(17.3,14.7,.16,49),(19.9,14.6,.22,50),(20.6,13.4,.18,51),(1.9,16.6,.12,53),(5.2,18.7,.12,54),(8.0,17.6,.14,55),(28.2,3.6,.2,56)]]
+    land=unary_union([main,dewford,moss,pyre,crater,grande,shoal,sky,resort,mirage,iscave]+isles)
     lakes=unary_union([bay103,isl(4.0,2.2,.26,62),isl(10.35,5.95,.36,63,1.2),isl(20.6,.55,.3,64,.7),isl(21,3.0,.28,65,.7),isl(2.2,9.7,.3,66,.7),isl(8.5,8.0,.2,67,.6),isl(5.2,11.9,.18,68,.6),isl(3.3,13.15,.16,69,.6),isl(12.0,10.75,.28,70,.8),isl(12.1,9.45,.25,71,.6),isl(21.5,3.85,.17,72,.7)]).intersection(main)
-    river=LineString(chaikin([(14.3,-.4),(14.2,.8),(14.6,1.6),(14.95,2.4),(14.75,3.2),(14.3,4.3),(14.6,5.2),(14.5,5.9)],2,False)).buffer(.13).union(isl(14.6,6.0,.32,73,.7))
-    water=lakes.union(river.intersection(main))
+    riverline=LineString(chaikin([(17.2,-1.2),(17.0,-.3),(16.3,.5),(16.0,1.4),(15.2,2.2),(14.85,3.2),(15.05,4.2),(14.8,5.2),(14.95,6.1),(14.5,6.8),(13.6,7.3)],2,False)); river=riverline.buffer(.13)  # beside Route 119, down to the sea at Route 118
+    water=unary_union([lakes,river.intersection(main),lagoon])
     dry=land.difference(water)
     desert=shape([(10.25,1.5),(11.2,1.25),(12.5,1.35),(12.75,2.4),(12.7,3.9),(12.4,4.65),(11.3,4.55),(10.4,4.3),(10.35,2.9)],.05,81,2).intersection(dry)
     ash=shape([(4.0,-.35),(6,-.55),(9,-.55),(10.2,-.2),(10.2,1.1),(9.0,1.35),(6.5,1.4),(4.2,1.1)],.05,83,2).intersection(dry)
@@ -208,7 +216,7 @@ def hoenn_shapes(shape, chaikin):
     clear=unary_union([Point(P(k)).buffer(.42) for k in HPOS]+[LineString([P(a_),P(b_)]).buffer(.2) for a_,b_ in HLINKS]).difference(unary_union([Point(P(k)).buffer(.5) for k in('meteorFalls1F','mtChimney','jaggedPass','magmaHideout','fieryPath','rusturfTunnel','mirageTower','ancientTomb','scorchedSlab')]))
     mtn=unary_union([mtn.difference(clear),crater.difference(lagoon.buffer(.3)),grande.intersection(box(34,8.0,37,11.3)),pyre.buffer(-.1),isl(2,18.05,.45,120,.6),isl(7.5,1.6,.85,121,.8),shoal.buffer(-.1),sky.buffer(-.1),iscave.buffer(-.08),shape([(33.4,4.4),(34.2,4.6),(34.3,5.2),(33.7,5.0)],.03,122,2)]).intersection(dry).difference(desert)
     forest=forest.difference(mtn).difference(desert)
-    return dict(land=land,water=water,desert=desert,ash=ash,forest=forest,mtn=mtn,lagoon=lagoon)
+    return dict(land=land,water=water,desert=desert,ash=ash,forest=forest,mtn=mtn,lagoon=lagoon,ponds=unary_union([lakes,lagoon]),streams=[(list(riverline.coords),.26)])
 
 # ------------------------------------------------------------------ the live map's own shapes, read from tools/map_build.py
 def live_map():
@@ -222,6 +230,10 @@ def live_map():
     return g
 g=live_map(); hidden=set(g['HIDDEN'])
 B={k:g[k] for k in('land','mtn','forest','fall','water_in','ICEP','SUMMIT')}
+# rivers are lines with a width, lakes are shapes; both are cut out of the land like the sea (see WATER below)
+curve=lambda pts:list(LineString(g['chaikin'](pts,2,closed=False)).coords)
+B['streams']=[(list(q.coords),.14) for q in g['rivers']+[g['R45']]]+[(curve(CERULEAN_RIVER),.2),(curve(POWER_PLANT_RIVER),.2)]
+B['ponds']=unary_union([Point(105.25,89.5).buffer(.2),Point(105.3,94.72).buffer(.2),Point(109.5,94.3).buffer(.16),Point(95.0,94.85).buffer(.2),g['shape'](RAGE_LAKE,.03,61,2)])
 B.update(pos={k:v for k,v in g['POS'].items() if k not in hidden},sea=set(g['SEA']),edges={k:(v['r'],v['b']) for k,v in g['EDGE'].items()},links=[(a,b) for a,b in g['edges']],lanes=g['LANES'],heals={l['locationId'] for l in g['LOCS'] if l.get('heals')})
 H=hoenn_shapes(g['shape'],g['chaikin']); H.update(pos=HPOS,sea=set(HSEA),links=HLINKS,heals=set(HHEALS),lanes=HLANES)
 HX,HY=HOENN_AT
@@ -274,7 +286,7 @@ qs=ss(-sd(mask([box(108,105.6,128,126),box(HX+24.5,HY-1,HX+38,HY+20)])),-.2,1.2)
 bland=B['land'].intersection(box(70,88.3,130,130)).difference(box(72,88,83.5,91.7))
 hland=ht(H['land'].buffer(.0))
 P_=lambda q:Polygon(q).buffer(0)
-ctrl=[P_(q) for q in(WEST,GALAR,ARMOR,SINNOH,BATTLE,CAP,MELE,AKALA,ULA,PONI,FARA)]+[bland,hland,ht(P_(HOENN)).difference(ht(unary_union([H['lagoon']])))]+[Point(x,y).buffer(r) for x,y,r in ISLES]
+ctrl=[P_(q) for q in(WEST,GALAR,ARMOR,SINNOH,BATTLE,CAP,MELE,AKALA,ULA,PONI,FARA)]+[bland,hland,ht(P_(HOENN))]+[Point(x,y).buffer(r) for x,y,r in ISLES]
 cm=mask(ctrl); s0=sd(cm)
 w1x,w1y,w2x,w2y,w3x,w3y=[fbm(i,w,3) for i,w in((1,6),(2,6),(3,2.2),(4,2.2),(5,.75),(6,.75))]
 dx=K*(.75*w1x+.42*w2x)+(.05+.13*K)*w3x; dy=K*(.75*w1y+.42*w2y)+(.05+.13*K)*w3y
@@ -285,7 +297,7 @@ nl=mask([bland,hland]); snl=sd(nl); c=1-ss(dfix,.3,.95); L=L*(1-c)+(snl+.05*w3x)
 onl=np.full((HT,W),255,np.uint8); ons=onl.copy()
 for k,p in allpos.items():
     if snl[int(px(p)[1]),int(px(p)[0])]>0: cv2.circle(onl,tuple(int(v) for v in px(p)),1,0,-1)
-    else: cv2.circle(ons,tuple(int(v) for v in px(p)),1,0,-1)
+    elif k!='lakeOfRage': cv2.circle(ons,tuple(int(v) for v in px(p)),1,0,-1)
 for a,b,sea_ in links:
     if not sea_ and all(snl[int(px(p)[1]),int(px(p)[0])]>0 for p in(a,b)):
         mid=[(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t) for t in np.linspace(0,1,12)]
@@ -302,6 +314,9 @@ bin_=(L>0).astype(np.uint8); nc,lab,st,_=cv2.connectedComponentsWithStats(bin_,c
 small=np.isin(lab,[i for i in range(1,nc) if st[i,4]<.035*S*S]); L=np.where(small,-.05,L)
 nc,lab,st,_=cv2.connectedComponentsWithStats((L<=0).astype(np.uint8),connectivity=4); big=max(range(1,nc),key=lambda i:st[i,4])
 hole=(lab>0)&(lab!=big)&(K>.5); L=np.where(hole,.05,L)
+for q in SEA_FIXES: L=np.minimum(L,-sd(mask([Polygon(q)]))+.12*w3x)
+e=np.hypot(XX/S+X0-86.08,YY/S+Y0-113.12)+.05*w3x; L=np.minimum(L,np.maximum(.66-e,e-1.0))  # Mt. Pyre stands alone in the water
+for q in LAND_FIXES: L=np.maximum(L,sd(mask([Polygon(q).buffer(-.25).buffer(.25)]))+.16*w3x)
 land=cv2.morphologyEx((L>0).astype(np.uint8)*255,cv2.MORPH_OPEN,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(4,4)))
 land=np.maximum(land,((c>.5)&(L>0)).astype(np.uint8)*255); SDL=sd(land); L=cv2.GaussianBlur(SDL.astype(np.float32),(0,0),1.3)
 # ------------------------------------------------ height
@@ -383,7 +398,9 @@ dry0=blobs(DRY); dn=fbm(41,3.0,4); dy_=dry0+(.06+.2*np.clip(dry0*2,0,1))*dn
 hd=warp(sd(mask([ht(H['desert'])])),wx,wy); ash=warp(sd(mask([ht(H['ash'])])),wx*1.5,wy*1.5)
 sin_=-sd(mask([box(76.5,83.0,130,126),box(HX-3.5,HY-5,HX+38,HY+20)])); sn=np.maximum(np.minimum(sn,sin_),np.maximum(np.minimum(SNX,(sm-.05)*1.5),np.minimum(sd(mask([B['ICEP']])),sm))); sand=np.maximum(hd,np.minimum(dy_-.80,sin_)); scrub=np.minimum(dy_-.46,sin_)
 fo=blobs(WET)+.52*fbm(42,2.7,4)-.92-np.clip(dy_,0,1)*.9-np.where(sn>-.1,.35,0)
-bf=warp(sd(mask([B['forest'],ht(H['forest'])])),wx*1.5,wy*1.5); kf=ss(dfix,1.3,2.2)
+kf=ss(dfix,1.3,2.2)
+bf=warp(sd(mask([B['forest'],ht(H['forest'])])),wx*1.5,wy*1.5)
+bf=bf+(.55*fbm(46,1.3,3)-.12)*ss(-np.abs(YY/S+Y0-120.7),-1.0,-.3)*ss(-np.abs(XX/S+X0-122.8),-1.8,-1.3)  # Six Island: no straight forest edge
 fo=np.where(incore,np.maximum(fo-2*(1-kf),bf),fo)
 fo=np.minimum(fo,np.minimum((.16-m)*3,SDL-.12)); fo=np.minimum(fo,-lk*2)
 grassn=fbm(43,5.0,4)+.12*np.clip(m,-1,.2)*3
@@ -427,14 +444,60 @@ def nz(wl,seed):
     for k,a in((1,1),(2,.5),(4,.25)):
         c=wl*S/k; n=r.normal(size=(int(HT/c)+5,int(W/c)+5)).astype(np.float32); o=o+a*cv2.warpAffine(n,np.float32([[1/c,0,1.6],[0,1/c,1.6]]),(W,HT),flags=cv2.INTER_CUBIC|cv2.WARP_INVERSE_MAP,borderMode=cv2.BORDER_REFLECT)
     return o/1.1
+at=lambda f,x,y:f[min(max(int((y-Y0)*S),0),HT-1),min(max(int((x-X0)*S),0),W-1)]
+# ---- WATER: rivers and lakes are cut out of the land, so they share the sea's colours and open into it with no seam
+def chaik(p,n=2):
+    for _ in range(n):
+        o=[p[0]]
+        for a,b in zip(p,p[1:]): o+=[tuple(.75*u+.25*v for u,v in zip(a,b)),tuple(.25*u+.75*v for u,v in zip(a,b))]
+        p=o+[p[-1]]
+    return p
+nosea=cv2.distanceTransformWithLabels((L>0).astype(np.uint8),cv2.DIST_L2,5,labelType=cv2.DIST_LABEL_PIXEL)
+_yy,_xx=np.nonzero(L<=0); _lab=nosea[1][_yy,_xx]; SEAX=np.zeros(nosea[1].max()+1,np.int32); SEAY=SEAX.copy(); SEAX[_lab]=_xx; SEAY[_lab]=_yy
+def mouth(x,y):  # nearest sea to a river's last point
+    j,i=min(max(int((y-Y0)*S),0),HT-1),min(max(int((x-X0)*S),0),W-1); k=nosea[1][j,i]; return SEAX[k]/S+X0,SEAY[k]/S+Y0,nosea[0][j,i]/S
+RV=[]
+for r in rivers:
+    q=[r[0]]+r[1:-1][::2]+[r[-1]]; 
+    if at(L,*r[0][:2])>0:
+        (x,y,a)=r[0]; (u,v,_)=r[min(3,len(r)-1)]; d=math.hypot(x-u,y-v) or 1; mx,my,md=mouth(x,y)
+        q=[(x+(x-u)/d*.45,y+(y-v)/d*.45,a)]+q if md<.4 or md>2.5 else [(mx+(mx-x)*.15/md,my+(my-y)*.15/md,a),((x+mx)/2+.12,(y+my)/2-.05,a)]+q
+    RV.append(chaik(q,3))
+def wid(a): return min(.04+.0062*math.sqrt(max(a-80,0)),.2)
+LSEA,SDSEA=L,SDL; WF=np.full((HT,W),-9,np.float32)
+def cut(x,y,rad):
+    q=rad+.8; i0,i1=int(max((x-q-X0)*S,0)),int(min((x+q-X0)*S,W)); j0,j1=int(max((y-q-Y0)*S,0)),int(min((y+q-Y0)*S,HT))
+    if i1>i0 and j1>j0: WF[j0:j1,i0:i1]=np.maximum(WF[j0:j1,i0:i1],rad-np.hypot((XX[j0:j1,i0:i1]+.5)/S+X0-x,(YY[j0:j1,i0:i1]+.5)/S+Y0-y))
+def carve(pts):  # pts: x, y, width; narrow at the source, opening out where it meets the sea
+    far=0
+    for (x,y,w),(u,v,w2) in zip(pts,pts[1:]):
+        d=math.hypot(u-x,v-y); n=max(1,int(d/.04))
+        for q in range(n):
+            t=q/n; X,Y=x+(u-x)*t,y+(v-y)*t; e=max(at(SDSEA,X,Y),0); cut(X,Y,((w+(w2-w)*t)/2)*(1+1.3*math.exp(-(e/.28)**2)))
+for r in RV:
+    n=len(r); carve([(x,y,max(wid(a),.09)*(1.15 if a>400 else 1)*min(1,.45+(n-1-i)/max(n*.3,1))) for i,(x,y,a) in enumerate(r)])
+for pts,w in B['streams']+[([(x+HX,y+HY) for x,y in q],w) for q,w in H['streams']]: carve([(x,y,w) for x,y in pts])
+WF=np.maximum(WF,sd(mask([B['ponds'],translate(H['ponds'],HX,HY)]))); WF=np.maximum(WF,np.maximum(lk*.6,-canal))
+L=np.minimum(LSEA,-cv2.GaussianBlur(WF,(0,0),.8)); SDL=cv2.GaussianBlur(sd((L>0).astype(np.uint8)*255).astype(np.float32),(0,0),1.0)
+# ---- no slivers: thin threads of mountain, foothill or wood are dropped, narrow gaps in the sea shades are filled
+disc=lambda q:cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(2*q+1,2*q+1))
+def solid(f,t,q,small=.12,edge=.09):
+    o=cv2.morphologyEx((f>t).astype(np.uint8),cv2.MORPH_OPEN,disc(q)); n_,lb,st_,_=cv2.connectedComponentsWithStats(o); o=np.isin(lb,[i for i in range(1,n_) if st_[i,4]>small*S*S]).astype(np.uint8)*255
+    return np.minimum(f,t+(sd(o)+edge)*1.2)
+m0=m; m=solid(m,.185,3); m=np.minimum(m,np.maximum(.03,solid(m,.04,3)))
+for k in('shoalCave','skyPillar1F','islandCave','lostCave','alteringCave'):  # caves on tiny islands keep their rock
+    x,y=allpos[k]; e=np.hypot(XX/S+X0-x,YY/S+Y0-y); m=np.where(e<.8,np.maximum(m,np.minimum(.34-e+.05*w3x,.4)+.2),m)
+fo=solid(fo,0,3,.15)
+calm=lambda f,q=9:cv2.GaussianBlur(cv2.morphologyEx(cv2.morphologyEx(f.astype(np.float32),cv2.MORPH_CLOSE,disc(q)),cv2.MORPH_OPEN,disc(q)),(0,0),2.5)
 # ---- sea: deep basins, shelf, shallows
-s=SDL+.9*nz(6,1); deep=nz(17,2)
+s=calm(SDL+.9*nz(6,1)); deep=nz(17,2)
 paint(cov(np.minimum(-s-4.2,deep*2+.6)),'#259dc1'); paint(cov(np.minimum(-s-6.0,deep*2-.5)),'#2093b8'); paint(cov(np.minimum(-s-7.2,deep*2-1.7)),'#1b88ad')
-paint(cov(SDL+1.75+.55*nz(3,3)),'#33b0cf'); paint(cov(SDL+.42),'#4ab6d6'); paint(cov(SDL+.17),'#69c7de')
+paint(cov(calm(SDL+1.75+.55*nz(3,3))),'#33b0cf'); paint(cov(calm(SDL+.42,5)),'#4ab6d6'); paint(cov(SDL+.17),'#69c7de')
 A=cov(L); LA=lambda f,t=0.:cov(f,t)*A
 paint(A,'#6cc04a'); 
 paint(LA(np.minimum(grassn-.55,SDL-.15)),'#7bc957'); paint(LA(np.minimum(-grassn-.65,SDL-.15)),'#62b545')
-bn=nz(2.4,4); beach=np.minimum(.13-SDL,np.minimum(bn-.15,.12-m)); beach=np.minimum(beach,-sn); paint(LA(beach),'#ecd79b')
+bn=nz(2.4,4); bank=ss(-WF,.12,.5)  # sand on the sea coast only: it thins to a point at each end, and stops at a river mouth
+bw=.17*ss(bn,-.05,.75)*bank*ss(-m,-.14,-.04); beach=np.minimum(cv2.GaussianBlur(np.where(bw>.04,bw,-.05).astype(np.float32),(0,0),2)-SDSEA,-sn); beach=solid(beach,0,2,.12,.03); paint(LA(beach),'#ecd79b')
 paint(LA(scrub),'#a3c35a'); paint(LA(scrub,.17),'#c3cb6c'); paint(LA(sand),'#ecd08a'); paint(LA(np.minimum(sand-.2,nz(1.6,6)-.2)),'#e2c077')
 paint(LA(ash),'#b9bda6')
 hill=np.minimum(m-.04,.9); paint(LA(hill),'#93bb50')
@@ -444,8 +507,6 @@ e1=cov(m,.185)*A; paint(e1,'#a8823f'); paint(LA(m,.215),'#d6b462'); paint(LA(m,.
 paint(LA(sn),'#c3d2dc'); paint(LA(sn,.03),'#edf3f6'); paint(LA(np.minimum(sn-.05,m-.35)),'#dfe8ee')
 # Paldea's Great Crater
 paint(LA(pit),'#4f3a58'); paint(LA(pit,.12),'#7b5a86'); paint(LA(pit,.6),'#927ab4'); paint(LA(pit,1.15),'#a98bd0')
-paint(LA(lk),'#3b9ac4'); paint(LA(lk,.09),'#4fb4dc')
-paint(np.clip(cov(-canal,-.07),0,1)*A,'#3b9ac4'); paint(cov(-canal)*A,'#4fb4dc')
 u8=np.clip(img,0,255).astype(np.uint8)
 buf=np.dstack([u8,np.full((HT,W),255,np.uint8)]).copy()
 sf=cairo.ImageSurface.create_for_data(memoryview(buf).cast("B"),cairo.FORMAT_ARGB32,W,HT,W*4); c=cairo.Context(sf); c.scale(S,S); c.translate(-X0,-Y0)
@@ -459,38 +520,10 @@ def fillg(g,col,st=None,w=.03):
     if g.is_empty: return
     geom(g); rgb(col); c.fill_preserve() if st else c.fill()
     if st: rgb(st); c.set_line_width(w); c.stroke()
-at=lambda f,x,y:f[min(max(int((y-Y0)*S),0),HT-1),min(max(int((x-X0)*S),0),W-1)]
-# ---- rivers
-def chaik(p,n=2):
-    for _ in range(n):
-        o=[p[0]]
-        for a,b in zip(p,p[1:]): o+=[tuple(.75*u+.25*v for u,v in zip(a,b)),tuple(.25*u+.75*v for u,v in zip(a,b))]
-        p=o+[p[-1]]
-    return p
 c.set_line_cap(cairo.LINE_CAP_ROUND); c.set_line_join(cairo.LINE_JOIN_ROUND)
-RV=[]
-for r in rivers:
-    q=[r[0]]+r[1:-1][::2]+[r[-1]]; 
-    if at(L,*r[0][:2])>0:
-        (x,y,a)=r[0]; (u,v,_)=r[min(3,len(r)-1)]; d=math.hypot(x-u,y-v) or 1; q=[(x+(x-u)/d*.45,y+(y-v)/d*.45,a)]+q
-    RV.append(chaik(q,3))
-def wid(a): return min(.04+.0062*math.sqrt(max(a-80,0)),.2)
-for col,ex in(('#3b9ac4',.05),('#4fb4dc',0)):
-    rgb(col)
-    for r in RV:
-        for (x,y,a),(u,v,b) in zip(r,r[1:]):
-            if at(L,(x+u)/2,(y+v)/2)<-.015: continue
-            c.move_to(x,y); c.line_to(u,v); c.set_line_width(wid((a+b)/2)+ex); c.stroke()
-fillg(B['water_in'],'#4fb4dc','#3b9ac4',.02); fillg(ht(H['water']),'#4fb4dc','#3b9ac4',.02)
+ht=lambda g:translate(g,HX,HY)
 # ---- symbols
-bw=np.zeros((HT,W),np.uint8)
-for g_ in(B['water_in'],ht(H['water'])):
-    for p_ in(g_.geoms if hasattr(g_,'geoms') else [g_]):
-        if hasattr(p_,'exterior') and not p_.is_empty: cv2.fillPoly(bw,[np.round((np.array(p_.exterior.coords)-[X0,Y0])*S).astype(np.int32)],1); cv2.polylines(bw,[np.round((np.array(p_.exterior.coords)-[X0,Y0])*S).astype(np.int32)],True,1,1)
-rr=random.Random(3); wet=cv2.distanceTransform(((~((lk>0)|(canal<0)))&(L>0)&(bw==0)).astype(np.uint8),cv2.DIST_L2,3)/S
-rm=np.zeros((HT,W),np.uint8)
-for r in RV:
-    cv2.polylines(rm,[np.array([((x-X0)*S,(y-Y0)*S) for x,y,_ in r],np.int32)],False,1,3)
+rr=random.Random(3); wet=np.maximum(SDL,0); rm=np.zeros((HT,W),np.uint8)
 def jit(step,j,seed):
     q=random.Random(seed); y=Y0; n=0
     while y<Y1:
@@ -510,7 +543,7 @@ items=[]
 SX,SY=B['SUMMIT']
 for x,y in jit(.36,.36,41):
     h=at(m,x,y)
-    if h<.25 or at(L,x,y)<=.05 or at(pit,x,y)>-.1 or at(wet,x,y)<.12 or rm[min(int((y-Y0)*S),HT-1),min(int((x-X0)*S),W-1)]: continue
+    if h<.25 or at(L,x,y)<=.05 or at(pit,x,y)>-.1 or at(wet,x,y)<.16 or rm[min(int((y-Y0)*S),HT-1),min(int((x-X0)*S),W-1)]: continue
     if at(dfix,x,y)<.24: continue
     big=min(max((h-.25)/.9,0),1.15); p=.55+.45*big
     if rr.random()>p+.25: continue
@@ -521,7 +554,7 @@ items.append((SY+.62,4,SX,SY,1,-1,2.2))
 for (x,y,s) in VOLCANOES: items.append((y+.2,3,x,y,s,-1,1.5))
 for x,y in jit(.215,.4,43):
     f=at(fo,x,y)
-    if f<.02 or at(L,x,y)<.1 or at(wet,x,y)<.1 or at(dfix,x,y)<.2 or rm[min(int((y-Y0)*S),HT-1),min(int((x-X0)*S),W-1)]: continue
+    if f<.02 or at(L,x,y)<.1 or at(wet,x,y)<.15 or at(dfix,x,y)<.2 or rm[min(int((y-Y0)*S),HT-1),min(int((x-X0)*S),W-1)]: continue
     items.append((y+.05,1,x,y,rr.uniform(.85,1.15),at(sn,x,y),f))
 for x,y in jit(.62,.45,44): # lone trees thinning out from the woods
     f=at(fo,x,y)
@@ -613,25 +646,10 @@ if GAME:
         elif k==4: i=sym('silver',lambda:'<g transform="scale(78 135)">'+peak('#e6e9ea','#8d99a3','#4f5b66',.62)+'</g>')
         else: i=sym(('v',s),lambda:f'<g transform="scale({20*s:.1f} {20*s:.1f})">'+peak('#c9967a','#8a5240','#5e2f22',0)+'<path d="M-.3-.2-.12-.5 .12-.5 .3-.2 0-.34z" fill="#e4552f"/></g>')
         if R[0]-.5<x<R[0]+R[2]+.5 and R[1]-.5<y<R[1]+R[3]+.5: uses.append(f'<use href="#{i}" x="{round((x-R[0])*100)}" y="{round((y-R[1])*100)}"/>')
-    def polyd(gm,R):
-        d=''
-        for p in(gm.geoms if hasattr(gm,'geoms') else [gm]):
-            if hasattr(p,'exterior') and not p.is_empty: d+=''.join('M'+' '.join(f'{round((x-R[0])*100)} {round((y-R[1])*100)}' for x,y in ring.coords)+'z' for ring in [p.exterior]+list(p.interiors))
-        return d
-    riv={}
-    for r in RV:
-        last=None
-        for (x,y,a),(u,v,b) in zip(r,r[1:]):
-            if at(L,(x+u)/2,(y+v)/2)<-.015 or not(R[0]-1<x<R[0]+R[2]+1 and R[1]-1<y<R[1]+R[3]+1): last=None; continue
-            w=max(1,round(wid((a+b)/2)*100/3))*3; pt=lambda x,y:f'{round((x-R[0])*100)} {round((y-R[1])*100)}'
-            if w!=last: riv.setdefault(w,[]).append('M'+pt(x,y)); last=w
-            riv[w].append(' '+pt(u,v))
-    rs=''.join(f'<path d="{"".join(d)}" fill="none" stroke="#3b9ac4" stroke-width="{w+5}" stroke-linecap="round" stroke-linejoin="round"/>' for w,d in sorted(riv.items()))+''.join(f'<path d="{"".join(d)}" fill="none" stroke="#4fb4dc" stroke-width="{w}" stroke-linecap="round" stroke-linejoin="round"/>' for w,d in sorted(riv.items()))
-    wat=''.join(f'<path d="{polyd(gm,R)}" fill="#4fb4dc" stroke="#3b9ac4" stroke-width="2"/>' for gm in(B['water_in'],ht(H['water'])))
     defs='<defs>'+''.join(f'<symbol id="{i}" overflow="visible">{mk}</symbol>' for i,mk in SY.values())+'</defs>'
     shapes=''.join(f'<path d="{d}" fill="{col}" fill-rule="evenodd"/>' for col,d in LAYERS); at0=f'<g transform="translate({R[0]:g} {R[1]:g}) scale(.01)">'
-    terrain=f'<rect x="{R[0]:g}" y="{R[1]:g}" width="{R[2]:g}" height="{R[3]:g}" fill="#2aa6c8"/>{defs}{at0}{shapes}{rs}{wat}{"".join(uses)}</g>'
+    terrain=f'<rect x="{R[0]:g}" y="{R[1]:g}" width="{R[2]:g}" height="{R[3]:g}" fill="#2aa6c8"/>{defs}{at0}{shapes}{"".join(uses)}</g>'
     soft=lambda f:trace(cv2.GaussianBlur(f.astype(np.float32),(0,0),1),R,.6,20)  # coast and mountain edges, for the faint outlines in the fog
-    lines=f'{at0}<path d="{soft(L>0)}{soft((m>.2)&(L>0))}" fill="none" stroke="#7fa7b8" stroke-width="5"/></g>'
+    lines=f'{at0}<path d="{soft(LSEA>0)}{soft((m>.2)&(LSEA>0))}" fill="none" stroke="#7fa7b8" stroke-width="5"/></g>'
     json.dump(dict(bounds=R,terrain=terrain,outline=lines),open(ARGS[0],'w',encoding='utf-8'),ensure_ascii=False,separators=(',',':'))
     print('wrote',ARGS[0],'land',len(terrain)//1024,'KB, outlines',len(lines)//1024,'KB,',len(uses),'trees and peaks')

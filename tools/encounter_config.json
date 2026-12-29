@@ -34,6 +34,31 @@
    }
   }
  },
+ "extraHomes": {
+  "Absol": ["darkCaveE", "mtSilverMountainside"],
+  "Bidoof": ["route31", "route43"],
+  "Bronzor": ["mtMortar", "cliffCave"],
+  "Budew": ["ilexForest"],
+  "Buizel": ["route32", "route44"],
+  "Carnivine": ["ilexForest"],
+  "Chatot": ["sproutTower", "bellTower"],
+  "Chingling": ["slowpokeWell", "icePathB1F"],
+  "Linoone": ["route47"],
+  "Luvdisc": ["route27"],
+  "Makuhita": ["mtMortarB1F", "cliffCave"],
+  "Meditite": ["sproutTower", "burnedTower"],
+  "Minun": ["route46", "route38"],
+  "Numel": ["ilexForest"],
+  "Plusle": ["route29", "route39"],
+  "Ralts": ["route34"],
+  "Shinx": ["route33", "route48"],
+  "Spinda": ["burnedTower", "bellTower"],
+  "Spoink": ["ilexForest"],
+  "Swablu": ["route45"],
+  "Whiscash": ["violetCity"],
+  "Whismur": ["route42", "ruinsOfAlph"],
+  "Zigzagoon": ["safariZoneGate"]
+ },
  "locations": {
   "route24": {
    "region": "Kanto",

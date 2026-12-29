@@ -1596,7 +1596,8 @@ const LOCATIONS = [
     "travelTime": 3,
     "mapCol": 112,
     "mapRow": 119,
-    "defaultEncounterMethod": "surf"
+    "defaultEncounterMethod": "surf",
+    "note": "Coming later: Trainer Tower battles. For now there are only Surf and fishing Pokémon here."
   },
   {
     "locationId": "canyonEntrance",
@@ -1948,7 +1949,8 @@ const LOCATIONS = [
     "travelTime": 1,
     "mapCol": 91,
     "mapRow": 92,
-    "defaultEncounterMethod": "grass"
+    "defaultEncounterMethod": "grass",
+    "note": "Coming later: Pokéathlon minigames. There is nothing to do here yet."
   },
   {
     "locationId": "route37",
@@ -2146,7 +2148,8 @@ const LOCATIONS = [
     "travelTime": 1,
     "mapCol": 87.25,
     "mapRow": 94,
-    "defaultEncounterMethod": "grass"
+    "defaultEncounterMethod": "grass",
+    "note": "Coming later: Battle Frontier battles. For now you can only heal here."
   },
   {
     "locationId": "route40",

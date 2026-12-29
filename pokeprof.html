@@ -3,7 +3,65 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>PokeProf v0.49.1</title>
+<title>PokeProf</title>
+<!-- v0.57 — installable to the Home Screen (manifest.webmanifest). No service worker. -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-tab.png">
+<meta name="theme-color" content="#0a0a1a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="PokeProf">
+<script>
+// v0.57 — crash safety net. Its own script, before everything else, so it still works when the game
+// script itself breaks. See DESIGN.md "Crash Notice & Error Log".
+window.PokeProfCrash=(function(){
+  const KEY='pokeprof_error_log', MAX=20, QUIET_MS=10*60*1000;
+  // Network and cloud-save failures have their own messages; "Script error." carries no detail.
+  const IGNORE=/firebase|firestore|gstatic|dynamically imported module|importing a module|failed to fetch|load failed|networkerror|network error|resizeobserver|^script error\.?$/i;
+  let lastNotice=0;
+  const version=()=>{ try{ return GAME_VERSION; }catch(e){ return '?'; } };
+  function read(){ try{ const a=JSON.parse(localStorage.getItem(KEY)||'[]'); return Array.isArray(a)?a:[]; }catch(e){ return []; } }
+  function record(msg,stack){
+    const list=read(), v=version(), now=Date.now();
+    const old=list.find(x=>x.msg===msg&&x.v===v);
+    if(old){ old.n++; old.last=now; } // a tick error repeats every second — count it, don't list it
+    else list.push({msg,stack:String(stack||'').slice(0,1500),v,first:now,last:now,n:1});
+    try{ localStorage.setItem(KEY,JSON.stringify(list.slice(-MAX))); }catch(e){}
+  }
+  function report(){
+    const l=read();
+    return 'PokeProf v'+version()+' error report\n'+navigator.userAgent+'\n\n'+(l.length?l.map(x=>new Date(x.last).toISOString()+'  v'+x.v+'  ×'+x.n+'\n'+x.msg+'\n'+x.stack).join('\n\n'):'No errors recorded.');
+  }
+  function box(id,title,text,buttons){
+    const old=document.getElementById(id); if(old) old.remove();
+    const m=document.createElement('div'); m.id=id; m.setAttribute('role','alertdialog'); m.setAttribute('aria-label',title);
+    m.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:2000;padding:12px;font-family:"Courier New",monospace;';
+    const b=document.createElement('div'); b.style.cssText='max-width:420px;margin:0 auto;background:#16213e;border:2px solid #f4d03f;border-radius:8px;padding:14px;color:#e0e0e0;';
+    const h=document.createElement('div'); h.style.cssText='color:#f4d03f;font-size:13px;font-weight:bold;margin-bottom:6px;'; h.textContent=title;
+    const t=document.createElement('div'); t.style.cssText='font-size:11px;line-height:1.6;margin-bottom:10px;white-space:pre-line;'; t.textContent=text;
+    const row=document.createElement('div'); row.style.cssText='display:flex;gap:8px;flex-wrap:wrap;';
+    buttons.forEach(([label,fn])=>{ const x=document.createElement('button'); x.textContent=label; x.style.cssText='flex:1 1 40%;padding:10px;font-size:11px;'; x.onclick=()=>fn(m); row.appendChild(x); });
+    b.append(h,t,row); m.appendChild(b); document.body.appendChild(m);
+    return m;
+  }
+  function handle(err,msg){
+    msg=String(msg||(err&&err.message)||err||'Unknown error');
+    const stack=String((err&&err.stack)||'');
+    if(IGNORE.test(msg)||/gstatic\.com\/firebasejs/.test(stack)) return;
+    record(msg,stack);
+    if(window._bootFailed||window._resetting||!document.body) return;
+    if(Date.now()-lastNotice<QUIET_MS) return;
+    lastNotice=Date.now();
+    box('crash-notice','Something went wrong','The game hit an error. Your last save is still on this device. To be safe, export a copy.',[
+      ['💾 Export save',m=>{ try{ exportSaveFile(); m.remove(); }catch(e){ alert('Export failed: '+e.message); } }],
+      ['Dismiss',m=>m.remove()]]);
+  }
+  window.addEventListener('error',e=>{ if(e.error||e.message) handle(e.error,e.message); });
+  window.addEventListener('unhandledrejection',e=>{ const x=e.reason; if(x&&x.code&&/^(auth|firestore|pokeprof)\//.test(x.code)) return; handle(x,x&&x.message); });
+  return {read,record,report,box};
+})();
+</script>
 <script src="pokedex.js"></script>
 <script src="encounters.js"></script>
 <script src="locations.js"></script>
@@ -11,7 +69,6 @@
 <script src="mapart.js"></script>
 <script src="typechart.js"></script>
 <script src="evotree.js"></script>
-<script src="formtriggers.js"></script>
 <script src="items.js"></script>
 <script src="trainers.js"></script>
 <script src="info.js"></script>
@@ -161,6 +218,13 @@
   <div class="ob-title">📬 Welcome back, Professor!</div>
   <div class="ob-body" id="offline-summary"></div>
   <button onclick="document.getElementById('offline-banner').style.display='none'">✔ Got it</button>
+</div>
+
+<!-- v0.57 — shown to players without cloud save who haven't exported in 14 days -->
+<div id="backup-reminder" style="display:none;align-items:center;gap:8px;padding:6px 12px;background:var(--main-card);border-bottom:1px solid var(--main-border);font-size:10px;color:var(--main-text);flex-shrink:0;">
+  <span style="flex:1;">💾 Your game is only saved on this device. Back it up?</span>
+  <button onclick="exportSaveFile()" style="padding:5px 10px;font-size:10px;">Export</button>
+  <button onclick="snoozeBackupReminder()" aria-label="Remind me later" style="padding:5px 10px;font-size:10px;">Later</button>
 </div>
 
 <div id="tab-bar">
@@ -534,7 +598,10 @@ function typeBadgeHtml(t){
 // DESIGN.md "Aide Panel — Badge Sprite Display"). Source: PokeAPI/sprites badges folder, numbered
 // 1-8, verified visually against Bulbapedia's official Kanto badge images. Champion Badge has no
 // real-game sprite (PokeProf-original item) — renders as a 🏆 emoji fallback instead.
-const BADGE_SPRITE_BASE='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/badges/';
+// v0.57 — every picture comes from our own copy (repo pokeprof-assets), so a change on someone else's
+// site can't blank the game. Exact copies of PokeAPI/sprites and pokefirered at the commits pinned there.
+const ASSET_BASE='https://snipesmcgeee.github.io/pokeprof-assets/';
+const BADGE_SPRITE_BASE=ASSET_BASE+'badges/';
 const BADGE_SPRITE_MAP={
   'boulder-badge':BADGE_SPRITE_BASE+'1.png',
   'cascade-badge':BADGE_SPRITE_BASE+'2.png',
@@ -554,7 +621,7 @@ const BADGE_SPRITE_MAP={
   'glacier-badge':BADGE_SPRITE_BASE+'15.png',
   'rising-badge':BADGE_SPRITE_BASE+'16.png',
   // v0.54 — Red's trophy (HG/SS gives the Legend Ribbon for beating him)
-  'legend-ribbon':'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/ribbons/generation-iv/legend-ribbon.png'
+  'legend-ribbon':ASSET_BASE+'ribbons/generation-iv/legend-ribbon.png'
 };
 // v0.54 — every regular gym badge, in data order (ITEMS_DATA order: Kanto 1-8, then Johto). A badge is
 // a non-gauntlet trainer's badgeItemId whose item is itemCategory 'badge' — trophies (Red's Legend
@@ -587,7 +654,7 @@ function badgeIconHtml(id,cls,dim){
   const it=typeof getItem==='function'?getItem(id):null;
   const name=it?it.name:id;
   const style=dim?' style="opacity:0.25;filter:grayscale(1);"':'';
-  if(BADGE_SPRITE_MAP[id]) return '<img src="'+BADGE_SPRITE_MAP[id]+'" class="'+cls+'" title="'+name+'"'+style+' onerror="this.style.display=\'none\'">';
+  if(BADGE_SPRITE_MAP[id]) return '<img alt="" src="'+BADGE_SPRITE_MAP[id]+'" class="'+cls+'" title="'+name+'"'+style+' onerror="this.style.display=\'none\'">';
   return '<span class="aide-badge-emoji" title="'+name+'"'+style+'>🏆</span>'; // Champion Badge fallback
 }
 // Builds the inline badge sprite HTML for an aide's header.
@@ -706,7 +773,7 @@ const ENC_INTERVAL_CLOSED = 30;
 // string independently, with nothing forcing them to agree — v0.44.3's delivery updated one and
 // missed the other. Both now render FROM this constant at boot (see init()) — bumping a version
 // is a one-line edit here, and the two displays can no longer drift apart.
-const GAME_VERSION = '0.56.8';
+const GAME_VERSION = '0.57';
 const FRIENDSHIP_THRESHOLD = 220;
 // v0.22 — highest level-based evolution across the whole franchise is Zweilous->Hydreigon
 // at level 64; 65 clears it with the minimum safe margin. Used to rule out 'level' as a
@@ -969,7 +1036,7 @@ function getDisplayName(p){
 }
 
 // ── SPRITES ──
-const SPRITE_BASE='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon';
+const SPRITE_BASE=ASSET_BASE+'pokemon'; // v0.57 — own copy
 // v0.33 — optional formName param so a form-variant individual's actual sprite resolves,
 // instead of always falling through to the base form's spriteUrl.
 // v0.43 — a populated entry.spriteUrl previously ignored isShiny entirely, always returning the
@@ -1958,19 +2025,19 @@ function runGymEncounterSilent(trainerId,tier,summary,idx=0){
 // at all: HGSS's Kanto rematch reuses Johto's own Elite Four, not a Lorelei/Agatha reunion).
 // Falls back to a 🧑 emoji (same pattern as champion-badge's 🏆 fallback) if a URL ever breaks.
 const TRAINER_SPRITE_MAP={
-  'Brock':'https://archives.bulbagarden.net/media/upload/7/7c/Spr_FRLG_Brock.png',
-  'Misty':'https://archives.bulbagarden.net/media/upload/2/2c/Spr_FRLG_Misty.png',
-  'Lt. Surge':'https://archives.bulbagarden.net/media/upload/5/5c/Spr_FRLG_Lt_Surge.png',
-  'Erika':'https://archives.bulbagarden.net/media/upload/c/c9/Spr_FRLG_Erika.png',
-  'Koga':'https://archives.bulbagarden.net/media/upload/0/02/Spr_FRLG_Koga.png',
-  'Sabrina':'https://archives.bulbagarden.net/media/upload/d/dd/Spr_FRLG_Sabrina.png',
-  'Blaine':'https://archives.bulbagarden.net/media/upload/6/6d/Spr_FRLG_Blaine.png',
-  'Giovanni':'https://archives.bulbagarden.net/media/upload/4/41/Spr_FRLG_Giovanni.png',
-  'Lorelei':'https://archives.bulbagarden.net/media/upload/d/db/Spr_FRLG_Lorelei.png',
-  'Bruno':'https://archives.bulbagarden.net/media/upload/f/f7/Spr_FRLG_Bruno.png',
-  'Agatha':'https://archives.bulbagarden.net/media/upload/5/56/Spr_FRLG_Agatha.png',
-  'Lance':'https://archives.bulbagarden.net/media/upload/f/fb/Spr_FRLG_Lance.png',
-  'Blue':'https://archives.bulbagarden.net/media/upload/1/10/Spr_FRLG_Blue_3.png',
+  'Brock':ASSET_BASE+'trainers/brock.png',
+  'Misty':ASSET_BASE+'trainers/misty.png',
+  'Lt. Surge':ASSET_BASE+'trainers/lt-surge.png',
+  'Erika':ASSET_BASE+'trainers/erika.png',
+  'Koga':ASSET_BASE+'trainers/koga.png',
+  'Sabrina':ASSET_BASE+'trainers/sabrina.png',
+  'Blaine':ASSET_BASE+'trainers/blaine.png',
+  'Giovanni':ASSET_BASE+'trainers/giovanni.png',
+  'Lorelei':ASSET_BASE+'trainers/lorelei.png',
+  'Bruno':ASSET_BASE+'trainers/bruno.png',
+  'Agatha':ASSET_BASE+'trainers/agatha.png',
+  'Lance':ASSET_BASE+'trainers/lance.png',
+  'Blue':ASSET_BASE+'trainers/blue.png',
   // v0.54 — Johto leaders and Red: HG/SS set (Spr_HGSS_<Name>.png), same 🧑 fallback
   'Falkner':'https://archives.bulbagarden.net/media/upload/2/2b/Spr_HGSS_Falkner.png',
   'Bugsy':'https://archives.bulbagarden.net/media/upload/b/b6/Spr_HGSS_Bugsy.png',
@@ -1985,7 +2052,7 @@ const TRAINER_SPRITE_MAP={
 function getTrainerPortraitHtml(trainerName){
   const url=TRAINER_SPRITE_MAP[trainerName];
   return url
-    ?'<img src="'+url+'" style="width:56px;height:56px;image-rendering:pixelated;border-radius:6px;" onerror="this.outerHTML=\'<span style=&quot;font-size:40px;&quot;>🧑</span>\'">'
+    ?'<img alt="" src="'+url+'" style="width:56px;height:56px;image-rendering:pixelated;border-radius:6px;" onerror="this.outerHTML=\'<span style=&quot;font-size:40px;&quot;>🧑</span>\'">'
     :'<span style="font-size:40px;">🧑</span>';
 }
 
@@ -2056,7 +2123,7 @@ function renderTeamOrderModal(){
     const fainted=p.currentHP<=0;
     return '<div class="teamorder-row" data-id="'+p.id+'" style="display:flex;align-items:center;gap:8px;background:var(--main-bg);border-radius:4px;padding:6px 8px;margin-bottom:5px;opacity:'+(fainted?'0.5':'1')+';touch-action:none;user-select:none;">'+
       '<span style="color:var(--main-text-muted);font-size:14px;cursor:grab;">☰</span>'+
-      '<img src="'+sprite+'" style="width:32px;height:32px;image-rendering:pixelated;flex-shrink:0;pointer-events:none;" onerror="this.style.display=\'none\'">'+
+      '<img alt="" src="'+sprite+'" style="width:32px;height:32px;image-rendering:pixelated;flex-shrink:0;pointer-events:none;" onerror="this.style.display=\'none\'">'+
       '<div style="flex:1;pointer-events:none;"><div style="color:#fff;font-size:11px;">'+getDisplayName(p)+'</div>'+
       '<div style="color:var(--main-text-secondary);font-size:9px;">Lv'+p.level+' · '+p.currentHP+'/'+p.maxHP+' HP'+(fainted?' (fainted)':'')+'</div></div></div>';
   }).join('');
@@ -2180,11 +2247,11 @@ function showBattleScreen(playerTeamSnapshot,enemyTeam,result){
         '<div style="margin-bottom:10px;">'+
           '<div style="color:var(--main-text);font-size:11px;">'+(enEntry?enEntry.name:'???')+' Lv'+(en?en.level:'?')+'</div>'+
           '<div style="background:var(--main-bg);border-radius:3px;height:8px;margin:3px 0;overflow:hidden;"><div style="height:100%;width:'+enPct+'%;background:'+barColor(enPct)+';transition:width 0.3s;"></div></div>'+
-          '<img src="'+(en?getSpriteUrl(en.pokedexId,'',en.isShiny||false):'')+'" style="width:80px;height:80px;image-rendering:pixelated;display:block;margin:4px auto;" onerror="this.style.display=\'none\'">'+
+          '<img alt="" src="'+(en?getSpriteUrl(en.pokedexId,'',en.isShiny||false):'')+'" style="width:80px;height:80px;image-rendering:pixelated;display:block;margin:4px auto;" onerror="this.style.display=\'none\'">'+
         '</div>'+
         '<div id="battle-log-line" style="color:#f4d03f;font-size:11px;min-height:16px;text-align:center;margin:6px 0;"></div>'+
         '<div style="margin-top:10px;">'+
-          '<img src="'+(p?getSpriteUrl(p.pokedexId,'',p.isShiny||false):'')+'" style="width:80px;height:80px;image-rendering:pixelated;display:block;margin:4px auto;transform:scaleX(-1);" onerror="this.style.display=\'none\'">'+
+          '<img alt="" src="'+(p?getSpriteUrl(p.pokedexId,'',p.isShiny||false):'')+'" style="width:80px;height:80px;image-rendering:pixelated;display:block;margin:4px auto;transform:scaleX(-1);" onerror="this.style.display=\'none\'">'+
           '<div style="background:var(--main-bg);border-radius:3px;height:8px;margin:3px 0;overflow:hidden;"><div style="height:100%;width:'+pPct+'%;background:'+barColor(pPct)+';transition:width 0.3s;"></div></div>'+
           '<div style="color:var(--main-text);font-size:11px;">'+(pEntry?pEntry.name:'???')+' Lv'+(p?p.level:'?')+'</div>'+
         '</div>'
@@ -2907,7 +2974,12 @@ function selectEvolutionBranch(p,branches){
     const tyrogueMatch=branches.find(b=>b.toDexId===target);
     if(tyrogueMatch) return tyrogueMatch;
   }
-  return branches[Math.floor(Math.random()*branches.length)];
+  // v0.57 — `evolveWeight` in evotree.js sets uneven odds (Three-Segment Dudunsparce is 1 in 100, as in
+  // the games). Rows without it count as 1, so every other species keeps its even pick.
+  const w=branches.map(b=>b.evolveWeight||1);
+  let roll=Math.random()*w.reduce((x,y)=>x+y,0);
+  for(let i=0;i<branches.length;i++){ roll-=w[i]; if(roll<0) return branches[i]; }
+  return branches[branches.length-1];
 }
 // v0.50 — true when a base-form individual's species has EVO_TREE rows with no fromFormName, so the
 // flat pokedex.js edge must not fire ahead of them (it made every Espurr a male Meowstic and blocked
@@ -4907,7 +4979,7 @@ function renderDestList(){
           // whether it's been earned yet (see getGymBadgeItemIdForLocation()).
           const gymBadgeId=getGymBadgeItemIdForLocation(loc);
           const badgeHtml=gymBadgeId?(BADGE_SPRITE_MAP[gymBadgeId]
-            ?'<img src="'+BADGE_SPRITE_MAP[gymBadgeId]+'" style="width:14px;height:14px;vertical-align:middle;margin-left:5px;" onerror="this.style.display=\'none\'">'
+            ?'<img alt="" src="'+BADGE_SPRITE_MAP[gymBadgeId]+'" style="width:14px;height:14px;vertical-align:middle;margin-left:5px;" onerror="this.style.display=\'none\'">'
             :'<span style="margin-left:5px;">🏆</span>'):'';
           // v0.56.6 — the leader's type (items.js `gymType` on the badge) as the Dex's type chip.
           const gymType=gymBadgeId?(getItem(gymBadgeId)||{}).gymType:null;
@@ -5039,6 +5111,44 @@ function buildShopItemRowHtml(item){
     +'<button onclick="buyItem(\''+item.itemId+'\',1000)" style="flex:1;padding:5px 2px;font-size:10px;border-color:#f4d03f;color:#f4d03f;">×1000</button>'
     +'</div></div>';
 }
+// ── SELLING (v0.57, Jack: half price) ──
+// Professor's bag only; an aide's own gear (badges, HMs, key items, rods, tools) can't be sold. Half of
+// what the shop charges right now, so $0 under AdminMode; items.js `sellPrice` overrides when filled in.
+function getSellPrice(item){
+  if(!item||!item.shopPrice||item.itemCategory==='aide-hire') return null;
+  if(item.itemCategory==='tm') return null; // Jack: an aide idling at a beaten gym wins 120 TMs an hour
+  if(String(item.bagType||'').toLowerCase()!=='professor') return null;
+  if(isAdminModeActive()) return 0;
+  const own=parseFloat(item.sellPrice);
+  return Math.round((Number.isFinite(own)?own:parseFloat(item.shopPrice)/2)*100)/100;
+}
+function getSellableItems(){
+  return Object.entries(state.professorBag||{}).filter(([id,n])=>n>0&&getSellPrice(getItem(id))!==null).map(([id,n])=>({item:getItem(id),qty:n}));
+}
+function sellItem(itemId,qty){
+  const item=getItem(itemId), price=getSellPrice(item), have=(state.professorBag||{})[itemId]||0;
+  if(price===null||have<=0) return;
+  const all=qty==='all', n=all?have:Math.min(parseInt(qty)||1,have), total=Math.round(price*n*100)/100;
+  if(all&&!confirm('Sell all '+fmtNum(n)+'× '+item.name+' for $'+fmtMoney(total)+'?')) return;
+  state.professorBag[itemId]=have-n;
+  if(state.professorBag[itemId]<=0) delete state.professorBag[itemId];
+  state.funds=Math.round((state.funds+total)*100)/100;
+  const aide=state.aides[missionModalAideIndex]||state.aides[0];
+  addLog('Sold '+fmtNum(n)+'× '+item.name+' ($'+fmtMoney(total)+')','info','shopPurchases',aide.id);
+  document.getElementById('funds-display').textContent=fmtMoney(state.funds);
+  renderBagDisplay();
+  renderShopSection(aide.currentLocation);
+  saveGame();
+}
+function buildSellListHtml(){
+  const rows=getSellableItems();
+  if(!rows.length) return '<div style="color:var(--main-text-muted);font-size:11px;padding:6px 0;">Nothing in the Professor\'s bag to sell.</div>';
+  const b=(id,q,t)=>'<button onclick="sellItem(\''+id+'\','+(q==='all'?"\'all\'":q)+')" style="flex:1;padding:5px 2px;font-size:10px;border-color:#f4d03f;color:#f4d03f;">'+t+'</button>';
+  return rows.map(({item,qty})=>'<div style="margin-bottom:8px;background:var(--main-bg);border-radius:4px;padding:8px;">'
+    +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;"><span style="color:var(--main-text);font-size:11px;">'+item.name+'</span>'
+    +'<span style="color:var(--main-text-secondary);font-size:10px;">$'+fmtMoney(getSellPrice(item))+' ea &nbsp; Bag: '+fmtNum(qty)+'</span></div>'
+    +'<div style="display:flex;gap:4px;">'+b(item.itemId,1,'Sell 1')+b(item.itemId,100,'Sell 100')+b(item.itemId,'all','Sell all')+'</div></div>').join('');
+}
 function shopHeaderHtml(){
   return '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">'
     +'<div style="color:#f4d03f;font-size:10px;letter-spacing:1px;">🛒 LOCAL SHOP</div>'
@@ -5055,7 +5165,9 @@ function renderShopSection(locId){
   const locData=typeof LOCATIONS!=='undefined'?getLocation(locId):null;
   const isFullTier=locData&&locData.shopTier==='full';
   let body;
-  if(!isFullTier){
+  if(missionShopCategory==='sell'){ // v0.57 — any shop buys
+    body='<button onclick="shopCategoryBack()" style="margin-bottom:8px;padding:6px 10px;font-size:10px;border-color:var(--main-border);color:var(--main-text-secondary);">◀ Back to Shop</button>'+buildSellListHtml();
+  } else if(!isFullTier){
     // basic/lab tier — flat list, unchanged structure aside from the ×1/×100/×1000 buttons above.
     body=shopItems.map(buildShopItemRowHtml).join('');
   } else if(missionShopCategory===null){
@@ -5077,7 +5189,9 @@ function renderShopSection(locId){
     body='<button onclick="shopCategoryBack()" style="margin-bottom:8px;padding:6px 10px;font-size:10px;border-color:var(--main-border);color:var(--main-text-secondary);">◀ Back to Categories</button>'
       +catItems.map(buildShopItemRowHtml).join('');
   }
-  container.innerHTML='<div style="margin-top:10px;border-top:1px solid var(--main-card);padding-top:10px;">'+shopHeaderHtml()+body+'</div>';
+  container.innerHTML='<div style="margin-top:10px;border-top:1px solid var(--main-card);padding-top:10px;">'+shopHeaderHtml()+body
+    +(missionShopCategory===null?'<button onclick="selectShopCategory(\'sell\')" style="display:block;width:100%;margin-top:6px;padding:10px;text-align:left;border-color:#f4d03f;color:#f4d03f;">💰 Sell items</button>':'') // v0.57
+    +'</div>';
 }
 
 // ── NEW PLAYER PREAMBLE MODAL (v0.27) ──
@@ -5113,7 +5227,7 @@ function showStartRegionModal(){
     const sprite=dexId?getSpriteUrl(dexId,r.starter,false,null):'';
     return '<button onclick="startNewGameIn(\''+region+'\')" class="primary" style="flex:1;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;">'
       +'<span style="font-size:13px;font-weight:bold;">'+region+'</span>'
-      +(sprite?'<img src="'+sprite+'" style="width:48px;height:48px;image-rendering:pixelated;" onerror="this.style.display=\'none\'">':'')
+      +(sprite?'<img alt="" src="'+sprite+'" style="width:48px;height:48px;image-rendering:pixelated;" onerror="this.style.display=\'none\'">':'')
       +'<span style="font-size:10px;">'+town+'</span><span style="font-size:10px;">'+r.starter+'</span></button>';
   };
   modal.innerHTML='<div style="background:var(--main-panel);border:1px solid var(--accent);border-radius:8px;padding:18px;width:100%;max-width:340px;max-height:90vh;max-height:90dvh;overflow-y:auto;overscroll-behavior:contain;font-family:\'Courier New\',monospace;">'
@@ -5173,9 +5287,46 @@ function renderInfoTopicList(){
     +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;"><div style="color:var(--accent);font-size:13px;font-weight:bold;">ℹ️ Info</div><button onclick="document.getElementById(\'info-modal\').remove()" style="padding:4px 10px;font-size:12px;">✕</button></div>'
     +displayTile
     +cloudTile
+    +'<button onclick="document.getElementById(\'info-modal\').remove();showWhatsNew()" style="display:block;width:100%;margin-bottom:6px;padding:10px;text-align:left;border-color:var(--accent);color:var(--accent-light);">🎉 What\'s New</button>' // v0.57
+    +discordLinkHtml()
     +tiles
     +'</div>';
   modal.onclick=(e)=>{ if(e.target===modal) modal.remove(); };
+}
+// v0.57 — live progress under each objective (`progress` in info.js). Worked out when the page opens;
+// nothing is saved. Pokédex and shiny numbers are the Living Dex's own (livingDexInfo()).
+function objectiveProgressHtml(kind){
+  const part=(n,t)=>fmtNum(n)+' / '+fmtNum(t)+(t?' ('+Math.round(n/t*1000)/10+'%)':'');
+  const perAide=f=>state.aides.map(a=>a.emoji+' '+a.name+': '+f(a,a.trainerBag||{})).join('<br>');
+  if(kind==='pokedex'){ const d=livingDexInfo(); return 'Owned: '+part(d.count('owned'),d.total)+'<br>Fully researched: '+part(d.count('researched'),d.total); }
+  if(kind==='league') return perAide((a,bag)=>hasChampionBadge(bag)?'Champion ✅':Math.min(8,countRegularBadges(bag))+' / 8 badges');
+  if(kind==='badges'){ const t=getAllGymBadgeIds().length; return perAide((a,bag)=>{ const n=countRegularBadges(bag); return n+' / '+t+' badges'+(n>=t?' ✅':''); }); }
+  if(kind==='red') return perAide((a,bag)=>bag['legend-ribbon']>0?'Legend Ribbon ✅':'not yet');
+  if(kind==='shiny'){ const d=livingDexInfo(); return '✨ '+part(d.count('shiny'),d.total)+'<br><button onclick="openShinydex()" style="margin-top:6px;padding:6px 10px;font-size:10px;">Open Shinydex</button>'; }
+  return '';
+}
+// v0.57 — What's New: once per version on a device that already has a save, and any time from Info.
+const SEEN_VERSION_KEY='pokeprof_seen_version'; // device-local
+function discordLinkHtml(){ // v0.57 — DISCORD_URL in info.js; no link when it's empty
+  if(typeof DISCORD_URL==='undefined'||!DISCORD_URL) return '';
+  return '<a href="'+DISCORD_URL+'" target="_blank" rel="noopener" style="display:block;box-sizing:border-box;width:100%;margin-bottom:6px;padding:10px;text-align:left;font-size:11px;background:var(--main-card);font-family:\'Courier New\',monospace;text-transform:uppercase;letter-spacing:1px;text-decoration:none;border:1px solid var(--accent);border-radius:4px;color:var(--accent-light);">💬 Join the Discord</a>';
+}
+function showWhatsNew(){
+  const list=typeof WHATS_NEW!=='undefined'?WHATS_NEW:[]; if(!list.length) return;
+  const old=document.getElementById('whats-new-modal'); if(old) old.remove();
+  const modal=document.createElement('div');
+  modal.id='whats-new-modal';
+  modal.style.cssText='position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.85);z-index:1250;display:flex;align-items:center;justify-content:center;padding:16px;';
+  modal.innerHTML='<div style="background:var(--main-panel);border:1px solid var(--accent);border-radius:8px;padding:16px;width:100%;max-width:340px;font-family:\'Courier New\',monospace;max-height:90vh;max-height:90dvh;overflow-y:auto;overscroll-behavior:contain;">'
+    +'<div style="color:var(--accent);font-size:14px;font-weight:bold;margin-bottom:10px;">🎉 What\'s New</div>'
+    +list.map(v=>'<div style="color:#f4d03f;font-size:12px;font-weight:bold;margin:8px 0 4px;">v'+v.version+'</div><ul style="margin:0 0 8px 16px;color:var(--main-text);font-size:11px;line-height:1.6;">'+v.items.map(i=>'<li style="margin-bottom:4px;">'+i+'</li>').join('')+'</ul>').join('')
+    +discordLinkHtml()
+    +'<button class="primary" onclick="document.getElementById(\'whats-new-modal\').remove()" style="width:100%;padding:10px;margin-top:6px;">✔ Got it</button></div>';
+  document.body.appendChild(modal);
+}
+function checkWhatsNew(hadSave){
+  let seen=null; try{ seen=localStorage.getItem(SEEN_VERSION_KEY); localStorage.setItem(SEEN_VERSION_KEY,GAME_VERSION); }catch(e){ return; }
+  if(hadSave&&seen!==GAME_VERSION&&typeof WHATS_NEW!=='undefined'&&WHATS_NEW.some(v=>v.version===GAME_VERSION)) showWhatsNew();
 }
 function renderInfoTopicPage(topicId){
   const modal=document.getElementById('info-modal'); if(!modal) return;
@@ -5183,6 +5334,7 @@ function renderInfoTopicPage(topicId){
   const body=topic.sections.map(s=>
     (s.header?'<div style="color:#f4d03f;font-size:12px;font-weight:bold;margin:10px 0 4px;">'+s.header+'</div>':'')
     +'<div style="color:var(--main-text);font-size:11px;line-height:1.6;">'+s.text+'</div>'
+    +(s.progress?'<div style="color:var(--accent-light);font-size:11px;line-height:1.6;margin-top:3px;">'+objectiveProgressHtml(s.progress)+'</div>':'') // v0.57
   ).join('');
   modal.innerHTML='<div style="background:var(--main-panel);border:1px solid var(--accent);border-radius:8px;padding:16px;width:100%;max-width:340px;font-family:\'Courier New\',monospace;max-height:90vh;max-height:90dvh;overflow-y:auto;overscroll-behavior:contain;">'
     +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><button onclick="renderInfoTopicList()" style="padding:5px 10px;font-size:10px;border-color:var(--accent);color:var(--accent-light);">◀ Back</button><button onclick="document.getElementById(\'info-modal\').remove()" style="padding:4px 10px;font-size:12px;">✕</button></div>'
@@ -5218,6 +5370,11 @@ function selectMissionDest(locId){
   document.getElementById('confirm-mission').disabled=false;
   renderDestList(); // v0.39 — re-render so the picked destination's row shows the selection highlight
   renderMethodPrefs(locId);
+  const noteEl=document.getElementById('method-prefs'); // v0.57 — "coming later" notes (locations.js `note`)
+  if(noteEl&&locData&&locData.note) noteEl.insertAdjacentHTML('afterbegin',locationNoteHtml(locData));
+}
+function locationNoteHtml(locData){
+  return locData&&locData.note?'<div class="location-note" style="margin-top:8px;padding:8px;border:1px dashed var(--main-border);border-radius:4px;color:var(--main-text-secondary);font-size:11px;line-height:1.5;">🚧 '+locData.note+'</div>':'';
 }
 
 // Build method checkboxes for the selected destination.
@@ -6301,7 +6458,7 @@ function daycareSpriteRowHtml(pA,pB,resultDexId,known){
   const s2=getSpriteUrl(second.pokedexId,second.species,second.isShiny||false,second.formName);
   const resultEntry=getPokemonEntry(resultDexId);
   const sR=known?getSpriteUrl(resultDexId,resultEntry?resultEntry.name:'',false):'';
-  const imgTag=src=>src?('<img src="'+src+'" style="width:28px;height:28px;image-rendering:pixelated;" onerror="this.outerHTML=\'<span style=&quot;font-size:18px;&quot;>❓</span>\'">'):'<span style="font-size:18px;">❓</span>';
+  const imgTag=src=>src?('<img alt="" src="'+src+'" style="width:28px;height:28px;image-rendering:pixelated;" onerror="this.outerHTML=\'<span style=&quot;font-size:18px;&quot;>❓</span>\'">'):'<span style="font-size:18px;">❓</span>';
   return '<div style="display:flex;align-items:center;gap:4px;margin-bottom:4px;">'+
     imgTag(s1)+'<span style="color:var(--main-text-muted);">+</span>'+imgTag(s2)+'<span style="color:var(--main-text-muted);">=</span>'+imgTag(sR)+
     '</div>';
@@ -6366,7 +6523,7 @@ function getDaycarePartnersFor(pA){
 function daycareFamilyBoxHtml(g,onclickJs,isSelected){
   const sprite=getSpriteUrl(g.face.dexId,g.face.name,false,null);
   return '<div class="daycare-fam-box" onclick="'+onclickJs+'" title="'+g.face.name+'" style="position:relative;display:flex;flex-direction:column;align-items:center;min-width:0;background:var(--main-bg);border-radius:4px;padding:2px 1px 3px;cursor:pointer;border:2px solid '+(isSelected?'var(--accent)':'transparent')+';">'+
-    '<img src="'+sprite+'" style="width:44px;height:44px;image-rendering:pixelated;" onerror="this.style.visibility=\'hidden\'">'+
+    '<img alt="" src="'+sprite+'" style="width:44px;height:44px;image-rendering:pixelated;" onerror="this.style.visibility=\'hidden\'">'+
     '<div style="font-size:8px;color:var(--main-text-secondary);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">'+g.face.name+'</div>'+
     '<div style="position:absolute;top:1px;right:3px;font-size:8px;color:var(--accent-light);">'+g.count+'</div></div>';
 }
@@ -6383,7 +6540,7 @@ function daycarePickerRowHtml(p,onclickJs,isSelected){
   const sprite=getSpriteUrl(p.pokedexId,p.species,p.isShiny||false,p.formName);
   const borderStyle=isSelected?'border:2px solid var(--accent);':'border:2px solid transparent;';
   return '<div onclick="'+onclickJs+'" style="display:flex;align-items:center;gap:8px;background:var(--main-bg);border-radius:4px;padding:6px 8px;margin-bottom:5px;cursor:pointer;'+borderStyle+'">'+
-    '<img src="'+sprite+'" style="width:32px;height:32px;image-rendering:pixelated;flex-shrink:0;" onerror="this.style.display=\'none\'">'+
+    '<img alt="" src="'+sprite+'" style="width:32px;height:32px;image-rendering:pixelated;flex-shrink:0;" onerror="this.style.display=\'none\'">'+
     '<div style="flex:1;"><div style="color:#fff;font-size:11px;">'+getDisplayName(p)+' #'+fmtNum(p.id)+(getRarityBadge(p)?' '+getRarityBadge(p):'')+'</div>'+
     '<div style="color:var(--main-text-secondary);font-size:9px;">Lv'+p.level+' · '+genderLabel+' · '+(p.holder?'👤 held':'📦 box')+'</div></div></div>';
 }
@@ -7046,7 +7203,7 @@ function showReleaseModal(dexId,formName){
     const rarity=getRarityBadge(p);
     return '<label style="display:flex;align-items:center;gap:8px;background:var(--main-bg);border-radius:4px;padding:6px 8px;margin-bottom:5px;cursor:pointer;">'
       +'<input type="checkbox" class="release-checkbox" data-id="'+p.id+'">'
-      +'<img src="'+sprite+'" style="width:32px;height:32px;image-rendering:pixelated;flex-shrink:0;" onerror="this.style.display=\'none\'">'
+      +'<img alt="" src="'+sprite+'" style="width:32px;height:32px;image-rendering:pixelated;flex-shrink:0;" onerror="this.style.display=\'none\'">'
       +'<div style="flex:1;"><div style="color:#fff;font-size:11px;">'+getDisplayName(p)+' #'+fmtNum(p.id)+(rarity?' '+rarity:'')+'</div>'
       +'<div style="color:var(--main-text-secondary);font-size:9px;">Lv'+p.level+' · '+p.gender+'</div></div>'
       +'</label>';
@@ -7261,7 +7418,7 @@ function renderAidePartySprites(aide,idx){
   setHtmlIfChanged(spritesRow,'<div class="aide-party-sprites">'+aide.party.map(p=>{
     const spriteUrl=getSpriteUrl(p.pokedexId,p.species,p.isShiny||false,p.formName);
     const fainted=p.currentHP<=0;
-    return '<img src="'+spriteUrl+'" class="aide-sprite-mini" style="opacity:'+(fainted?'0.3':'1')+';image-rendering:pixelated;" onerror="this.style.display=\'none\'">';
+    return '<img alt="" src="'+spriteUrl+'" class="aide-sprite-mini" style="opacity:'+(fainted?'0.3':'1')+';image-rendering:pixelated;" onerror="this.style.display=\'none\'">';
   }).join('')+'</div>');
 }
 
@@ -7278,7 +7435,7 @@ function renderAidePartyDetail(aide,idx){
     const ePct=nextExp>curExp?Math.min(100,Math.floor(((p.exp-curExp)/(nextExp-curExp))*100)):100;
     const fainted=p.currentHP<=0;
     const spriteUrl=getSpriteUrl(p.pokedexId,p.species,p.isShiny||false,p.formName);
-    return '<div class="party-slot'+(fainted?' fainted':'')+'" onclick="showPokemonDetail('+p.id+')">'+'<div style="display:flex;align-items:flex-start;gap:8px;"><img src="'+spriteUrl+'" class="party-sprite" onerror="this.style.display=\'none\'"><div style="flex:1;"><div class="poke-name">'+(fainted?'💀 ':'')+getDisplayName(p)+' #'+fmtNum(p.id)+(getRarityBadge(p)?'<span class="shiny-badge">'+getRarityBadge(p)+'</span>':'')+'</div><div class="poke-level">Lv '+p.level+' · '+p.gender+(p.ability?' · '+p.ability:'')+'</div><div style="color:var(--main-text-muted);font-size:10px;">❤ '+fmtNum(p.friendship||0)+' friendship</div><div class="hp-bar-wrap"><div class="hp-bar" style="width:'+hpPct+'%;background:'+hpColor+';"></div></div><div class="hp-text">HP: '+p.currentHP+'/'+p.maxHP+'</div><div class="exp-bar-wrap"><div class="exp-bar" style="width:'+ePct+'%;"></div></div></div></div>'+getMoveSlotsHtml(p,true)+'</div>';
+    return '<div class="party-slot'+(fainted?' fainted':'')+'" onclick="showPokemonDetail('+p.id+')">'+'<div style="display:flex;align-items:flex-start;gap:8px;"><img alt="" src="'+spriteUrl+'" class="party-sprite" onerror="this.style.display=\'none\'"><div style="flex:1;"><div class="poke-name">'+(fainted?'💀 ':'')+getDisplayName(p)+' #'+fmtNum(p.id)+(getRarityBadge(p)?'<span class="shiny-badge">'+getRarityBadge(p)+'</span>':'')+'</div><div class="poke-level">Lv '+p.level+' · '+p.gender+(p.ability?' · '+p.ability:'')+'</div><div style="color:var(--main-text-muted);font-size:10px;">❤ '+fmtNum(p.friendship||0)+' friendship</div><div class="hp-bar-wrap"><div class="hp-bar" style="width:'+hpPct+'%;background:'+hpColor+';"></div></div><div class="hp-text">HP: '+p.currentHP+'/'+p.maxHP+'</div><div class="exp-bar-wrap"><div class="exp-bar" style="width:'+ePct+'%;"></div></div></div></div>'+getMoveSlotsHtml(p,true)+'</div>';
   }).join(''));
 }
 
@@ -7320,6 +7477,13 @@ function openFamilySpeciesCards(famId){ dexSelectedFamily=famId; dexView='specie
 // v0.49 — Living Dex toggle on the Pokédex Grid (Your Pokédex only). Transient, not saved.
 let dexLivingDex=false;
 let dexLivingFilter='owned'; // 'owned'|'researched'|'perfect'|'shiny'|'unicorn' — which progress bar is selected
+// v0.57 — Objectives' link to the Shinydex: the Living Dex with ✨ selected.
+function openShinydex(){
+  const m=document.getElementById('info-modal'); if(m) m.remove();
+  switchTab('dex');
+  dexMode='your'; dexView='grid'; dexLivingDex=true; dexLivingFilter='shiny';
+  saveDexNav(); renderDex();
+}
 function toggleDexLivingDex(){ dexLivingDex=!dexLivingDex; renderDex(); }
 function setDexLivingFilter(f){ dexLivingFilter=f; renderDex(); }
 function renderDexLivingBtn(){
@@ -7364,7 +7528,9 @@ function getObtainableForms(){
   _obtainableForms=set;
   return set;
 }
-function renderLivingDexGrid(c){
+// v0.57 — one source for the Living Dex numbers: this grid's bars and Info → Objectives. Every form is
+// its own entry, out of the same total for all five counts (the Shinydex is the ✨ one).
+function livingDexInfo(){
   const key=(d,f)=>d+'|'+(f||'');
   const obtainable=getObtainableForms();
   const keys=new Set(obtainable);
@@ -7383,11 +7549,14 @@ function renderLivingDexGrid(c){
     return Object.assign(x,{entry:getPokemonEntry(x.dexId,x.formName),held,owned:held.length>0,perfect,shiny,unicorn,researched,
       seen:held.length>0||isSpeciesKnown(x.dexId,x.formName),counted:obtainable.has(x.k)});
   });
+  return {info,total:obtainable.size,count:f=>info.filter(x=>x.counted&&x[f]).length};
+}
+function renderLivingDexGrid(c){
+  const {info,total,count}=livingDexInfo();
   const bars=[['owned','Owned'],['researched','🔬'],['perfect','💥'],['shiny','✨'],['unicorn','🦄']];
-  const total=obtainable.size;
   let html='<div style="display:flex;flex-direction:column;gap:4px;margin-bottom:8px;">';
   bars.forEach(([f,label])=>{
-    const n=info.filter(x=>x.counted&&x[f]).length;
+    const n=count(f);
     const pct=total?Math.round(n/total*1000)/10:0;
     const sel=dexLivingFilter===f;
     html+='<div onclick="setDexLivingFilter(\''+f+'\')" style="cursor:pointer;border:2px solid '+(sel?'var(--accent-light)':'var(--main-border)')+';border-radius:6px;padding:4px 8px;background:var(--main-card);">'
@@ -7406,7 +7575,7 @@ function renderLivingDexGrid(c){
       const lit=!!x[dexLivingFilter];
       const name=x.entry.name+(x.formName?' ('+x.formName+')':'');
       const badges=(x.researched?'🔬':'')+(x.perfect?'💥':'')+(x.shiny?'✨':'')+(x.unicorn?'🦄':'');
-      cell.innerHTML='<img src="'+getSpriteUrl(x.dexId,x.entry.name,false,x.formName)+'" style="width:48px;height:48px;image-rendering:pixelated;'+(lit?'':'filter:brightness(0);opacity:0.45;')+'" onerror="this.style.display=\'none\'">'
+      cell.innerHTML='<img alt="" src="'+getSpriteUrl(x.dexId,x.entry.name,dexLivingFilter==='shiny'||dexLivingFilter==='unicorn',x.formName)+'" style="width:48px;height:48px;image-rendering:pixelated;'+(lit?'':'filter:brightness(0);opacity:0.45;')+'" onerror="this.style.display=\'none\'">'
         +'<div style="font-size:9px;color:var(--main-text-secondary);margin-top:2px;text-align:center;">#'+x.dexId+' '+name+'</div>'
         +'<div style="font-size:10px;min-height:13px;text-align:center;">'+badges+'</div>';
       cell.onclick=()=>{ dexSelectedDexId=x.dexId; dexSelectedFormName=x.formName; dexSelectedFamily=x.entry.familyId; dexView='detail'; renderDex(); };
@@ -7723,7 +7892,7 @@ function evoNodeHtml(entry,isHighlight,formName){
   // v0.36 — data-formname added alongside, so tapping an alt-form node lands on its own tab
   // (see "Per-Form Species Detail Navigation").
   return '<div data-dexid="'+entry.dexId+'" data-formname="'+(formName||'')+'" style="display:inline-flex;flex-direction:column;align-items:center;'+border+'border-radius:6px;padding:4px;background:var(--main-card);min-width:52px;cursor:pointer;">'+
-    '<img src="'+sprite+'" style="width:40px;height:40px;image-rendering:pixelated;" onerror="this.style.display=\'none\'">'+
+    '<img alt="" src="'+sprite+'" style="width:40px;height:40px;image-rendering:pixelated;" onerror="this.style.display=\'none\'">'+
     '<div style="font-size:8px;color:var(--main-text-secondary);margin-top:2px;text-align:center;white-space:nowrap;">#'+entry.dexId+' '+label+shinyBadge+'</div></div>';
 }
 // v0.28 — shared delegated click handler for the evolution chain visual (Family Card and
@@ -8033,7 +8202,7 @@ function renderDexPokedexGrid(){
       const filter=captured?'':'filter:brightness(0);';
       const shinyBadge=buildDexRarityBadgeHtml(dexId,isOfficial,dexOfficialShinyPreview);
       const completeBadge=(!isOfficial&&isDexPageComplete(dexId,entry.formName))?'<span title="Dex page complete" style="font-size:10px;margin-left:2px;">🔬</span>':'';
-      cell.innerHTML='<img src="'+sprite+'" style="width:48px;height:48px;image-rendering:pixelated;'+filter+'" onerror="this.style.display=\'none\'"><div style="font-size:9px;color:var(--main-text-secondary);margin-top:2px;text-align:center;">#'+dexId+' '+entry.name+shinyBadge+completeBadge+'</div>';
+      cell.innerHTML='<img alt="" src="'+sprite+'" style="width:48px;height:48px;image-rendering:pixelated;'+filter+'" onerror="this.style.display=\'none\'"><div style="font-size:9px;color:var(--main-text-secondary);margin-top:2px;text-align:center;">#'+dexId+' '+entry.name+shinyBadge+completeBadge+'</div>';
       // v0.41 fix — was hardcoded null, which broke "form-only" species (every Pokédex row has a
       // non-null formName, no null-form sibling — e.g. Nidoran M/F) by mismatching every filter
       // keyed on (p.formName||null)===(dexSelectedFormName||null). Use the entry's real form.
@@ -8118,7 +8287,7 @@ function renderDexFamilies(){
     d.className='dex-entry'; d.style.cursor='pointer';
     const detailsLine=isOfficial?(speciesDisplay+' species'):(speciesDisplay+' species · '+fmtNum(totalEverCaught)+' total caught');
     const isOpen=!isOfficial&&dexOpenFamilies.has(famId); // v0.56.7
-    d.innerHTML='<div style="display:flex;align-items:center;gap:10px;"><img src="'+baseSprite+'" style="width:48px;height:48px;image-rendering:pixelated;flex-shrink:0;" onerror="this.style.display=\'none\'"><div style="flex:1;"><div class="dex-header"><span class="dex-name">Family #'+famId+' — '+baseMember.name+' Line</span><span class="dex-id">'+(isOpen?'▼':'▶')+'</span></div><div class="dex-details">'+detailsLine+'</div></div></div><div onclick="event.stopPropagation();familyChainNodeClick(event)">'+renderEvolutionChainVisual(famId,null)+'</div>';
+    d.innerHTML='<div style="display:flex;align-items:center;gap:10px;"><img alt="" src="'+baseSprite+'" style="width:48px;height:48px;image-rendering:pixelated;flex-shrink:0;" onerror="this.style.display=\'none\'"><div style="flex:1;"><div class="dex-header"><span class="dex-name">Family #'+famId+' — '+baseMember.name+' Line</span><span class="dex-id">'+(isOpen?'▼':'▶')+'</span></div><div class="dex-details">'+detailsLine+'</div></div></div><div onclick="event.stopPropagation();familyChainNodeClick(event)">'+renderEvolutionChainVisual(famId,null)+'</div>';
     // v0.56.7 — Your Pokédex: the card opens/closes its held list in place; Official keeps the old drill-down.
     d.onclick=isOfficial?(()=>openFamilySpeciesCards(famId)):(()=>toggleDexFamilyOpen(famId));
     c.appendChild(d);
@@ -8174,7 +8343,7 @@ function renderDexSpecies(){
     const d=document.createElement('div');
     d.className='dex-entry'; d.style.cursor='pointer';
     const rightLabel=isOfficial?'▶':(fmtNum(totalEver)+' total ('+fmtNum(liveCount)+' held) ▶');
-    d.innerHTML='<div style="display:flex;align-items:center;gap:10px;"><img src="'+sprite+'" style="width:40px;height:40px;image-rendering:pixelated;flex-shrink:0;" onerror="this.style.display=\'none\'"><div style="flex:1;"><div class="dex-header"><span class="dex-name">#'+entry.dexId+' '+entry.name+'</span><span class="dex-id">'+rightLabel+'</span></div><div class="dex-details">'+(entry.type1||'???')+(entry.type2?' / '+entry.type2:'')+' · BST '+(entry.bst?fmtNum(entry.bst):'?')+'</div>'+(isOfficial?'':'<div style="color:var(--main-text-muted);font-size:10px;margin-top:2px;">'+getEvolutionDisplayText(entry.dexId,entry.formName)+'</div>')+'</div></div>';
+    d.innerHTML='<div style="display:flex;align-items:center;gap:10px;"><img alt="" src="'+sprite+'" style="width:40px;height:40px;image-rendering:pixelated;flex-shrink:0;" onerror="this.style.display=\'none\'"><div style="flex:1;"><div class="dex-header"><span class="dex-name">#'+entry.dexId+' '+entry.name+'</span><span class="dex-id">'+rightLabel+'</span></div><div class="dex-details">'+(entry.type1||'???')+(entry.type2?' / '+entry.type2:'')+' · BST '+(entry.bst?fmtNum(entry.bst):'?')+'</div>'+(isOfficial?'':'<div style="color:var(--main-text-muted);font-size:10px;margin-top:2px;">'+getEvolutionDisplayText(entry.dexId,entry.formName)+'</div>')+'</div></div>';
     // v0.41 fix — see renderDexPokedexGrid() above for the full bug explanation; same fix here.
     d.onclick=()=>{ dexSelectedDexId=entry.dexId; dexSelectedFormName=entry.formName||null; dexView='detail'; renderDex(); };
     c.appendChild(d);
@@ -8311,7 +8480,10 @@ function buildEncounteredAtHtml(dexId,formName=null){
     const locData=getLocation(locId);
     const locName=locData?locData.name:locId;
     const rowsHere=ENCOUNTERS.filter(e=>e.locationId===locId&&e.dexId===dexId&&(e.formName||null)===(formName||null));
-    if(!rowsHere.length) return;
+    if(!rowsHere.length){ // v0.57 — seen here before the place's table changed; the sighting still counts
+      html+='<div style="font-size:11px;color:var(--main-text);margin-bottom:4px;"><span style="color:var(--main-text-secondary);">'+locName+'</span> — no longer found here</div>';
+      return;
+    }
     const segments=rowsHere.map(row=>{
       const method=getEncounterSubMethod(row.encounterMethod||'grass',row.requiresItem);
       const groupTotal=ENCOUNTERS.filter(e=>e.locationId===locId&&getEncounterSubMethod(e.encounterMethod||'grass',e.requiresItem)===method).reduce((a,e)=>a+(e.encounterRate||0),0);
@@ -8440,7 +8612,7 @@ function renderDexDetail(){
   const header=document.createElement('div');
   header.className='dex-entry';
   const detailRarityBadge=buildDexRarityBadgeHtml(dexSelectedDexId,isOfficial,dexOfficialShinyPreview);
-  header.innerHTML='<div style="display:flex;gap:12px;align-items:flex-start;"><img src="'+sprite+'" style="width:91px;height:91px;image-rendering:pixelated;flex-shrink:0;" onerror="this.style.display=\'none\'"><div style="flex:1;"><div style="color:#fff;font-size:14px;font-weight:bold;">#'+dexSelectedDexId+' '+(entry?entry.name:'???')+(entry&&entry.formName?'<span style="color:var(--main-text-secondary);font-size:11px;"> ('+entry.formName+')</span>':'')+detailRarityBadge+'</div><div style="color:var(--main-text-secondary);font-size:11px;margin-top:1px;">Dex #'+dexSelectedDexId+'</div>'+(entry&&entry.category?'<div style="color:var(--main-text-secondary);font-size:10px;margin-top:2px;">"'+entry.category+'"</div>':'')+'<div style="display:flex;gap:5px;margin-top:6px;">'+typeBadgeHtml(entry?entry.type1:null)+typeBadgeHtml(entry?entry.type2:null)+'</div><div style="color:var(--main-text-muted);font-size:10px;margin-top:5px;">'+(heightDisplay?'📏 '+heightDisplay:'')+(heightDisplay&&weightDisplay?' · ':'')+(weightDisplay?'⚖️ '+weightDisplay:'')+'</div></div></div>'+formTabHtml+(entry&&entry.flavorText?'<div style="color:#a0c0a0;font-size:11px;font-style:italic;margin-top:10px;padding-top:10px;border-top:1px solid var(--main-border);line-height:1.6;">'+entry.flavorText+'</div>':'')+'<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--main-border);"><div style="color:var(--main-text-secondary);font-size:10px;letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;">Base Stats</div>'+(entry?[{label:'HP',val:entry.baseHP,color:'#2ecc71'},{label:'ATK',val:entry.baseAtk,color:'#e74c3c'},{label:'DEF',val:entry.baseDef,color:'#f4d03f'},{label:'SpATK',val:entry.baseSpatk,color:'#9b59b6'},{label:'SpDEF',val:entry.baseSpdef,color:'#5dade2'},{label:'SPD',val:entry.baseSpd,color:'#2ecc71'}].map(s=>'<div style="display:flex;align-items:center;gap:6px;margin-bottom:3px;"><span style="color:var(--main-text-muted);font-size:10px;width:40px;text-align:right;">'+s.label+'</span><span style="color:#fff;font-size:10px;width:28px;text-align:right;">'+(s.val||'?')+'</span><div style="flex:1;background:var(--main-bg);border-radius:2px;height:6px;overflow:hidden;"><div style="width:'+Math.min(100,Math.round(((s.val||0)/255)*100))+'%;height:100%;background:'+s.color+';border-radius:2px;"></div></div></div>').join(''):'<div style="color:#555;font-size:10px;">No stat data available.</div>')+(entry?'<div style="color:#f4d03f;font-size:10px;text-align:right;margin-top:4px;">BST: '+(entry.bst?fmtNum(entry.bst):'?')+'</div>':'')+'</div>'+evoChainHtml+abilityHtml+genderHtml+buildEvoMethodsHtml(dexSelectedDexId,dexSelectedFormName)+encounteredAtHtml+capOverrideHtml;
+  header.innerHTML='<div style="display:flex;gap:12px;align-items:flex-start;"><img alt="" src="'+sprite+'" style="width:91px;height:91px;image-rendering:pixelated;flex-shrink:0;" onerror="this.style.display=\'none\'"><div style="flex:1;"><div style="color:#fff;font-size:14px;font-weight:bold;">#'+dexSelectedDexId+' '+(entry?entry.name:'???')+(entry&&entry.formName?'<span style="color:var(--main-text-secondary);font-size:11px;"> ('+entry.formName+')</span>':'')+detailRarityBadge+'</div><div style="color:var(--main-text-secondary);font-size:11px;margin-top:1px;">Dex #'+dexSelectedDexId+'</div>'+(entry&&entry.category?'<div style="color:var(--main-text-secondary);font-size:10px;margin-top:2px;">"'+entry.category+'"</div>':'')+'<div style="display:flex;gap:5px;margin-top:6px;">'+typeBadgeHtml(entry?entry.type1:null)+typeBadgeHtml(entry?entry.type2:null)+'</div><div style="color:var(--main-text-muted);font-size:10px;margin-top:5px;">'+(heightDisplay?'📏 '+heightDisplay:'')+(heightDisplay&&weightDisplay?' · ':'')+(weightDisplay?'⚖️ '+weightDisplay:'')+'</div></div></div>'+formTabHtml+(entry&&entry.flavorText?'<div style="color:#a0c0a0;font-size:11px;font-style:italic;margin-top:10px;padding-top:10px;border-top:1px solid var(--main-border);line-height:1.6;">'+entry.flavorText+'</div>':'')+'<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--main-border);"><div style="color:var(--main-text-secondary);font-size:10px;letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;">Base Stats</div>'+(entry?[{label:'HP',val:entry.baseHP,color:'#2ecc71'},{label:'ATK',val:entry.baseAtk,color:'#e74c3c'},{label:'DEF',val:entry.baseDef,color:'#f4d03f'},{label:'SpATK',val:entry.baseSpatk,color:'#9b59b6'},{label:'SpDEF',val:entry.baseSpdef,color:'#5dade2'},{label:'SPD',val:entry.baseSpd,color:'#2ecc71'}].map(s=>'<div style="display:flex;align-items:center;gap:6px;margin-bottom:3px;"><span style="color:var(--main-text-muted);font-size:10px;width:40px;text-align:right;">'+s.label+'</span><span style="color:#fff;font-size:10px;width:28px;text-align:right;">'+(s.val||'?')+'</span><div style="flex:1;background:var(--main-bg);border-radius:2px;height:6px;overflow:hidden;"><div style="width:'+Math.min(100,Math.round(((s.val||0)/255)*100))+'%;height:100%;background:'+s.color+';border-radius:2px;"></div></div></div>').join(''):'<div style="color:#555;font-size:10px;">No stat data available.</div>')+(entry?'<div style="color:#f4d03f;font-size:10px;text-align:right;margin-top:4px;">BST: '+(entry.bst?fmtNum(entry.bst):'?')+'</div>':'')+'</div>'+evoChainHtml+abilityHtml+genderHtml+buildEvoMethodsHtml(dexSelectedDexId,dexSelectedFormName)+encounteredAtHtml+capOverrideHtml;
   c.appendChild(header);
   // v0.37 — Official Pokédex hides the caught-individuals list entirely (pure species-level
   // reference, decoupled from ownership) regardless of whether you happen to own any.
@@ -8471,7 +8643,7 @@ function renderDexDetail(){
     const hpColor=hpPct>50?'#2ecc71':hpPct>20?'#f4d03f':'#e74c3c';
     const catchSprite=getSpriteUrl(p.pokedexId,p.species,p.isShiny||false,p.formName);
     const statusText=p.breeding?'🥚 At Day Care':(p.holder?'👤 '+p.holder:'📦');
-    d.innerHTML='<div style="display:flex;align-items:center;gap:8px;"><img src="'+catchSprite+'" style="width:40px;height:40px;image-rendering:pixelated;flex-shrink:0;" onerror="this.style.display=\'none\'"><div style="flex:1;"><div class="dex-header"><span class="dex-name">'+getDisplayName(p)+' #'+fmtNum(p.id)+(getRarityBadge(p)?'<span class="shiny-badge">'+getRarityBadge(p)+'</span>':'')+'</span><span class="dex-id">'+statusText+'</span></div><div class="dex-details">Lv'+p.level+' · '+p.gender+(p.ability?' · '+p.ability:'')+' · Friendship:'+fmtNum(p.friendship||0)+'</div><div style="background:var(--main-bg);border-radius:2px;height:4px;margin-top:3px;overflow:hidden;"><div style="width:'+hpPct+'%;height:100%;background:'+hpColor+';border-radius:2px;"></div></div></div></div>';
+    d.innerHTML='<div style="display:flex;align-items:center;gap:8px;"><img alt="" src="'+catchSprite+'" style="width:40px;height:40px;image-rendering:pixelated;flex-shrink:0;" onerror="this.style.display=\'none\'"><div style="flex:1;"><div class="dex-header"><span class="dex-name">'+getDisplayName(p)+' #'+fmtNum(p.id)+(getRarityBadge(p)?'<span class="shiny-badge">'+getRarityBadge(p)+'</span>':'')+'</span><span class="dex-id">'+statusText+'</span></div><div class="dex-details">Lv'+p.level+' · '+p.gender+(p.ability?' · '+p.ability:'')+' · Friendship:'+fmtNum(p.friendship||0)+'</div><div style="background:var(--main-bg);border-radius:2px;height:4px;margin-top:3px;overflow:hidden;"><div style="width:'+hpPct+'%;height:100%;background:'+hpColor+';border-radius:2px;"></div></div></div></div>';
     d.onclick=()=>showPokemonDetail(p.id);
     c.appendChild(d);
   });
@@ -8691,7 +8863,7 @@ function fillViewAllRow(d,p){
     const statusText=p.breeding?'At Day Care':(p.holder?'Held by: '+p.holder:'Unassigned');
     const entry=getPokemonEntry(p.pokedexId,p.formName);
     const typesHtml=entry?(typeBadgeHtml(entry.type1)+typeBadgeHtml(entry.type2)):'';
-    d.innerHTML='<div style="display:flex;align-items:center;gap:8px;"><img src="'+sprite+'" style="width:36px;height:36px;image-rendering:pixelated;flex-shrink:0;" onerror="this.style.display=\'none\'"><div style="flex:1;"><div class="dex-header"><span class="dex-name">#'+(p.pokedexId||'?')+' '+getDisplayName(p)+(getRarityBadge(p)?'<span class="shiny-badge">'+getRarityBadge(p)+'</span>':'')+' '+typesHtml+'(catch #'+fmtNum(p.id)+')</span><span class="dex-id">'+statusIcon+'</span></div><div class="dex-details">Lv'+p.level+' · '+p.gender+' · HP '+p.currentHP+'/'+p.maxHP+' · BST '+fmtNum(calcBST(p.species,p.level,p))+' · Friendship:'+fmtNum(p.friendship||0)+'</div><div class="dex-holder">'+statusText+'</div></div></div>';
+    d.innerHTML='<div style="display:flex;align-items:center;gap:8px;"><img alt="" src="'+sprite+'" style="width:36px;height:36px;image-rendering:pixelated;flex-shrink:0;" onerror="this.style.display=\'none\'"><div style="flex:1;"><div class="dex-header"><span class="dex-name">#'+(p.pokedexId||'?')+' '+getDisplayName(p)+(getRarityBadge(p)?'<span class="shiny-badge">'+getRarityBadge(p)+'</span>':'')+' '+typesHtml+'(catch #'+fmtNum(p.id)+')</span><span class="dex-id">'+statusIcon+'</span></div><div class="dex-details">Lv'+p.level+' · '+p.gender+' · HP '+p.currentHP+'/'+p.maxHP+' · BST '+fmtNum(calcBST(p.species,p.level,p))+' · Friendship:'+fmtNum(p.friendship||0)+'</div><div class="dex-holder">'+statusText+'</div></div></div>';
 }
 
 // v0.37 — Official Pokédex's new Species tab: one row per dexId (forms handled via the existing
@@ -8748,7 +8920,7 @@ function renderDexOfficialSpeciesList(){
     d.className='dex-entry'; d.style.cursor='pointer';
     const sprite=getSpriteUrl(entry.dexId,entry.name,dexOfficialShinyPreview);
     const typesHtml=typeBadgeHtml(entry.type1)+typeBadgeHtml(entry.type2);
-    d.innerHTML='<div style="display:flex;align-items:center;gap:8px;"><img src="'+sprite+'" style="width:36px;height:36px;image-rendering:pixelated;flex-shrink:0;" onerror="this.style.display=\'none\'"><div style="flex:1;"><div class="dex-header"><span class="dex-name">#'+entry.dexId+' '+entry.name+' '+typesHtml+'</span></div><div class="dex-details">Total: '+(entry.bst||'?')+'</div></div></div>';
+    d.innerHTML='<div style="display:flex;align-items:center;gap:8px;"><img alt="" src="'+sprite+'" style="width:36px;height:36px;image-rendering:pixelated;flex-shrink:0;" onerror="this.style.display=\'none\'"><div style="flex:1;"><div class="dex-header"><span class="dex-name">#'+entry.dexId+' '+entry.name+' '+typesHtml+'</span></div><div class="dex-details">Total: '+(entry.bst||'?')+'</div></div></div>';
     // v0.41 fix — see renderDexPokedexGrid() above for the full bug explanation; same fix here.
     d.onclick=()=>{ dexSelectedDexId=entry.dexId; dexSelectedFormName=entry.formName||null; dexView='detail'; renderDex(); };
     c.appendChild(d);
@@ -9298,7 +9470,7 @@ async function flushSave(){
 // migrated again).
 async function readSaveForBoot(){
   try{ _saveDb=await idbOpen(); }catch(e){ _saveDb=null; }
-  let recData=null, recs=null;
+  let recData=null, recs=null, unreadable=null;
   if(_saveDb){
     try{
       const pending=await idbFileGet('pending');
@@ -9309,8 +9481,8 @@ async function readSaveForBoot(){
       recs=await idbGetAllRecords();
       if(recs.size) recData=assembleSave(recs);
     }catch(e){
-      recData=null;
-      try{ alert('PokeProf could not read this device\'s save data ('+(e&&e.message?e.message:e)+'). Loading the older backup copy if there is one.'); }catch(e2){}
+      recData=null; unreadable='The save on this device could not be read ('+(e&&e.message?e.message:e)+')'; // v0.57 — never treated as "no save"
+      try{ if(localStorage.getItem(SAVE_KEY)) alert('PokeProf could not read this device\'s save data ('+(e&&e.message?e.message:e)+'). Loading the older backup copy if there is one.'); }catch(e2){}
     }
   }
   let lsData=null;
@@ -9321,7 +9493,7 @@ async function readSaveForBoot(){
     return {data:recData,source:'idb'};
   }
   if(lsData) return {data:lsData,source:'legacy'};
-  return {data:null,source:'none'};
+  return {data:null,source:'none',unreadable};
 }
 // Boot step 2 (after loadGame/new game): get the records live, clean up staged/legacy copies.
 async function finishStorageBoot(source){
@@ -9349,6 +9521,7 @@ async function finishStorageBoot(source){
 }
 
 
+let _loadGameError=''; // v0.57
 function loadGame(data){ // v0.51 — takes the parsed save object; storage is read by readSaveForBoot()
   _researchNotesMuted=true; // v0.56.7 — load-time research sweeps don't announce; sweepResearchCompletions() below decides
   try{
@@ -9466,6 +9639,11 @@ function loadGame(data){ // v0.51 — takes the parsed save object; storage is r
     // Backfill missing fields on loaded pokemon
     state.dex.forEach(p=>{
       if(p.ability===undefined) p.ability=null;
+      else if(p.ability){ // v0.57 — ability names whose capitals/punctuation were corrected ("Power Of Alchemy" -> "Power of Alchemy")
+        const plain=x=>String(x||'').toLowerCase().replace(/[^a-z]/g,''), e=getPokemonEntry(p.pokedexId,p.formName);
+        const now=e&&[e.ability1,e.ability2,e.hiddenAbility].find(x=>x&&plain(x)===plain(p.ability));
+        if(now) p.ability=now;
+      }
       if(p.friendship===undefined) p.friendship=0;
       if(p.isShiny===undefined) p.isShiny=false;
       if(p.nickname===undefined) p.nickname=null; // v0.20
@@ -9885,7 +10063,7 @@ function loadGame(data){ // v0.51 — takes the parsed save object; storage is r
     setSaveIndicator('⬤ Loaded ('+t+')','saving');
     setTimeout(()=>setSaveIndicator('⬤ Auto-save on',''),3000);
     return true;
-  } catch(e){ setSaveIndicator('✘ Load error','error'); return false; }
+  } catch(e){ setSaveIndicator('✘ Load error','error'); _loadGameError=(e&&e.message)||String(e); PokeProfCrash.record('Load: '+_loadGameError,e&&e.stack); return false; } // v0.57 — bootGame() stops rather than starting over
   finally{ _researchNotesMuted=false; }
 }
 
@@ -9912,7 +10090,7 @@ function setSaveIndicator(msg,cls){
 function autoSaveTick(){
   saveTimer++; if(saveTimer>=30){ saveTimer=0; requestSave(); } // v0.51 — marks dirty; flush is batched below
   if(_saveDirty&&Date.now()-_lastFlushAt>=SAVE_FLUSH_MS) flushSave();
-  cloudTimer++; if(cloudTimer>=60){ cloudTimer=0; cloudAutoCheck(); } // v0.47 — daily cloud backup check, once a minute
+  cloudTimer++; if(cloudTimer>=60){ cloudTimer=0; renderBackupReminder(); cloudAutoCheck(); } // v0.47 — daily cloud backup check, once a minute
 }
 
 // ── SAVE & CLOUD (v0.47) ──
@@ -9970,6 +10148,8 @@ function loadFirebase(){
       _fb={app,auth,db,authM,fsM};
       authM.onAuthStateChanged(auth,u=>{
         cloudUser=u||null;
+        const was=getCloudMeta(); // v0.57 — a device that already backed up to this account before v0.57 isn't asked again
+        if(u&&!was.settled&&was.lastUploadAt&&was.email&&was.email===u.email) settleCloudAccount(u.uid);
         setCloudMeta({signedIn:!!u,email:u?(u.email||''):''});
         if(u) cloudCheckNewer(); else _cloudNewerChecked=false;
         renderCloudPanelIfOpen();
@@ -10009,7 +10189,7 @@ function validateSaveString(str){
 async function replaceLocalSave(str,keepBackup){
   try{
     if(_saveDb){ // staged even in a fallback session, so boot's "pending wins" rule always applies
-      if(keepBackup!==false) await idbFilePut('backup',JSON.stringify(buildSaveObject()));
+      if(keepBackup!==false&&window._booted) await idbFilePut('backup',JSON.stringify(buildSaveObject())); // v0.57 — not after a failed start: state is empty then
       await idbFilePut('pending',str);
     } else {
       if(keepBackup!==false){
@@ -10019,6 +10199,7 @@ async function replaceLocalSave(str,keepBackup){
       localStorage.setItem(SAVE_KEY,str);
     }
   }catch(e){ alert('Could not write the save on this device: '+(e&&e.message?e.message:e)); return false; }
+  setTransferPending(false); // v0.57 — a save has been brought over
   window._resetting=true;
   location.reload();
   return true;
@@ -10027,13 +10208,53 @@ async function replaceLocalSave(str,keepBackup){
 // ── Export / Import (no account, works offline) ──
 function exportSaveFile(){
   saveGame();
-  const raw=JSON.stringify(buildSaveObject()); // v0.51 — built from live state, same content as the stored save
+  downloadSaveText(JSON.stringify(buildSaveObject())); // v0.51 — built from live state, same content as the stored save
+  setBackupMeta({lastExport:Date.now(),snoozeUntil:0}); // v0.57
+  renderBackupReminder();
+}
+// v0.57 — a Home Screen app on iPhone has no download bar, so it uses the share sheet (Save to Files).
+function downloadSaveText(raw){
   const d=new Date();
   const name='pokeprof-save-'+d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+'.json';
-  const url=URL.createObjectURL(new Blob([raw],{type:'application/json'}));
-  const a=document.createElement('a'); a.href=url; a.download=name;
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(()=>URL.revokeObjectURL(url),5000);
+  const download=()=>{
+    const url=URL.createObjectURL(new Blob([raw],{type:'application/json'}));
+    const a=document.createElement('a'); a.href=url; a.download=name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),5000);
+  };
+  if(navigator.standalone===true&&navigator.canShare&&typeof File!=='undefined'){
+    const file=new File([raw],name,{type:'application/json'});
+    if(navigator.canShare({files:[file]})){ navigator.share({files:[file]}).catch(e=>{ if(!e||e.name!=='AbortError') download(); }); return; }
+  }
+  download();
+}
+// ── Backup reminder, persistent storage, error report (v0.57) ── all device-local
+const BACKUP_META_KEY='pokeprof_backup_meta';
+const BACKUP_REMIND_MS=14*24*60*60*1000, BACKUP_REMIND_MIN_CATCHES=100;
+function getBackupMeta(){ try{ return JSON.parse(localStorage.getItem(BACKUP_META_KEY)||'{}')||{}; }catch(e){ return {}; } }
+function setBackupMeta(patch){ try{ localStorage.setItem(BACKUP_META_KEY,JSON.stringify(Object.assign(getBackupMeta(),patch))); }catch(e){} }
+function needsBackupReminder(now=Date.now()){
+  if(getCloudMeta().signedIn||(state.totalCatches||0)<BACKUP_REMIND_MIN_CATCHES) return false;
+  const m=getBackupMeta();
+  return now-(m.lastExport||0)>BACKUP_REMIND_MS&&now>=(m.snoozeUntil||0);
+}
+function renderBackupReminder(){
+  const el=document.getElementById('backup-reminder'); if(!el) return;
+  const show=window._booted&&needsBackupReminder();
+  el.style.display=show?'flex':'none';
+}
+function snoozeBackupReminder(){ setBackupMeta({snoozeUntil:Date.now()+BACKUP_REMIND_MS}); renderBackupReminder(); }
+let _storagePersisted=null; // true / false / null = the browser doesn't say
+function requestPersistentStorage(){
+  try{
+    if(!navigator.storage||!navigator.storage.persist) return;
+    navigator.storage.persisted().then(p=>p||navigator.storage.persist()).then(p=>{ _storagePersisted=!!p; }).catch(()=>{});
+  }catch(e){}
+}
+function copyErrorReport(){
+  const text=PokeProfCrash.report();
+  const fallback=()=>window.prompt('Copy this report:',text);
+  try{ navigator.clipboard.writeText(text).then(()=>alert('Error report copied.'),fallback); }catch(e){ fallback(); }
 }
 function importSaveFile(){
   const input=document.createElement('input');
@@ -10062,7 +10283,47 @@ async function restorePreviousSave(){
   return replaceLocalSave(prev,true);
 }
 
+// ── Bring your save over (v0.57) ──
+// On iPhone a Home Screen app has its own storage, separate from Safari, so its first launch finds no
+// save. The choice stays pending in localStorage until made: Google sign-in reloads the page there, and
+// by then the placeholder new game counts as a save.
+const TRANSFER_KEY='pokeprof_transfer_pending';
+function isHomeScreenApp(){ try{ return navigator.standalone===true||!!(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches); }catch(e){ return false; } }
+function isTransferPending(){ try{ return localStorage.getItem(TRANSFER_KEY)==='1'; }catch(e){ return false; } }
+function setTransferPending(on){ try{ if(on) localStorage.setItem(TRANSFER_KEY,'1'); else localStorage.removeItem(TRANSFER_KEY); }catch(e){} }
+function showTransferModal(msg){
+  const old=document.getElementById('transfer-modal'); if(old) old.remove();
+  const modal=document.createElement('div');
+  modal.id='transfer-modal';
+  modal.style.cssText='position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.9);z-index:1290;display:flex;align-items:center;justify-content:center;padding:16px;';
+  const btn='display:block;width:100%;margin-bottom:8px;padding:11px;font-size:12px;';
+  modal.innerHTML='<div style="background:var(--main-panel);border:1px solid var(--accent);border-radius:8px;padding:18px;width:100%;max-width:340px;max-height:90vh;max-height:90dvh;overflow-y:auto;overscroll-behavior:contain;font-family:\'Courier New\',monospace;">'
+    +'<div style="color:var(--accent);font-size:14px;font-weight:bold;margin-bottom:12px;">Already playing PokeProf?</div>'
+    +'<div style="color:var(--main-text);font-size:12px;line-height:1.7;margin-bottom:14px;">This Home Screen app keeps its own save. Your game in the browser is still safe there. Bring it over now, then play only here: the two don\'t sync.</div>'
+    +(msg?'<div style="color:var(--c-danger);font-size:11px;margin-bottom:10px;">'+msg+'</div>':'')
+    +'<button class="primary" onclick="transferFromCloud()" style="'+btn+'">☁️ '+(cloudUser?'Load my cloud save':'Sign in and load my cloud save')+'</button>'
+    +'<button onclick="importSaveFile()" style="'+btn+'">📂 Import a save file</button>'
+    +'<button onclick="transferStartNew()" style="'+btn+'margin-bottom:0;">🌱 Start a new game</button>'
+    +'</div>';
+  document.body.appendChild(modal);
+}
+async function transferFromCloud(){
+  if(!cloudUser){ await cloudSignIn(); return; } // once signed in, cloudCheckNewer() asks about the account's save
+  await cloudCheckNewer();
+}
+function transferStartNew(){
+  setTransferPending(false);
+  const m=document.getElementById('transfer-modal'); if(m) m.remove();
+  showPreambleModal();
+}
+
 // ── Cloud ──
+// v0.57 — the first time an account is used on a device, and it already has a cloud save, the player
+// always chooses which one to keep, whatever the dates. Until then nothing is uploaded. (Before, only a
+// NEWER cloud save asked, and a new game reloaded once looks newer than the real one.) Accounts this
+// device has settled with are listed in pokeprof_cloud_meta.settled.
+function isCloudSettled(uid){ return (getCloudMeta().settled||[]).includes(uid); }
+function settleCloudAccount(uid){ const l=getCloudMeta().settled||[]; if(uid&&!l.includes(uid)) setCloudMeta({settled:[...l,uid]}); }
 // v0.47.1 — redirect flow on iOS browsers other than Safari and on an iOS home-screen web app,
 // where a popup can't hand its result back; popup everywhere else, falling back to redirect if
 // the popup is blocked or fails with a storage error. See DESIGN.md "Save System & Cloud Save".
@@ -10134,6 +10395,7 @@ async function cloudUpload(isAuto){
   try{
     const fb=await loadFirebase(); const u=fb.auth.currentUser;
     if(!u) return false;
+    if(!isCloudSettled(u.uid)) return false; // v0.57 — never upload over an account's save before the player has chosen
     saveGame();
     const data=buildSaveObject(); // v0.51 — built from live state
     const raw=JSON.stringify(data);
@@ -10171,36 +10433,50 @@ function handleCloudError(e,loud){
 }
 // Runs once per minute from autoSaveTick(). Signed-in only; waits for the newer-save check.
 function cloudAutoCheck(){
-  if(!cloudUser||!_cloudNewerChecked||_cloudBusy) return;
-  if(Date.now()<_cloudPausedUntil) return;
+  if(!cloudUser||_cloudBusy) return;
+  if(Date.now()<_cloudPausedUntil||isTransferPending()) return;
+  if(!isCloudSettled(cloudUser.uid)){ // v0.57 — the first check failed (offline?): try again, don't upload
+    if(!document.getElementById('cloud-newer-modal')) cloudCheckNewer();
+    return;
+  }
+  if(!_cloudNewerChecked) return;
   const m=getCloudMeta();
   if(!m.lastUploadAt||Date.now()-m.lastUploadAt>=CLOUD_AUTO_MS) cloudUpload(true);
 }
 // On boot (already signed in) and right after sign-in: is the cloud copy newer than this
 // device's progress? Never loads silently — always asks.
 async function cloudCheckNewer(){
+  const uid=cloudUser&&cloudUser.uid;
   try{
     const meta=await cloudFetchMeta();
+    if(!meta&&isTransferPending()) showTransferModal('This account has no cloud save yet. In your browser game, open Info > Save & Cloud and choose Save to Cloud, or use Export.'); // v0.57
+    if(!meta) settleCloudAccount(uid); // v0.57 — nothing there to overwrite
     if(meta){
       setCloudMeta({lastCloudBytes:meta.storedBytes,lastCloudSavedAt:meta.savedAt});
+      if(!isCloudSettled(uid)){ showCloudNewerPrompt(meta,true); return; } // v0.57
       if(meta.savedAt&&meta.savedAt>_bootLocalSavedAt+CLOUD_NEWER_MARGIN_MS){ showCloudNewerPrompt(meta); return; }
     }
     _cloudNewerChecked=true;
   }catch(e){ handleCloudError(e,false); _cloudNewerChecked=true; }
 }
-function showCloudNewerPrompt(meta){
+function showCloudNewerPrompt(meta,firstUse){
   const existing=document.getElementById('cloud-newer-modal'); if(existing) existing.remove();
   const m=document.createElement('div');
   m.id='cloud-newer-modal';
   m.style.cssText='position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.85);z-index:1300;display:flex;align-items:center;justify-content:center;padding:16px;';
   m.innerHTML='<div style="background:var(--main-panel);border:1px solid var(--accent);border-radius:8px;padding:16px;width:100%;max-width:340px;max-height:90vh;max-height:90dvh;overflow-y:auto;overscroll-behavior:contain;font-family:\'Courier New\',monospace;">'
-    +'<div style="color:var(--accent);font-size:13px;font-weight:bold;margin-bottom:8px;">☁️ Newer cloud save found</div>'
+    +'<div style="color:var(--accent);font-size:13px;font-weight:bold;margin-bottom:8px;">☁️ '+(firstUse?'This account has a cloud save':'Newer cloud save found')+'</div>'
     +'<div style="font-size:11px;color:var(--main-text);line-height:1.6;margin-bottom:12px;">Cloud save: <b>'+formatWhen(meta.savedAt)+'</b> ('+formatBytes(meta.storedBytes)+')<br>This device: <b>'+formatWhen(_bootLocalSavedAt)+'</b><br><br>Load the cloud save? This device\'s save is kept as a backup. If you keep this device\'s save instead, the next daily backup will replace the cloud copy with it.</div>'
     +'<div style="display:flex;gap:8px;"><button id="cloud-newer-load" class="primary" style="flex:1;padding:10px;">Load cloud save</button><button id="cloud-newer-keep" style="flex:1;padding:10px;">Keep this device\'s</button></div>'
     +'</div>';
   document.body.appendChild(m);
-  document.getElementById('cloud-newer-load').onclick=()=>{ m.remove(); cloudLoad(meta,true); };
-  document.getElementById('cloud-newer-keep').onclick=()=>{ m.remove(); _cloudNewerChecked=true; };
+  document.getElementById('cloud-newer-load').onclick=()=>{ m.remove(); cloudLoad(meta,true); }; // cloudLoad() settles the account once the save is in hand
+  document.getElementById('cloud-newer-keep').onclick=()=>{
+    m.remove();
+    if(isTransferPending()) return; // v0.57 — back to the Home Screen question; nothing settled, nothing uploaded
+    if(cloudUser) settleCloudAccount(cloudUser.uid);
+    _cloudNewerChecked=true;
+  };
 }
 async function cloudLoad(meta,skipConfirm){
   try{
@@ -10210,12 +10486,17 @@ async function cloudLoad(meta,skipConfirm){
     const str=await cloudDownloadString(meta);
     const v=validateSaveString(str);
     if(!v.ok){ alert(v.reason); return; }
+    if(cloudUser) settleCloudAccount(cloudUser.uid); // v0.57
     replaceLocalSave(str,true);
   }catch(e){ handleCloudError(e,true); }
 }
 async function cloudSaveManual(){
   try{
     const meta=await cloudFetchMeta();
+    if(cloudUser&&!isCloudSettled(cloudUser.uid)){ // v0.57
+      if(meta){ showCloudNewerPrompt(meta,true); return; }
+      settleCloudAccount(cloudUser.uid);
+    }
     if(meta&&meta.savedAt&&meta.savedAt>_bootLocalSavedAt+CLOUD_NEWER_MARGIN_MS&&!_cloudNewerChecked){
       if(!confirm('The cloud has a save from '+formatWhen(meta.savedAt)+', which may include progress from another device. Overwrite it with this device\'s save?')) return;
     }
@@ -10261,8 +10542,12 @@ function renderCloudPanel(){
     +'Cloud save: '+(meta.lastCloudSavedAt?formatBytes(meta.lastCloudBytes)+' (compressed) · '+formatWhen(meta.lastCloudSavedAt):'—')+'<br>'
     +'Last upload from this device: '+formatWhen(meta.lastUploadAt)+'<br>'
     +(signedIn?'Automatic backup: once a day while the game is open':'')
+    +(_storagePersisted===null?'':'<br>Protected storage: '+(_storagePersisted?'on':'not granted by this browser')) // v0.57
     +'</div>'
-    +'<div style="font-size:9px;color:var(--main-text-muted);margin-top:10px;line-height:1.5;">Signing in stores your save under your Google account in Firebase. Nothing else is collected.</div>'
+    +(signedIn?'<div style="font-size:10px;color:var(--main-text-secondary);margin-top:8px;line-height:1.5;">One account holds one cloud save. Two games on the same account overwrite each other.</div>':'')
+    +(isHomeScreenApp()?'':'<div style="font-size:10px;color:var(--main-text-secondary);margin-top:8px;line-height:1.5;">📱 On iPhone, Safari can delete a site\'s data after 7 days of use without a visit. Adding PokeProf to your Home Screen avoids that. It starts empty there, so back up first, then bring your save over and stop playing in Safari.</div>')
+    +'<button onclick="copyErrorReport()" style="'+btn+'margin-top:10px;">📋 Copy error report</button>'
+    +'<div style="font-size:9px;color:var(--main-text-muted);margin-top:10px;line-height:1.5;">Signing in stores your save and basic Google sign-in details, like your email, in Firebase. <a href="privacy.html" target="_blank" rel="noopener" style="color:var(--accent-light);">Privacy and support</a></div>'
     +'</div>';
   _cloudPanelMsg='';
   // v0.51 — browser's own estimate of everything this site stores; watches for storage growth.
@@ -10355,6 +10640,14 @@ function startNewGameIn(region){
 async function bootGame(){
 const boot=await readSaveForBoot();
 const hasSave=loadGame(boot.data);
+// v0.57 — a save that is there but won't load is NOT "no save". Before this, the game started a new
+// one and wrote it over the real save. Stop here instead: _booted stays false, so nothing is written.
+if(!hasSave&&boot.source==='pending'){ // a save being brought in: drop it, so the next start uses the one that was here
+  await idbFilePut('pending',null);
+  throw new Error('The save you brought in could not be loaded. Tap Try again to go back to the one that was here');
+}
+if(!hasSave&&boot.data&&boot.data.version>SAVE_VERSION) throw new Error('This save is from a newer version of PokeProf. Refresh the page to update');
+if(!hasSave&&(boot.data||boot.unreadable)) throw Object.assign(new Error(boot.unreadable||_loadGameError||'This save could not be loaded'),{name:'SaveLoadError'});
 _bootLocalSavedAt=hasSave&&boot.data?(boot.data.savedAt||0):0;
 if(!hasSave){
   // v0.55 — a new save starts in Kanto; the Preamble's region choice can move it to Johto. A reload
@@ -10362,13 +10655,44 @@ if(!hasSave){
   state=buildNewGameState(START_REGIONS.Kanto.locationId);
   init(START_REGIONS.Kanto.starter);
   setSaveIndicator('⬤ New game','');
-  showPreambleModal(); // v0.27 — new-save only, no state flag (gated on !hasSave itself)
+  // v0.57 — a Home Screen app has its own storage: offer to bring the Safari/browser game over first.
+  if(isHomeScreenApp()) setTransferPending(true);
+  if(!isTransferPending()) showPreambleModal(); // v0.27 — new-save only, no state flag (gated on !hasSave itself)
 } else {
   render();
 }
 window._booted=true;
 await finishStorageBoot(hasSave?boot.source:'none');
 startGameLoop();
+if(isTransferPending()) showTransferModal(); else checkWhatsNew(hasSave); // v0.57
+requestPersistentStorage(); // v0.57
+renderBackupReminder(); // v0.57
+}
+// v0.57 — the game couldn't start. Says so, keeps the stored save untouched, and lets the player get it out.
+function showBootFailure(err){
+  window._bootFailed=true;
+  const msg=String((err&&err.message)||err);
+  PokeProfCrash.record('Start-up: '+msg,(err&&err.stack)||'');
+  const buttons=[['↻ Try again',()=>location.reload()],['💾 Export save',()=>exportStoredSave()],
+    ['📋 Copy error report',()=>copyErrorReport()],['📂 Import a save',()=>importSaveFile()]];
+  PokeProfCrash.box('boot-failure','PokeProf couldn\'t start','Your save has not been changed. Export a copy, then try again.\n\n('+msg+')',buttons);
+}
+// Exports what is stored on this device without going through `state` (which can't be trusted when the
+// start-up failed). If the pieces can't be put back together, exports them as they are.
+async function exportStoredSave(){
+  try{
+    let raw=null;
+    try{
+      if(!_saveDb) _saveDb=await idbOpen();
+      const pending=await idbFileGet('pending');
+      const recs=await idbGetAllRecords();
+      if(pending) raw=pending;
+      else if(recs.size){ try{ raw=JSON.stringify(assembleSave(recs)); }catch(e){ raw=JSON.stringify({damaged:true,records:[...recs]}); } }
+    }catch(e){}
+    if(!raw) raw=localStorage.getItem(SAVE_KEY);
+    if(!raw){ alert('No save was found on this device.'); return; }
+    downloadSaveText(raw);
+  }catch(e){ alert('Export failed: '+(e&&e.message?e.message:e)); }
 }
 
 // ── MAP SYSTEM ──
@@ -10957,6 +11281,7 @@ function renderMap(){
     zoomGroup.appendChild(line);
   });
 
+  const lockMarks=[];
   lineList.forEach(({a,b,gates})=>{
     // v0.54 — cross-region links (Route 23 ↔ Routes 26/28) are real lines like any other; the
     // v0.45 edge stubs are gone.
@@ -10970,6 +11295,13 @@ function renderMap(){
     // v0.45 — two lines, one per aide, each colored by that aide's OWN trainerBag only.
     // v0.56 — green if the aide can use any of the links this line stands for.
     const lineColor=aide=>gates.some(g=>aideOwnsGate(aide,g))?'#2ecc71':'#e63946';
+    // v0.57 — a small lock on every line that aide can't use, so red/green isn't the only cue. With two
+    // aides the marks sit apart along the line (their lines are only 8 px from each other).
+    state.aides.slice(0,2).forEach((aide,i,two)=>{
+      if(gates.some(g=>aideOwnsGate(aide,g))) return;
+      const t=two.length<2?0.5:(i?0.66:0.34);
+      lockMarks.push([x1+(x2-x1)*t,y1+(y2-y1)*t]);
+    });
     if(state.aides.length<2){
       drawGatedLine(zoomGroup,x1,y1,x2,y2,lineColor(state.aides[0]),true);
     } else {
@@ -10977,6 +11309,15 @@ function renderMap(){
       drawGatedLine(zoomGroup,x1+off.a.dx,y1+off.a.dy,x2+off.a.dx,y2+off.a.dy,lineColor(state.aides[0]),true);
       drawGatedLine(zoomGroup,x1+off.b.dx,y1+off.b.dy,x2+off.b.dx,y2+off.b.dy,lineColor(state.aides[1]),true);
     }
+  });
+
+  lockMarks.forEach(([x,y])=>{ // v0.57 — drawn after every line, so none is crossed out
+    const m=document.createElementNS('http://www.w3.org/2000/svg','text');
+    m.setAttribute('x',x); m.setAttribute('y',y+4.5); m.setAttribute('text-anchor','middle');
+    m.setAttribute('font-size','13'); m.setAttribute('pointer-events','none'); m.setAttribute('class','map-lock');
+    m.setAttribute('stroke','#0a0a1a'); m.setAttribute('stroke-width','3'); m.setAttribute('paint-order','stroke');
+    m.textContent='🔒';
+    zoomGroup.appendChild(m);
   });
 
   const selectedDot=mapSelectedLoc!=null?getMapDotId(mapSelectedLoc):null;
@@ -11020,7 +11361,7 @@ function renderMap(){
     const labelYOffset=((locData.mapCol||0)%2===0)?26:38;
     text.setAttribute('x',x); text.setAttribute('y',y+labelYOffset);
     text.setAttribute('text-anchor','middle');
-    text.setAttribute('font-size','9');
+    text.setAttribute('font-size','11'); // v0.57 — was 9
     text.setAttribute('font-family','Courier New, monospace');
     text.setAttribute('fill',isCurrent?'#f4d03f':c.label);
     text.setAttribute('pointer-events','none');
@@ -11032,7 +11373,7 @@ function renderMap(){
     if(gymTrainerIdsAtNode.length){
       const trainerRow=typeof TRAINERS_DATA!=='undefined'?TRAINERS_DATA.find(t=>t.trainerId===gymTrainerIdsAtNode[0]):null;
       const badgeId=trainerRow?trainerRow.badgeItemId:null;
-      const labelWidth=labelText.length*5.5;
+      const labelWidth=labelText.length*6.6; // v0.57 — 11 px Courier
       const iconX=x+labelWidth/2+3, iconY=y+labelYOffset-8;
       if(badgeId&&BADGE_SPRITE_MAP[badgeId]){
         const badgeImg=document.createElementNS('http://www.w3.org/2000/svg','image');
@@ -11266,10 +11607,11 @@ function showMapDetail(locId,asFloor){
       const caughtCount=counts.caught||0;
       const share=(seenCount/totalEncs)*100, pct=formatEncounterPct(share); // v0.56.8 — decimals under 1%, like Encountered At
       const encDb=typeof ENCOUNTERS!=='undefined'?ENCOUNTERS.filter(e=>e.locationId===locId&&e.dexId===dexId&&(e.formName||null)===(formName||null)):[];
+      const goneNote=!encDb.length; // v0.57 — seen here before the place's table changed
       const minLv=encDb.length?Math.min(...encDb.map(e=>e.minLevel)):'?';
       const maxLv=encDb.length?Math.max(...encDb.map(e=>e.maxLevel)):'?';
       const methods=[...new Set(encDb.map(e=>e.encounterMethod).filter(Boolean))].join(', ')||'?';
-      encHtml+='<div style="display:flex;align-items:center;gap:8px;background:var(--main-bg);padding:6px 8px;border-radius:4px;"><img src="'+sprite+'" style="width:48px;height:48px;image-rendering:pixelated;flex-shrink:0;" onerror="this.style.display=\'none\'"><div style="flex:1;"><div style="color:#fff;font-size:11px;font-weight:bold;">'+name+'</div><div style="color:var(--main-text-secondary);font-size:10px;">Lv '+minLv+'–'+maxLv+' · '+methods+'</div><div style="margin-top:3px;background:var(--main-bg);border-radius:2px;height:5px;overflow:hidden;"><div style="width:'+share+'%;height:100%;background:var(--main-text-secondary);border-radius:2px;"></div></div><div style="color:var(--main-text-secondary);font-size:10px;margin-top:1px;">'+pct+'% ('+fmtNum(seenCount)+' seen, '+fmtNum(caughtCount)+' caught)</div></div></div>';
+      encHtml+='<div style="display:flex;align-items:center;gap:8px;background:var(--main-bg);padding:6px 8px;border-radius:4px;"><img alt="" src="'+sprite+'" style="width:48px;height:48px;image-rendering:pixelated;flex-shrink:0;" onerror="this.style.display=\'none\'"><div style="flex:1;"><div style="color:#fff;font-size:11px;font-weight:bold;">'+name+'</div><div style="color:var(--main-text-secondary);font-size:10px;">'+(goneNote?'No longer found here':'Lv '+minLv+'–'+maxLv+' · '+methods)+'</div><div style="margin-top:3px;background:var(--main-bg);border-radius:2px;height:5px;overflow:hidden;"><div style="width:'+share+'%;height:100%;background:var(--main-text-secondary);border-radius:2px;"></div></div><div style="color:var(--main-text-secondary);font-size:10px;margin-top:1px;">'+pct+'% ('+fmtNum(seenCount)+' seen, '+fmtNum(caughtCount)+' caught)</div></div></div>';
     });
     encHtml+='</div>';
   } else {
@@ -11299,7 +11641,7 @@ function showMapDetail(locId,asFloor){
     const badgeId=trainerRow?trainerRow.badgeItemId:null;
     const badgeItem=badgeId?getItem(badgeId):null;
     const badgeIconHtml=badgeId&&BADGE_SPRITE_MAP[badgeId]
-      ?'<img src="'+BADGE_SPRITE_MAP[badgeId]+'" style="width:18px;height:18px;image-rendering:pixelated;vertical-align:middle;" onerror="this.style.display=\'none\'">'
+      ?'<img alt="" src="'+BADGE_SPRITE_MAP[badgeId]+'" style="width:18px;height:18px;image-rendering:pixelated;vertical-align:middle;" onerror="this.style.display=\'none\'">'
       :'<span style="font-size:15px;vertical-align:middle;">🏆</span>';
     const tierLines=state.aides.map(aide=>{
       const tier=aide.gymProgress&&aide.gymProgress[gymTrainerId];
@@ -11317,7 +11659,7 @@ function showMapDetail(locId,asFloor){
     ?'<div class="map-floor-back" onclick="showMapDetail(\''+floorDot+'\')" style="color:var(--accent-light);cursor:pointer;font-size:11px;margin-bottom:8px;display:inline-block;">‹ All floors</div>'
     :'';
   content.innerHTML=backHtml+'<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;"><div><div style="color:var(--main-text);font-size:13px;font-weight:bold;">'+locName+'</div><div style="color:var(--main-text-muted);font-size:10px;">'+(locData?locData.region||'Kanto':'Kanto')+'</div></div><div style="text-align:right;font-size:10px;">'+(hereLabel?'<span style="color:#f4d03f;">'+hereLabel+'</span><br>':'')+gateInfoHtml+(heals?'<span style="color:#2ecc71;">🏥 Heals party</span><br>':'')+(shop?'<span style="color:#f4d03f;">🛒 Shop: '+shop+'</span>':'')+'</div></div>'+
-    gymHtml+
+    locationNoteHtml(locData)+gymHtml+
     (isDaycareLocation(locId)?buildDaycareHtml():'')+encHtml; // v0.55 — every Day Care shows the shared panel
 
   detail.style.display='block';
@@ -11355,7 +11697,23 @@ function startGameLoop(){
   if((()=>{ try{ return !!localStorage.getItem(AUTH_REDIRECT_FLAG_KEY); }catch(e){ return false; } })()) cloudFinishRedirectSignIn();
   else if(getCloudMeta().signedIn) loadFirebase().catch(()=>{});
 }
-window._bootPromise=bootGame();
+// v0.57 — screen readers: pop-ups are announced as dialogs, and buttons that only show a symbol get a
+// name. Watches pop-ups only (direct children of <body>), never the per-second panel redraws.
+const SYMBOL_BUTTON_NAMES={'✕':'Close','✖':'Close','×':'Close','X':'Close','▲':'Sort ascending','▼':'Sort descending','◀':'Back','ℹ️':'Info'};
+function nameSymbolButtons(root){
+  root.querySelectorAll('button:not([aria-label])').forEach(b=>{ const n=SYMBOL_BUTTON_NAMES[b.textContent.trim()]; if(n) b.setAttribute('aria-label',n); });
+}
+(function watchPopups(){
+  nameSymbolButtons(document.body);
+  if(typeof MutationObserver==='undefined') return;
+  new MutationObserver(muts=>muts.forEach(m=>m.addedNodes.forEach(n=>{
+    if(n.nodeType!==1||!/-(modal|popup)$/.test(n.id||'')) return;
+    n.setAttribute('role','dialog'); n.setAttribute('aria-modal','true');
+    nameSymbolButtons(n);
+    new MutationObserver(()=>nameSymbolButtons(n)).observe(n,{childList:true,subtree:true}); // Info and friends redraw inside
+  }))).observe(document.body,{childList:true});
+})();
+window._bootPromise=bootGame().catch(showBootFailure); // v0.57
 
 let _hiddenAt=null;
 window.addEventListener('pagehide',()=>{ saveGame(); }); // v0.51 — flush on close/navigate away

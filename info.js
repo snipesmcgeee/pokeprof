@@ -232,6 +232,12 @@ const DISCORD_URL = "https://discord.gg/xhjmHmxDZd";
 // Shown once after an update and under Info > What's New. Same wording as the Discord patch notes.
 const WHATS_NEW = [
   {
+    "version": "0.57.2",
+    "items": [
+      "Home Screen app: top and bottom spacing can now be adjusted in Info → Display"
+    ]
+  },
+  {
     "version": "0.57.1",
     "items": [
       "Home Screen app: blur at the top and cut-off at the bottom, fixed",

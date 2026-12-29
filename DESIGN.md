@@ -1285,7 +1285,7 @@ Each link goes both ways unless its gate says otherwise.
 - **Hoenn is a start region:** Littleroot Town with Zigzagoon.
 
 ### Still to confirm (built this way unless Jack says otherwise)
-1. **Reaching Hoenn:** the S.S. Tidal sails to both the S.S. Aqua and the S.S. Anne (S.S. Ticket), and calls at Slateport, Lilycove and the Battle Resort.
+1. **Reaching Hoenn: settled Dec 29, 2026** — see Ships below.
 2. **Starters:** Treecko in Petalburg Woods, Torchic in Fiery Path, Mudkip in Route 117 Surf.
 3. **Kyogre and Groudon share the bottom of the Cave of Origin**, where Ruby, Sapphire and both remakes have them. Emerald's Marine Cave and Terra Cave move around, so they're left out.
 4. **Jirachi in Meteor Falls (B1F Back)** and **Deoxys at the top of Sky Pillar** (its ORAS spot). Jirachi has no wild spot in any game, so this one is a theme pick.
@@ -1335,7 +1335,7 @@ Each link goes both ways unless its gate says otherwise.
 - **To switch Hoenn on:** remove `planned` from the config and rebuild; add the places, links and items; then the code below.
 - **Code changes needed:** `dive` in `ENC_METHOD_NAMES`; a third button in the start-region pop-up and its "the other region" wording; `START_REGIONS.Hoenn`; both Day Cares in `DAYCARE_LOCATION_IDS`; Info wording that names regions by hand.
 - **`defaultEncounterMethod`:** the land method, else `surf`, else `grass`, as in Johto.
-- **Not started:** ship sailing times (they need the final map), Hoenn's gyms.
+- **Not started:** Hoenn's gyms.
 
 ### Map Draft (APPROVED by Jack — position and look Dec 26, 2026; every dot Dec 29, 2026)
 - **Position:** Hoenn sits southwest, below Johto, across open sea: columns 62.5–97.5, rows 107.5–125. The world map grows about 16 squares to the west and 1 to the south.
@@ -1343,7 +1343,7 @@ Each link goes both ways unless its gate says otherwise.
 - **Rules:** all 98 drawn lines run straight or at 45°, no two dots are closer than 1 square, and no line crosses another place's dot.
 - **Dungeon dots:** Meteor Falls (5 places); Granite Cave (4 places); New Mauville (2 places); Mt. Pyre (4 places); Shoal Cave (3 places); Seafloor Cavern (2 places); Cave of Origin (4 places); Sky Pillar (4 places); Victory Road (3 places). The Safari Zone keeps a dot per area, like Kanto and Johto. The Cable Car is an ordinary line for now.
 - **Ferry lane:** Slateport → south coast → Battle Resort; a branch runs north between Routes 132 and Pacifidlog, past Lilycove, and joins the S.S. Aqua lane at (90, 105.5).
-- **Next:** put the new land into `mapart.js` for the whole map at once (`tools/world_map.py --game`, see World Plan → Going into the game), set `mapCol`/`mapRow`, then compute sailing times.
+- **Next:** put the new land into `mapart.js` for the whole map at once (`tools/world_map.py --game`, see World Plan → Going into the game), set `mapCol`/`mapRow`, and put the sailing times (Ships below) into `connections.js`.
 - **Dots (column, row):** Route 115 (63.5, 112.5), Meteor Falls (63.5, 110.5), Route 114 (65, 109), Desert Underpass (64, 108), Fallarbor Town (66.5, 107.5), Route 113 (69.5, 107.5), Route 111 North (73, 107.5), Route 111 Desert (73, 110), Mirage Tower (74, 109), Desert Ruins (74, 111), Route 111 South (73, 112.5), Mauville City (73, 114.5), Route 112 North (71.5, 109), Fiery Path (71.5, 110), Route 112 South (71.5, 111), Mt. Chimney (69.5, 109), Jagged Pass (69.5, 111), Magma Hideout (68.5, 110), Lavaridge Town (70, 112.5), Rustboro City (63.5, 114.5), Route 116 (65.5, 114.5), Rusturf Tunnel (67, 114.5), Verdanturf Town (68.5, 114.5), Route 117 (70.5, 114.5), Pokemon Daycare Hoenn (70.5, 113.5), Route 104 North (63.5, 116.5), Petalburg Woods (63.5, 118), Route 104 South (63.5, 119.5), Petalburg City (65, 119.5), Route 102 (67, 119.5), Oldale Town (68.5, 119.5), Route 101 (68.5, 120.5), Littleroot Town (68.5, 121.5), Route 103 (70, 118), Route 110 (73, 118), New Mauville (74, 117), Slateport City (73, 121), Route 109 (73, 123.5), Route 108 (71.5, 125), Abandoned Ship (71.5, 124), Route 107 (68.5, 125), Dewford Town (66, 125), Route 106 (65, 124), Granite Cave (64, 125), Route 105 (63.5, 122.5), Island Cave (62.5, 121.5), Route 118 (77.5, 114.5), Route 119 (77.5, 110.5), Fortree City (80.5, 107.5), Route 120 (82, 109), Ancient Tomb (81, 110), Scorched Slab (83, 108), Route 121 (85, 112), Area 1 (86, 111), Area 2 (85, 111), Area 3 (85, 110), Area 4 (86, 110), Area 5 (87, 111), Area 6 (87, 110), Route 122 (85, 113), Mt. Pyre (86, 113), Route 123 (83.5, 114.5), Lilycove City (88, 112), Team Aqua Hideout (89, 111), Route 124 (91, 112), Route 125 (93, 110), Shoal Cave (93, 109), Mossdeep City (95, 112), Route 126 (91, 115), Sootopolis City (91, 116.5), Cave of Origin (92, 116.5), Route 127 (95, 115), Route 128 (95, 119), Seafloor Cavern (93.5, 119), Ever Grande City (97.5, 119), Victory Road (97.5, 117.5), Pokémon League (97.5, 116), Route 129 (95, 121), Route 130 (92, 121), Mirage Island (92, 122), Route 131 (89.5, 121), Sky Pillar (89.5, 120), Pacifidlog Town (87, 121), Route 132 (84, 121), Route 133 (80.5, 121), Route 134 (76.5, 121), Sealed Chamber (76.5, 122), S.S. Tidal (74, 122), Battle Resort (88, 124), Artisan Cave (89, 124), Pokemon Daycare Battle Resort (88, 123).
 
 ### Places (113)
@@ -1465,7 +1465,28 @@ Heals and shops follow Kanto's pattern: every town heals, Littleroot (Birch's La
 | 112 | `pokemonDaycareHoenn` | Pokemon Daycare Hoenn | ✓ |  | – | – | 1 | Route 117 |
 | 113 | `pokemonDaycareBattleResort` | Pokemon Daycare Battle Resort | ✓ |  | – | – | 1 |  |
 
-### Links (124)
+### Ships (APPROVED by Jack, Dec 29, 2026)
+- **The S.S. Tidal docks only at Slateport** (an ordinary boarding link, like Vermilion ↔ S.S. Anne). **Lilycove is a ferry stop**, like the Sevii Islands, with its own direct sailings. Why: the first draft had free boarding at both towns, so Slateport → Lilycove took 1 encounter by ship against 39 on foot (Surf needed).
+- **Battle Resort** connects only to the S.S. Tidal and Lilycove. From Johto or Kanto, aides change ships.
+- **Every sailing needs the S.S. Ticket, both ways.** Leaving the S.S. Tidal at Slateport is free. The ticket also gets an aide from Slateport to Lilycove without Surf, which walking can't do.
+- **Sailing times (`travelTime` of the ship leg, encounter cycles):**
+
+  | Leg | Cycles | Distance (squares) |
+  |---|---|---|
+  | S.S. Tidal ↔ Lilycove City | 10 | 18.08 |
+  | S.S. Tidal ↔ Battle Resort | 7 | 12.29 |
+  | S.S. Tidal ↔ S.S. Aqua | 20 | 35.87 |
+  | S.S. Tidal ↔ S.S. Anne | 29 | 52.02 |
+  | Lilycove City ↔ Battle Resort | 6 | 11.23 |
+  | Lilycove City ↔ S.S. Aqua | 10 | 17.80 |
+  | Lilycove City ↔ S.S. Anne | 19 | 34.27 |
+
+- **Whole trips with boarding (1 per ship passed through):** Slateport → Battle Resort 8, Slateport → Lilycove 11, Olivine → Lilycove 11, Olivine → Slateport 22, Vermilion → Lilycove 20, Vermilion → Slateport 31.
+- **How measured:** the v0.56 method (Travel & Location System → Ships) on the new land: 0.25-square grid, 0.15 squares off the coast, S.S. Anne → Two Island (16.25 squares) = 9 cycles. Docks: S.S. Tidal (74.5, 122.5), Lilycove (88.9, 112.65), Battle Resort (87, 123.5).
+- **Two existing sailings change with the new coastline,** only when the new map goes live: S.S. Anne ↔ S.S. Aqua 22 → 21, Four ↔ Five Island 4 → 5. The other 27 stay the same.
+- **Recompute** if the land, a dock or a ship stop moves before Hoenn is built.
+
+### Links (127)
 "Out" is the item needed from the first place to the second, "Back" the other way.
 
 | # | From | To | Out | Back | Notes |
@@ -1588,12 +1609,15 @@ Heals and shops follow Kanto's pattern: every town heals, Littleroot (Birch's La
 | 116 | Route 133 | Route 134 | Surf | Surf | The current only runs west in the games; kept both ways |
 | 117 | Route 134 | Sealed Chamber | Dive | Surf + Dive |  |
 | 118 | S.S. Tidal | Slateport City | – | S.S. Ticket |  |
-| 119 | S.S. Tidal | Lilycove City | – | S.S. Ticket |  |
+| 119 | S.S. Tidal | Lilycove City | S.S. Ticket | S.S. Ticket | Ship leg |
 | 120 | S.S. Tidal | Battle Resort | S.S. Ticket | S.S. Ticket | Ship leg |
 | 121 | Battle Resort | Artisan Cave | – | – | Emerald only |
 | 122 | Battle Resort | Pokemon Daycare Battle Resort | – | – |  |
 | 123 | S.S. Tidal | S.S. Aqua | S.S. Ticket | S.S. Ticket | Ship leg |
 | 124 | S.S. Tidal | S.S. Anne | S.S. Ticket | S.S. Ticket | Ship leg |
+| 125 | Lilycove City | Battle Resort | S.S. Ticket | S.S. Ticket | Ship leg |
+| 126 | Lilycove City | S.S. Aqua | S.S. Ticket | S.S. Ticket | Ship leg |
+| 127 | Lilycove City | S.S. Anne | S.S. Ticket | S.S. Ticket | Ship leg |
 
 ### Floor Matching
 Game maps behind each dungeon place. Several maps in one place are averaged. The Safari Zone's names differ between games: Ruby/Sapphire's southeast and northeast maps are Emerald's south and north.

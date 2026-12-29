@@ -2973,7 +2973,9 @@ A second one-time modal chains immediately after the welcome preamble (same `!ha
 
 ### Live Objectives, What's New, Privacy (SETTLED — v0.57, NEW)
 - **Live Objectives.** The Info → Objectives page keeps its text and gains a progress line under each: Pokédex (owned and fully researched forms, from the Living Dex counts) · Pokémon League (each aide's badges out of 8, then Champion ✅) · Every badge (each aide, out of 16) · Defeat Red (each aide's Legend Ribbon) · Shiny Hunting (the ✨ count). Computed when the page opens; nothing new is saved. One shared function supplies the Living Dex numbers to both screens.
-- **What's New:** shown once per version on a device that already has a save, and any time from the Info menu. Text lives in `info.js` and matches the Discord notes. The last version seen is device-local.
+- **What's New:** shown once per version on a device that already has a save, and any time from the Info menu. Text lives in `info.js` (`WHATS_NEW`), with the same wording as the Discord patch notes. The last version seen is device-local.
+  - **Style (Jack):** short lines, one change each, plain words ("X now does Y", "X added", "…, fixed"). **Jack approves the wording before every release.**
+- **Discord link (Jack, Dec 2026):** a "Join the Discord" button in What's New and in the Info menu, from `DISCORD_URL` in `info.js` (an invite that never expires, opening on #patch-notes). It's the only way to reach players who haven't been in touch.
 - **Privacy and support:** a short `privacy.html`, linked from Save & Cloud. Says what cloud save stores, that it's optional, how to have it deleted, and the support account's address.
 - **Fan-project note** in the Info menu, `README.md` and `privacy.html`: free, non-commercial, not affiliated with Nintendo, Game Freak or The Pokémon Company.
 
@@ -3453,7 +3455,7 @@ Every item shipped in these versions has been relocated to its topical section �
 
 **After it's live (Jack):**
 - On a real iPhone: add to the Home Screen, move a save by cloud and by file, and sign in with Google inside the Home Screen app. Export/Import is the fallback if sign-in fails there.
-- **Cloud account check (put off Dec 26, 2026; ask again at delivery):** if the Chrome test game is signed in to the same Google account as the real Safari save, the two overwrite each other's one cloud save. Sign the test game out, then Save to Cloud from Safari. The local saves aren't affected.
+- Cloud account check: **settled Dec 27, 2026.** Jack's Safari save and Chrome test game use two separate Google accounts, so they don't overwrite each other.
 
 **Balance run (Dec 26, 2026; 4 simulated players, one aide, always away, Kanto start):**
 - First badge 18–22 h, 8 badges 122–127 h, League 140–146 h, Red 148–154 h. With the game open, encounters come 3 times as fast, so Red is roughly 45 h by encounter count. Money stayed tight until badge 7 (under about $500 most of the time) and was never short enough to block progress. Level caps were reached at every step.

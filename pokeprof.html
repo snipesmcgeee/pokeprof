@@ -5288,6 +5288,7 @@ function renderInfoTopicList(){
     +displayTile
     +cloudTile
     +'<button onclick="document.getElementById(\'info-modal\').remove();showWhatsNew()" style="display:block;width:100%;margin-bottom:6px;padding:10px;text-align:left;border-color:var(--accent);color:var(--accent-light);">🎉 What\'s New</button>' // v0.57
+    +discordLinkHtml()
     +tiles
     +'</div>';
   modal.onclick=(e)=>{ if(e.target===modal) modal.remove(); };
@@ -5306,6 +5307,10 @@ function objectiveProgressHtml(kind){
 }
 // v0.57 — What's New: once per version on a device that already has a save, and any time from Info.
 const SEEN_VERSION_KEY='pokeprof_seen_version'; // device-local
+function discordLinkHtml(){ // v0.57 — DISCORD_URL in info.js; no link when it's empty
+  if(typeof DISCORD_URL==='undefined'||!DISCORD_URL) return '';
+  return '<a href="'+DISCORD_URL+'" target="_blank" rel="noopener" style="display:block;box-sizing:border-box;width:100%;margin-bottom:6px;padding:10px;text-align:left;font-size:11px;background:var(--main-card);font-family:\'Courier New\',monospace;text-transform:uppercase;letter-spacing:1px;text-decoration:none;border:1px solid var(--accent);border-radius:4px;color:var(--accent-light);">💬 Join the Discord</a>';
+}
 function showWhatsNew(){
   const list=typeof WHATS_NEW!=='undefined'?WHATS_NEW:[]; if(!list.length) return;
   const old=document.getElementById('whats-new-modal'); if(old) old.remove();
@@ -5315,6 +5320,7 @@ function showWhatsNew(){
   modal.innerHTML='<div style="background:var(--main-panel);border:1px solid var(--accent);border-radius:8px;padding:16px;width:100%;max-width:340px;font-family:\'Courier New\',monospace;max-height:90vh;max-height:90dvh;overflow-y:auto;overscroll-behavior:contain;">'
     +'<div style="color:var(--accent);font-size:14px;font-weight:bold;margin-bottom:10px;">🎉 What\'s New</div>'
     +list.map(v=>'<div style="color:#f4d03f;font-size:12px;font-weight:bold;margin:8px 0 4px;">v'+v.version+'</div><ul style="margin:0 0 8px 16px;color:var(--main-text);font-size:11px;line-height:1.6;">'+v.items.map(i=>'<li style="margin-bottom:4px;">'+i+'</li>').join('')+'</ul>').join('')
+    +discordLinkHtml()
     +'<button class="primary" onclick="document.getElementById(\'whats-new-modal\').remove()" style="width:100%;padding:10px;margin-top:6px;">✔ Got it</button></div>';
   document.body.appendChild(modal);
 }

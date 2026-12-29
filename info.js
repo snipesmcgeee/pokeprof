@@ -226,19 +226,24 @@ const INFO_TOPICS = [
   }
 ];
 
-// Shown once after an update and under Info > What's New. Match the Discord patch notes.
+// Invite set to never expire (checked Dec 29, 2026). Used by What's New and the Info menu.
+const DISCORD_URL = "https://discord.gg/xhjmHmxDZd";
+
+// Shown once after an update and under Info > What's New. Same wording as the Discord patch notes.
 const WHATS_NEW = [
   {
     "version": "0.57",
     "items": [
-      "Add PokeProf to your Home Screen and bring your save with you. Info > Save & Cloud explains how.",
-      "Safer saves: a save that won't load is never replaced, and signing in never overwrites a cloud save without asking.",
-      "Sell items you don't need at any shop for half price.",
-      "Objectives now show your progress.",
-      "The Living Dex shows shiny sprites when you pick the ✨ bar. That's your Shinydex.",
-      "Rare radio and swarm Pokémon in Johto now have one or two homes each instead of being almost everywhere.",
-      "Dunsparce can now become Two-Segment or Three-Segment Dudunsparce, plus small Pokédex corrections.",
-      "Bigger map labels, and a lock on every path you can't use yet."
+      "PokeProf can now be added to your Home Screen as an app. Info > Save & Cloud shows how to bring your save over",
+      "A save that failed to load could be replaced by a new game, fixed",
+      "Signing in to cloud save now asks before replacing a save",
+      "Items can now be sold at any shop for half price, except TMs",
+      "Objectives now show your progress",
+      "Living Dex now shows shiny sprites when ✨ is selected",
+      "Radio and swarm Pokémon in Johto now only appear in 1-2 locations each",
+      "Dudunsparce's Three-Segment form added",
+      "Map labels are bigger and locked paths now show a lock",
+      "Discord link added to the Info menu"
     ]
   }
 ];

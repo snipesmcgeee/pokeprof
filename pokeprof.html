@@ -20,6 +20,26 @@ if(navigator.standalone===true){
   document.documentElement.classList.add('ios-app');
   if(Math.max(screen.width,screen.height)/Math.min(screen.width,screen.height)>1.9) document.documentElement.classList.add('ios-round');
 }
+// v0.57.2 — the player's spacing for that app (Info → Display). Per device, never in the save: phones differ.
+const PokeProfEdges=(()=>{
+  const KEY='pokeprof_edges', root=document.documentElement;
+  const active=root.classList.contains('ios-app'), round=root.classList.contains('ios-round');
+  const def={top:0,bottom:round?14:0,bar:true}, min={top:0,bottom:round?10:0}, MAX=60;
+  const clamp=(k,v)=>Number.isFinite(v)?Math.max(min[k],Math.min(MAX,v)):def[k];
+  let cur;
+  const use=c=>{ c=c&&typeof c==='object'?c:{}; cur={top:clamp('top',c.top),bottom:clamp('bottom',c.bottom),bar:c.bar!==false}; };
+  function apply(){
+    if(!active) return;
+    root.style.setProperty('--edge-top',cur.top+'px');
+    root.style.setProperty('--edge-bottom',cur.bottom+'px');
+    root.classList.toggle('no-top-bar',!cur.bar);
+  }
+  let saved=null; try{ saved=JSON.parse(localStorage.getItem(KEY)); }catch(e){}
+  use(saved); apply();
+  return {active,min,MAX,get:()=>({...cur}),
+    set(c){ use({...cur,...c}); apply(); try{ localStorage.setItem(KEY,JSON.stringify(cur)); }catch(e){} },
+    reset(){ use(null); apply(); try{ localStorage.removeItem(KEY); }catch(e){} }};
+})();
 </script>
 <script>
 // v0.57 — crash safety net. Its own script, before everything else, so it still works when the game
@@ -116,10 +136,11 @@ window.PokeProfCrash=(function(){
      Bottom: keeps the last row clear of the rounded corners and the swipe bar. */
   #ios-top-bar { display:none; }
   .ios-app #ios-top-bar { display:block; position:fixed; top:0; left:0; right:0; height:12px; background-color:var(--main-panel); z-index:10; pointer-events:none; }
-  .ios-app body { padding-top:4px; background:var(--main-panel); }
-  .ios-round body { padding-bottom:22px; }
-  .ios-round #info-btn { bottom:38px; }
-  .ios-round #crash-notice, .ios-round #boot-failure { padding-bottom:34px !important; }
+  .ios-app.no-top-bar #ios-top-bar { display:none; }
+  .ios-app #header > * { position:relative; z-index:11; } /* text stays in front of the bar */
+  .ios-app body { padding-top:var(--edge-top); padding-bottom:var(--edge-bottom); background:var(--main-panel); }
+  .ios-app #info-btn { bottom:calc(16px + var(--edge-bottom)); }
+  .ios-app #crash-notice, .ios-app #boot-failure { padding-bottom:calc(12px + var(--edge-bottom)) !important; }
 
   #header { background:var(--main-panel); border-bottom:2px solid var(--accent); padding:8px 12px; display:flex; align-items:center; justify-content:space-between; flex-shrink:0; }
   #header h1 { font-size:15px; color:var(--accent); letter-spacing:2px; text-transform:uppercase; }
@@ -539,6 +560,35 @@ function themeSeedToHex(seed){
   const toHex=n=>n.toString(16).padStart(2,'0');
   return '#'+toHex(r)+toHex(g)+toHex(b);
 }
+// v0.57.2 — Home Screen app spacing. Only the numbers are redrawn on a tap, so the popup doesn't jump.
+function edgeSettingsHtml(){
+  if(!PokeProfEdges.active) return '';
+  const row=(k,label)=>'<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;"><span style="flex:1;font-size:11px;color:var(--main-text);">'+label+'</span>'
+    +'<button id="edge-'+k+'-less" onclick="nudgeEdge(\''+k+'\',-2)" aria-label="Less '+k+' space" style="width:40px;padding:8px 0;font-size:13px;">−</button>'
+    +'<span id="edge-'+k+'-value" style="width:28px;text-align:center;font-size:12px;color:var(--main-text);"></span>'
+    +'<button id="edge-'+k+'-more" onclick="nudgeEdge(\''+k+'\',2)" aria-label="More '+k+' space" style="width:40px;padding:8px 0;font-size:13px;">+</button></div>';
+  return '<div style="color:var(--main-text-secondary);font-size:10px;letter-spacing:1px;text-transform:uppercase;margin:16px 0 4px;">Home Screen App Spacing</div>'
+    +'<div style="color:var(--main-text-secondary);font-size:10px;margin-bottom:8px;">Saved on this device only.</div>'
+    +row('top','Top')+row('bottom','Bottom')
+    +'<div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;"><span style="flex:1;font-size:11px;color:var(--main-text);">Blur Bar</span><button id="edge-bar-btn" onclick="toggleEdgeBar()" style="width:124px;padding:8px 0;font-size:11px;"></button></div>'
+    +'<div style="color:var(--main-text-secondary);font-size:10px;margin-bottom:10px;">Stops the iPhone from blurring the top. If you turn it off, raise Top to about 40 to clear the blur.</div>'
+    +'<button onclick="resetEdges()" style="width:100%;padding:8px;font-size:11px;">Reset Spacing</button>';
+}
+function updateEdgeSettings(){
+  const c=PokeProfEdges.get();
+  ['top','bottom'].forEach(k=>{
+    const v=document.getElementById('edge-'+k+'-value'); if(!v) return;
+    v.textContent=c[k];
+    document.getElementById('edge-'+k+'-less').disabled=c[k]<=PokeProfEdges.min[k];
+    document.getElementById('edge-'+k+'-more').disabled=c[k]>=PokeProfEdges.MAX;
+  });
+  const b=document.getElementById('edge-bar-btn'); if(b) b.textContent=c.bar?'On':'Off';
+}
+// Lightens the backdrop from the first tap, so the player can see the edges move behind the popup.
+function edgesChanged(){ const m=document.getElementById('info-modal'); if(m) m.style.background='rgba(0,0,0,0.15)'; updateEdgeSettings(); }
+function nudgeEdge(k,by){ PokeProfEdges.set({[k]:PokeProfEdges.get()[k]+by}); edgesChanged(); }
+function toggleEdgeBar(){ PokeProfEdges.set({bar:!PokeProfEdges.get().bar}); edgesChanged(); }
+function resetEdges(){ PokeProfEdges.reset(); edgesChanged(); }
 function renderDisplaySettings(){
   const modal=document.getElementById('info-modal'); if(!modal) return;
   const mainSwatches=THEME_COLORS.map(c=>themeSwatchButtonHtml('main',c)).join('');
@@ -546,14 +596,16 @@ function renderDisplaySettings(){
   modal.innerHTML='<div style="background:var(--main-panel);border:1px solid var(--accent);border-radius:8px;padding:16px;width:100%;max-width:340px;font-family:\'Courier New\',monospace;max-height:90vh;max-height:90dvh;overflow-y:auto;overscroll-behavior:contain;">'
     +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><button onclick="renderInfoTopicList()" style="padding:5px 10px;font-size:10px;border-color:var(--accent);color:var(--accent-light);">◀ Back</button><button onclick="document.getElementById(\'info-modal\').remove()" style="padding:4px 10px;font-size:12px;">✕</button></div>'
     +'<div style="color:var(--accent);font-size:13px;font-weight:bold;margin-bottom:4px;">🎨 Display</div>'
-    +'<div style="color:var(--main-text-secondary);font-size:10px;margin-bottom:12px;">Stored on this device only — not part of your save file.</div>'
+    +'<div style="color:var(--main-text-secondary);font-size:10px;margin-bottom:12px;">Colors save with your game.</div>'
     +'<div style="color:var(--main-text-secondary);font-size:10px;letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;">Main (backgrounds + text)</div>'
     +'<div style="display:flex;flex-wrap:wrap;margin-bottom:6px;">'+mainSwatches+'</div>'
     +'<div style="display:flex;align-items:center;gap:8px;margin-bottom:16px;"><label style="font-size:10px;color:var(--main-text-secondary);">Custom:</label><input type="color" value="'+themeSeedToHex(currentTheme.main)+'" onchange="pickThemeCustom(\'main\',this.value)" style="width:36px;height:28px;padding:0;border:2px solid #333;border-radius:5px;background:none;cursor:pointer;"></div>'
     +'<div style="color:var(--main-text-secondary);font-size:10px;letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;">Accent (interactive-only)</div>'
     +'<div style="display:flex;flex-wrap:wrap;margin-bottom:6px;">'+accentSwatches+'</div>'
     +'<div style="display:flex;align-items:center;gap:8px;"><label style="font-size:10px;color:var(--main-text-secondary);">Custom:</label><input type="color" value="'+themeSeedToHex(currentTheme.accent)+'" onchange="pickThemeCustom(\'accent\',this.value)" style="width:36px;height:28px;padding:0;border:2px solid #333;border-radius:5px;background:none;cursor:pointer;"></div>'
+    +edgeSettingsHtml()
     +'</div>';
+  updateEdgeSettings();
   modal.onclick=(e)=>{ if(e.target===modal) modal.remove(); };
 }
 
@@ -807,7 +859,7 @@ const ENC_INTERVAL_CLOSED = 30;
 // string independently, with nothing forcing them to agree — v0.44.3's delivery updated one and
 // missed the other. Both now render FROM this constant at boot (see init()) — bumping a version
 // is a one-line edit here, and the two displays can no longer drift apart.
-const GAME_VERSION = '0.57.1';
+const GAME_VERSION = '0.57.2';
 const FRIENDSHIP_THRESHOLD = 220;
 // v0.22 — highest level-based evolution across the whole franchise is Zweilous->Hydreigon
 // at level 64; 65 clears it with the minimum safe margin. Used to rule out 'level' as a

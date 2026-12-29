@@ -41,6 +41,7 @@ COLLAPSE = {  # representative dot -> (map name, hidden floors)
     'victoryRoad': ('Victory Road', ['victoryRoad2F', 'victoryRoad3F']),
     'diglettsCaveN': ("Diglett's Cave", ['diglettsCaveB1F', 'diglettsCaveS']),
 }
+HOENN = {l['locationId'] for l in LOCS if l['region'] == 'Hoenn'}
 HIDDEN = {f for _, fl in COLLAPSE.values() for f in fl} | {'undergroundPath5', 'undergroundPath6', 'undergroundPath7', 'undergroundPath8'}
 JCOLLAPSE = {
     'mtSilver': ('Mt. Silver', ['mtSilverSummit', 'mtSilver4F', 'mtSilverTop', 'mtSilver2F', 'mtSilver1FTop', 'mtSilver1F', 'mtSilver3F', 'mtSilverMountainside']),
@@ -52,6 +53,7 @@ JCOLLAPSE = {
     'teamRocketHQ': ('Team Rocket HQ', ['teamRocketHQB2F', 'teamRocketHQB3F']),
     'slowpokeWell': ('Slowpoke Well', ['slowpokeWellB1F']),
     'darkCaveW': ('Dark Cave', ['darkCaveE']),
+    'bellTower': ('Bell Tower', ['bellTower4F', 'bellTowerTop']),
 }
 COLLAPSE.update(JCOLLAPSE)
 HIDDEN |= {f for _, fl in JCOLLAPSE.values() for f in fl}
@@ -62,6 +64,20 @@ SCOLLAPSE = {
 }
 COLLAPSE.update(SCOLLAPSE)
 HIDDEN |= {f for _, fl in SCOLLAPSE.values() for f in fl}
+HCOLLAPSE = {  # Hoenn (v0.58)
+    'meteorFalls1F': ('Meteor Falls', ['meteorFalls1FBack', 'meteorFallsB1F', 'meteorFallsB1FBack', 'meteorFallsStevensCave']),
+    'graniteCave1F': ('Granite Cave', ['graniteCaveB1F', 'graniteCaveB2F', 'graniteCaveStevensRoom']),
+    'newMauvilleEntrance': ('New Mauville', ['newMauville']),
+    'magmaHideout': ('Magma Hideout', ['magmaHideout2F', 'magmaHideout3F', 'magmaHideout4F']),
+    'mtPyre1F': ('Mt. Pyre', ['mtPyre2F', 'mtPyre4F', 'mtPyreExterior', 'mtPyreSummit']),
+    'shoalCave': ('Shoal Cave', ['shoalCaveLower', 'shoalCaveIce']),
+    'seafloorCavernEntrance': ('Seafloor Cavern', ['seafloorCavern']),
+    'caveOfOriginEntrance': ('Cave of Origin', ['caveOfOrigin', 'caveOfOriginB1F', 'caveOfOriginDepths']),
+    'skyPillar1F': ('Sky Pillar', ['skyPillar3F', 'skyPillar5F', 'skyPillarTop']),
+    'hoennVictoryRoad1F': ('Victory Road (Hoenn)', ['hoennVictoryRoadB1F', 'hoennVictoryRoadB2F']),
+}
+COLLAPSE.update(HCOLLAPSE)
+HIDDEN |= {f for _, fl in HCOLLAPSE.values() for f in fl}
 # Dot positions come from locations.js: every place with a mapCol/mapRow is a dot. A dungeon's other
 # floors (HIDDEN) and Underground Path 5–8 have none — they share their dungeon's dot or a tunnel.
 POS = {l['id']: (l['c'], l['r']) for l in D['locs'] if l['c'] is not None and l['r'] is not None}
@@ -200,7 +216,7 @@ ISL6 = [(121.7, 119.55), (122.6, 119.45), (123.8, 119.55), (124.05, 120.2), (123
 ISL7 = [(111.35, 119.85), (111.75, 119.6), (112.3, 119.6), (112.75, 119.95), (112.95, 120.8), (113.5, 121.25), (114.05, 121.7), (114.05, 122.55),
         (113.7, 122.95), (113.0, 122.9), (112.55, 122.4), (111.95, 122.0), (111.4, 121.45), (111.2, 120.7)]
 SISLETS = [(110.0, 112.05, 0.45), (124.05, 118.05, 0.42), (122.6, 114.5, 0.35), (120.45, 118.85, 0.42), (112.0, 118.85, 0.35)] + \
-          [(POS[k][0], POS[k][1], 0.28) for k in POS if k.endswith('Chamber')] + \
+          [(POS[k][0], POS[k][1], 0.28) for k in POS if (k.endswith('Chamber') and k not in HOENN)] + \
           [(119.7, 115.2, 0.08), (120.0, 115.95, 0.07), (121.0, 115.2, 0.06), (119.6, 115.7, 0.06), (119.95, 114.85, 0.05), (124.9, 120.9, 0.07), (124.8, 122.7, 0.06)]
 sevii_land = unary_union([shape(p, 0.05, 90 + i) for i, p in enumerate([ISL1, ISL2, ISL3W, ISL3, ISL4, ISL5, RESORT, ISL6, ISL7])] +
                          [Point(x, y).buffer(r, 16) for x, y, r in SISLETS] + [LineString([(112, 119.05), (112, 119.75)]).buffer(0.1, 8)])
@@ -297,6 +313,7 @@ edges = set()
 for a, b in D['conns']:
     a, b = rep.get(a, a), rep.get(b, b)
     if a == b or a in HIDDEN or b in HIDDEN: continue
+    if a in HOENN or b in HOENN: continue  # Hoenn's roads are worked out on the new land, below
     if not ((a in POS) or (b in POS)): continue
     edges.add(tuple(sorted((a, b))))
 SEA = {'route19', 'route20W', 'route20E', 'route21', 'sSAnne', 'route40', 'route41', 'sSAqua', 'waterLabyrinth', 'outcastIsland', 'waterPath', 'tanobyRuins', 'bondBridge'}
@@ -325,10 +342,11 @@ for a, b in sorted(edges):
         keep('r', a, b, [seg])
     if wet.length > 0.05: bridged.append('%s-%s (%.2f)' % (a, b, wet.length))  # a road that crosses water gets a bridge — expected
 for k, (x, y) in POS.items():
+    if k in HOENN: continue
     pt = Point(x, y)
     if k in SEA:
         if land.buffer(0.15).contains(pt): problems.append('SEA DOT ON LAND ' + k)
-    elif not dry.buffer(-0.2).contains(pt) and k not in ('ceruleanCave', 'route17', 'route12', 'route13', 'route18', 'seafoamIslandsW', 'lakeOfRage', 'route27', 'whirlIslands', 'kindleRoad', 'capeBrink', 'resortGorgeous', 'memorialPillar', 'treasureBeach', 'alteringCave', 'lostCave', 'trainerTower') and not k.endswith('Chamber'):
+    elif not dry.buffer(-0.2).contains(pt) and k not in ('ceruleanCave', 'route17', 'route12', 'route13', 'route18', 'seafoamIslandsW', 'lakeOfRage', 'route27', 'whirlIslands', 'kindleRoad', 'capeBrink', 'resortGorgeous', 'memorialPillar', 'treasureBeach', 'alteringCave', 'lostCave', 'trainerTower') and not (k.endswith('Chamber') and k not in HOENN):
         problems.append('LAND DOT NEAR WATER ' + k)
 
 # ------------------------------------------------------------------ svg
@@ -459,6 +477,8 @@ for name, col in BIOME.items():
     sz.append('<rect x="%.3f" y="%.3f" width="1" height="1" fill="none" stroke="#6b4e28" stroke-width="0.04"/>' % (x0, y0))
     NETLOC['safariZone' + name] = ''.join(sz)
 EDGE.setdefault('berryForest|bondBridge', {'r': [], 'b': []})['b'] += bridges_extra
+TOWNS.update({'littlerootTown': 0.46, 'oldaleTown': 0.46, 'petalburgCity': 0.58, 'rustboroCity': 0.68, 'dewfordTown': 0.46, 'slateportCity': 0.7, 'mauvilleCity': 0.68, 'verdanturfTown': 0.46,
+              'lavaridgeTown': 0.46, 'fallarborTown': 0.46, 'fortreeCity': 0.5, 'lilycoveCity': 0.72, 'mossdeepCity': 0.56, 'sootopolisCity': 0.46, 'everGrandeCity': 0.5, 'hoennPokemonLeague': 0.5})  # Hoenn (v0.58)
 rnd = random.Random(7)
 for t, sz_ in TOWNS.items():
     x, y = P(t); tw = []
@@ -516,19 +536,39 @@ for name, ptsl in TUNNELS:
     a_, b_ = tuple(ptsl[0]), tuple(ptsl[-1])
     ends = [next(k for k, v in POS.items() if tuple(v) == p and k not in HIDDEN) for p in (a_, b_)]
     tun.append({'name': name, 'ends': ends, 'points': [[round(x, 2), round(y, 2)] for x, y in ptsl], 'replaces': TREPL.get(name, [])})
-# v0.56.1 — the map is a fixed rectangle 5 squares past the furthest places in each direction (Jack);
-# the sea fills it and nothing is drawn outside it (the game clips the picture to it).
-MARGIN = 5
-_c = [p[0] for p in POS.values()]; _r = [p[1] for p in POS.values()]
-BOUNDS = [min(_c) - MARGIN, min(_r) - MARGIN, max(_c) - min(_c) + 2 * MARGIN, max(_r) - min(_r) + 2 * MARGIN]
-BOUNDS = [int(v) if float(v).is_integer() else v for v in BOUNDS]
-SEA_RECT = '<rect x="%s" y="%s" width="%s" height="%s" fill="#2aa6c8"/>' % tuple(BOUNDS)
-ART = {'terrain': SEA_RECT + ''.join(out), 'outline': outline, 'edges': dict(sorted(NET['edges'].items())), 'places': dict(sorted(NET['locs'].items())), 'tunnels': tun, 'groups': groups, 'bounds': BOUNDS}
-js = ('// PokeProf — World map art (v0.56). GENERATED by the map build from the approved previews; do not hand-edit.\n'
+# The map is a fixed rectangle (v0.56.1): 5 squares past the furthest places (Jack), and since v0.58 as far
+# south as Faraway Island, so it isn't cut in half. The sea fills it and nothing is drawn outside it.
+BOUNDS = [57.5, 83, 72.5, 50.5]
+ART = {}
+if __name__ == '__main__':
+    # v0.58 — the land itself comes from tools/world_map.py (the World Plan's land style, whole map at
+    # once). The coast shapes above now only decide where Kanto, Johto and Sevii roads are bridges.
+    import subprocess, tempfile
+    tmp = os.path.join(tempfile.mkdtemp(), 'land.json')
+    subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'world_map.py'), tmp, '--game=%s' % ','.join(str(v) for v in BOUNDS)], check=True)
+    LAND = json.load(open(tmp, encoding='utf-8'))
+    ring = lambda q: Polygon(q).buffer(0)
+    SHORE = unary_union([ring(q) for q, h in LAND['shore'] if h < 0]).difference(unary_union([ring(q) for q, h in LAND['shore'] if h >= 0]))
+    # Hoenn's roads: straight between two land dots; water on the way is a gap if the link needs Surf, a bridge if not
+    gates = {}
+    for c in CONNS: gates.setdefault(tuple(sorted((rep.get(c['fromLocationId'], c['fromLocationId']), rep.get(c['toLocationId'], c['toLocationId'])))), []).append(c['requiresItem'])
+    onland = lambda k: SHORE.contains(Point(POS[k]))
+    flat = lambda g: [x for x in (g.geoms if hasattr(g, 'geoms') else [g]) if x.geom_type == 'LineString' and x.length > 0.12]
+    hb = []
+    for a, b in D['conns']:
+        a, b = sorted((rep.get(a, a), rep.get(b, b)))
+        if a == b or not (a in HOENN and b in HOENN) or a in HIDDEN or b in HIDDEN or '%s|%s' % (a, b) in NET['edges'] or not (onland(a) and onland(b)): continue
+        seg = LineString([POS[a], POS[b]]); surf = 'hm-surf' in str(gates[(a, b)])
+        r, wet = flat(seg.intersection(SHORE.buffer(0.02))), flat(seg.difference(SHORE.buffer(-0.02)))
+        if wet and not surf: hb.append('%s-%s' % (a, b))
+        NET['edges']['%s|%s' % (a, b)] = {'r': segd(r), 'b': '' if surf else segd(wet)}
+    print('Hoenn roads', sum(1 for k in NET['edges'] if k.split('|')[0] in HOENN), 'bridges', hb)
+    ART = {'terrain': LAND['terrain'], 'outline': LAND['outline'], 'edges': dict(sorted(NET['edges'].items())), 'places': dict(sorted(NET['locs'].items())), 'tunnels': tun, 'groups': groups, 'bounds': BOUNDS}
+js = ('// PokeProf — World map art (v0.56; new land and Hoenn v0.58). GENERATED by tools/map_build.py; do not hand-edit.\n'
       '// Grid units (1 = one map square, same as mapCol/mapRow). See DESIGN.md "World Map Look".\n'
       'const MAP_ART = ' + json.dumps(ART, ensure_ascii=False, separators=(',', ':')) + ';\n')
 open(os.path.join(ROOT, 'mapart.js'), 'w', encoding='utf-8').write(js)
-print('mapart.js KB', len(js.encode()) // 1024, 'bounds', BOUNDS, 'groups', len(groups), 'tunnels', [(t['name'], t['ends']) for t in tun])
+if ART: print('mapart.js KB', len(js.encode()) // 1024, 'bounds', BOUNDS, 'groups', len(groups), 'tunnels', [(t['name'], t['ends']) for t in tun])
 
 # ------------------------------------------------------------------ ship sailing times (--ships)
 # DESIGN.md "Ships": a ship connection's travelTime is the sailing distance between its two stops,
@@ -539,15 +579,17 @@ if '--ships' in sys.argv:
     import heapq
     import numpy as np
     from shapely.prepared import prep
-    R = 0.25; X0, Y0, X1, Y1 = 70, 80, 136, 134
+    R = 0.25; X0, Y0, X1, Y1 = 52, 76, 140, 138
     W, H = int((X1 - X0) / R), int((Y1 - Y0) / R)
-    blk = prep(land.buffer(0.15))
+    blk = prep(SHORE.buffer(0.15))
     free = np.zeros((H, W), bool)
     for j in range(H):
         for i in range(W):
             free[j, i] = not blk.contains(Point(X0 + (i + .5) * R, Y0 + (j + .5) * R))
     STOPS = {loc: LANES['nodes'][n] for loc, n in LANES['stops'].items()}
     def cell(p): return (int((p[1] - Y0) / R), int((p[0] - X0) / R))
+    def snap(c):  # the nearest open-sea square: a dock sits right at the coast
+        return min(((j, i) for j in range(c[0] - 4, c[0] + 5) for i in range(c[1] - 4, c[1] + 5) if free[j, i]), key=lambda q: (q[0] - c[0]) ** 2 + (q[1] - c[1]) ** 2)
     def los(a, b):
         (j0, i0), (j1, i1) = a, b; n = int(max(abs(j1 - j0), abs(i1 - i0)) * 2) + 1
         for k in range(n + 1):
@@ -556,8 +598,7 @@ if '--ships' in sys.argv:
         return True
     def theta(src):
         s0 = cell(src)
-        for d in [(0, 0), (0, 1), (1, 0), (0, -1), (-1, 0), (1, 1), (-1, -1), (1, -1), (-1, 1)]:
-            if free[s0[0] + d[0], s0[1] + d[1]]: s0 = (s0[0] + d[0], s0[1] + d[1]); break
+        s0 = snap(s0)
         g = {s0: 0.0}; par = {s0: s0}; pq = [(0, s0)]; done = set()
         while pq:
             _, u = heapq.heappop(pq)
@@ -577,8 +618,7 @@ if '--ships' in sys.argv:
     for a in STOPS:
         g = theta(STOPS[a])
         for b in STOPS:
-            c = cell(STOPS[b])
-            DIST[(a, b)] = min(g.get((c[0] + dj, c[1] + di), 1e9) for dj in (-1, 0, 1) for di in (-1, 0, 1))
+            DIST[(a, b)] = g.get(snap(cell(STOPS[b])), 1e9)
     k = 9 / DIST[('sSAnne', 'twoIsland')]
     T = {ab: max(1, round(d * k)) for ab, d in DIST.items()}
     print('scale: 9 cycles =', round(DIST[('sSAnne', 'twoIsland')], 2), 'squares (S.S. Anne -> Two Island)')

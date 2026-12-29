@@ -37,7 +37,6 @@
    }
   },
   "Hoenn": {
-   "planned": true,
    "weights": {
     "ruby": 1,
     "sapphire": 1,
@@ -3719,20 +3718,54 @@
    "sources": {
     "gsc": [
      "TIN_TOWER_2F",
-     "TIN_TOWER_3F",
+     "TIN_TOWER_3F"
+    ],
+    "hgss": [
+     "D17R0102",
+     "D17R0103"
+    ]
+   },
+   "extras": true,
+   "tables": [
+    {
+     "method": "cave",
+     "requiresItem": null,
+     "kind": "land"
+    }
+   ]
+  },
+  "bellTower4F": {
+   "region": "Johto",
+   "sources": {
+    "gsc": [
      "TIN_TOWER_4F",
      "TIN_TOWER_5F",
-     "TIN_TOWER_6F",
+     "TIN_TOWER_6F"
+    ],
+    "hgss": [
+     "D17R0104",
+     "D17R0105",
+     "D17R0106"
+    ]
+   },
+   "extras": true,
+   "tables": [
+    {
+     "method": "cave",
+     "requiresItem": null,
+     "kind": "land"
+    }
+   ]
+  },
+  "bellTowerTop": {
+   "region": "Johto",
+   "sources": {
+    "gsc": [
      "TIN_TOWER_7F",
      "TIN_TOWER_8F",
      "TIN_TOWER_9F"
     ],
     "hgss": [
-     "D17R0102",
-     "D17R0103",
-     "D17R0104",
-     "D17R0105",
-     "D17R0106",
      "D17R0107",
      "D17R0108",
      "D17R0109",
@@ -7730,13 +7763,55 @@
    "region": "Hoenn",
    "sources": {
     "em": [
-     "MAP_MAGMA_HIDEOUT_1F",
+     "MAP_MAGMA_HIDEOUT_1F"
+    ]
+   },
+   "tables": [
+    {
+     "method": "cave",
+     "requiresItem": null,
+     "kind": "land"
+    }
+   ]
+  },
+  "magmaHideout2F": {
+   "region": "Hoenn",
+   "sources": {
+    "em": [
      "MAP_MAGMA_HIDEOUT_2F_1R",
      "MAP_MAGMA_HIDEOUT_2F_2R",
-     "MAP_MAGMA_HIDEOUT_2F_3R",
+     "MAP_MAGMA_HIDEOUT_2F_3R"
+    ]
+   },
+   "tables": [
+    {
+     "method": "cave",
+     "requiresItem": null,
+     "kind": "land"
+    }
+   ]
+  },
+  "magmaHideout3F": {
+   "region": "Hoenn",
+   "sources": {
+    "em": [
      "MAP_MAGMA_HIDEOUT_3F_1R",
      "MAP_MAGMA_HIDEOUT_3F_2R",
-     "MAP_MAGMA_HIDEOUT_3F_3R",
+     "MAP_MAGMA_HIDEOUT_3F_3R"
+    ]
+   },
+   "tables": [
+    {
+     "method": "cave",
+     "requiresItem": null,
+     "kind": "land"
+    }
+   ]
+  },
+  "magmaHideout4F": {
+   "region": "Hoenn",
+   "sources": {
+    "em": [
      "MAP_MAGMA_HIDEOUT_4F"
     ]
    },
@@ -8000,12 +8075,31 @@
    "region": "Hoenn",
    "sources": {
     "rs": [
-     "MAP_MT_PYRE_1F",
+     "MAP_MT_PYRE_1F"
+    ],
+    "em": [
+     "MAP_MT_PYRE_1F"
+    ],
+    "oras": [
+     "mt-pyre_inside"
+    ]
+   },
+   "tables": [
+    {
+     "method": "cave",
+     "requiresItem": null,
+     "kind": "land"
+    }
+   ]
+  },
+  "mtPyre2F": {
+   "region": "Hoenn",
+   "sources": {
+    "rs": [
      "MAP_MT_PYRE_2F",
      "MAP_MT_PYRE_3F"
     ],
     "em": [
-     "MAP_MT_PYRE_1F",
      "MAP_MT_PYRE_2F",
      "MAP_MT_PYRE_3F"
     ],
@@ -11313,7 +11407,7 @@
    "formName": null
   },
   {
-   "locationId": "bellTower",
+   "locationId": "bellTowerTop",
    "dexId": 250,
    "minLevel": 40,
    "maxLevel": 70,
@@ -13021,6 +13115,68 @@
      "encounterRate": 1
     }
    ]
+  },
+  {
+   "locationId": "hoennAlteringCave",
+   "method": "cave",
+   "requiresItem": null,
+   "rows": [
+    {
+     "dexId": 41,
+     "minLevel": 6,
+     "maxLevel": 16,
+     "encounterRate": 1
+    },
+    {
+     "dexId": 179,
+     "minLevel": 3,
+     "maxLevel": 13,
+     "encounterRate": 1
+    },
+    {
+     "dexId": 204,
+     "minLevel": 19,
+     "maxLevel": 29,
+     "encounterRate": 1
+    },
+    {
+     "dexId": 228,
+     "minLevel": 12,
+     "maxLevel": 22,
+     "encounterRate": 1
+    },
+    {
+     "dexId": 216,
+     "minLevel": 6,
+     "maxLevel": 16,
+     "encounterRate": 1
+    },
+    {
+     "dexId": 190,
+     "minLevel": 18,
+     "maxLevel": 28,
+     "encounterRate": 1
+    },
+    {
+     "dexId": 213,
+     "minLevel": 18,
+     "maxLevel": 28,
+     "encounterRate": 1
+    },
+    {
+     "dexId": 234,
+     "minLevel": 18,
+     "maxLevel": 28,
+     "encounterRate": 1
+    },
+    {
+     "dexId": 235,
+     "minLevel": 18,
+     "maxLevel": 28,
+     "encounterRate": 1
+    }
+   ],
+   "note": "v0.58 — Emerald's Altering Cave: its nine tables, one row each (like the Sevii one)."
   },
   {
    "locationId": "moneanChamber",

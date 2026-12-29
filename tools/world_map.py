@@ -148,7 +148,7 @@ LAB = [('GALAR',18.6,47.6,3.6,LATER,False,'l'),('Isle of Armor',20,61.4,2.2,LATE
 HOENN_AT = (62, 107)  # where Hoenn's square 0,0 sits on the world map
 HPOS = {'route115':(1.5,5.5),'meteorFalls1F':(1.5,3.5),'route114':(3,2),'desertUnderpass':(2,1),'fallarborTown':(4.5,.5),'route113':(7.5,.5),'route111N':(11,.5),
 'route111Desert':(11,3),'mirageTower':(12,2),'desertRuins':(12,4),'route111S':(11,5.5),'mauvilleCity':(11,7.5),'route112N':(9.5,2),'fieryPath':(9.5,3),'route112S':(9.5,4),
-'mtChimney':(7.5,2),'jaggedPass':(7.5,4),'magmaHideout':(6.5,3),'lavaridgeTown':(8,5.5),'rustboroCity':(1.5,7.5),'route116':(3.5,7.5),'rusturfTunnel':(5,7.5),'verdanturfTown':(6.5,7.5),
+'hoennAlteringCave':(10,10),'trainerHill':(12,6.5),'mtChimney':(7.5,2),'jaggedPass':(7.5,4),'magmaHideout':(6.5,3),'lavaridgeTown':(8,5.5),'rustboroCity':(1.5,7.5),'route116':(3.5,7.5),'rusturfTunnel':(5,7.5),'verdanturfTown':(6.5,7.5),
 'route117':(8.5,7.5),'pokemonDaycareHoenn':(8.5,6.5),'route104N':(1.5,9.5),'petalburgWoods':(1.5,11),'route104S':(1.5,12.5),'petalburgCity':(3,12.5),'route102':(5,12.5),'oldaleTown':(6.5,12.5),
 'route101':(6.5,13.5),'littlerootTown':(6.5,14.5),'route103':(8,11),'route110':(11,11),'newMauvilleEntrance':(12,10),'slateportCity':(11,14),'route109':(11,16.5),'route108':(9.5,18),'abandonedShip':(9.5,17),
 'route107':(6.5,18),'dewfordTown':(4,18),'route106':(3,17),'graniteCave1F':(2,18),'route105':(1.5,15.5),'islandCave':(.5,14.5),
@@ -167,7 +167,7 @@ HLINKS = [('littlerootTown', 'route101'), ('route101', 'oldaleTown'), ('oldaleTo
  ('route115', 'meteorFalls1F'), ('meteorFalls1F', 'route114'), ('mauvilleCity', 'route111S'), ('route111S', 'route112S'), ('route111S', 'route111Desert'),
  ('route111Desert', 'route111N'), ('route111Desert', 'desertRuins'), ('route111Desert', 'mirageTower'), ('route111N', 'route112N'), ('route111N', 'route113'),
  ('route112S', 'fieryPath'), ('fieryPath', 'route112N'), ('route112S', 'mtChimney'), ('mtChimney', 'jaggedPass'), ('jaggedPass', 'route112S'),
- ('jaggedPass', 'magmaHideout'), ('route112S', 'lavaridgeTown'), ('route113', 'fallarborTown'), ('fallarborTown', 'route114'), ('route114', 'desertUnderpass'),
+ ('jaggedPass', 'magmaHideout'), ('route110', 'hoennAlteringCave'), ('route111S', 'trainerHill'), ('route112S', 'lavaridgeTown'), ('route113', 'fallarborTown'), ('fallarborTown', 'route114'), ('route114', 'desertUnderpass'),
  ('mauvilleCity', 'route118'), ('route118', 'route119'), ('route118', 'route123'), ('route119', 'fortreeCity'), ('fortreeCity', 'route120'), ('route120', 'ancientTomb'),
  ('route120', 'scorchedSlab'), ('route120', 'route121'), ('route121', 'hoennSafariArea1'), ('hoennSafariArea1', 'hoennSafariArea2'),
  ('hoennSafariArea2', 'hoennSafariArea3'), ('hoennSafariArea1', 'hoennSafariArea4'), ('hoennSafariArea1', 'hoennSafariArea5'), ('hoennSafariArea5', 'hoennSafariArea6'),
@@ -234,7 +234,7 @@ B={k:g[k] for k in('land','mtn','forest','fall','water_in','ICEP','SUMMIT')}
 curve=lambda pts:list(LineString(g['chaikin'](pts,2,closed=False)).coords)
 B['streams']=[(list(q.coords),.14) for q in g['rivers']+[g['R45']]]+[(curve(CERULEAN_RIVER),.2),(curve(POWER_PLANT_RIVER),.2)]
 B['ponds']=unary_union([Point(105.25,89.5).buffer(.2),Point(105.3,94.72).buffer(.2),Point(109.5,94.3).buffer(.16),Point(95.0,94.85).buffer(.2),g['shape'](RAGE_LAKE,.03,61,2)])
-B.update(pos={k:v for k,v in g['POS'].items() if k not in hidden},sea=set(g['SEA']),edges={k:(v['r'],v['b']) for k,v in g['EDGE'].items()},links=[(a,b) for a,b in g['edges']],lanes=g['LANES'],heals={l['locationId'] for l in g['LOCS'] if l.get('heals')})
+B.update(pos={k:v for k,v in g['POS'].items() if k not in hidden and k not in g['HOENN']},sea=set(g['SEA']),edges={k:(v['r'],v['b']) for k,v in g['EDGE'].items()},links=[(a,b) for a,b in g['edges']],lanes=dict(g['LANES'],pieces=[p for p in g['LANES']['pieces'] if g['LANES']['nodes'][p[0]][1]<106 or g['LANES']['nodes'][p[0]][0]>100]),heals={l['locationId'] for l in g['LOCS'] if l.get('heals') and l['region']!='Hoenn'})
 H=hoenn_shapes(g['shape'],g['chaikin']); H.update(pos=HPOS,sea=set(HSEA),links=HLINKS,heals=set(HHEALS),lanes=HLANES)
 HX,HY=HOENN_AT
 
@@ -497,7 +497,7 @@ A=cov(L); LA=lambda f,t=0.:cov(f,t)*A
 paint(A,'#6cc04a'); 
 paint(LA(np.minimum(grassn-.55,SDL-.15)),'#7bc957'); paint(LA(np.minimum(-grassn-.65,SDL-.15)),'#62b545')
 bn=nz(2.4,4); bank=ss(-WF,.12,.5)  # sand on the sea coast only: it thins to a point at each end, and stops at a river mouth
-bw=.17*ss(bn,-.05,.75)*bank*ss(-m,-.14,-.04); beach=np.minimum(cv2.GaussianBlur(np.where(bw>.04,bw,-.05).astype(np.float32),(0,0),2)-SDSEA,-sn); beach=solid(beach,0,2,.12,.03); paint(LA(beach),'#ecd79b')
+bw=.17*ss(bn,-.05,.75)*bank*ss(-m,-.14,-.04); beach=np.minimum(cv2.GaussianBlur(np.where(bw>.04,bw,-.05).astype(np.float32),(0,0),2)-SDSEA,-sn); beach=solid(beach,0,2,.12,.03); beach=np.where(np.hypot(XX/S+X0-112.05,YY/S+Y0-114.0)<1.05,-1,beach); paint(LA(beach),'#ecd79b')
 paint(LA(scrub),'#a3c35a'); paint(LA(scrub,.17),'#c3cb6c'); paint(LA(sand),'#ecd08a'); paint(LA(np.minimum(sand-.2,nz(1.6,6)-.2)),'#e2c077')
 paint(LA(ash),'#b9bda6')
 hill=np.minimum(m-.04,.9); paint(LA(hill),'#93bb50')
@@ -651,5 +651,7 @@ if GAME:
     terrain=f'<rect x="{R[0]:g}" y="{R[1]:g}" width="{R[2]:g}" height="{R[3]:g}" fill="#2aa6c8"/>{defs}{at0}{shapes}{"".join(uses)}</g>'
     soft=lambda f:trace(cv2.GaussianBlur(f.astype(np.float32),(0,0),1),R,.6,20)  # coast and mountain edges, for the faint outlines in the fog
     lines=f'{at0}<path d="{soft(LSEA>0)}{soft((m>.2)&(LSEA>0))}" fill="none" stroke="#7fa7b8" stroke-width="5"/></g>'
-    json.dump(dict(bounds=R,terrain=terrain,outline=lines),open(ARGS[0],'w',encoding='utf-8'),ensure_ascii=False,separators=(',',':'))
+    c_,h_=cv2.findContours((L>0).astype(np.uint8),cv2.RETR_CCOMP,cv2.CHAIN_APPROX_NONE); ring=lambda q:[(round(float(x)/S+X0+.025,3),round(float(y)/S+Y0+.025,3)) for x,y in q[:,0]]
+    shore=[[ring(q),int(k[3])] for q,k in zip(c_,h_[0]) if len(q)>8]  # land edge (and lakes, second value >= 0) for tools/map_build.py; not part of mapart.js
+    json.dump(dict(bounds=R,terrain=terrain,outline=lines,shore=shore),open(ARGS[0],'w',encoding='utf-8'),ensure_ascii=False,separators=(',',':'))
     print('wrote',ARGS[0],'land',len(terrain)//1024,'KB, outlines',len(lines)//1024,'KB,',len(uses),'trees and peaks')

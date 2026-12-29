@@ -1,6 +1,6 @@
 // PokeProf — Items Database
 // Auto-generated: 9/26/2026, 9:06:20 PM
-// Entries: 95
+// Entries: 99
 
 const ITEMS_DATA = [
   {
@@ -1727,6 +1727,78 @@ const ITEMS_DATA = [
     "usableInField": true,
     "usableInBattle": false,
     "sprite": "johtoSafariPass",
+    "bagType": "Trainer"
+  },
+  {
+    "itemId": "hm-dive",
+    "name": "Dive",
+    "itemCategory": "hm",
+    "description": "Teaches a trainer's Pokémon to dive, enabling travel underwater",
+    "effect": "unlock-dive",
+    "effectValue": null,
+    "shopPrice": 100,
+    "sellPrice": null,
+    "shopTier": "full",
+    "isConsumable": false,
+    "catchRateModifier": null,
+    "requiresTarget": false,
+    "usableInField": true,
+    "usableInBattle": false,
+    "sprite": "hm-dive",
+    "bagType": "Trainer"
+  },
+  {
+    "itemId": "goGoggles",
+    "name": "Go-Goggles",
+    "itemCategory": "keyItem",
+    "description": "Protects a trainer's eyes in Hoenn's desert sandstorm",
+    "effect": "unlock-goGoggles",
+    "effectValue": null,
+    "shopPrice": 100,
+    "sellPrice": null,
+    "shopTier": "full",
+    "isConsumable": false,
+    "catchRateModifier": null,
+    "requiresTarget": false,
+    "usableInField": true,
+    "usableInBattle": false,
+    "sprite": "goGoggles",
+    "bagType": "Trainer"
+  },
+  {
+    "itemId": "magmaEmblem",
+    "name": "Magma Emblem",
+    "itemCategory": "keyItem",
+    "description": "Opens the hidden entrance to Magma Hideout",
+    "effect": "unlock-magmaEmblem",
+    "effectValue": null,
+    "shopPrice": 100,
+    "sellPrice": null,
+    "shopTier": "full",
+    "isConsumable": false,
+    "catchRateModifier": null,
+    "requiresTarget": false,
+    "usableInField": true,
+    "usableInBattle": false,
+    "sprite": "magmaEmblem",
+    "bagType": "Trainer"
+  },
+  {
+    "itemId": "hoennSafariPass",
+    "name": "Hoenn Safari Pass",
+    "itemCategory": "keyItem",
+    "description": "Grants entry to Hoenn's Safari Zone",
+    "effect": "unlock-hoennSafariZone",
+    "effectValue": null,
+    "shopPrice": 100,
+    "sellPrice": null,
+    "shopTier": "full",
+    "isConsumable": false,
+    "catchRateModifier": null,
+    "requiresTarget": false,
+    "usableInField": true,
+    "usableInBattle": false,
+    "sprite": "hoennSafariPass",
     "bagType": "Trainer"
   }
 ];

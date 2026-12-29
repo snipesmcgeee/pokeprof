@@ -232,6 +232,13 @@ const DISCORD_URL = "https://discord.gg/xhjmHmxDZd";
 // Shown once after an update and under Info > What's New. Same wording as the Discord patch notes.
 const WHATS_NEW = [
   {
+    "version": "0.57.1",
+    "items": [
+      "Home Screen app: blur at the top and cut-off at the bottom, fixed",
+      "Custom colors now save with your game and carry over to other devices"
+    ]
+  },
+  {
     "version": "0.57",
     "items": [
       "PokeProf can now be added to your Home Screen as an app. Info > Save & Cloud shows how to bring your save over",

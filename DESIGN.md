@@ -195,7 +195,7 @@ There is no survival element. Aides do not need food, sleep, or anything like th
   - `evotree.js` — evolution branches
   - `typechart.js` — type effectiveness
   - `info.js` — Info-menu topic/section content (v0.43)
-- Dev tools: `tools/encounter_builder.py` + `tools/encounter_config.json` (v0.52 — builds `encounters.js`, see "Wild Encounter Table Rules"), `converter.html` (Excel → JS — retired v0.52, **removed v0.57**), `fetcher.html` (PokéAPI sprite/data fetcher), `tools/map_build.py` (v0.56 — builds `mapart.js`, see Map System → World Map Look), `MoveFetcher.html` (cross-game learnset fetcher — see "MoveFetcher.html — Cross-Game Learnset Tool" under Trainer Battle System), `FullFetcher.html` (exists, out of scope for now — see below)
+- Dev tools: `tools/encounter_builder.py` + `tools/encounter_config.json` (v0.52 — builds `encounters.js`, see "Wild Encounter Table Rules"), `converter.html` (Excel → JS — retired v0.52, **removed v0.57**), `fetcher.html` (PokéAPI sprite/data fetcher), `tools/map_build.py` (v0.56 — builds `mapart.js`, see Map System → World Map Look), `tools/travel_times.py` (measures travel times from the games' maps, see Measured Travel Times; never writes a game file), `tools/world_map.py` (draws the whole-world picture, and with `--game` makes the new land in `mapart.js`'s format, see World Map Look → World Plan; never writes a game file itself), `MoveFetcher.html` (cross-game learnset fetcher — see "MoveFetcher.html — Cross-Game Learnset Tool" under Trainer Battle System), `FullFetcher.html` (exists, out of scope for now — see below)
 - **Regression Suite (`tests/regression.cjs`, Dec 2026, Jack):** starts the real `pokeprof.html` and checks past fixes and settled rules. Run it once before every pull request that touches the game or its data, on top of the quick check (`.claude/skills/verify/`), never instead of it: `NODE_PATH=/tmp/pokeprof-verify/node_modules node tests/regression.cjs .` (same two libraries as the quick check; takes seconds). Every line must say PASS.
   - **Every version adds its own tests** — one per change or bug fix, named with the version. A bug-fix test must fail on the version before the fix. Never loosen a test to make it pass; if a settled rule changes, change this document first, then the test.
   - **Not covered:** how screens look (needs a phone-width screenshot), real iPhone behaviour, cloud save, Day Care breeding results, and long-run balance.
@@ -524,8 +524,35 @@ that section, rather than left as a second source of truth.
   - Send Carl to Viridian City → passes through Route 1, gets 5 Route 1 encounters along the way, then arrives at Viridian
 - Rationale: enforcing travel time for a location you're already going to makes no sense
 - Implementation: `arriveAtLocation()` sets `state.travelCyclesRemaining = Math.max(1, travelTime)`. `advanceTravelPath()` decrements it each encounter cycle; when it reaches 0, the next waypoint is entered.
+- **v0.58 changes the values:** see Measured Travel Times below.
 - **Choosing the values (v0.53):** Kanto/Sevii values were set by eye. New regions use walking distance through the game maps plus named adjustments, checked against Jack's Kanto values — see Johto Region → Travel Times.
 - **Ship legs (v0.54):** walking time stays on places. A ship connection also carries its own `travelTime` — the sailing cycles for that leg — and only ship connections do. See "Ships — Sailing Time by Sea Distance" below.
+
+### Measured Travel Times (APPROVED by Jack, Dec 29, 2026 — goes live in v0.58; the game still has the old numbers)
+- **The rule (Jack): travel time is the time to walk through a place, like a route, and that's true everywhere.** It replaces "1 per floor" for towers and hideouts, the flat 5 (Johto) and 9 (Kanto) for Safari areas, and the Kanto/Sevii numbers set by eye.
+- **How it's measured:** the shortest walk through the game's own map between a place's exits, averaged over every pair of exits, every HM and door assumed open. Then 5 steps of grass or cave floor = 1 cycle, 6 of water = 1, 20 of plain ground = 1. A dead end is the walk to its far end × 0.8 (it only counts when a Wandering aide leaves). Rounded, never below 1; a full route at least 2. Same formula as Johto Region → Travel Times. Example: Pokémon Tower 3F, 23 steps between its stairs, 23 ÷ 5 = 4.6 → 5.
+- **No wild Pokémon in the game means plain ground,** whatever the tiles look like (Pokémon Tower 1F and 2F stay at 1; Silph Co, Rocket Hideout, Team Rocket HQ).
+- **Dungeons whose path loops back** (Mt. Moon, Cerulean Cave, Seafoam Islands, Lost Cave) use the walk needed to get through, floor by floor. Holes aren't used as shortcuts.
+- **Victory Road counts its boulder puzzles.** They're solved once and stay solved, so each floor is the average of the first trip and later ones: 1F 100 and 31 steps → 13, 2F 148 and 62 → 21, 3F 164 and 10 → 17.
+- **Not changed:** towns (1), Pokémon Mansion (its switch doors make the measurement a rough guess), Icefall Cave (Jack's numbers there set the ice rate), and every Johto place already measured in v0.53. Puzzles anywhere but Victory Road aren't counted.
+- **Bell Tower becomes three places on one dot,** because it measured 44 as one: **Bell Tower 1F-3F** (`bellTower`, keeps its id for saves) 12, **Bell Tower - 4F-6F** (`bellTower4F`) 18, **Bell Tower - 7F-Top** (`bellTowerTop`) 12. They link in a row; the Rainbow Wing gate stays at Ecruteak. Rattata and Gastly are on all three with the same table. **Ho-Oh is only at the top**, 30 cycles up from Ecruteak. Spinda and Chatot stay on 1F-3F. This replaces the v0.53 decision to keep it as one place.
+- **Steps, Bell Tower (Crystal):** 1F 23 (plain), 2F 15, 3F 37, 4F 22, 5F 26, 6F 41, 7F 32, 8F 18, 9F 21, roof 10 (plain).
+- **Tool:** `python3 tools/travel_times.py --firered PATH` measures Kanto and Sevii (needs a copy of `pret/pokefirered`), including Victory Road's puzzles, and lists every place that differs from `locations.js`. It never writes a game file. Bell Tower and Team Rocket HQ were measured from `pret/pokecrystal`; the Johto Safari areas are estimates from map size. The script behind Hoenn's step counts wasn't kept; the counts are in Hoenn Region → Places.
+- **To build in v0.58:** the new `travelTime` values, Bell Tower's two new places with links, dungeon group and wild tables (Ho-Oh moved), then **rerun the balance simulation**, since early Kanto gets slower.
+
+| Trip (encounters, all items held) | Now | v0.58 |
+|---|---|---|
+| Pewter → Cerulean | 24 | 41 |
+| Lavender → Pokémon Tower 7F | 6 | 22 |
+| Viridian → Indigo Plateau | 69 | 69 |
+| Fuchsia → Cinnabar | 70 | 64 |
+| Celadon → Fuchsia | 14 | 15 |
+| One Island → Summit | 32 | 38 |
+
+**Every change (old → new), 111 of 252 places:**
+- **Kanto (57 of 103):** `route1` 6→5, `route21` 15→16, `route22` 3→5, `viridianForest` 21→17, `diglettsCaveB1F` 15→30, `route3` 4→7, `route4` 3→6, `mtMoon` 14→19, `mtMoonB1F` 2→8, `mtMoonB2F` 10→20, `route25` 3→4, `ceruleanCave` 11→21, `ceruleanCave2F` 10→14, `ceruleanCaveB1F` 10→20, `route5` 3→2, `undergroundPath5` 1→2, `undergroundPath6` 1→2, `route6` 5→3, `route11` 9→5, `route12` 17→11, `route9` 5→6, `route10N` 2→7, `rockTunnel` 6→10, `rockTunnelB1FE` 7→18, `rockTunnel1FW` 5→7, `rockTunnelB1FW` 6→9, `rockTunnel1FS` 4→9, `route10S` 1→2, `pokemonTower3F` 1→5, `pokemonTower4F` 1→4, `pokemonTower5F` 1→4, `pokemonTower6F` 1→7, `pokemonTower7F` 1→2, `route8` 4→3, `undergroundPath8` 1→2, `undergroundPath7` 1→2, `silphCo` 1→2, `rocketHideout` 17→3, `route14` 6→3, `safariZone1` 9→4, `safariZone2` 9→11, `safariZone3` 9→3, `safariZone4` 9→2, `route16` 2→3, `route20E` 5→9, `route20W` 7→12, `seafoamIslandsW` 1→4, `seafoamIslandsB1FW` 5→6, `seafoamIslandsB2FW` 3→4, `seafoamIslandsB4F` 10→4, `seafoamIslandsB3FE` 7→10, `seafoamIslandsB2FE` 7→1, `seafoamIslandsB1FE` 5→2, `seafoamIslandsE` 9→1, `route23` 19→13, `victoryRoad2F` 18→21, `victoryRoad3F` 16→17.
+- **Sevii Islands (36 of 52):** `treasureBeach` 3→5, `kindleRoad` 8→14, `mtEmber` 14→3, `summitPath1F` 3→5, `summitPath2F` 5→13, `summitPath3F` 2→3, `rubyPath` 5→7, `rubyPathB1F` 4→6, `rubyPathB2F` 3→5, `rubyPathB3F` 6→10, `rubyPathB4F` 3→5, `rubyPathB5F` 1→2, `capeBrink` 4→3, `threeIslePort` 2→1, `bondBridge` 12→8, `berryForest` 17→11, `fiveIslandMeadow` 4→8, `memorialPillar` 7→9, `waterLabyrinth` 12→4, `resortGorgeous` 7→8, `lostCave` 22→11, `lostCaveDepths` 5→2, `waterPath` 14→9, `ruinValley` 22→16, `greenPath` 6→4, `patternBush` 18→6, `alteringCave` 6→5, `seavaultCanyon` 14→13, `tanobyRuins` 5→8, `moneanChamber` 1→4, `liptooChamber` 1→4, `weepethChamber` 1→6, `dilfordChamber` 1→4, `scufibChamber` 1→4, `rixyChamber` 1→4, `viapoisChamber` 1→6.
+- **Johto (18 of 97):** `bellTower` 9→12, `burnedTower` 2→5, `sproutTower` 3→14, `teamRocketHQ` 1→2, `teamRocketHQB2F` 1→3, `teamRocketHQB3F` 1→2, all 12 Safari Zone areas 5→2.
 
 ### Ships — Sailing Time by Sea Distance (SETTLED — v0.54, NEW)
 - **Walking stays per place; ships are timed by distance.** A ship connection's `travelTime` in `connections.js` is the sailing time for that leg, in encounter cycles. Ordinary connections keep `travelTime: null`.
@@ -705,6 +732,8 @@ The full set of valid `encounterMethod` values in `encounters.js` (all five are 
 
 **Purposely left out (Jack, Dec 2026):** `headbutt`, `gift`, `static`, `swarm`, `honey`. Aides find Pokémon by rolling a place's regular encounter table, so one-time or special-trigger encounters don't need their own method. Those Pokémon go in the regular tables instead: starters have a set wild spot, and Snorlax and Sudowoodo need an item to appear (Poké Flute, SquirtBottle). Headbutt-only species in Johto (Aipom, Heracross, Pineco, Exeggcute) can be caught in Kanto or Sevii. These five were listed here as "future-proofing" but never had any rows or code; don't add them back without a new decision.
 
+**Planned with Hoenn (Jack, Dec 2026):** a sixth method, `dive`, for underwater encounters (needs `hm-dive`). See Hoenn Region.
+
 ### `defaultEncounterMethod` (Planned — v0.19)
 - A new column `defaultEncounterMethod` on the Locations spreadsheet/`locations.js`
 - Specifies the primary method for that location, used for **passthrough waypoints** (both live and offline) and as the pre-selected default in the mission modal on first visit before the player sets a preference
@@ -845,6 +874,8 @@ None open.
 - Cianwood has no Poké Mart in the games (pharmacy only) — it gets the basic shop (Jack's call).
 
 ### Travel Times (SETTLED — v0.53)
+*(From v0.58, "1 per floor" for towers and Team Rocket HQ, the Safari Zone's 5, and Bell Tower as one place are replaced — see Travel & Location System → Measured Travel Times.)*
+
 **How they were measured.** Walking steps through each game map, from the games' own map files: Kanto and Sevii from FireRed/LeafGreen (pret pokefirered: block collision, elevation levels, ledges, surfing on and off, warps, map connections, each tile's encounter type), Johto from Gold/Silver/Crystal with the same walker used for the gates. Every HM is assumed (travel time is about size; gates are separate). Gate houses and other buildings with no location of their own are walked through. A location's steps are the average of the shortest walks between each pair of its neighbours' entrances, both directions (so one-way ledges count both ways); a dead end is the walk from its entrance to the farthest reachable spot. Surf steps are counted along the walk. The walk's land steps are split into **grass/cave** and **plain** by the location's **grass share** — how much of its walkable land is a tile where wild Pokémon can appear (tall grass outside; every floor tile in a cave or dungeon, except ice in Gold/Silver/Crystal, which the game itself excludes). The share is used rather than the walk's own tiles because a shortest walk can sidestep grass the route really has (Jack, Dec 2026); it also fits Jack's Kanto values better.
 
 **The formula (Jack's rule, Dec 2026: grass counts the same as caves, plain land far less):**
@@ -1039,7 +1070,7 @@ Each location's game maps, matched by warps (Gold/Silver/Crystal: pret pokecryst
 - **Moltres** also at Mt. Silver (HG/SS's Moltres chamber, area to be found in floor matching), Lv 50 — birds tier with the 2–5 spots discount, about 1 in 480 like its two Kanto/Sevii spots. Articuno and Zapdos stay Kanto-only: in HG/SS they keep their Kanto spots (Seafoam Islands; Route 10 by the Power Plant), and only Johto locations count toward Johto.
 - **Sudowoodo:** Route 36 grass table with `requiresItem: squirtBottle`, so only aides holding the SquirtBottle meet it — the same way Snorlax works with the Poké Flute (about 1 in 200 with the item, Lv 20). Route 36's links have no gate.
 - **Celebi, Raikou/Entei/Suicune and the radio/swarm/Headbutt species (homes only since v0.57):** per Wild Encounter Table Rules (legendary tiers; radio/swarm/Headbutt = weight 3, about 1 in 133 encounters with that method).
-- **Left out:** Kyogre, Groudon and Rayquaza (left for Hoenn), Latios/Latias (roam Kanto in HG/SS), the Sinjoh Ruins event legendaries.
+- **Left out:** Kyogre, Groudon and Rayquaza (left for Hoenn), Latios/Latias (roam Kanto in HG/SS; planned for Hoenn's routes), the Sinjoh Ruins event legendaries.
 - **Bug-Catching Contest (v0.54, Jack: "like radio/swarm"):** every contest species not already in the National Park table gets a 0.75% row there (weight 3): from Gold/Silver/Crystal (and HG/SS before the National Dex) Butterfree, Beedrill, Paras, Scyther, Pinsir; from HG/SS after the National Dex (Thursday/Saturday contests) Wurmple, Silcoon, Cascoon, Beautifly, Dustox, Nincada, Volbeat, Illumise, Kricketot, Kricketune, Combee.
 - **Gifts get the rare rate where the games give them (v0.54, Jack):** the Johto gifts whose family isn't catchable in Johto, at weight 3: **Eevee** (Bill, Goldenrod — no wild table there, so Routes 34 and 35 next door, like Kanto's Eevee on Routes 7 and 8), **Tyrogue** (Kiyo, Mt. Mortar B1F), **Togepi** (the egg from Elm's aide in Violet — Route 32 only, the way out of Violet toward the next gym; Kanto's Togepi is also in one place), **Pichu** and **Elekid** (Crystal's Odd Egg, Route 34 by the Day Care).
 
@@ -1274,6 +1305,438 @@ Each link goes both ways unless its gate says otherwise.
 | 107 | `safariZoneRockyBeach` | `safariZoneWetland` | None |
 | 108 | `safariZoneForest` | `safariZoneSwamp` | None |
 | 109 | `sSAqua` | `sSAnne (Kanto)` | S.S. Ticket both ways — settled |
+
+---
+
+## Hoenn Region (PLANNED — Dec 2026, draft; not in the game)
+
+**Status:** planned as **v0.58, before 1.0** (Jack, Dec 29, 2026: the new map has to be in before 1.0, and there's no rush on 1.0). Nothing here is live. This section is the whole plan, so it doesn't depend on one chat. The wild tables are already in `tools/encounter_config.json`, marked `"planned": true`, which keeps them out of `encounters.js` (see Building It).
+
+**Scope:** the Hoenn map (places, links, gates, heal and shop spots, travel times) and its wild Pokémon. Gyms, trainers and badges come in a later version, as with Johto.
+
+### Decisions (Jack, Dec 26, 2026)
+- **Underwater Pokémon use a new `dive` method** on the route itself, like Surf: a Dive checkbox that needs the Dive HM. Six routes have it: 107, 124, 126, 128, 129 and 130. Relicanth and Clamperl live nowhere else in Hoenn.
+- **DexNav and Mirage Spot Pokémon are left out.** Every one PokeProf doesn't already have is from Generations 4–6 (Gible, Axew, Larvesta…) and waits for its own region, like the Johto trim. Hordes add no new species, so they're left out too.
+- **Latias and Latios roam every route**, about 1 in 800 each per route, Lv 30–40, the same as Raikou, Entei and Suicune. That is every Hoenn grass or desert table on a route (19 spots).
+- **Hoenn is a start region:** Littleroot Town with Zigzagoon.
+
+### More decisions (confirmed by Jack, Dec 29, 2026)
+1. **Reaching Hoenn:** see Ships below.
+2. **Starters:** Treecko in Petalburg Woods, Torchic in Fiery Path, Mudkip in Route 117 Surf.
+3. **Kyogre and Groudon share the bottom of the Cave of Origin**, where Ruby, Sapphire and both remakes have them. Emerald's Marine Cave and Terra Cave move around, so they're left out.
+4. **Jirachi in Meteor Falls (B1F Back)** and **Deoxys at the top of Sky Pillar** (its ORAS spot). Jirachi has no wild spot in any game, so this one is a theme pick.
+5. **Four new items:** HM Dive, Go-Goggles (desert), Magma Emblem (Magma Hideout) and the **Hoenn Safari Pass**. Price 100, full shop, once per aide. The pass works like Kanto's and Johto's: Route 121 → Area 1 needs it, the way back doesn't. (Ruby, Sapphire and Emerald ask for a Pokéblock Case; the remakes let you in free. Jack chose the pass to match the other regions.)
+6. **No bikes.** The Mach and Acro Bikes only block links in Ruby/Sapphire/Emerald; ORAS opens those same links without one.
+7. **Floors that share one wild table can be one place, but only if the travel time stays true:** the time is the full measured walk, never capped, and every way through the place really crosses all of it. Combined: Mt. Pyre 2F–3F and 4F–6F, Mirage Tower, Artisan Cave, Seafloor Cavern's rooms, Cave of Origin B1F–B3F, Sky Pillar 1F–2F and 3F–4F.
+   - **Mt. Pyre 1F is its own place:** the path to the summit leaves from 1F, so combining it with 2F–3F charged 7 for a walk of about 5.
+   - **Magma Hideout is four places, one per floor:** as one place it measured 54, more than twice the slowest place in the game (it had been capped at 24).
+8. **Abandoned Ship and Sea Mauville are one place** (same spot on Route 108), as are the Battle Tower, Battle Frontier and Battle Resort.
+9. **Left out:** Southern Island (empty, since the Latis roam), Mr. Briney's boat (only runs for part of the story), Trick House, Contest Halls, Seaside Cycling Road, Birth Island, Navel Rock. Faraway Island isn't a place either, but it is drawn on the world map as scenery (Map System → World Map Look → World Plan). Mauville's Game Corner has no Pokémon prizes, so there's no Game Corner place.
+10. **Altering Cave (Hoenn) is in,** named that way to tell it from the Sevii Islands' Altering Cave (Jack). Emerald only, off the Route 110 side of Route 103's water, reachable on foot from Route 110. Same nine Pokémon as the Sevii one: Zubat, Mareep, Pineco, Houndour, Teddiursa, Aipom, Shuckle, Stantler, Smeargle.
+11. **Trainer Hill is in** (Jack: like the Battle Tower), off Route 111 South. It heals (Emerald has a nurse there), has no wild Pokémon, and gets a "Coming later: Trainer Hill battles" note like Battle Frontier.
+12. **Travel time is always the time to walk through, like a route** (Jack, Dec 29, 2026: "that should be true everywhere"). No "1 per floor" for towers and hideouts and no flat Safari value in Hoenn. Kanto, Johto and Sevii follow the same rule from v0.58 (Travel & Location System → Measured Travel Times).
+
+### Sources
+- **Ruby, Sapphire, Emerald:** `pokeruby` and `pokeemerald` (pret), pinned in the config — wild tables, map files and scripts.
+- **Omega Ruby, Alpha Sapphire:** no decompilation exists. The slot tables come from `altissimo1.github.io` (GitHub, pinned). Checked two ways (Dec 26, 2026): its Ruby/Sapphire/Emerald tables match the game code in all 762 comparisons once rooms are matched by content, and its ORAS tables match PokéAPI's in all 94 that both have outside Mirage Spots.
+- **Weights:** Ruby + Sapphire + Emerald + ½(Omega Ruby + Alpha Sapphire), about 400 a table. Where ORAS has both short and long grass, the two tables are averaged. ORAS odds: land 10% × 9 slots then 5/4/1; rods 60/35/5 — taken from the source's own rates.
+- **Not checked against a second source:** ORAS tables PokéAPI lacks (mostly sea routes and Seafloor Cavern).
+
+### Wild Pokémon
+- 99 places with wild Pokémon, 316 tables, 1,022 rows, 167 species. (Counted before the Dec 29, 2026 splits and Altering Cave (Hoenn); recount after the config is updated.) Kanto, Johto and Sevii rows are unchanged.
+- **Obtainable species go from 346 to 445** (by catching, evolving or breeding). All of 252–386 are covered.
+- **Methods:** `grass` outdoors (including the Route 111 desert, Petalburg Woods, Jagged Pass, Mt. Pyre outside and the Safari Zone), `cave` in dungeons. Route 115's grass needs Surf to reach, so its rows get `hm-surf`.
+- **Mirage Island** is its own place off Route 130 with its Wynaut-only table. In the games it appears at random; here it is always there.
+- **Feebas** is on Route 119 with every rod, about 1 in 80 (from ORAS; Ruby/Sapphire/Emerald's six hidden tiles aren't in the game's tables).
+
+| Added species | Where | Level | Odds |
+|---|---|---|---|
+| Treecko / Torchic / Mudkip | Petalburg Woods / Fiery Path / Route 117 Surf | 5 | about 1 in 134 |
+| Lileep, Anorith | Mirage Tower (their fossils' spot in Emerald) | 20 | about 1 in 134 each |
+| Castform | Route 119 (Weather Institute gift) | 25–30 | about 1 in 134 |
+| Beldum | Granite Cave – Steven's Room (Steven's gift) | 1–5 | about 1 in 134 |
+| Regirock / Regice / Registeel | Desert Ruins / Island Cave / Ancient Tomb | 40 | 1 in 400 (birds tier) |
+| Latias, Latios | every route's land table (19) | 30–40 | 1 in 800 each per route |
+| Kyogre, Groudon | Cave of Origin – Depths | 45–70 | 1 in 750 each (cover tier) |
+| Rayquaza | Sky Pillar – Top | 70 | 1 in 750 (cover tier) |
+| Jirachi / Deoxys | Meteor Falls – B1F Back / Sky Pillar – Top | 5 / 30–80 | 1 in 5,000 (mythical tier) |
+
+- **Five legendary rooms have no wild Pokémon in the games**, so each borrows a table: Desert Ruins from the Route 111 desert, Island Cave from Granite Cave 1F, Ancient Tomb from Scorched Slab, Cave of Origin – Depths from the floor above, Sky Pillar – Top from 5F.
+
+### Gates
+- **Same rules as Johto:** a gate only where every home game needs the item; per direction; Pokémon blockers and story events aren't gates; ledges count both ways.
+- **How they were found:** a step-by-step walk of the Ruby/Sapphire and Emerald map files (collision, height, ledges, currents, waterfalls, diving, bikes, Cut trees, rocks, boulders), then relaxed where ORAS needs less (from the ORAS source's access notes and Bulbapedia).
+- **Dark in every home game, so Flash to enter:** Granite Cave B1F and B2F, Victory Road B1F and B2F.
+- **ORAS drops Rock Smash** from Victory Road and Seafloor Cavern, so both need only Strength (plus Surf in the Cavern).
+- **Shoal Cave's Ice Room:** Strength, or the Mach Bike in ORAS. A gate can't say "either", so Strength is used.
+- **Dive is `hm-dive`**, on the standard HM row, effect `unlock-dive`.
+
+### Building It
+- **Wild table config still to update** (`tools/encounter_config.json`, decided Dec 29, 2026): split `magmaHideout` into four floors and `mtPyre1F` into 1F and 2F–3F, and add `hoennAlteringCave`.
+- **Dots still to place:** Altering Cave (Hoenn) and Trainer Hill. Jack sees them before anything is built.
+- **Wild tables:** `python3 tools/encounter_builder.py --planned FILE` builds everything including Hoenn into FILE, for checking. The normal build and `--check` skip any region marked `planned`, so `encounters.js` doesn't change until the mark is removed.
+- **To switch Hoenn on:** remove `planned` from the config and rebuild; add the places, links and items; then the code below.
+- **Code changes needed:** `dive` in `ENC_METHOD_NAMES`; a third button in the start-region pop-up and its "the other region" wording; `START_REGIONS.Hoenn`; both Day Cares in `DAYCARE_LOCATION_IDS`; Info wording that names regions by hand.
+- **`defaultEncounterMethod`:** the land method, else `surf`, else `grass`, as in Johto.
+- **Not started:** Hoenn's gyms.
+
+### Map Draft (APPROVED by Jack — position and look Dec 26, 2026; every dot Dec 29, 2026)
+- **Position:** Hoenn sits southwest, below Johto, across open sea: columns 62.5–97.5, rows 107.5–125. The world map grows about 16 squares to the west and 1 to the south.
+- **Shape:** from the real in-game map, stitched from the Emerald map files. The mainland is 1 square to 20 tiles; the eastern sea is squeezed to 30 tiles a square. The coast was then loosened in the World Plan's land style (the first preview was close to a rectangle), with fixes from Jack's Dec 29, 2026 review (World Plan → Land review). Dots, links and land shapes are in `tools/world_map.py`.
+- **Rules:** all 98 drawn lines run straight or at 45°, no two dots are closer than 1 square, and no line crosses another place's dot.
+- **Dungeon dots:** Meteor Falls (5 places); Granite Cave (4 places); New Mauville (2 places); Magma Hideout (4 places); Mt. Pyre (5 places); Shoal Cave (3 places); Seafloor Cavern (2 places); Cave of Origin (4 places); Sky Pillar (4 places); Victory Road (3 places). The Safari Zone keeps a dot per area, like Kanto and Johto. The Cable Car is an ordinary line for now.
+- **Ferry lane:** Slateport → south coast → Battle Resort; a branch runs north between Routes 132 and Pacifidlog, past Lilycove, and joins the S.S. Aqua lane at (90, 105.5).
+- **Next:** put the new land into `mapart.js` for the whole map at once (`tools/world_map.py --game`, see World Plan → Going into the game), set `mapCol`/`mapRow`, and put the sailing times (Ships below) into `connections.js`.
+- **Dots (column, row):** Route 115 (63.5, 112.5), Meteor Falls (63.5, 110.5), Route 114 (65, 109), Desert Underpass (64, 108), Fallarbor Town (66.5, 107.5), Route 113 (69.5, 107.5), Route 111 North (73, 107.5), Route 111 Desert (73, 110), Mirage Tower (74, 109), Desert Ruins (74, 111), Route 111 South (73, 112.5), Mauville City (73, 114.5), Route 112 North (71.5, 109), Fiery Path (71.5, 110), Route 112 South (71.5, 111), Mt. Chimney (69.5, 109), Jagged Pass (69.5, 111), Magma Hideout (68.5, 110), Lavaridge Town (70, 112.5), Rustboro City (63.5, 114.5), Route 116 (65.5, 114.5), Rusturf Tunnel (67, 114.5), Verdanturf Town (68.5, 114.5), Route 117 (70.5, 114.5), Pokemon Daycare Hoenn (70.5, 113.5), Route 104 North (63.5, 116.5), Petalburg Woods (63.5, 118), Route 104 South (63.5, 119.5), Petalburg City (65, 119.5), Route 102 (67, 119.5), Oldale Town (68.5, 119.5), Route 101 (68.5, 120.5), Littleroot Town (68.5, 121.5), Route 103 (70, 118), Route 110 (73, 118), New Mauville (74, 117), Slateport City (73, 121), Route 109 (73, 123.5), Route 108 (71.5, 125), Abandoned Ship (71.5, 124), Route 107 (68.5, 125), Dewford Town (66, 125), Route 106 (65, 124), Granite Cave (64, 125), Route 105 (63.5, 122.5), Island Cave (62.5, 121.5), Route 118 (77.5, 114.5), Route 119 (77.5, 110.5), Fortree City (80.5, 107.5), Route 120 (82, 109), Ancient Tomb (81, 110), Scorched Slab (83, 108), Route 121 (85, 112), Area 1 (86, 111), Area 2 (85, 111), Area 3 (85, 110), Area 4 (86, 110), Area 5 (87, 111), Area 6 (87, 110), Route 122 (85, 113), Mt. Pyre (86, 113), Route 123 (83.5, 114.5), Lilycove City (88, 112), Team Aqua Hideout (89, 111), Route 124 (91, 112), Route 125 (93, 110), Shoal Cave (93, 109), Mossdeep City (95, 112), Route 126 (91, 115), Sootopolis City (91, 116.5), Cave of Origin (92, 116.5), Route 127 (95, 115), Route 128 (95, 119), Seafloor Cavern (93.5, 119), Ever Grande City (97.5, 119), Victory Road (97.5, 117.5), Pokémon League (97.5, 116), Route 129 (95, 121), Route 130 (92, 121), Mirage Island (92, 122), Route 131 (89.5, 121), Sky Pillar (89.5, 120), Pacifidlog Town (87, 121), Route 132 (84, 121), Route 133 (80.5, 121), Route 134 (76.5, 121), Sealed Chamber (76.5, 122), S.S. Tidal (74, 122), Battle Resort (88, 124), Artisan Cave (89, 124), Pokemon Daycare Battle Resort (88, 123).
+
+### Places (119)
+Heals and shops follow Kanto's pattern: every town heals, Littleroot (Birch's Lab) and Lilycove (Dept. Store) get the full shop, other towns the basic one. Dewford and Pacifidlog have no Poké Mart in the games; they get the basic shop like Cianwood. Steps are total (grass or cave / Surf / plain), measured like Johto's; sea crossings are averaged over the whole shared edge. `travelTime` is the full measured walk, with no cap; at a dead end it only counts when a Wandering aide leaves.
+
+| # | `locationId` | Name | Heals | Shop | Wild tables | Steps | `travelTime` | Notes |
+|---|---|---|---|---|---|---|---|---|
+| 1 | `littlerootTown` | Littleroot Town | ✓ | full | – | – | 1 |  |
+| 2 | `oldaleTown` | Oldale Town | ✓ | basic | – | – | 1 |  |
+| 3 | `petalburgCity` | Petalburg City | ✓ | basic | Surf, rods | – | 1 |  |
+| 4 | `rustboroCity` | Rustboro City | ✓ | basic | – | – | 1 |  |
+| 5 | `dewfordTown` | Dewford Town | ✓ | basic | Surf, rods | – | 1 |  |
+| 6 | `slateportCity` | Slateport City | ✓ | basic | Surf, rods | – | 1 |  |
+| 7 | `mauvilleCity` | Mauville City | ✓ | basic | – | – | 1 |  |
+| 8 | `verdanturfTown` | Verdanturf Town | ✓ | basic | – | – | 1 |  |
+| 9 | `lavaridgeTown` | Lavaridge Town | ✓ | basic | – | – | 1 |  |
+| 10 | `fallarborTown` | Fallarbor Town | ✓ | basic | – | – | 1 |  |
+| 11 | `fortreeCity` | Fortree City | ✓ | basic | – | – | 1 |  |
+| 12 | `lilycoveCity` | Lilycove City | ✓ | full | Surf, Rock Smash, rods | – | 1 |  |
+| 13 | `mossdeepCity` | Mossdeep City | ✓ | basic | Surf, rods | – | 1 |  |
+| 14 | `sootopolisCity` | Sootopolis City | ✓ | basic | Surf, rods | – | 1 |  |
+| 15 | `pacifidlogTown` | Pacifidlog Town | ✓ | basic | Surf, rods | – | 1 |  |
+| 16 | `everGrandeCity` | Ever Grande City | ✓ |  | Surf, rods | – | 1 | The seaside half, with the Pokémon Center by Victory Road |
+| 17 | `hoennPokemonLeague` | Pokémon League (Hoenn) | ✓ | basic | – | – | 1 |  |
+| 18 | `route101` | Route 101 |  |  | land | 26 (10/0/16) | 3 |  |
+| 19 | `route102` | Route 102 |  |  | land, Surf, rods | 59 (17/0/42) | 6 |  |
+| 20 | `route103` | Route 103 |  |  | land, Surf, rods | 79 (10/25/44) | 8 |  |
+| 21 | `route104S` | Route 104 - South |  |  | land, Surf, rods | 41 (5/4/31) | 3 |  |
+| 22 | `route104N` | Route 104 - North |  |  | land, Surf, rods | 41 (2/16/23) | 4 |  |
+| 23 | `route105` | Route 105 |  |  | Surf, rods | 87 (0/77/10) | 13 |  |
+| 24 | `route106` | Route 106 |  |  | Surf, rods | 42 (0/23/19) | 5 |  |
+| 25 | `route107` | Route 107 |  |  | Surf, Dive, rods | 61 (0/59/2) | 10 |  |
+| 26 | `route108` | Route 108 |  |  | Surf, rods | 42 (0/40/2) | 7 |  |
+| 27 | `route109` | Route 109 |  |  | Surf, rods | 57 (0/44/14) | 8 |  |
+| 28 | `route110` | Route 110 |  |  | land, Surf, rods | 120 (15/18/87) | 10 |  |
+| 29 | `route111S` | Route 111 - South |  |  | Surf, Rock Smash, rods | 65 (0/0/65) | 3 |  |
+| 30 | `route111Desert` | Route 111 - Desert |  |  | land | 32 (22/0/10) | 5 |  |
+| 31 | `route111N` | Route 111 - North | ✓ |  | – | 36 (0/0/36) | 2 | Old lady's rest house |
+| 32 | `route112S` | Route 112 - South |  |  | land | 35 (2/0/33) | 2 |  |
+| 33 | `route112N` | Route 112 - North |  |  | land | 20 (7/0/13) | 2 |  |
+| 34 | `route113` | Route 113 |  |  | land | 108 (35/0/73) | 11 |  |
+| 35 | `route114` | Route 114 |  |  | land, Surf, Rock Smash, rods | 103 (8/6/88) | 7 |  |
+| 36 | `route115` | Route 115 |  |  | land, Surf, rods | 68 (1/9/58) | 5 |  |
+| 37 | `route116` | Route 116 |  |  | land | 58 (13/0/46) | 5 |  |
+| 38 | `route117` | Route 117 |  |  | land, Surf, rods | 60 (5/0/55) | 4 |  |
+| 39 | `route118` | Route 118 |  |  | land, Surf, rods | 62 (12/8/42) | 6 |  |
+| 40 | `route119` | Route 119 | ✓ |  | land, Surf, rods | 212 (73/3/136) | 22 | Weather Institute bed |
+| 41 | `route120` | Route 120 |  |  | land, Surf, rods | 150 (31/9/110) | 13 |  |
+| 42 | `route121` | Route 121 |  |  | land, Surf, rods | 56 (12/0/43) | 5 |  |
+| 43 | `route122` | Route 122 |  |  | Surf, rods | 43 (0/38/5) | 7 |  |
+| 44 | `route123` | Route 123 |  |  | land, Surf, rods | 136 (18/0/118) | 10 |  |
+| 45 | `route124` | Route 124 |  |  | Surf, Dive, rods | 85 (0/82/2) | 14 |  |
+| 46 | `route125` | Route 125 |  |  | Surf, rods | 29 (0/18/11) | 4 |  |
+| 47 | `route126` | Route 126 |  |  | Surf, Dive, rods | 43 (0/43/0) | 7 |  |
+| 48 | `route127` | Route 127 |  |  | Surf, rods | 34 (0/34/1) | 6 |  |
+| 49 | `route128` | Route 128 |  |  | Surf, Dive, rods | 41 (0/36/5) | 6 |  |
+| 50 | `route129` | Route 129 |  |  | Surf, Dive, rods | 48 (0/48/0) | 8 |  |
+| 51 | `route130` | Route 130 |  |  | Surf, Dive, rods | 81 (0/81/0) | 14 |  |
+| 52 | `route131` | Route 131 |  |  | Surf, rods | 50 (0/50/0) | 8 |  |
+| 53 | `route132` | Route 132 |  |  | Surf, rods | 92 (0/84/8) | 14 |  |
+| 54 | `route133` | Route 133 |  |  | Surf, rods | 87 (0/79/9) | 14 |  |
+| 55 | `route134` | Route 134 |  |  | Surf, rods | 57 (0/47/10) | 8 |  |
+| 56 | `petalburgWoods` | Petalburg Woods |  |  | land | 58 (25/0/33) | 7 |  |
+| 57 | `rusturfTunnel` | Rusturf Tunnel |  |  | land, Rock Smash | 18 (18/0/0) | 4 |  |
+| 58 | `graniteCave1F` | Granite Cave 1F |  |  | land | 30 (29/0/1) | 6 |  |
+| 59 | `graniteCaveB1F` | Granite Cave - B1F |  |  | land | 5 (4/0/1) | 1 |  |
+| 60 | `graniteCaveB2F` | Granite Cave - B2F |  |  | land, Rock Smash | 33 (32/0/1) | 5 |  |
+| 61 | `graniteCaveStevensRoom` | Granite Cave - Steven's Room |  |  | land | 11 (11/0/0) | 2 |  |
+| 62 | `fieryPath` | Fiery Path |  |  | land | 45 (43/0/2) | 9 |  |
+| 63 | `mtChimney` | Mt. Chimney |  |  | – | 8 (0/0/8) | 1 |  |
+| 64 | `jaggedPass` | Jagged Pass |  |  | land | 33 (3/0/30) | 2 |  |
+| 65 | `magmaHideout` | Magma Hideout 1F |  |  | land | 75 (69/0/6) | 14 | Emerald only |
+| 66 | `magmaHideout2F` | Magma Hideout - 2F |  |  | land | 80 (74/0/6) | 15 | Emerald only |
+| 67 | `magmaHideout3F` | Magma Hideout - 3F |  |  | land | 60 (55/0/5) | 11 | Emerald only |
+| 68 | `magmaHideout4F` | Magma Hideout - 4F |  |  | land | 100 (92/0/8) | 15 | Emerald only; Groudon's room in Emerald |
+| 69 | `meteorFalls1F` | Meteor Falls 1F |  |  | land, Surf, rods | 38 (26/8/4) | 7 |  |
+| 70 | `meteorFalls1FBack` | Meteor Falls - 1F Back |  |  | land, Surf, rods | 18 (10/6/3) | 3 |  |
+| 71 | `meteorFallsB1F` | Meteor Falls - B1F |  |  | land, Surf, rods | 32 (16/15/1) | 6 |  |
+| 72 | `meteorFallsB1FBack` | Meteor Falls - B1F Back |  |  | land, Surf, rods | 15 (6/9/0) | 2 |  |
+| 73 | `meteorFallsStevensCave` | Meteor Falls - Steven's Cave |  |  | land | – | 6 | Emerald only |
+| 74 | `desertRuins` | Desert Ruins |  |  | land | 23 (19/0/4) | 3 | Regirock |
+| 75 | `islandCave` | Island Cave |  |  | land | 23 (19/0/4) | 3 | Regice |
+| 76 | `ancientTomb` | Ancient Tomb |  |  | land | 23 (19/0/4) | 3 | Registeel |
+| 77 | `mirageTower` | Mirage Tower |  |  | land | 108 (102/0/6) | 17 | Emerald only |
+| 78 | `desertUnderpass` | Desert Underpass |  |  | land | 130 (130/0/0) | 21 | Emerald only |
+| 79 | `newMauvilleEntrance` | New Mauville - Entrance |  |  | land | 6 (6/0/0) | 1 |  |
+| 80 | `newMauville` | New Mauville |  |  | land | 14 (13/0/1) | 2 |  |
+| 81 | `mtPyre1F` | Mt. Pyre 1F |  |  | land | 20 (19/0/1) | 4 |  |
+| 82 | `mtPyre2F` | Mt. Pyre - 2F-3F |  |  | land | 31 (30/0/1) | 6 |  |
+| 83 | `mtPyre4F` | Mt. Pyre - 4F-6F |  |  | land | 97 (89/0/8) | 15 |  |
+| 84 | `mtPyreExterior` | Mt. Pyre - Exterior |  |  | land | 90 (10/0/80) | 6 |  |
+| 85 | `mtPyreSummit` | Mt. Pyre - Summit |  |  | land | 43 (3/0/40) | 2 |  |
+| 86 | `hoennSafariArea1` | Safari Zone (Hoenn) - Area 1 |  |  | land, Surf, rods | 47 (9/0/38) | 4 |  |
+| 87 | `hoennSafariArea2` | Safari Zone (Hoenn) - Area 2 |  |  | land, Surf, rods | 42 (6/0/37) | 3 |  |
+| 88 | `hoennSafariArea3` | Safari Zone (Hoenn) - Area 3 |  |  | land, Surf, rods | 42 (13/0/30) | 3 |  |
+| 89 | `hoennSafariArea4` | Safari Zone (Hoenn) - Area 4 |  |  | land, Surf, Rock Smash, rods | 32 (6/0/26) | 2 |  |
+| 90 | `hoennSafariArea5` | Safari Zone (Hoenn) - Area 5 |  |  | land, Surf, rods | 23 (6/0/17) | 2 | Emerald only |
+| 91 | `hoennSafariArea6` | Safari Zone (Hoenn) - Area 6 |  |  | land, Rock Smash | 42 (5/0/37) | 2 | Emerald only |
+| 92 | `aquaHideout` | Team Aqua Hideout |  |  | Surf, rods | 177 (0/39/138) | 11 |  |
+| 93 | `abandonedShip` | Abandoned Ship |  |  | Surf, rods | 79 (55/6/18) | 10 | Sea Mauville in ORAS |
+| 94 | `shoalCave` | Shoal Cave |  |  | land, Surf, Rock Smash, rods | 56 (49/0/7) | 10 |  |
+| 95 | `shoalCaveLower` | Shoal Cave - Lower Rooms |  |  | land | 28 (26/0/2) | 5 |  |
+| 96 | `shoalCaveIce` | Shoal Cave - Ice Room |  |  | land | 64 (32/0/32) | 6 |  |
+| 97 | `seafloorCavernEntrance` | Seafloor Cavern - Entrance |  |  | Surf, rods | 10 (0/4/6) | 1 |  |
+| 98 | `seafloorCavern` | Seafloor Cavern |  |  | land, Surf, Rock Smash, rods | 159 (46/111/2) | 22 |  |
+| 99 | `caveOfOriginEntrance` | Cave of Origin - Entrance |  |  | land | 16 (16/0/0) | 3 |  |
+| 100 | `caveOfOrigin` | Cave of Origin |  |  | land | 24 (23/0/1) | 5 |  |
+| 101 | `caveOfOriginB1F` | Cave of Origin - B1F-B3F |  |  | land | 71 (68/0/3) | 14 | Ruby/Sapphire only |
+| 102 | `caveOfOriginDepths` | Cave of Origin - Depths |  |  | land | 22 (22/0/0) | 3 | Groudon (Ruby) / Kyogre (Sapphire) |
+| 103 | `scorchedSlab` | Scorched Slab |  |  | land, Surf, rods | 16 (7/9/0) | 2 |  |
+| 104 | `sealedChamber` | Sealed Chamber |  |  | Surf, rods | 60 (30/0/30) | 6 |  |
+| 105 | `skyPillar1F` | Sky Pillar 1F-2F |  |  | land | 108 (44/0/64) | 12 |  |
+| 106 | `skyPillar3F` | Sky Pillar - 3F-4F |  |  | land | 42 (21/0/21) | 4 |  |
+| 107 | `skyPillar5F` | Sky Pillar - 5F |  |  | land | 44 (43/0/1) | 9 |  |
+| 108 | `skyPillarTop` | Sky Pillar - Top |  |  | land | 19 (0/0/19) | 1 | Rayquaza |
+| 109 | `hoennVictoryRoad1F` | Victory Road (Hoenn) 1F |  |  | land, Surf, rods | 52 (49/0/4) | 10 |  |
+| 110 | `hoennVictoryRoadB1F` | Victory Road (Hoenn) - B1F |  |  | land, Rock Smash | 20 (18/0/1) | 4 |  |
+| 111 | `hoennVictoryRoadB2F` | Victory Road (Hoenn) - B2F |  |  | land, Surf, rods | 47 (28/17/2) | 7 |  |
+| 112 | `battleResort` | Battle Resort | ✓ | basic | Surf, rods | – | 1 | Battle Tower in Ruby/Sapphire, Battle Frontier in Emerald |
+| 113 | `artisanCave` | Artisan Cave |  |  | land | 61 (57/0/4) | 9 | Emerald only |
+| 114 | `mirageIsland` | Mirage Island |  |  | land | – | 3 | Wynaut |
+| 115 | `sSTidal` | S.S. Tidal | ✓ |  | – | – | 1 | Heals like the S.S. Anne (cabin bed) |
+| 116 | `pokemonDaycareHoenn` | Pokemon Daycare Hoenn | ✓ |  | – | – | 1 | Route 117 |
+| 117 | `pokemonDaycareBattleResort` | Pokemon Daycare Battle Resort | ✓ |  | – | – | 1 |  |
+| 118 | `hoennAlteringCave` | Altering Cave (Hoenn) |  |  | land | 32 (30/0/2) | 5 | Emerald only |
+| 119 | `trainerHill` | Trainer Hill | ✓ |  | – | – | 1 | Emerald only; battles come later |
+
+### Ships (APPROVED by Jack, Dec 29, 2026)
+- **The S.S. Tidal docks only at Slateport** (an ordinary boarding link, like Vermilion ↔ S.S. Anne). **Lilycove is a ferry stop**, like the Sevii Islands, with its own direct sailings. Why: the first draft had free boarding at both towns, so Slateport → Lilycove took 1 encounter by ship against 39 on foot (Surf needed).
+- **Battle Resort** connects only to the S.S. Tidal and Lilycove. From Johto or Kanto, aides change ships.
+- **Every sailing needs the S.S. Ticket, both ways.** Leaving the S.S. Tidal at Slateport is free. The ticket also gets an aide from Slateport to Lilycove without Surf, which walking can't do.
+- **Sailing times (`travelTime` of the ship leg, encounter cycles):**
+
+  | Leg | Cycles | Distance (squares) |
+  |---|---|---|
+  | S.S. Tidal ↔ Lilycove City | 10 | 18.08 |
+  | S.S. Tidal ↔ Battle Resort | 7 | 12.29 |
+  | S.S. Tidal ↔ S.S. Aqua | 20 | 35.87 |
+  | S.S. Tidal ↔ S.S. Anne | 29 | 52.02 |
+  | Lilycove City ↔ Battle Resort | 6 | 11.23 |
+  | Lilycove City ↔ S.S. Aqua | 10 | 17.80 |
+  | Lilycove City ↔ S.S. Anne | 19 | 34.27 |
+
+- **Whole trips with boarding (1 per ship passed through):** Slateport → Battle Resort 8, Slateport → Lilycove 11, Olivine → Lilycove 11, Olivine → Slateport 22, Vermilion → Lilycove 20, Vermilion → Slateport 31.
+- **How measured:** the v0.56 method (Travel & Location System → Ships) on the new land: 0.25-square grid, 0.15 squares off the coast, S.S. Anne → Two Island (16.25 squares) = 9 cycles. Docks: S.S. Tidal (74.5, 122.5), Lilycove (88.9, 112.65), Battle Resort (87, 123.5).
+- **Two existing sailings change with the new coastline,** only when the new map goes live: S.S. Anne ↔ S.S. Aqua 22 → 21, Four ↔ Five Island 4 → 5. The other 27 stay the same.
+- **Recompute** if the land, a dock or a ship stop moves before Hoenn is built.
+
+### Links (133)
+"Out" is the item needed from the first place to the second, "Back" the other way.
+
+| # | From | To | Out | Back | Notes |
+|---|---|---|---|---|---|
+| 1 | Littleroot Town | Route 101 | – | – |  |
+| 2 | Route 101 | Oldale Town | – | – |  |
+| 3 | Oldale Town | Route 102 | – | – |  |
+| 4 | Oldale Town | Route 103 | – | – |  |
+| 5 | Route 102 | Petalburg City | – | – |  |
+| 6 | Route 103 | Route 110 | Surf | Surf |  |
+| 7 | Petalburg City | Route 104 - South | – | – |  |
+| 8 | Route 104 - South | Petalburg Woods | – | – |  |
+| 9 | Petalburg Woods | Route 104 - North | – | – |  |
+| 10 | Route 104 - North | Rustboro City | – | – |  |
+| 11 | Route 104 - South | Route 105 | Surf | – |  |
+| 12 | Route 105 | Route 106 | Surf | Surf |  |
+| 13 | Route 105 | Island Cave | Surf | Surf | Opens in the games after the Sealed Chamber puzzle; left open |
+| 14 | Route 106 | Dewford Town | – | – |  |
+| 15 | Route 106 | Granite Cave 1F | – | – |  |
+| 16 | Granite Cave 1F | Granite Cave - B1F | Flash | – |  |
+| 17 | Granite Cave - B1F | Granite Cave - B2F | Flash | Flash |  |
+| 18 | Granite Cave 1F | Granite Cave - Steven's Room | – | – |  |
+| 19 | Dewford Town | Route 107 | Surf | – |  |
+| 20 | Route 107 | Route 108 | Surf | Surf |  |
+| 21 | Route 108 | Abandoned Ship | Surf | Surf |  |
+| 22 | Route 108 | Route 109 | Surf | Surf |  |
+| 23 | Route 109 | Slateport City | – | – |  |
+| 24 | Slateport City | Route 110 | – | – |  |
+| 25 | Slateport City | Route 134 | Surf | – |  |
+| 26 | Route 110 | Mauville City | – | – |  |
+| 27 | Route 110 | New Mauville - Entrance | Surf | Surf |  |
+| 28 | New Mauville - Entrance | New Mauville | – | – | Basement Key in Ruby/Sapphire/Emerald, nothing in ORAS |
+| 29 | Mauville City | Route 117 | – | – |  |
+| 30 | Route 117 | Verdanturf Town | – | – |  |
+| 31 | Route 117 | Pokemon Daycare Hoenn | – | – |  |
+| 32 | Verdanturf Town | Rusturf Tunnel | – | – |  |
+| 33 | Rusturf Tunnel | Route 116 | Rock Smash | Rock Smash |  |
+| 34 | Route 116 | Rustboro City | – | – |  |
+| 35 | Rustboro City | Route 115 | – | – |  |
+| 36 | Route 115 | Meteor Falls 1F | – | – |  |
+| 37 | Meteor Falls 1F | Route 114 | – | – |  |
+| 38 | Meteor Falls 1F | Meteor Falls - 1F Back | Surf + Waterfall | Surf |  |
+| 39 | Meteor Falls - 1F Back | Meteor Falls - B1F | – | – |  |
+| 40 | Meteor Falls - B1F | Meteor Falls - B1F Back | Surf | Surf |  |
+| 41 | Meteor Falls 1F | Meteor Falls - Steven's Cave | Surf + Waterfall | Surf | Emerald only |
+| 42 | Mauville City | Route 111 - South | – | – |  |
+| 43 | Route 111 - South | Route 112 - South | Rock Smash | Rock Smash |  |
+| 44 | Route 111 - South | Route 111 - Desert | Rock Smash + Go-Goggles | Rock Smash |  |
+| 45 | Route 111 - Desert | Route 111 - North | – | Go-Goggles |  |
+| 46 | Route 111 - Desert | Desert Ruins | – | – |  |
+| 47 | Route 111 - Desert | Mirage Tower | – | – |  |
+| 48 | Route 111 - North | Route 112 - North | – | – |  |
+| 49 | Route 111 - North | Route 113 | – | – |  |
+| 50 | Route 112 - South | Fiery Path | – | – |  |
+| 51 | Fiery Path | Route 112 - North | – | – |  |
+| 52 | Route 112 - South | Mt. Chimney | – | – | Cable Car |
+| 53 | Mt. Chimney | Jagged Pass | – | – |  |
+| 54 | Jagged Pass | Route 112 - South | – | – | Acro Bike to climb in Ruby/Sapphire/Emerald, nothing in ORAS |
+| 55 | Jagged Pass | Magma Hideout 1F | Magma Emblem | – | Emerald only |
+| 56 | Magma Hideout 1F | Magma Hideout - 2F | Strength | Strength | Emerald only; boulders on 1F |
+| 57 | Magma Hideout - 2F | Magma Hideout - 3F | – | – | Emerald only |
+| 58 | Magma Hideout - 3F | Magma Hideout - 4F | – | – | Emerald only |
+| 59 | Route 112 - South | Lavaridge Town | – | – | A ledge in the games; ledges count both ways |
+| 60 | Route 113 | Fallarbor Town | – | – |  |
+| 61 | Fallarbor Town | Route 114 | – | – |  |
+| 62 | Route 114 | Desert Underpass | – | – | Emerald only |
+| 63 | Mauville City | Route 118 | Surf | Surf |  |
+| 64 | Route 118 | Route 119 | – | – |  |
+| 65 | Route 118 | Route 123 | – | – |  |
+| 66 | Route 119 | Fortree City | – | – |  |
+| 67 | Fortree City | Route 120 | – | – |  |
+| 68 | Route 120 | Ancient Tomb | – | – |  |
+| 69 | Route 120 | Scorched Slab | Surf | Surf |  |
+| 70 | Route 120 | Route 121 | – | – |  |
+| 71 | Route 121 | Safari Zone (Hoenn) - Area 1 | Hoenn Safari Pass | – |  |
+| 72 | Safari Zone (Hoenn) - Area 1 | Safari Zone (Hoenn) - Area 2 | – | – |  |
+| 73 | Safari Zone (Hoenn) - Area 2 | Safari Zone (Hoenn) - Area 3 | – | – |  |
+| 74 | Safari Zone (Hoenn) - Area 1 | Safari Zone (Hoenn) - Area 4 | – | – |  |
+| 75 | Safari Zone (Hoenn) - Area 1 | Safari Zone (Hoenn) - Area 5 | – | – | Emerald only |
+| 76 | Safari Zone (Hoenn) - Area 5 | Safari Zone (Hoenn) - Area 6 | – | – | Emerald only |
+| 77 | Route 121 | Route 122 | Surf | – |  |
+| 78 | Route 122 | Route 123 | – | Surf |  |
+| 79 | Route 122 | Mt. Pyre 1F | – | Surf |  |
+| 80 | Mt. Pyre 1F | Mt. Pyre - 2F-3F | – | – |  |
+| 81 | Mt. Pyre - 2F-3F | Mt. Pyre - 4F-6F | – | – |  |
+| 82 | Mt. Pyre 1F | Mt. Pyre - Exterior | – | – |  |
+| 83 | Mt. Pyre - Exterior | Mt. Pyre - Summit | – | – |  |
+| 84 | Route 121 | Lilycove City | – | – |  |
+| 85 | Lilycove City | Team Aqua Hideout | Surf | Surf |  |
+| 86 | Lilycove City | Route 124 | Surf | – |  |
+| 87 | Route 124 | Mossdeep City | – | Surf |  |
+| 88 | Route 124 | Route 125 | Surf | Surf |  |
+| 89 | Route 124 | Route 126 | Surf | Surf |  |
+| 90 | Mossdeep City | Route 125 | Surf | – |  |
+| 91 | Mossdeep City | Route 127 | Surf | – |  |
+| 92 | Route 125 | Shoal Cave | Surf | Surf |  |
+| 93 | Shoal Cave | Shoal Cave - Lower Rooms | – | – |  |
+| 94 | Shoal Cave - Lower Rooms | Shoal Cave - Ice Room | Strength | Strength |  |
+| 95 | Route 126 | Sootopolis City | Dive | Surf + Dive |  |
+| 96 | Sootopolis City | Cave of Origin - Entrance | Surf | Surf |  |
+| 97 | Cave of Origin - Entrance | Cave of Origin | – | – |  |
+| 98 | Cave of Origin | Cave of Origin - B1F-B3F | – | – | Ruby/Sapphire only |
+| 99 | Cave of Origin - B1F-B3F | Cave of Origin - Depths | – | – |  |
+| 100 | Route 126 | Route 127 | Surf | Surf |  |
+| 101 | Route 127 | Route 128 | Surf | Surf |  |
+| 102 | Route 128 | Seafloor Cavern - Entrance | Dive | Dive |  |
+| 103 | Seafloor Cavern - Entrance | Seafloor Cavern | Surf + Strength | Surf + Strength |  |
+| 104 | Route 128 | Ever Grande City | Waterfall | Surf |  |
+| 105 | Ever Grande City | Victory Road (Hoenn) 1F | – | – |  |
+| 106 | Victory Road (Hoenn) 1F | Victory Road (Hoenn) - B1F | Strength + Flash | Strength |  |
+| 107 | Victory Road (Hoenn) - B1F | Victory Road (Hoenn) - B2F | Flash | Flash |  |
+| 108 | Victory Road (Hoenn) - B2F | Pokémon League (Hoenn) | – | – |  |
+| 109 | Route 128 | Route 129 | Surf | Surf |  |
+| 110 | Route 129 | Route 130 | Surf | Surf |  |
+| 111 | Route 130 | Mirage Island | Surf | Surf |  |
+| 112 | Route 130 | Route 131 | Surf | Surf |  |
+| 113 | Route 131 | Sky Pillar 1F-2F | Surf | Surf |  |
+| 114 | Sky Pillar 1F-2F | Sky Pillar - 3F-4F | – | – | Mach Bike in Ruby/Sapphire/Emerald, nothing in ORAS |
+| 115 | Sky Pillar - 3F-4F | Sky Pillar - 5F | – | – |  |
+| 116 | Sky Pillar - 5F | Sky Pillar - Top | – | – |  |
+| 117 | Route 131 | Pacifidlog Town | – | Surf |  |
+| 118 | Pacifidlog Town | Route 132 | Surf | – |  |
+| 119 | Route 132 | Route 133 | Surf | Surf |  |
+| 120 | Route 133 | Route 134 | Surf | Surf | The current only runs west in the games; kept both ways |
+| 121 | Route 134 | Sealed Chamber | Dive | Surf + Dive |  |
+| 122 | S.S. Tidal | Slateport City | – | S.S. Ticket |  |
+| 123 | S.S. Tidal | Lilycove City | S.S. Ticket | S.S. Ticket | Ship leg |
+| 124 | S.S. Tidal | Battle Resort | S.S. Ticket | S.S. Ticket | Ship leg |
+| 125 | Battle Resort | Artisan Cave | – | – | Emerald only |
+| 126 | Battle Resort | Pokemon Daycare Battle Resort | – | – |  |
+| 127 | S.S. Tidal | S.S. Aqua | S.S. Ticket | S.S. Ticket | Ship leg |
+| 128 | S.S. Tidal | S.S. Anne | S.S. Ticket | S.S. Ticket | Ship leg |
+| 129 | Lilycove City | Battle Resort | S.S. Ticket | S.S. Ticket | Ship leg |
+| 130 | Lilycove City | S.S. Aqua | S.S. Ticket | S.S. Ticket | Ship leg |
+| 131 | Lilycove City | S.S. Anne | S.S. Ticket | S.S. Ticket | Ship leg |
+| 132 | Route 110 | Altering Cave (Hoenn) | – | – | Emerald only |
+| 133 | Route 111 - South | Trainer Hill | – | – | Emerald only |
+
+### Floor Matching
+Game maps behind each dungeon place. Several maps in one place are averaged. The Safari Zone's names differ between games: Ruby/Sapphire's southeast and northeast maps are Emerald's south and north.
+
+| Place | Ruby/Sapphire | Emerald | Omega Ruby/Alpha Sapphire |
+|---|---|---|---|
+| Petalburg Woods | PETALBURG_WOODS | same | petalburg-woods |
+| Rusturf Tunnel | RUSTURF_TUNNEL | same | rusturf-tunnel |
+| Granite Cave 1F | GRANITE_CAVE_1F | same | granite-cave_1f |
+| Granite Cave - B1F | GRANITE_CAVE_B1F | same | granite-cave_b1f |
+| Granite Cave - B2F | GRANITE_CAVE_B2F | same | granite-cave_b2f |
+| Granite Cave - Steven's Room | GRANITE_CAVE_STEVENS_ROOM | same | — |
+| Fiery Path | FIERY_PATH | same | fiery-path |
+| Jagged Pass | JAGGED_PASS | same | jagged-pass |
+| Magma Hideout 1F | — | MAGMA_HIDEOUT_1F | — |
+| Magma Hideout - 2F | — | MAGMA_HIDEOUT_2F_1R, MAGMA_HIDEOUT_2F_2R, MAGMA_HIDEOUT_2F_3R | — |
+| Magma Hideout - 3F | — | MAGMA_HIDEOUT_3F_1R, MAGMA_HIDEOUT_3F_2R, MAGMA_HIDEOUT_3F_3R | — |
+| Magma Hideout - 4F | — | MAGMA_HIDEOUT_4F | — |
+| Altering Cave (Hoenn) | — | ALTERING_CAVE (its nine tables, like the Sevii one) | — |
+| Meteor Falls 1F | METEOR_FALLS_1F_1R | same | meteor-falls_1f-front |
+| Meteor Falls - 1F Back | METEOR_FALLS_1F_2R | same | — |
+| Meteor Falls - B1F | METEOR_FALLS_B1F_1R | same | meteor-falls_b1f-front |
+| Meteor Falls - B1F Back | METEOR_FALLS_B1F_2R | same | meteor-falls_b1f-back |
+| Meteor Falls - Steven's Cave | — | METEOR_FALLS_STEVENS_CAVE | — |
+| Desert Ruins | ROUTE111 | same | route-111_desert |
+| Island Cave | GRANITE_CAVE_1F | same | granite-cave_1f |
+| Ancient Tomb | — | same | scorched-slab_1f, scorched-slab_b1f |
+| Mirage Tower | — | MIRAGE_TOWER_1F, MIRAGE_TOWER_2F, MIRAGE_TOWER_3F, MIRAGE_TOWER_4F | — |
+| Desert Underpass | — | DESERT_UNDERPASS | — |
+| New Mauville - Entrance | NEW_MAUVILLE_ENTRANCE | same | — |
+| New Mauville | NEW_MAUVILLE_INSIDE | same | new-mauville |
+| Mt. Pyre 1F | MT_PYRE_1F | same | mt-pyre_inside |
+| Mt. Pyre - 2F-3F | MT_PYRE_2F, MT_PYRE_3F | same | mt-pyre_inside |
+| Mt. Pyre - 4F-6F | MT_PYRE_4F, MT_PYRE_5F, MT_PYRE_6F | same | — |
+| Mt. Pyre - Exterior | MT_PYRE_EXTERIOR | same | mt-pyre_exterior |
+| Mt. Pyre - Summit | MT_PYRE_SUMMIT | same | mt-pyre_summit |
+| Safari Zone (Hoenn) - Area 1 | SAFARI_ZONE_SOUTHEAST | SAFARI_ZONE_SOUTH | safari-zone_area-1 |
+| Safari Zone (Hoenn) - Area 2 | SAFARI_ZONE_SOUTHWEST | same | safari-zone_area-2 |
+| Safari Zone (Hoenn) - Area 3 | SAFARI_ZONE_NORTHWEST | same | safari-zone_area-3 |
+| Safari Zone (Hoenn) - Area 4 | SAFARI_ZONE_NORTHEAST | SAFARI_ZONE_NORTH | safari-zone_area-4 |
+| Safari Zone (Hoenn) - Area 5 | — | SAFARI_ZONE_SOUTHEAST | — |
+| Safari Zone (Hoenn) - Area 6 | — | SAFARI_ZONE_NORTHEAST | — |
+| Team Aqua Hideout | — | same | team-magma-aqua-hideout |
+| Abandoned Ship | ABANDONED_SHIP_ROOMS_B1F, ABANDONED_SHIP_HIDDEN_FLOOR_CORRIDORS | same | sea-mauville_inside, sea-mauville_outside |
+| Shoal Cave | SHOAL_CAVE_LOW_TIDE_ENTRANCE_ROOM, SHOAL_CAVE_LOW_TIDE_INNER_ROOM | same | shoal-cave_entrance, shoal-cave_inner |
+| Shoal Cave - Lower Rooms | SHOAL_CAVE_LOW_TIDE_STAIRS_ROOM, SHOAL_CAVE_LOW_TIDE_LOWER_ROOM | same | — |
+| Shoal Cave - Ice Room | SHOAL_CAVE_LOW_TIDE_ICE_ROOM | same | shoal-cave_ice-room |
+| Seafloor Cavern - Entrance | SEAFLOOR_CAVERN_ENTRANCE | same | seafloor-cavern_entrance |
+| Seafloor Cavern | SEAFLOOR_CAVERN_ROOM1, SEAFLOOR_CAVERN_ROOM2, SEAFLOOR_CAVERN_ROOM3, SEAFLOOR_CAVERN_ROOM4, SEAFLOOR_CAVERN_ROOM5, SEAFLOOR_CAVERN_ROOM6, SEAFLOOR_CAVERN_ROOM7, SEAFLOOR_CAVERN_ROOM8 | same | seafloor-cavern_room-1, seafloor-cavern_room-5 |
+| Cave of Origin - Entrance | CAVE_OF_ORIGIN_ENTRANCE | same | — |
+| Cave of Origin | CAVE_OF_ORIGIN_1F | same | cave-of-origin |
+| Cave of Origin - B1F-B3F | CAVE_OF_ORIGIN_B1F, CAVE_OF_ORIGIN_B2F, CAVE_OF_ORIGIN_B3F | — | — |
+| Cave of Origin - Depths | CAVE_OF_ORIGIN_1F | same | cave-of-origin |
+| Scorched Slab | — | same | scorched-slab_1f, scorched-slab_b1f |
+| Sealed Chamber | — | same | sealed-chamber |
+| Sky Pillar 1F-2F | SKY_PILLAR_1F | same | sky-pillar |
+| Sky Pillar - 3F-4F | SKY_PILLAR_3F | same | — |
+| Sky Pillar - 5F | SKY_PILLAR_5F | same | — |
+| Sky Pillar - Top | SKY_PILLAR_5F | same | — |
+| Victory Road (Hoenn) 1F | VICTORY_ROAD_1F | same | victory-road_entrance |
+| Victory Road (Hoenn) - B1F | VICTORY_ROAD_B1F | same | — |
+| Victory Road (Hoenn) - B2F | VICTORY_ROAD_B2F | same | victory-road_2f |
+| Artisan Cave | — | ARTISAN_CAVE_1F, ARTISAN_CAVE_B1F | — |
+| Mirage Island | ROUTE130 | same | — |
 
 ---
 
@@ -2515,16 +2978,86 @@ Built for Kanto, Johto and the Sevii Islands from previews Jack approved region 
 
 #### Later — not in v0.56
 - **Big region names** ("KANTO", "JOHTO", "SEVII ISLANDS") across the land in the All view, fading as you zoom in (Jack) — wait for the version that adds the next region; they need their own placement and a preview.
-- **Condensed world layout for every region** (from Jack's fan world map), as planned Dec 5, 2026:
-  - **Condensed All view.** Regions sit close together, laid out from Jack's fan world map (a composite of every region) used **for arrangement only**, with these edits:
-    - **Dropped (not from a game):** Orange Islands, Decolore Islands, Pokélantis (anime), Holon (card sets), Guyana (real-world place), "Tokyo City" (no source found).
-    - **Added (game regions it lacks):** Kitakami, Blueberry Academy (offshore near Unova), Tumblecube Island (Quest), Aeos Island (Unite).
-    - **Hoenn is reached by sea** through the strait between Hoenn and Johto — the S.S. Aqua lane (DESIGN "Ships", `MAP_SEA_LANES`) stays as built; Hoenn's east coast goes on the far side of it.
-    - **Hisui is not on the world map** — it is Sinnoh in the past (may be added later as its own content).
-  - **Placement rule (Jack: option A):** game hints first (e.g. the Ranger games put Fiore/Almia/Oblivia near Sinnoh), real-world inspiration otherwise (Bulbapedia's real-world maps: Ferrum ↔ Iriomote, Fiore ↔ Okayama/Hyōgo/Shōdo Island, Almia ↔ Izu Ōshima, Kitakami ↔ North Honshu, Lental ↔ Galápagos, Orre ↔ Arizona).
-  - **Regions that can never be played** (viability 1 below): a standalone island is **not drawn**; land that is part of a bigger landmass is drawn as plain land with no places or routes, just so the map looks real.
-  - **Region scope and viability** (Dec 2026 snapshot — viability = fit with PokeProf's wild-table + routes + gyms model, out of 5): Kanto 5 (built), Johto 5 (built), Sevii Islands 5 (built), Hoenn 5, Sinnoh 5, Unova 4, Kalos 4, Faraway Island 3 (a Hoenn extra place, Mew), Alola 3, Galar 3, Paldea 3, Isle of Armor 2, Crown Tundra 2, Kitakami 2, Blueberry Academy 2, Orre 2, Hisui 2 (not on the map); spin-off settings 1 — White City (Stadium), Fiore/Almia/Oblivia (Ranger), Ransei (Conquest), Ferrum (Pokkén), Lental (New Snap), Pokémon Island (Snap), Pasio (Masters EX), Ryme City (Detective Pikachu), Carmonte Island (Duel), Mintale Town (the reference's "Milote Town"; spelling unconfirmed), TCG Islands (TCG Game Boy), Tumblecube Island, Aeos Island.
+- **Condensed All view:** every region sits close together on one map. Where each one goes, and how the land looks, is the World Plan below.
 - **New Region Checklist link:** when a region is built, its terrain drawing (and fog) is part of "Map" on the checklist.
+
+#### World Plan (layout and land style approved by Jack, Dec 26, 2026 — a picture only, not in the game)
+Where every region goes and how the land is drawn. `python3 tools/world_map.py OUT.png` draws it (`--no-names` for the land alone; `--game` for the game's format). It replaces the Dec 5, 2026 plan, which followed Jack's first fan world map.
+
+**Arrangement.** From a later fan map Jack picked (Mossen1998's world map, updated to 2023's Kitakami), used **for arrangement only**; the land itself is our own drawing. Three changes to it:
+1. The **Crown Tundra** is on Galar's south end (that map had it in the north; Postwick is north of it in the game).
+2. **Blueberry Academy** is added, in the sea off Unova.
+3. An **open sea channel** separates Johto from Unova, so it never looks like you can walk between them.
+
+Also different from that map, and accepted with the plan: Hoenn stays southwest of Johto (the map has it due south), Alola keeps Sun/Moon's own island arrangement instead of a long chain, and Galar and Alola are pulled closer so there's less empty sea.
+
+| Region | Where | Columns | Rows | Status |
+|---|---|---|---|---|
+| Kanto, Johto, Sevii Islands | unchanged | 74–130 | 83–129.5 | Built |
+| Hoenn | southwest of Johto, by sea | 61–98 | 104–126 | Next (Hoenn Region → Map Draft) |
+| Sinnoh | north of Kitakami, by sea; Battle Zone island northeast | 89–136 | 35–66 | Later (after Hoenn) |
+| Kitakami | the land north of Johto and Kanto | 73–125 | 67–88 | Later |
+| Kalos, Paldea, Unova | one western continent: Kalos north, Paldea west, Unova south | 2–71 | 55–127 | Later |
+| Blueberry Academy | sea south of Unova | 56 | 125 | Later |
+| Galar + Crown Tundra | island in the far northwest | -1–17 | 36–76 | Later |
+| Isle of Armor | off Galar's east coast | 17–23 | 53–59 | Later |
+| Alola | due east of Kanto | 136–163 | 79–103 | Later |
+| Winds and Waves (2027 games) | open sea kept free, southwest | 7–38 | 129–139 | Unknown region |
+
+Positions are the rough outlines in the tool; real coasts vary by about a square.
+
+**Scenery only — drawn, with no places or routes:** Orre (west of Unova), Fiore (southwest Sinnoh), Almia (southeast Sinnoh) and Faraway Island (south of the map, around 102, 131).
+
+**Not drawn:** Oblivia, Pasio, Tumblecube Island, Aeos Island and every other standalone spin-off island. **Hisui** is Sinnoh in the past, so it isn't on the map (it may come later as its own content). Not from any game, so also left out: Orange Islands, Decolore Islands, Pokélantis, Holon, Guyana, "Tokyo City".
+
+**Rules**
+- **Which regions:** every mainline region and its DLC. A region that can never be played is drawn as plain land only if it's part of a bigger landmass; a standalone island isn't drawn. Faraway Island is Jack's exception.
+- **Hoenn is reached by sea** through the strait between it and Johto. The S.S. Aqua lane (`MAP_SEA_LANES`) stays as built.
+- **Placing something new:** game hints first, real-world inspiration otherwise (Bulbapedia's real-world maps).
+
+**Land style** (why: the first draft's smooth outlines with mountains and lakes dropped on top didn't look believable)
+- **Coasts** have bays, capes, inlets and small offshore islands. No long straight or perfectly round edges.
+- **Mountains are ranges, not patches.** They run on from one region to the next: Kalos → Paldea, Kalos → Unova → Orre, and Kitakami → Mt. Silver → Johto. Each has foothills, a body and higher peaks.
+- **Rivers** start in the hills, join, and run downhill to the sea.
+- **Rivers and lakes are cut into the land, never painted on top** (Dec 29, 2026). They share the sea's colours and open out at the mouth, and sand stops there. Painted on top, they left a blunt end and a different blue at every river mouth.
+- **Check every new region's coast against its official map** before showing it, islands included (Dec 29, 2026: a real island off Slateport was nearly removed as a mistake).
+- **Climate changes gradually:** snow in the far north and on high peaks; desert fading through dry grass to green; woods in patches that thin out at the edge.
+- **Sea:** shallows around land, deeper water between regions.
+- **Places come first.** Beside a place or road the land is held still. No place, road or ship lane has moved, no new island sits on a ship lane, and Mt. Silver, Icefall Cave and the autumn woods keep their look.
+- Colours are the live map's own, plus a few in-between shades.
+
+**Land review (Dec 29, 2026, Jack; labelled close-ups of all four regions).** No dot, link or ship lane moved.
+- **Hoenn:** the island off Slateport, east of Route 110, is real (it's on the official map) and now has that map's shape and place. The bay between Routes 103 and 110 sits on the road, so Surf makes sense there. Route 119's river runs beside the road to the sea at Route 118. Sootopolis's lagoon is a round lake. Mt. Pyre is its own island.
+- **Kanto and Johto:** the Lake of Rage is one lake, the rivers by Cerulean and the Power Plant reach the sea, and three unnamed islands east of Kanto are gone.
+- **Sevii Islands:** Six Island's forest no longer has a straight edge. Small cave islands (Lost Cave, Altering Cave, and Hoenn's Shoal Cave, Sky Pillar and Island Cave) show rock around the cave.
+- **Left to clean up before it goes in the game:** a few tiny sand dots around the snow on Four Island.
+
+**Still rough:** town markers in regions not built yet are approximate, and each region's coast will move a little once its real routes go in.
+
+**Going into the game** (decided by Jack, Dec 26, 2026)
+- **The whole map switches together.** Kanto, Johto and Sevii change to the new land in the same version that adds Hoenn, with its own approved change list. Until then the live map (`mapart.js`) stays as it is.
+- **Still a picture under the dots.** The new land uses the same method as today (see Drawn as a picture): the land is drawn once as one picture, dragging and zooming move that picture, and the dots, lines and names sit on top. Only the land shapes in `mapart.js` change.
+- **Making the land for the game:** `python3 tools/world_map.py OUT.json --game=57.5,83,72.5,47` gives `bounds`, `terrain` and `outline` for the map with Hoenn. `tools/map_build.py` still makes roads, towns and places.
+
+**Speed test (Dec 26, 2026).** Test copies of the game with only map data changed (Hoenn's 91 dots added where it says so), every place discovered, in Chrome at iPhone screen size with the processor slowed 4×, three runs each. The frame times are the middle one / the slowest 5%; 17 ms is 60 frames a second.
+
+| | Live map | New land | New land + Hoenn | Whole world as one picture | Whole world, fixed (below) |
+|---|---|---|---|---|---|
+| Drag, zoomed out | 17 / 17 ms | 17 / 17 | 17 / 17 | 17 / 67 | 17 / 17 |
+| Drag, zoomed in | 17 / 17 ms | 17 / 17 | 17 / 17 | 17 / 67 | 17 / 33 |
+| Pinch zoom | 17 / 17 ms | 17 / 17 | 17 / 33 | 50 / 83 | 17 / 17 |
+| First opening of the map | 1.4 s | 1.2 s | 1.6 s | 6.6 s | 1.5 s |
+| Longest freeze while it sharpens after a stop (4× zoom) | 0.68 s | 0.65 s | 0.80 s | 2.0 s | 0.68 s |
+| `mapart.js` | 620 KB | 589 KB | 736 KB | 2.5 MB | — |
+
+- The new land is **not heavier** than the live map: 4,727 trees and peaks against about 6,600, and a slightly smaller file.
+- **Not tested on a real iPhone or in Safari.** Jack tries it on his phone before that version ships.
+
+**Whole world, for regions after Hoenn:** one picture at 32 pixels per square would be 5472 × 3520 (19.3 million pixels). iPhones before iOS 18 can't show a canvas over about 16.8 million, and it's choppy anyway. What worked in the test: a small ready-made overview image (16 pixels per square, 277 KB) as the picture under the dots, and close-ups drawn only from the pieces of land on screen (the world cut into 54 pieces). This needs game code changes, and that test code is not in the repo.
+
+**To settle when Hoenn is built:** the map with Hoenn also catches the edges of places that aren't in the game: a corner of the western continent at the top left and the top of Faraway Island at the bottom. Hide them or keep them as scenery.
+
+**Fit with PokeProf** (Dec 2026 snapshot — wild tables + routes + gyms, out of 5): Kanto, Johto, Sevii 5 (built); Hoenn, Sinnoh 5; Unova, Kalos 4; Alola, Galar, Paldea 3; Isle of Armor, Crown Tundra, Kitakami, Blueberry Academy 2; Orre 2 (scenery: only three spots with wild Pokémon, no gyms); Hisui 2 (not on the map); Faraway Island 3 (scenery: Jack doubts he'll want it as a place); spin-off settings 1 — Fiore, Almia, Oblivia (Ranger), White City (Stadium), Ransei (Conquest), Ferrum (Pokkén), Lental (New Snap), Pokémon Island (Snap), Pasio (Masters EX), Ryme City (Detective Pikachu), Carmonte Island (Duel), Mintale Town (the first fan map's "Milote Town"; spelling unconfirmed), TCG Islands (TCG Game Boy), Tumblecube Island (Quest), Aeos Island (Unite).
 
 ## Trainer / Aide System (SETTLED)
 
@@ -2618,7 +3151,7 @@ Built for Kanto, Johto and the Sevii Islands from previews Jack approved region 
 ### Data Pipeline (SETTLED — v0.52, Excel retired)
 - **The data files on GitHub `main` are the source of truth** (`pokedex.js`, `evotree.js`, `encounters.js`, `locations.js`, `connections.js`, `items.js`, `trainers.js`, `typechart.js`, `info.js`). Claude edits them directly and delivers changes by pull request; Jack merges. Data fixes go through the normal versioned workflow, same as code.
 - **Excel and `converter.html` are retired.** `converter.html` was deleted in v0.57.
-- **`encounters.js` is never hand-edited:** it is generated by `tools/encounter_builder.py` from the games' own data plus `tools/encounter_config.json` (see "Wild Encounter Table Rules"). Change the config and re-run; `--check` confirms the file matches a fresh build.
+- **`encounters.js` is never hand-edited:** it is generated by `tools/encounter_builder.py` from the games' own data plus `tools/encounter_config.json` (see "Wild Encounter Table Rules"). Change the config and re-run; `--check` confirms the file matches a fresh build. A region marked `"planned": true` in the config is skipped; `--planned FILE` builds it into a separate file for checking (Hoenn, Dec 2026).
 - The other data files keep the converter's formatting (2-space JSON objects, header comment with an entry count) so diffs stay readable; update the `// Entries:` count when rows are added or removed.
 - **History (Excel era, through v0.51):** master data lived in Excel and was converted by `converter.html`; the generated JS files were never hand-edited. The column notes below still describe the files' fields.
 - `bagType` column (`"Professor"` / `"Trainer"`) is required on all items in `items.js`
@@ -2930,7 +3463,7 @@ When a region is added, check each of these against the region's own games befor
 - **Shops and healing:** full and basic shops (`shopTier`), Pokémon Centers (`heals`); aide hiring comes free with any full shop.
 - **Gyms:** leaders, badges (item order, `BADGE_SPRITE_MAP`), trainer portraits, the Gym Building Guide rules, Info → Objectives wording (the League and Collect Every Badge lines name regions by hand).
 - **Other places:** Safari Zone and its pass, gifts/contests/special encounters (Added Species), legendaries (tiers).
-- **Map:** free grid spots, sea lanes for any ferry (straight or 45°, never over land), region button (automatic). **v0.56:** a terrain preview approved by Jack, then regenerated into `mapart.js` (terrain, roads and bridges per connection, town squares, tunnels, dungeon `groups`); dots placed by the World Map Look placement rules; ship sailing times recomputed on the drawn map (Ships).
+- **Map:** free grid spots, sea lanes for any ferry (straight or 45°, never over land), region button (automatic). **v0.56:** a terrain preview approved by Jack, then regenerated into `mapart.js` (terrain, roads and bridges per connection, town squares, tunnels, dungeon `groups`); dots placed by the World Map Look placement rules; ship sailing times recomputed on the drawn map (Ships). The region goes where the World Plan puts it.
 - **Start option:** decide whether the region gets its own entry in `START_REGIONS` (town + starter).
 - **Johto audit (v0.55):** everything above exists in Kanto and Johto except what v0.55 added (Johto/Sevii Day Cares, Goldenrod Game Corner).
 
@@ -3471,16 +4004,18 @@ Every item shipped in these versions has been relocated to its topical section �
 
 **Settled for launch:** cheat codes stay listed openly (single-player game). IP risk: Nintendo / The Pokémon Company regularly take down fan games, so stay non-commercial, keep the fan-project note and keep backups (not legal advice). Cloud save's free plan covers about 10,000 daily players (see Quota Math). The regression suite is in the repo (`tests/regression.cjs`).
 
-**After 1.0 — regions (Jack, Dec 2026):** Hoenn is next, then Sinnoh. Hoenn is split the way Johto was: map, links and wild Pokémon first, gyms and trainers in a later version. Kyogre, Groudon and Rayquaza were held for it, and the S.S. Aqua lane already leaves room for it.
+**Regions (Jack, Dec 2026; Hoenn moved ahead of 1.0 on Dec 29, 2026):** Hoenn is next, as **v0.58 before 1.0**, together with the new land for the whole map. Sinnoh comes after 1.0. Hoenn is split the way Johto was: map, links and wild Pokémon first, gyms and trainers in a later version. Kyogre, Groudon and Rayquaza were held for it, and the S.S. Aqua lane already leaves room for it. **The full plan is in Hoenn Region (drafted Dec 26, 2026).**
 
-**After 1.0 — everything else:** Battle Frontier, Trainer Tower and Pokéathlon Dome features, more than two aides, trainer recruitment and abilities, gym sub-trainers, player-controlled battles, Mega/Gmax, sound, big region names and the condensed world map (World Map Look → Later).
+**After 1.0 — everything else:** Battle Frontier, Trainer Tower and Pokéathlon Dome features, more than two aides, trainer recruitment and abilities, gym sub-trainers, player-controlled battles, Mega/Gmax, sound, big region names and the condensed world map (World Map Look → Later, World Plan).
 
 ## Outstanding Data Tasks
+
+- **Next version: fix the name "Vermillion City"** in `locations.js` (it should be "Vermilion City"). Found Dec 29, 2026.
 
 *v0.52: these were "Jack's side — spreadsheet, not code" while Excel was the source of truth. With Excel retired (see "Data Pipeline"), they're now direct edits to the repo's data files, done by Claude in a versioned pull request once Jack picks them up.*
 
 - **Radio / swarm / Headbutt extras — trimmed v0.57** (Johto Region → Radio, Swarm and Headbutt Homes).
-- **Map look — built v0.56** for Kanto, Johto and Sevii (Map System → World Map Look). Big region names and the condensed all-regions world are listed there under Later.
+- **Map look — built v0.56** for Kanto, Johto and Sevii (Map System → World Map Look). Big region names are listed there under Later; the all-regions world is there as the World Plan (approved Dec 26, 2026, not in the game).
 - **Backlog: Pokéathlon Dome minigames (Dec 2026, Jack).** Not scoped yet; after 1.0. v0.57 adds a "coming later" note.
 - **Pokédex regen — replaced by the v0.57 comparison** (Data Architecture → Pokédex Compared with PokéAPI).
 

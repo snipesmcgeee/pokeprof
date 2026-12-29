@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""PokeProf encounter table builder (v0.52; Johto added v0.53).
+"""PokeProf encounter table builder (v0.52; Johto added v0.53; Hoenn planned).
 
 Builds encounters.js from the games' own encounter data plus the hand-placed
 entries in tools/encounter_config.json. Rules: see "Wild Encounter Table Rules"
@@ -7,10 +7,12 @@ in DESIGN.md.
 
   python3 tools/encounter_builder.py            # writes encounters.js
   python3 tools/encounter_builder.py --check    # rebuild and compare, write nothing
+  python3 tools/encounter_builder.py --planned FILE   # also build regions marked "planned"; writes FILE, never encounters.js
 
 Game data comes from pret's disassembly/decompilation projects (exact copies of
 the games' own tables), fetched at the pinned commits listed in the config and
-cached outside the repo.
+cached outside the repo. Omega Ruby/Alpha Sapphire has no such project, so its
+slot tables come from altissimo1.github.io (also pinned; see DESIGN.md, Hoenn Region).
 """
 import json, os, re, sys, urllib.request, datetime, collections
 
@@ -30,6 +32,10 @@ GEN1_VERSIONS = ('red', 'blue', 'yellow')
 GEN3_VERSIONS = ('firered', 'leafgreen')
 GSC_VERSIONS = ('gold', 'silver', 'crystal')
 HGSS_VERSIONS = ('heartgold', 'soulsilver')
+RSE_VERSIONS = ('ruby', 'sapphire', 'emerald')
+ORAS_VERSIONS = {'omegaruby': 'Omega Ruby', 'alphasapphire': 'Alpha Sapphire'}
+ORAS_REPO = 'altissimo1/altissimo1.github.io'
+ORAS_KINDS = {'land': ('walking', 'tall_grass'), 'surf': ('surfing',), 'rock': ('rock_smash',), 'dive': ('walking',)}
 GSC_GRASS = [30, 30, 20, 10, 5, 4, 1]                       # per time of day (morning, day, night)
 GSC_WATER = [60, 30, 10]
 GEN4_RATES = {'land': GEN3_RATES['land'], 'surf': [60, 30, 5, 4, 1], 'rock': [80, 20],
@@ -171,10 +177,11 @@ def norm(name):
 
 # ---------------------------------------------------------------- sources
 def fetch(repo, sha, path):
+    """repo is a pret project name, or "owner/name" for any other GitHub repo."""
     local = os.path.join(CACHE, repo, sha, path)
     if not os.path.exists(local):
         os.makedirs(os.path.dirname(local), exist_ok=True)
-        url = f'https://raw.githubusercontent.com/pret/{repo}/{sha}/{path}'
+        url = f'https://raw.githubusercontent.com/{repo if "/" in repo else "pret/" + repo}/{sha}/{path}'
         with urllib.request.urlopen(url) as r, open(local, 'wb') as f:
             f.write(r.read())
     return open(local, encoding='utf-8').read()
@@ -233,6 +240,12 @@ class Sources:
         for e in frlg['wild_encounter_groups'][0]['encounters']:
             ver = 'firered' if e['base_label'].endswith('FireRed') else 'leafgreen'
             self.gen3[(e['map'], ver)].append(e)
+        for repo in ('pokeruby', 'pokeemerald'):
+            if repo not in cfg['sources']: continue
+            for e in json.loads(fetch(repo, cfg['sources'][repo], 'src/data/wild_encounters.json'))['wild_encounter_groups'][0]['encounters']:
+                ver = 'emerald' if repo == 'pokeemerald' else 'ruby' if e['base_label'].endswith('Ruby') else 'sapphire'
+                self.gen3[(e['map'], ver)].append(e)
+        self._oras = {}
         self._gsc = {}
         if 'pokeheartgold' in cfg['sources']:
             sha = cfg['sources']['pokeheartgold']
@@ -319,6 +332,24 @@ class Sources:
             rows += [(100 / len(mons) / 3, *lv_range(m['level'], version), hgss_species(m['species'], version)) for m in mons]
         return rows
 
+    def oras_table(self, version, name, kind):
+        """One Omega Ruby/Alpha Sapphire area. Where it has both short and long grass, the two tables are averaged."""
+        if name not in self._oras:
+            text = fetch(ORAS_REPO, self.cfg['sources'][ORAS_REPO], f'Main-Series/javascript/ORAS/{name}.js')
+            self._oras[name] = json.loads(text[text.index('{'):text.rindex('}') + 1])['encounters']
+        e = self._oras[name]
+        if kind in ('old', 'good', 'super'): tables = [(e.get('fishing') or {}).get(kind)]
+        else: tables = [e.get(k) for k in ORAS_KINDS[kind]]
+        tables = [t for t in tables if t]
+        rows = []
+        for t in tables:
+            for slot in t:
+                for o in slot['options']:
+                    if ORAS_VERSIONS[version] not in o['games'] or o['conditions']: continue
+                    lv = [int(x) for x in re.findall(r'\d+', o['level'])]
+                    rows.append((slot['rate'] / len(tables), min(lv), max(lv), o['name']))
+        return rows or None
+
     def gen1_map(self, label, version):
         key = (label, version)
         if key not in self.gen1_maps:
@@ -336,6 +367,9 @@ class Sources:
             per_map = [r for r in (get(version, mp, kind) for mp in maps) if r]
             if not per_map: return None
             return [(w / len(per_map), a, b, sp) for rows in per_map for (w, a, b, sp) in rows]
+        if version in ORAS_VERSIONS:
+            per_map = [r for r in (self.oras_table(version, name, kind) for name in src.get('oras') or []) if r]
+            return [(w / len(per_map), a, b, sp) for rows in per_map for (w, a, b, sp) in rows] if per_map else None
         if version in GEN1_VERSIONS:
             g1 = src.get('gen1y' if version == 'yellow' and 'gen1y' in src else 'gen1')
             if not g1: return None
@@ -350,15 +384,15 @@ class Sources:
             if kind == 'good': return [(50, 10, 10, 'GOLDEEN'), (50, 10, 10, 'POLIWAG')]
             if kind == 'super': return [(w, lv, lv, sp) for w, lv, sp in sup]
             return None
-        maps = src.get('frlg') or []
+        maps = src.get({'emerald': 'em', 'ruby': 'rs', 'sapphire': 'rs'}.get(version, 'frlg')) or []
         per_map = []
         for mp in maps:
             for e in self.gen3.get((mp, version), [])[:1]:   # first entry = the map's default table
-                key = {'land': 'land_mons', 'surf': 'water_mons', 'rock': 'rock_smash_mons'}.get(kind, 'fishing_mons')
+                key = {'land': 'land_mons', 'surf': 'water_mons', 'dive': 'water_mons', 'rock': 'rock_smash_mons'}.get(kind, 'fishing_mons')
                 if key not in e: continue
                 mons = e[key]['mons']
                 idx = GEN3_FISH_SLOTS[kind] if key == 'fishing_mons' else range(len(mons))
-                rates = GEN3_RATES[kind]
+                rates = GEN3_RATES['surf' if kind == 'dive' else kind]
                 rows = [(rates[j], mons[i]['min_level'], mons[i]['max_level'], mons[i]['species'][8:]) for j, i in enumerate(idx)]
                 per_map.append(rows)
         if not per_map: return None
@@ -397,12 +431,14 @@ def clean(x):
     x = round(x, 8)
     return int(x) if x == int(x) else x
 
-def build(cfg, dex=None, sources=None):
+def build(cfg, dex=None, sources=None, planned=False):
     dex = dex or load_dex()
     sources = sources or Sources(cfg)
     rows = []
     placed = set()
+    skipped = {l for l, loc in cfg['locations'].items() if cfg['regions'][loc['region']].get('planned') and not planned}
     for loc_id, loc in cfg['locations'].items():
+        if loc_id in skipped: continue               # a region still being planned stays out of encounters.js
         weights = cfg['regions'][loc['region']]['weights']
         extras = extra_species(sources, weights, loc['sources']) if loc.get('extras') else {}
         homes = {norm(sp) for sp, spots in cfg['extraHomes'].items() if loc_id in spots}   # v0.57 — only the listed species keep a home here
@@ -423,7 +459,7 @@ def build(cfg, dex=None, sources=None):
     unreal = {(norm(sp), l) for sp, spots in cfg['extraHomes'].items() for l in spots} - placed
     if unreal: raise SystemExit(f'extraHomes lists places the games never have these species: {sorted(unreal)}')
     for a in cfg['added']:
-        rows.append(dict(a))
+        if a['locationId'] not in skipped: rows.append(dict(a))
     for mt in cfg['manualTables']:
         for r in mt['rows']:
             rows.append({'locationId': mt['locationId'], 'dexId': r['dexId'], 'minLevel': r['minLevel'], 'maxLevel': r['maxLevel'],
@@ -447,7 +483,11 @@ def render(rows):
 if __name__ == '__main__':
     cfg = json.load(open(CONFIG, encoding='utf-8'))
     text = render(build(cfg))
-    if '--check' in sys.argv:
+    if '--planned' in sys.argv:
+        out = sys.argv[sys.argv.index('--planned') + 1]
+        open(out, 'w', encoding='utf-8').write(render(build(cfg, planned=True)))
+        print('wrote', out)
+    elif '--check' in sys.argv:
         cur = open(OUT, encoding='utf-8').read()
         strip = lambda s: re.sub(r'// Generated: .*\n', '', s)
         print('encounters.js is up to date' if strip(cur) == strip(text) else 'encounters.js differs from a fresh build')

@@ -484,6 +484,9 @@ that section, rather than left as a second source of truth.
 - **Persistent storage.** Ask once per page load with `navigator.storage.persist()` where it exists, after the save has loaded. Save & Cloud shows whether it was granted. It lowers the risk; it is not a promise from the browser.
 - **Backup reminder.** For players not signed in: a small dismissible line when the last Export is more than 14 days old, or there has never been one, and the save has 100+ catches. Dismissing hides it for 14 days. Dates are device-local.
 - **Home Screen install.** `manifest.webmanifest` (standalone, `start_url` = `pokeprof.html`, `scope` = `/` so Google's hand-back page at `/__/auth/` stays inside the app), an Apple touch icon, and 192/512 px icons (Jack's pick, Dec 2026: a gold magnifying glass with a walnut handle and a Poké Ball as its lens, on dark navy). The browser tab uses `icon-tab.png`, the same design cropped tighter so it reads at 16 px. No service worker: the game still needs a connection to start.
+- **Home Screen App Edges (v0.57.1).** Only in the iPhone/iPad Home Screen app: `navigator.standalone` sets the class `ios-app` on `<html>` before the first paint, and `ios-round` on tall screens (rounded corners). Browsers are unchanged.
+  - **Top:** iOS 26 and later blur the top of an installed web app, down to about 40 px below the status bar, unless a solid bar more than 10 px tall is fixed there. `#ios-top-bar` is that bar (14 px, header color), and the page starts 14 px lower. Don't add an `apple-mobile-web-app-status-bar-style` tag: `black-translucent` keeps the blur whatever the page does, and changing it needs a reinstall. One developer's tests found the blur stays when only inner panels scroll, as ours do, so this needs Jack's check on his iPhone. Fallback if it stays: more space above the header.
+  - **Bottom:** everything stops 34 px above the screen's bottom edge, in the header color, clear of the corners and swipe bar. The Info button and the crash notice move up with it.
 - **Bring your save over.** On iPhone a Home Screen app has its own storage, separate from Safari, so the first launch has no save.
   - Launched standalone with no save, the game asks before the New Player Preamble: **Sign in and load my cloud save** · **Import a save file** · **Start a new game**. It says that the Safari game is still safe in Safari.
   - The choice stays pending in `localStorage['pokeprof_transfer_pending']` until one is made or completed. Home Screen sign-in uses a redirect that reloads the page, and by then the placeholder new game counts as a save, so "no save" alone can't be the test.
@@ -3030,7 +3033,7 @@ The following stay hardcoded regardless of theme choice, for the same legibility
 - **Plus a custom color picker** alongside the grid, for unlimited freedom beyond the curated 20 — the grid is for fast/scannable browsing, the custom picker is the escape valve for anyone who wants an exact color.
 - Black and White are included in the shipped set (not just a derivation-testing aid) — both use the special-cased ramp handling described above.
 - **UI location:** inside the existing Info button/modal (see "Info Menu" above), new "Display" section.
-- **Persistence:** device-local, **outside the save file** — a deliberate choice since this is a purely cosmetic, no-gameplay-impact preference. Consequence: the theme choice does not travel with an exported/imported save to a different browser/device (progress is unaffected, only the color scheme resets to default there). No SAVE_VERSION impact.
+- **Persistence (changed v0.57.1, Jack):** each device keeps its choice in `localStorage['pokeprof_theme']`, applied before the first paint, **and the choice is written into the save** (`theme:{main,accent}`, `null` if never picked). Loading a save onto a device (cloud, file or Restore previous) brings its colors with it; a save without colors leaves the device's own alone. On a normal start the device's own choice wins. Seeds are checked on the way in (`cleanThemeSeed()`). No SAVE_VERSION change: an older save simply has no `theme`. *Before v0.57.1 colors were deliberately device-only, so they were lost when a save moved to the Home Screen app.*
 - **Default ("Classic") values:** Main = Blue, Accent = Red — chosen to most closely match the pre-v0.35 look, though not pixel-identical (the pre-v0.35 game used both red *and* light-blue as brand/interactive colors across different elements; Accent now unifies those under one seed).
 
 ### Screen Readers (SETTLED — v0.57, NEW)
@@ -3408,6 +3411,7 @@ Every item shipped in these versions has been relocated to its topical section �
 | v0.56.7 | 5 | Log Tab (Fully researched line + toggle, kept forever, Condensed), Dex Navigation (Families open in place, "Species ›" link), "Hide Fully Researched" Toggle (three settings: Off / Hide / Only), SAVE_VERSION History (42 — `completeLogged`, backfill of pages already complete), Versioning (current save version line corrected). |
 | v0.56.8 | 5 | Wander v0.48 + Pathfinding (land route whenever there is one, `avoidShips`), All Catches View — Sorting (Friendship), Dex Navigation (Collapse Menus on every Dex screen, Log and Map; stays collapsed) + Log Tab, Map Detail Panel (decimals in Observed Encounters), Encounter Log (catches logged where seen), Resolved Bug Index (2). No save change. |
 | v0.57 | 14 | Save Protection (new), Images — Our Own Copy (new), Radio, Swarm and Headbutt Homes (new), Pokédex Compared with PokéAPI (new), Selling Items (new), Living Dex Toggle (Shinydex), Info Menu (live Objectives, What's New, privacy), Map System (locks, label size, notes), Theming System (screen readers), Branching Evolutions (Dunsparce), Data Pipeline, Future Goals, Road to v1.0, Resolved Bug Index. No save change. |
+| v0.57.1 | 2 | Save Protection → Home Screen App Edges (new: top bar, bottom space), Theming System → Persistence (colors saved with the game). No SAVE_VERSION change. |
 
 
 *Note: the v0.45.7 row above shipped to players as **v0.46** (renamed at the last moment before release; there is no live v0.45.7).*
@@ -3442,7 +3446,7 @@ Every item shipped in these versions has been relocated to its topical section �
 3. Bugs found are fixed in v0.57.1, v0.57.2 and so on.
 4. If and when Jack is happy with it, it's labelled v1.0 and launched. No separate v0.99 release candidate.
 
-**Status (Dec 26, 2026): v0.57 is built on branch `v0.57`; not live.** Everything on the pre-1.0 list is in it:
+**Status: v0.57 is live (merged Dec 29, 2026).** Everything on the pre-1.0 list is in it:
 - Save safety, crash notice, Home Screen install → Save System → Save Protection
 - Own copy of the images → Data Architecture → Images
 - `formtriggers.js` and `converter.html` removed; README written
@@ -3451,10 +3455,8 @@ Every item shipped in these versions has been relocated to its topical section �
 - Johto trim → Johto Region → Radio, Swarm and Headbutt Homes · Pokédex check → Data Architecture
 - "Coming later" notes, locks, bigger map labels → Map System · screen readers → Theming System
 
-**Before v0.57 can go live:** `pokeprof-assets` is live (checked Dec 27, 2026: sprites, shinies, badges, ribbon, portraits). Only the merge is left.
-
 **After it's live (Jack):**
-- On a real iPhone: add to the Home Screen, move a save by cloud and by file, and sign in with Google inside the Home Screen app. Export/Import is the fallback if sign-in fails there.
+- On a real iPhone: ~~add to the Home Screen, sign in and move a save by cloud~~ **works (Jack, Dec 29, 2026)**; it showed the edge and color problems fixed in v0.57.1. Moving a save by file there hasn't been tried.
 - Cloud account check: **settled Dec 27, 2026.** Jack's Safari save and Chrome test game use two separate Google accounts, so they don't overwrite each other.
 
 **Balance run (Dec 26, 2026; 4 simulated players, one aide, always away, Kanto start):**

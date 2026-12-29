@@ -13,6 +13,15 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="PokeProf">
 <script>
+// v0.57.1 — marks the iPhone/iPad Home Screen app (navigator.standalone exists only there) before the first
+// paint, for the .ios-app / .ios-round rules in <style>. Tall screens are the ones with rounded corners.
+// Don't add an apple-mobile-web-app-status-bar-style tag: black-translucent brings the top blur back.
+if(navigator.standalone===true){
+  document.documentElement.classList.add('ios-app');
+  if(Math.max(screen.width,screen.height)/Math.min(screen.width,screen.height)>1.9) document.documentElement.classList.add('ios-round');
+}
+</script>
+<script>
 // v0.57 — crash safety net. Its own script, before everything else, so it still works when the game
 // script itself breaks. See DESIGN.md "Crash Notice & Error Log".
 window.PokeProfCrash=(function(){
@@ -101,6 +110,16 @@ window.PokeProfCrash=(function(){
   }
 
   body { background:var(--main-bg); color:var(--main-text); font-family:'Courier New',monospace; font-size:13px; height:100dvh; display:flex; flex-direction:column; overflow:hidden; }
+
+  /* v0.57.1 — iPhone Home Screen app only (see DESIGN.md "Home Screen App Edges").
+     Top: iOS 26+ blurs the top of an installed web app unless a solid bar over 10px tall is fixed there.
+     Bottom: keeps the last row clear of the rounded corners and the swipe bar. */
+  #ios-top-bar { display:none; }
+  .ios-app #ios-top-bar { display:block; position:fixed; top:0; left:0; right:0; height:14px; background-color:var(--main-panel); z-index:10; pointer-events:none; }
+  .ios-app body { padding-top:14px; background:var(--main-panel); }
+  .ios-round body { padding-bottom:34px; }
+  .ios-round #info-btn { bottom:50px; }
+  .ios-round #crash-notice, .ios-round #boot-failure { padding-bottom:46px !important; }
 
   #header { background:var(--main-panel); border-bottom:2px solid var(--accent); padding:8px 12px; display:flex; align-items:center; justify-content:space-between; flex-shrink:0; }
   #header h1 { font-size:15px; color:var(--accent); letter-spacing:2px; text-transform:uppercase; }
@@ -201,6 +220,7 @@ window.PokeProfCrash=(function(){
 </style>
 </head>
 <body>
+<div id="ios-top-bar" aria-hidden="true"></div>
 
 <div id="header">
   <h1>PokeProf <span id="game-version-display" style="font-size:11px;color:var(--main-text-muted);">v0.49.1</span></h1>
@@ -459,8 +479,22 @@ function loadThemeChoice(){
   }catch(e){ return {main:THEME_MAIN_DEFAULT,accent:THEME_ACCENT_DEFAULT}; }
 }
 // Current in-memory selection, initialized at boot from storage, updated by every picker
-// interaction. Kept separate from `state` deliberately — this never touches the save file.
+// interaction. Each device keeps its own copy; since v0.57.1 the choice is also written into the save.
 let currentTheme=loadThemeChoice();
+// v0.57.1 — colors travel with the save (Jack). savedThemeChoice() goes into the save; adoptSavedTheme()
+// puts a brought-in save's colors on this device. A save without colors leaves the device's own alone.
+function cleanThemeSeed(c){
+  if(!c||typeof c!=='object'||!Number.isFinite(c.h)||!Number.isFinite(c.s)) return null;
+  const seed={h:Math.max(0,Math.min(360,c.h)),s:Math.max(0,Math.min(100,c.s))};
+  if(c.special==='black'||c.special==='white') seed.special=c.special;
+  return seed;
+}
+function hasThemeChoice(){ try{ return !!localStorage.getItem(THEME_STORAGE_KEY); }catch(e){ return false; } }
+function savedThemeChoice(){ return hasThemeChoice()?{main:currentTheme.main,accent:currentTheme.accent}:null; }
+function adoptSavedTheme(theme){
+  const main=cleanThemeSeed(theme&&theme.main), accent=cleanThemeSeed(theme&&theme.accent);
+  if(main&&accent) setTheme(main,accent);
+}
 function setTheme(mainSeed,accentSeed){
   currentTheme={main:mainSeed,accent:accentSeed};
   applyTheme(mainSeed,accentSeed);
@@ -773,7 +807,7 @@ const ENC_INTERVAL_CLOSED = 30;
 // string independently, with nothing forcing them to agree — v0.44.3's delivery updated one and
 // missed the other. Both now render FROM this constant at boot (see init()) — bumping a version
 // is a one-line edit here, and the two displays can no longer drift apart.
-const GAME_VERSION = '0.57';
+const GAME_VERSION = '0.57.1';
 const FRIENDSHIP_THRESHOLD = 220;
 // v0.22 — highest level-based evolution across the whole franchise is Zweilous->Hydreigon
 // at level 64; 65 clears it with the minimum safe margin. Used to rule out 'level' as a
@@ -9316,7 +9350,8 @@ function buildSaveObject(){
         freeSkipsRemaining:state.freeSkipsRemaining||0,
         significantLog:(state.significantLog||[]).slice(0,200), // v0.33/v0.35; v0.56.4 — all 200 kept (Custom reads Shiny/Perfect IV/Unicorn from here)
         logCustomFilters:state.logCustomFilters||{categories:{},aides:{},toggles:{}}, // v0.43; v0.56.4 toggles
-        logMilestones:state.logMilestones||[] // v0.56.4 — kept forever, saved whole
+        logMilestones:state.logMilestones||[], // v0.56.4 — kept forever, saved whole
+        theme:savedThemeChoice() // v0.57.1 — null when the player never picked colors
       }
     };
 }
@@ -10199,6 +10234,7 @@ async function replaceLocalSave(str,keepBackup){
       localStorage.setItem(SAVE_KEY,str);
     }
   }catch(e){ alert('Could not write the save on this device: '+(e&&e.message?e.message:e)); return false; }
+  try{ adoptSavedTheme(JSON.parse(str).state.theme); }catch(e){} // v0.57.1
   setTransferPending(false); // v0.57 — a save has been brought over
   window._resetting=true;
   location.reload();
@@ -10662,6 +10698,7 @@ if(!hasSave){
   render();
 }
 window._booted=true;
+if(hasSave&&!hasThemeChoice()) adoptSavedTheme(boot.data.state&&boot.data.state.theme); // v0.57.1
 await finishStorageBoot(hasSave?boot.source:'none');
 startGameLoop();
 if(isTransferPending()) showTransferModal(); else checkWhatsNew(hasSave); // v0.57

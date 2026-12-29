@@ -2979,6 +2979,7 @@ const LOCATIONS = [
   {
     "locationId": "hoennPokemonLeague",
     "name": "Pokémon League (Hoenn)",
+    "mapLabel": "Pokémon League",
     "region": "Hoenn",
     "heals": true,
     "shopTier": "basic",
@@ -3738,6 +3739,7 @@ const LOCATIONS = [
   {
     "locationId": "hoennSafariArea1",
     "name": "Safari Zone (Hoenn) - Area 1",
+    "mapLabel": "Safari 1",
     "region": "Hoenn",
     "heals": false,
     "shopTier": null,
@@ -3749,6 +3751,7 @@ const LOCATIONS = [
   {
     "locationId": "hoennSafariArea2",
     "name": "Safari Zone (Hoenn) - Area 2",
+    "mapLabel": "Safari 2",
     "region": "Hoenn",
     "heals": false,
     "shopTier": null,
@@ -3760,6 +3763,7 @@ const LOCATIONS = [
   {
     "locationId": "hoennSafariArea3",
     "name": "Safari Zone (Hoenn) - Area 3",
+    "mapLabel": "Safari 3",
     "region": "Hoenn",
     "heals": false,
     "shopTier": null,
@@ -3771,6 +3775,7 @@ const LOCATIONS = [
   {
     "locationId": "hoennSafariArea4",
     "name": "Safari Zone (Hoenn) - Area 4",
+    "mapLabel": "Safari 4",
     "region": "Hoenn",
     "heals": false,
     "shopTier": null,
@@ -3782,6 +3787,7 @@ const LOCATIONS = [
   {
     "locationId": "hoennSafariArea5",
     "name": "Safari Zone (Hoenn) - Area 5",
+    "mapLabel": "Safari 5",
     "region": "Hoenn",
     "heals": false,
     "shopTier": null,
@@ -3793,6 +3799,7 @@ const LOCATIONS = [
   {
     "locationId": "hoennSafariArea6",
     "name": "Safari Zone (Hoenn) - Area 6",
+    "mapLabel": "Safari 6",
     "region": "Hoenn",
     "heals": false,
     "shopTier": null,

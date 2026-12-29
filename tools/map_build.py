@@ -529,7 +529,7 @@ groups = {}
 for rep_, (label, fl) in COLLAPSE.items():
     ids = [rep_] + list(fl)
     if rep_ in ORDER: ids.sort(key=lambda i: ORDER[rep_].index(i))
-    groups[rep_] = {'label': label, 'floors': [[i, floor_label(rep_, i) if i in LNAME else i] for i in ids]}
+    groups[rep_] = {'label': label.replace(' (Hoenn)', ''), 'floors': [[i, floor_label(rep_, i) if i in LNAME else i] for i in ids]}
 TREPL = {'Union Cave': ['ruinsOfAlph|unionCave'], "Diglett's Cave": ['diglettsCaveN|route11']}
 tun = []
 for name, ptsl in TUNNELS:

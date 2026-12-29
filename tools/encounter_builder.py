@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""PokeProf encounter table builder (v0.52; Johto added v0.53; Hoenn planned).
+"""PokeProf encounter table builder (v0.52; Johto added v0.53; Hoenn added v0.58).
 
 Builds encounters.js from the games' own encounter data plus the hand-placed
 entries in tools/encounter_config.json. Rules: see "Wild Encounter Table Rules"

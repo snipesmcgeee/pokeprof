@@ -247,7 +247,7 @@ There is no survival element. Aides do not need food, sleep, or anything like th
 - The `<h1>` tag always shows the current version (e.g. `PokeProf v0.18`)
 - Increment the version on every deployed change
 - `SAVE_VERSION` in `pokeprof.html` must be incremented whenever `state` structure changes
-- **Current save version: 42** (v0.56.7; was 41 from v0.56.4, 40 from v0.56, 39 from v0.54). *(This line had drifted three times — it read 39 while the code was on 41 since v0.56.4; corrected v0.56.7. Before that — it read 36 while the code was on 38 since v0.52; corrected v0.53. Earlier it read "31 … v0.45.4 requires 32" while the code was already on 33; corrected v0.47.)*
+- **Current save version: 43** (v0.58; was 42 from v0.56.7, 41 from v0.56.4, 40 from v0.56, 39 from v0.54). *(This line had drifted three times — it read 39 while the code was on 41 since v0.56.4; corrected v0.56.7. Before that — it read 36 while the code was on 38 since v0.52; corrected v0.53. Earlier it read "31 … v0.45.4 requires 32" while the code was already on 33; corrected v0.47.)*
 
 ### SAVE_VERSION History
 
@@ -296,6 +296,7 @@ in that row's Change column are independent of each other.
 | v0.56 | 39→40 | No new fields. Route 10 North ↔ Power Plant now needs Surf | Gated on `data.version<40`: any aide at the Power Plant, or heading to or routing through it, without `hm-surf` in its own bag is moved to Route 10 North (`route10N`) with its travel cleared, researching there; a mission origin or last heal spot at the Power Plant becomes Route 10 North too (a party wipe returns there) | — |
 | v0.56.4 | 40→41 | `state.logMilestones` (kept-forever log list); `logCustomFilters.toggles`; log entries gain `kind` and `t` | Gated on `data.version<41`: `toggles` built from the old `categories` (a group that was on starts with all its toggles on); `logMilestones` starts empty — no backfill (Jack). **Load gate:** 40 added to `loadGame()`'s explicit list of accepted versions — every bump must add the previous version there, or every save from the version before is refused | — |
 | v0.56.7 | 41→42 | Research pages gain `completeLogged` (the "📗 fully researched" line has been written for this page); new kept-forever milestone code `r` | Gated on `data.version<42`: every page already complete (`isDexPageComplete()`) gets `completeLogged:true` and one `['r', name, 0]` milestone row, added in Pokédex order (dex #, then `compareFormNames()`). Time 0 shows "(before v0.56.7)" and sorts below everything with a time. Not added to Condensed or Full. Every later load runs a sweep: any complete page still without `completeLogged` (e.g. completed by a load-time research migration) is logged normally. **Load gate:** 41 added to `loadGame()`'s explicit list of accepted versions | After every research migration (they can complete or reopen pages) and before offline catch-up |
+| v0.58 | 42→43 | No new fields. Hoenn, its ships and Bell Tower's two upper places are new links on places a save has already visited | Gated on `data.version<43`: every place next to a visited one is discovered once (discovery only runs on arrival, so an aide parked at Olivine or Ecruteak would never see the new places). **Load gate is now a range:** `loadGame()` accepts any version from 11 to `SAVE_VERSION`. The old hand-kept list had to gain the previous version on every bump, and v0.58 nearly shipped without 42 on it, which would have refused every current save (caught by the regression suite, same trap as v0.45.5) | After `visitedLocations` is restored |
 | v0.49 | 35→36 | `shinyCap` (default 6), `shinyCapOverrides` (`{}`) | Defaulted on load; no sweep of existing shinies | — |
 | v0.48 | 34→35 | `state.visitedLocations` (array of locationIds, like `discoveredLocations`) — powers Wander's unexplored priority | Gated on `data.version<35`: backfill from every aide's `currentLocation`/`lastHealLocation`/`missionOrigin`, every `locationEncounterLog` key, and every discovered location whose neighbours are all discovered. New games start with the starting location. | Independent of the 34 cleanup; runs after the state object is assembled |
 | v0.47 | 33→34 | No new fields. One-time `testedMethods` cleanup for Same-Method Multi-Branch Completeness (see that section under Evolution Method Rule-Out) | Gated on `data.version<34`. For every `researchLog` entry: for each non-item method in `testedMethods` (`level`, `friendship`, `friendship-day`, `friendship-night`, `use-move`, `in-party`, `shed`), if that form has at least one real evolution edge using that method (`getFormEvolutionEdges(dexId, formName)`) that is missing from `confirmedBranches`, remove the method from `testedMethods`. Then the Shedinja backfill: if `state.dex` holds any Shedinja, confirm Nincada's `shed` branch and raise `dexHistory[292]` to at least the number held (see "Same-Method Multi-Branch Completeness" → Nincada/Shedinja). Otherwise `confirmedBranches` is never touched. Affected pages (e.g. Tyrogue with only Hitmonlee confirmed) correctly drop back to not-complete. | Must run after `migrateResearchLogKeys()` (needs compound keys) and before the v0.22 load-time rule-out sweep, which must apply the new rule itself so it can't immediately re-add what this removed |
@@ -528,7 +529,7 @@ that section, rather than left as a second source of truth.
 - **Choosing the values (v0.53):** Kanto/Sevii values were set by eye. New regions use walking distance through the game maps plus named adjustments, checked against Jack's Kanto values — see Johto Region → Travel Times.
 - **Ship legs (v0.54):** walking time stays on places. A ship connection also carries its own `travelTime` — the sailing cycles for that leg — and only ship connections do. See "Ships — Sailing Time by Sea Distance" below.
 
-### Measured Travel Times (APPROVED by Jack, Dec 29, 2026 — goes live in v0.58; the game still has the old numbers)
+### Measured Travel Times (SETTLED — v0.58, approved by Jack Dec 29, 2026)
 - **The rule (Jack): travel time is the time to walk through a place, like a route, and that's true everywhere.** It replaces "1 per floor" for towers and hideouts, the flat 5 (Johto) and 9 (Kanto) for Safari areas, and the Kanto/Sevii numbers set by eye.
 - **How it's measured:** the shortest walk through the game's own map between a place's exits, averaged over every pair of exits, every HM and door assumed open. Then 5 steps of grass or cave floor = 1 cycle, 6 of water = 1, 20 of plain ground = 1. A dead end is the walk to its far end × 0.8 (it only counts when a Wandering aide leaves). Rounded, never below 1; a full route at least 2. Same formula as Johto Region → Travel Times. Example: Pokémon Tower 3F, 23 steps between its stairs, 23 ÷ 5 = 4.6 → 5.
 - **No wild Pokémon in the game means plain ground,** whatever the tiles look like (Pokémon Tower 1F and 2F stay at 1; Silph Co, Rocket Hideout, Team Rocket HQ).
@@ -538,9 +539,9 @@ that section, rather than left as a second source of truth.
 - **Bell Tower becomes three places on one dot,** because it measured 44 as one: **Bell Tower 1F-3F** (`bellTower`, keeps its id for saves) 12, **Bell Tower - 4F-6F** (`bellTower4F`) 18, **Bell Tower - 7F-Top** (`bellTowerTop`) 12. They link in a row; the Rainbow Wing gate stays at Ecruteak. Rattata and Gastly are on all three with the same table. **Ho-Oh is only at the top**, 30 cycles up from Ecruteak. Spinda and Chatot stay on 1F-3F. This replaces the v0.53 decision to keep it as one place.
 - **Steps, Bell Tower (Crystal):** 1F 23 (plain), 2F 15, 3F 37, 4F 22, 5F 26, 6F 41, 7F 32, 8F 18, 9F 21, roof 10 (plain).
 - **Tool:** `python3 tools/travel_times.py --firered PATH` measures Kanto and Sevii (needs a copy of `pret/pokefirered`), including Victory Road's puzzles, and lists every place that differs from `locations.js`. It never writes a game file. Bell Tower and Team Rocket HQ were measured from `pret/pokecrystal`; the Johto Safari areas are estimates from map size. The script behind Hoenn's step counts wasn't kept; the counts are in Hoenn Region → Places.
-- **To build in v0.58:** the new `travelTime` values, Bell Tower's two new places with links, dungeon group and wild tables (Ho-Oh moved), then **rerun the balance simulation**, since early Kanto gets slower.
+- **Built v0.58.** Balance rerun: early Kanto got longer on paper, but reaching all 8 badges didn't get slower (Road to v1.0 → Balance run, v0.58).
 
-| Trip (encounters, all items held) | Now | v0.58 |
+| Trip (encounters, all items held) | Before | v0.58 |
 |---|---|---|
 | Pewter → Cerulean | 24 | 41 |
 | Lavender → Pokémon Tower 7F | 6 | 22 |
@@ -587,13 +588,20 @@ that section, rather than left as a second source of truth.
 - On arrival at any location, ALL adjacent locations in `CONNECTIONS_DATA` are added to `state.discoveredLocations` — **regardless of `requiresItem`**
 - A location with `requiresItem` is still discovered; it just cannot be selected as a mission destination unless the aide has that item in their per-aide inventory
 - Map visibility and travel eligibility are separate concerns
-- Initial discovery at boot: `palletTown` + all adjacencies from Pallet (free and gated)
+- Initial discovery at boot: the start town + everything one step away (free and gated) — Pallet Town, New Bark Town or Littleroot Town
 
 ### Mission Modal Destinations (SETTLED)
 - Shows **all discovered locations that are reachable** from the aide's current position
 - Uses `getReachableDiscoveredLocations()` — BFS through `CONNECTIONS_DATA` restricted to `state.discoveredLocations`, respecting `requiresItem` against the aide's per-aide inventory
 - If an aide has no valid travel options, the modal shows no destinations
 - No location is treated as "always available" — reachability is purely graph-based
+
+### Mission Modal — Region Picker (SETTLED — v0.58, NEW, Jack)
+- **The list opens on the region the aide is in** and shows only that region's places. "◀ Regions" goes back to a list of regions, each with how many places the aide can reach there, plus **All regions** (the old full list).
+- With only one region reachable, there's no region bar and the list works as before.
+- Sorting, level ranges, markers and the pinned buttons apply to whatever region is shown. **Wander isn't limited by it:** Wander still uses every visible place.
+- The chosen region isn't saved; the modal goes back to the aide's region each time it opens. Code: `missionRegion`, `missionRegionOf()`, `selectMissionRegion()`, `#dest-region-bar`.
+- "From:" now shows the place's name instead of its id.
 
 ### Mission Modal — Destination Sorting (SETTLED — v0.21, revised v0.35)
 - Four sort buttons appear above the destination list: **Distance**, **Alphabetical**, **Encounters**, **Catches** (v0.35, new).
@@ -720,7 +728,7 @@ Each destination button's idle border color is derived the same way `getMapNodeS
 ## Encounter Methods (SETTLED — v0.19 implementation pending)
 
 ### Method Enum
-The full set of valid `encounterMethod` values in `encounters.js` (all five are in use):
+The full set of valid `encounterMethod` values in `encounters.js` (all six are in use):
 
 | Method | Notes |
 |---|---|
@@ -729,10 +737,10 @@ The full set of valid `encounterMethod` values in `encounters.js` (all five are 
 | `fish` | Fishing encounters (requires rod in aide inventory). **v0.21: split into three independently-selectable sub-methods in the mission modal** — see "Fishing Rod-Tier Split" below. The underlying `encounterMethod` value in `encounters.js` rows stays `fish`; the split is derived at runtime from each row's `requiresItem`. |
 | `cave` | Cave/dungeon encounters |
 | `rock-smash` | Rock smash encounters |
+| `dive` | Underwater encounters (v0.58), on six Hoenn sea routes: 107, 124, 126, 128, 129, 130. Needs `hm-dive`; its own checkbox in the mission modal, like Surf |
 
 **Purposely left out (Jack, Dec 2026):** `headbutt`, `gift`, `static`, `swarm`, `honey`. Aides find Pokémon by rolling a place's regular encounter table, so one-time or special-trigger encounters don't need their own method. Those Pokémon go in the regular tables instead: starters have a set wild spot, and Snorlax and Sudowoodo need an item to appear (Poké Flute, SquirtBottle). Headbutt-only species in Johto (Aipom, Heracross, Pineco, Exeggcute) can be caught in Kanto or Sevii. These five were listed here as "future-proofing" but never had any rows or code; don't add them back without a new decision.
 
-**Planned with Hoenn (Jack, Dec 2026):** a sixth method, `dive`, for underwater encounters (needs `hm-dive`). See Hoenn Region.
 
 ### `defaultEncounterMethod` (Planned — v0.19)
 - A new column `defaultEncounterMethod` on the Locations spreadsheet/`locations.js`
@@ -874,7 +882,7 @@ None open.
 - Cianwood has no Poké Mart in the games (pharmacy only) — it gets the basic shop (Jack's call).
 
 ### Travel Times (SETTLED — v0.53)
-*(From v0.58, "1 per floor" for towers and Team Rocket HQ, the Safari Zone's 5, and Bell Tower as one place are replaced — see Travel & Location System → Measured Travel Times.)*
+*(Replaced in v0.58: "1 per floor" for towers and Team Rocket HQ, the Safari Zone's 5, and Bell Tower as one place — see Travel & Location System → Measured Travel Times.)*
 
 **How they were measured.** Walking steps through each game map, from the games' own map files: Kanto and Sevii from FireRed/LeafGreen (pret pokefirered: block collision, elevation levels, ledges, surfing on and off, warps, map connections, each tile's encounter type), Johto from Gold/Silver/Crystal with the same walker used for the gates. Every HM is assumed (travel time is about size; gates are separate). Gate houses and other buildings with no location of their own are walked through. A location's steps are the average of the shortest walks between each pair of its neighbours' entrances, both directions (so one-way ledges count both ways); a dead end is the walk from its entrance to the farthest reachable spot. Surf steps are counted along the walk. The walk's land steps are split into **grass/cave** and **plain** by the location's **grass share** — how much of its walkable land is a tile where wild Pokémon can appear (tall grass outside; every floor tile in a cave or dungeon, except ice in Gold/Silver/Crystal, which the game itself excludes). The share is used rather than the walk's own tiles because a shortest walk can sidestep grass the route really has (Jack, Dec 2026); it also fits Jack's Kanto values better.
 
@@ -888,7 +896,7 @@ None open.
 
 **Fit check:** against Jack's 71 non-town Kanto/Sevii values this lands within 30% for 30 of them, with a lower overall error than the earlier versions (walk's own grass tiles: 31 of 71; best-fitting plain-land rate of 10 steps = 1: 30 of 71). Jack's rule is used. Jack's Kanto numbers carry judgment walking distance doesn't capture (Cerulean Cave floors all 10–11, Pokémon Mansion floors 11, Ruby Path and Summit Path low), so the Johto numbers are consistent with each other and in Kanto's range, not a copy of the eyeballing. **Kanto and Sevii values are not changed.**
 
-**Decided with Jack (Dec 2026):** Bell Tower stays one location — every wild floor has the same table in all five games (Gold/Silver/Crystal 2F–9F, HG/SS 2F–10F), the same reason Sprout Tower is one location; Burned Tower stays one location (its two floors differ by one species, kept anyway by averaging). Mt. Mortar 1F-3 keeps its high value (24, the slowest spot in the game). Team Rocket HQ 1 per floor; Safari areas 5.
+**Decided with Jack (Dec 2026; Bell Tower split into three in v0.58):** Bell Tower stays one location — every wild floor has the same table in all five games (Gold/Silver/Crystal 2F–9F, HG/SS 2F–10F), the same reason Sprout Tower is one location; Burned Tower stays one location (its two floors differ by one species, kept anyway by averaging). Mt. Mortar 1F-3 keeps its high value (24, the slowest spot in the game). Team Rocket HQ 1 per floor; Safari areas 5.
 
 *(Superseded v0.54 — ships are now timed by sea distance; see Travel & Location System → Ships. S.S. Aqua and S.S. Anne `travelTime` are 1.)* ~~**Ships (settled):** S.S. Aqua `travelTime` 20, twice the S.S. Anne's 10. A ship's time is charged when an aide passes through it, never when it is the destination: Olivine ↔ Vermilion 30, Olivine ↔ any Sevii island 30, Vermilion ↔ Sevii 10 (unchanged), plus the usual departure time of the starting town. May need adjusting when more regions are added.~~
 
@@ -1066,7 +1074,7 @@ Each location's game maps, matched by warps (Gold/Silver/Crystal: pret pokecryst
 ### Added Species for Johto (settled)
 - **Rule:** after the Johto build, list every species that is neither catchable anywhere nor breedable from one that is; place only those, at weight 3, where the games give them plus a natural fit (Jack's Kanto method). Babies (Pichu, Cleffa, Igglybuff, Smoochum, Elekid, Magby, Tyrogue) are covered by PokeProf's breeding, as in Kanto.
 - **Starters (one spot each, weight 3):** Chikorita in Ilex Forest grass, Cyndaquil in Burned Tower, Totodile in Route 27 Surf. Not on Route 29.
-- **Ho-Oh** in the Bell Tower table and **Lugia** in the Whirl Islands Bottom table, cover-legend tier: 1 in 750 each (levels by the levels rule — Gold/Silver 40, Crystal 60, HG/SS 45 or 70). Both spots have regular wild tables in Gold/Silver/Crystal (Tin Tower 2F–9F, Lugia's chamber). If floor matching shows a spot has none, it gets a hand table of nearby species, the way Jack built Mt. Ember Summit's.
+- **Ho-Oh** in the Bell Tower table (v0.58: only Bell Tower - 7F-Top, 1 in 728) and **Lugia** in the Whirl Islands Bottom table, cover-legend tier: 1 in 750 each (levels by the levels rule — Gold/Silver 40, Crystal 60, HG/SS 45 or 70). Both spots have regular wild tables in Gold/Silver/Crystal (Tin Tower 2F–9F, Lugia's chamber). If floor matching shows a spot has none, it gets a hand table of nearby species, the way Jack built Mt. Ember Summit's.
 - **Moltres** also at Mt. Silver (HG/SS's Moltres chamber, area to be found in floor matching), Lv 50 — birds tier with the 2–5 spots discount, about 1 in 480 like its two Kanto/Sevii spots. Articuno and Zapdos stay Kanto-only: in HG/SS they keep their Kanto spots (Seafoam Islands; Route 10 by the Power Plant), and only Johto locations count toward Johto.
 - **Sudowoodo:** Route 36 grass table with `requiresItem: squirtBottle`, so only aides holding the SquirtBottle meet it — the same way Snorlax works with the Poké Flute (about 1 in 200 with the item, Lv 20). Route 36's links have no gate.
 - **Celebi, Raikou/Entei/Suicune and the radio/swarm/Headbutt species (homes only since v0.57):** per Wild Encounter Table Rules (legendary tiers; radio/swarm/Headbutt = weight 3, about 1 in 133 encounters with that method).
@@ -1088,7 +1096,7 @@ Heals/Shop are the proposals above. `travelTime` is in Travel Times; `defaultEnc
 | 1 | MM3 | `mtMortar1F3` | Mt. Mortar - 1F-3 | 101, 88 |  |  |  |
 | 2 | LOR | `lakeOfRage` | Lake of Rage | 102, 88 |  |  |  |
 | 3 | IPB3F | `icePathB3F` | Ice Path - B3F | 104, 88 |  |  |  |
-| 4 | BT | `bellTower` | Bell Tower | 98, 89 |  |  | The BT straight north of Ecruteak (Tin Tower in Gold/Silver/Crystal) |
+| 4 | BT | `bellTower` | Bell Tower 1F-3F (v0.58: `bellTower4F` and `bellTowerTop` above it share this dot) | 98, 89 |  |  | The BT straight north of Ecruteak (Tin Tower in Gold/Silver/Crystal) |
 | 5 | MM2 | `mtMortar1F2` | Mt. Mortar - 1F-2 | 101, 89 |  |  |  |
 | 6 | IPB2F | `icePathB2F` | Ice Path - B2F | 104, 89 |  |  |  |
 | 7 | BT | `burnedTower` | Burned Tower | 97, 90 |  |  | The BT up-left of Ecruteak |
@@ -1308,9 +1316,9 @@ Each link goes both ways unless its gate says otherwise.
 
 ---
 
-## Hoenn Region (PLANNED — Dec 2026, draft; not in the game)
+## Hoenn Region (SETTLED — v0.58; gyms not built yet)
 
-**Status:** planned as **v0.58, before 1.0** (Jack, Dec 29, 2026: the new map has to be in before 1.0, and there's no rush on 1.0). Nothing here is live. This section is the whole plan, so it doesn't depend on one chat. The wild tables are already in `tools/encounter_config.json`, marked `"planned": true`, which keeps them out of `encounters.js` (see Building It).
+**Status: built in v0.58.** Places, links, ships, items, wild Pokémon, the Hoenn start and both Day Cares are in the game. Gyms, trainers and badges are not.
 
 **Scope:** the Hoenn map (places, links, gates, heal and shop spots, travel times) and its wild Pokémon. Gyms, trainers and badges come in a later version, as with Johto.
 
@@ -1343,7 +1351,7 @@ Each link goes both ways unless its gate says otherwise.
 - **Not checked against a second source:** ORAS tables PokéAPI lacks (mostly sea routes and Seafloor Cavern).
 
 ### Wild Pokémon
-- 99 places with wild Pokémon, 316 tables, 1,022 rows, 167 species. (Counted before the Dec 29, 2026 splits and Altering Cave (Hoenn); recount after the config is updated.) Kanto, Johto and Sevii rows are unchanged.
+- 104 places with wild Pokémon, 321 tables, 1,042 rows, 167 species. Kanto, Johto and Sevii rows are unchanged apart from Bell Tower's split.
 - **Obtainable species go from 346 to 445** (by catching, evolving or breeding). All of 252–386 are covered.
 - **Methods:** `grass` outdoors (including the Route 111 desert, Petalburg Woods, Jagged Pass, Mt. Pyre outside and the Safari Zone), `cave` in dungeons. Route 115's grass needs Surf to reach, so its rows get `hm-surf`.
 - **Mirage Island** is its own place off Route 130 with its Wynaut-only table. In the games it appears at random; here it is always there.
@@ -1371,23 +1379,21 @@ Each link goes both ways unless its gate says otherwise.
 - **Shoal Cave's Ice Room:** Strength, or the Mach Bike in ORAS. A gate can't say "either", so Strength is used.
 - **Dive is `hm-dive`**, on the standard HM row, effect `unlock-dive`.
 
-### Building It
-- **Wild table config still to update** (`tools/encounter_config.json`, decided Dec 29, 2026): split `magmaHideout` into four floors and `mtPyre1F` into 1F and 2F–3F, and add `hoennAlteringCave`.
-- **Dots still to place:** Altering Cave (Hoenn) and Trainer Hill. Jack sees them before anything is built.
-- **Wild tables:** `python3 tools/encounter_builder.py --planned FILE` builds everything including Hoenn into FILE, for checking. The normal build and `--check` skip any region marked `planned`, so `encounters.js` doesn't change until the mark is removed.
-- **To switch Hoenn on:** remove `planned` from the config and rebuild; add the places, links and items; then the code below.
-- **Code changes needed:** `dive` in `ENC_METHOD_NAMES`; a third button in the start-region pop-up and its "the other region" wording; `START_REGIONS.Hoenn`; both Day Cares in `DAYCARE_LOCATION_IDS`; Info wording that names regions by hand.
+### As Built (v0.58)
+- **Wild tables** come from `tools/encounter_config.json` through `tools/encounter_builder.py`, like every other region. A region marked `"planned": true` in the config is still skipped by the normal build (`--planned FILE` builds it into FILE for checking); nothing is marked now.
+- **`mapLabel` on a place** (new, optional, `locations.js`): a shorter name used only on the map. Hoenn's Safari areas read "Safari 1" to "Safari 6" there because the full names ran into each other; the League reads "Pokémon League". Everywhere else shows `name`.
 - **`defaultEncounterMethod`:** the land method, else `surf`, else `grass`, as in Johto.
-- **Not started:** Hoenn's gyms.
+- **"Coming later" notes:** Trainer Hill and Battle Resort.
+- **Leaving Hoenn's starting area takes one HM ($100, Littleroot's shop), and the choice matters.** Rock Smash opens Rusturf Tunnel and the walk to Mauville and Slateport. Surf opens the short way, Route 103 → Route 110, but owning Surf also adds Route 110's water Pokémon (Lv 5–35, over half its encounters) while a team with no badges is capped at Lv 15. Measured with a Lv 15 team of six, Littleroot → Slateport, 30 tries each: Rock Smash 30 arrived, about 26 minutes; Surf 15 arrived within a day. Without either, 24 places are open and none has a gym or a ship.
+- **Not started:** Hoenn's gyms. Until then a Hoenn start earns badges in Johto or Kanto by ship (S.S. Ticket).
 
-### Map Draft (APPROVED by Jack — position and look Dec 26, 2026; every dot Dec 29, 2026)
+### Map (APPROVED by Jack — position and look Dec 26, 2026; every dot Dec 29, 2026)
 - **Position:** Hoenn sits southwest, below Johto, across open sea: columns 62.5–97.5, rows 107.5–125. The world map grows about 16 squares to the west and 1 to the south.
 - **Shape:** from the real in-game map, stitched from the Emerald map files. The mainland is 1 square to 20 tiles; the eastern sea is squeezed to 30 tiles a square. The coast was then loosened in the World Plan's land style (the first preview was close to a rectangle), with fixes from Jack's Dec 29, 2026 review (World Plan → Land review). Dots, links and land shapes are in `tools/world_map.py`.
 - **Rules:** all 98 drawn lines run straight or at 45°, no two dots are closer than 1 square, and no line crosses another place's dot.
 - **Dungeon dots:** Meteor Falls (5 places); Granite Cave (4 places); New Mauville (2 places); Magma Hideout (4 places); Mt. Pyre (5 places); Shoal Cave (3 places); Seafloor Cavern (2 places); Cave of Origin (4 places); Sky Pillar (4 places); Victory Road (3 places). The Safari Zone keeps a dot per area, like Kanto and Johto. The Cable Car is an ordinary line for now.
 - **Ferry lane:** Slateport → south coast → Battle Resort; a branch runs north between Routes 132 and Pacifidlog, past Lilycove, and joins the S.S. Aqua lane at (90, 105.5).
-- **Next:** put the new land into `mapart.js` for the whole map at once (`tools/world_map.py --game`, see World Plan → Going into the game), set `mapCol`/`mapRow`, and put the sailing times (Ships below) into `connections.js`.
-- **Dots (column, row):** Route 115 (63.5, 112.5), Meteor Falls (63.5, 110.5), Route 114 (65, 109), Desert Underpass (64, 108), Fallarbor Town (66.5, 107.5), Route 113 (69.5, 107.5), Route 111 North (73, 107.5), Route 111 Desert (73, 110), Mirage Tower (74, 109), Desert Ruins (74, 111), Route 111 South (73, 112.5), Mauville City (73, 114.5), Route 112 North (71.5, 109), Fiery Path (71.5, 110), Route 112 South (71.5, 111), Mt. Chimney (69.5, 109), Jagged Pass (69.5, 111), Magma Hideout (68.5, 110), Lavaridge Town (70, 112.5), Rustboro City (63.5, 114.5), Route 116 (65.5, 114.5), Rusturf Tunnel (67, 114.5), Verdanturf Town (68.5, 114.5), Route 117 (70.5, 114.5), Pokemon Daycare Hoenn (70.5, 113.5), Route 104 North (63.5, 116.5), Petalburg Woods (63.5, 118), Route 104 South (63.5, 119.5), Petalburg City (65, 119.5), Route 102 (67, 119.5), Oldale Town (68.5, 119.5), Route 101 (68.5, 120.5), Littleroot Town (68.5, 121.5), Route 103 (70, 118), Route 110 (73, 118), New Mauville (74, 117), Slateport City (73, 121), Route 109 (73, 123.5), Route 108 (71.5, 125), Abandoned Ship (71.5, 124), Route 107 (68.5, 125), Dewford Town (66, 125), Route 106 (65, 124), Granite Cave (64, 125), Route 105 (63.5, 122.5), Island Cave (62.5, 121.5), Route 118 (77.5, 114.5), Route 119 (77.5, 110.5), Fortree City (80.5, 107.5), Route 120 (82, 109), Ancient Tomb (81, 110), Scorched Slab (83, 108), Route 121 (85, 112), Area 1 (86, 111), Area 2 (85, 111), Area 3 (85, 110), Area 4 (86, 110), Area 5 (87, 111), Area 6 (87, 110), Route 122 (85, 113), Mt. Pyre (86, 113), Route 123 (83.5, 114.5), Lilycove City (88, 112), Team Aqua Hideout (89, 111), Route 124 (91, 112), Route 125 (93, 110), Shoal Cave (93, 109), Mossdeep City (95, 112), Route 126 (91, 115), Sootopolis City (91, 116.5), Cave of Origin (92, 116.5), Route 127 (95, 115), Route 128 (95, 119), Seafloor Cavern (93.5, 119), Ever Grande City (97.5, 119), Victory Road (97.5, 117.5), Pokémon League (97.5, 116), Route 129 (95, 121), Route 130 (92, 121), Mirage Island (92, 122), Route 131 (89.5, 121), Sky Pillar (89.5, 120), Pacifidlog Town (87, 121), Route 132 (84, 121), Route 133 (80.5, 121), Route 134 (76.5, 121), Sealed Chamber (76.5, 122), S.S. Tidal (74, 122), Battle Resort (88, 124), Artisan Cave (89, 124), Pokemon Daycare Battle Resort (88, 123).
+- **Dots (column, row):** Route 115 (63.5, 112.5), Meteor Falls (63.5, 110.5), Route 114 (65, 109), Desert Underpass (64, 108), Fallarbor Town (66.5, 107.5), Route 113 (69.5, 107.5), Route 111 North (73, 107.5), Route 111 Desert (73, 110), Mirage Tower (74, 109), Desert Ruins (74, 111), Route 111 South (73, 112.5), Mauville City (73, 114.5), Route 112 North (71.5, 109), Fiery Path (71.5, 110), Route 112 South (71.5, 111), Mt. Chimney (69.5, 109), Jagged Pass (69.5, 111), Magma Hideout (68.5, 110), Lavaridge Town (70, 112.5), Rustboro City (63.5, 114.5), Route 116 (65.5, 114.5), Rusturf Tunnel (67, 114.5), Verdanturf Town (68.5, 114.5), Route 117 (70.5, 114.5), Pokemon Daycare Hoenn (70.5, 113.5), Route 104 North (63.5, 116.5), Petalburg Woods (63.5, 118), Route 104 South (63.5, 119.5), Petalburg City (65, 119.5), Route 102 (67, 119.5), Oldale Town (68.5, 119.5), Route 101 (68.5, 120.5), Littleroot Town (68.5, 121.5), Route 103 (70, 118), Route 110 (73, 118), New Mauville (74, 117), Slateport City (73, 121), Route 109 (73, 123.5), Route 108 (71.5, 125), Abandoned Ship (71.5, 124), Route 107 (68.5, 125), Dewford Town (66, 125), Route 106 (65, 124), Granite Cave (64, 125), Route 105 (63.5, 122.5), Island Cave (62.5, 121.5), Route 118 (77.5, 114.5), Route 119 (77.5, 110.5), Fortree City (80.5, 107.5), Route 120 (82, 109), Ancient Tomb (81, 110), Scorched Slab (83, 108), Route 121 (85, 112), Area 1 (86, 111), Area 2 (85, 111), Area 3 (85, 110), Area 4 (86, 110), Area 5 (87, 111), Area 6 (87, 110), Route 122 (85, 113), Mt. Pyre (86, 113), Route 123 (83.5, 114.5), Lilycove City (88, 112), Team Aqua Hideout (89, 111), Route 124 (91, 112), Route 125 (93, 110), Shoal Cave (93, 109), Mossdeep City (95, 112), Route 126 (91, 115), Sootopolis City (91, 116.5), Cave of Origin (92, 116.5), Route 127 (95, 115), Route 128 (95, 119), Seafloor Cavern (93.5, 119), Ever Grande City (97.5, 119), Victory Road (97.5, 117.5), Pokémon League (97.5, 116), Route 129 (95, 121), Route 130 (92, 121), Mirage Island (92, 122), Route 131 (89.5, 121), Sky Pillar (89.5, 120), Pacifidlog Town (87, 121), Route 132 (84, 121), Route 133 (80.5, 121), Route 134 (76.5, 121), Sealed Chamber (76.5, 122), S.S. Tidal (74, 122), Battle Resort (88, 124), Artisan Cave (89, 124), Pokemon Daycare Battle Resort (88, 123), Altering Cave (Hoenn) (72, 117), Trainer Hill (74, 113.5).
 
 ### Places (119)
 Heals and shops follow Kanto's pattern: every town heals, Littleroot (Birch's Lab) and Lilycove (Dept. Store) get the full shop, other towns the basic one. Dewford and Pacifidlog have no Poké Mart in the games; they get the basic shop like Cianwood. Steps are total (grass or cave / Surf / plain), measured like Johto's; sea crossings are averaged over the whole shared edge. `travelTime` is the full measured walk, with no cap; at a dead end it only counts when a Wandering aide leaves.
@@ -1532,8 +1538,8 @@ Heals and shops follow Kanto's pattern: every town heals, Littleroot (Birch's La
 
 - **Whole trips with boarding (1 per ship passed through):** Slateport → Battle Resort 8, Slateport → Lilycove 11, Olivine → Lilycove 11, Olivine → Slateport 22, Vermilion → Lilycove 20, Vermilion → Slateport 31.
 - **How measured:** the v0.56 method (Travel & Location System → Ships) on the new land: 0.25-square grid, 0.15 squares off the coast, S.S. Anne → Two Island (16.25 squares) = 9 cycles. Docks: S.S. Tidal (74.5, 122.5), Lilycove (88.9, 112.65), Battle Resort (87, 123.5).
-- **Two existing sailings change with the new coastline,** only when the new map goes live: S.S. Anne ↔ S.S. Aqua 22 → 21, Four ↔ Five Island 4 → 5. The other 27 stay the same.
-- **Recompute** if the land, a dock or a ship stop moves before Hoenn is built.
+- **Two existing sailings changed with the new coastline (v0.58):** S.S. Anne ↔ S.S. Aqua 22 → 21, Four ↔ Five Island 4 → 5. The other 27 stay the same.
+- **Recompute** (`tools/map_build.py --ships`) if the land, a dock or a ship stop moves.
 
 ### Links (133)
 "Out" is the item needed from the first place to the second, "Back" the other way.
@@ -2066,11 +2072,12 @@ Button beneath the per-species cap override control on Species Detail. Opens a m
 ### Location & Slots (revised v0.27)
 - **v0.27:** Day Care is its own standalone map location — `locationId: pokemonDaycare` ("Pokemon Daycare"), connected only to Route 5 (`travelTime: 1`, `heals: true`, `mapCol: 121`, `mapRow: 94`). `defaultEncounterMethod` is populated (`"cave"`, an Excel-template artifact) but functionally inert — the Daycare has zero `encounters.js` rows, so the value is never read. `DAYCARE_LOCATION_ID` points at `pokemonDaycare` instead of `route5` (previously buried inside Route 5's generic location panel).
 - The Day Care section still renders inside `showMapDetail()` for whichever location `DAYCARE_LOCATION_ID` currently points to, alongside the existing Shop-style section pattern — no change to that rendering logic itself, only to which location triggers it.
-- ~~1 free slot by default, purchasable up to 3 total, $100 per additional slot~~ — **replaced v0.56.2 (Jack): one slot per Day Care discovered** (today Kanto, Johto, Sevii → up to 3). Slots bought before v0.56.2 are kept: the slot count is whichever is higher, `state.daycareSlots.purchased` (now only a floor, never raised again) or the number of discovered Day Cares (`getDaycareSlotCount()`). No Buy Slot button, no money involved; no save change. A new region's Day Care adds a slot (New Region Checklist).
+- ~~1 free slot by default, purchasable up to 3 total, $100 per additional slot~~ — **replaced v0.56.2 (Jack): one slot per Day Care discovered** (Kanto, Johto, Sevii and, from v0.58, two in Hoenn → up to 5). Slots bought before v0.56.2 are kept: the slot count is whichever is higher, `state.daycareSlots.purchased` (now only a floor, never raised again) or the number of discovered Day Cares (`getDaycareSlotCount()`). No Buy Slot button, no money involved; no save change. A new region's Day Care adds a slot (New Region Checklist).
 - `state.daycareSlots` field (introduced v0.26) tracks slot count purchased and the current occupants/state of each slot — unaffected by the v0.27 location move.
 
 ### Day Care Network (SETTLED — v0.55, Jack)
 - **Three Day Cares, one network:** **Pokemon Daycare Kanto** (`pokemonDaycare`, next to Route 5 — the old "Pokemon Daycare", id kept for saves), **Pokemon Daycare Johto** (`pokemonDaycareJohto`, next to Route 34, map spot down-left of it — where HG/SS has it) and **Pokemon Daycare Sevii Islands** (`pokemonDaycareSevii`, next to Four Island, map spot north of it — where FR/LG has it). Each heals, `travelTime` 1, no wild encounters.
+- **v0.58 adds two in Hoenn:** **Pokemon Daycare Hoenn** (`pokemonDaycareHoenn`, next to Route 117) and **Pokemon Daycare Battle Resort** (`pokemonDaycareBattleResort`).
 - **They share everything:** the same slots, pairs and eggs (`state.daycareSlots` is global). An aide at any of them can drop off and collect; every one shows the same Day Care panel and "manage breeding on arrival" in the mission modal. Research Mode works at any of them.
 - Code: `DAYCARE_LOCATION_IDS` + `isDaycareLocation()` / `isAnyAideAtDaycare()` replace single-id checks; `DAYCARE_LOCATION_ID` stays as Kanto's (fallback view).
 - **Naming:** "Pokemon Daycare <Region>". A region with two (Hoenn: Route 117 + Battle Resort; Galar's two Nurseries) names the second by place, e.g. "Pokemon Daycare Battle Resort". See the New Region Checklist.
@@ -2918,9 +2925,9 @@ Built for Kanto, Johto and the Sevii Islands from previews Jack approved region 
 
 **Art file — `mapart.js` (new, v0.56).** Generated by the map build (Python + shapely, from the approved preview scripts); regenerate it whenever a dot moves or a region is added. One global, `MAP_ART`, in grid units (1 = one map square, the same units as `mapCol`/`mapRow`) — its fields are listed below.
 
-**Map build — `tools/map_build.py` (v0.56).** Run `python3 tools/map_build.py` (needs `pip install shapely`) to rewrite `mapart.js`. Inputs are the repo's own data: dot positions (`mapCol`/`mapRow`) and names from `locations.js`, links from `connections.js`, sea lanes from `MAP_SEA_LANES`. The land itself (coasts, mountains, forests, rivers), the dungeon groups, the tunnels and the colours are in the script. It prints a problem line for a land dot too close to water, a sea dot on land or a sea lane crossing land, and lists the roads drawn as bridges. `--ships` (also needs `numpy`) prints the sailing-time table (see Ships) and any `connections.js` travel time that differs; it doesn't edit `connections.js`. Same inputs give the same file, byte for byte.
+**Map build — `tools/map_build.py` (v0.56).** Run `python3 tools/map_build.py` (needs `pip install shapely`) to rewrite `mapart.js`. **From v0.58 the land comes from `tools/world_map.py`,** which map_build.py runs itself; map_build.py adds the roads, bridges, towns, tunnels and dungeon groups. Inputs are the repo's own data: dot positions (`mapCol`/`mapRow`) and names from `locations.js`, links from `connections.js`, sea lanes from `MAP_SEA_LANES`. The land itself (coasts, mountains, forests, rivers) and its colours are in `world_map.py`; the dungeon groups and the tunnels are in `map_build.py`. It prints a problem line for a land dot too close to water, a sea dot on land or a sea lane crossing land, and lists the roads drawn as bridges. `--ships` (also needs `numpy`) prints the sailing-time table (see Ships) and any `connections.js` travel time that differs; it doesn't edit `connections.js`. Same inputs give the same file, byte for byte.
 - **To move a dot:** change its `mapCol`/`mapRow` in `locations.js`, rerun, check the problem lines.
-- **To add a dungeon or a region:** add its floors to the script's group lists and its land shapes, rerun, then preview before shipping (New Region Checklist).
+- **To add a dungeon or a region:** add its floors to the script's group lists and its land shapes to `world_map.py`, rerun, then preview before shipping (New Region Checklist).
 
 **`MAP_ART` fields:**
 - `terrain` — SVG markup for sea, shallow water, coasts, beaches, rivers and lakes, land, forests, mountains, Mt. Silver's snow and Icefall Cave's ice.
@@ -2929,7 +2936,7 @@ Built for Kanto, Johto and the Sevii Islands from previews Jack approved region 
 - `places` — per place: town squares (places that heal and have a shop) and the 12 Johto Safari Zone tiles.
 - `tunnels` — `{name, ends:[idA,idB], points:[[col,row],…], replaces:[connection keys]}`: Underground Path (×2), Diglett's Cave, Union Cave ↔ Ruins of Alph. Drawn dotted.
 - `groups` — the dungeon dots (see Dungeon dots below).
-- `bounds` — `[col, row, width, height]` of the map's rectangle. **v0.56.1 (Jack):** the rectangle is fixed around the whole world, **5 squares past the furthest places** in each direction (west: Johto's Safari Zone, east: Three Island, north: Lake of Rage, south: Tanoby's chambers) — today `[74, 83, 56, 46.5]`. `tools/map_build.py` works it out from `locations.js`. The sea background (`#2aa6c8`) is the first thing in `terrain` and fills it; nothing is drawn outside it. (v0.56 used a fixed `[68, 78, 72, 56]` box.)
+- `bounds` — `[col, row, width, height]` of the map's rectangle. **v0.56.1 (Jack):** the rectangle is fixed around the whole world, **5 squares past the furthest places** in each direction (west: Johto's Safari Zone, east: Three Island, north: Lake of Rage, south: Tanoby's chambers) — `[74, 83, 56, 46.5]` until v0.57. **v0.58: `[57.5, 83, 72.5, 50.5]`,** set in `tools/map_build.py`: 5 squares past Hoenn in the west, and far enough south to show Faraway Island whole. The sea background (`#2aa6c8`) is the first thing in `terrain` and fills it; nothing is drawn outside it. (v0.56 used a fixed `[68, 78, 72, 56]` box.)
 - Kept under about 1 MB (repeated tree and peak marks reuse one shape each).
 
 **How the map draws (bottom to top):** sea background → terrain (inside the fog) → faint outlines (within half a square past the fog) → roads, bridges, town squares, Safari tiles and tunnels for discovered things → sea lanes → connection lines → dots, labels, aide markers. All art colors are fixed constants (see Theming → Fixed Constants).
@@ -2963,7 +2970,8 @@ Built for Kanto, Johto and the Sevii Islands from previews Jack approved region 
 - A group dot shows once the dot's place or any floor is discovered.
 - Lines: a connection is drawn between the two dots its ends belong to; a connection inside one dungeon isn't drawn. If several connections join the same two dots, one line is drawn: solid if any of them is ungated, otherwise gated, and an aide's line is green if that aide can use any of them. **As built:** each place-to-place link counts once, and its first direction in `connections.js` decides whether it is gated — exactly as the map always drew one-way gates (e.g. Route 10 North → Rock Tunnel stays dashed). No dot pair in today's data merges more than one link; the rule is there for future dungeons.
 - An aide on any floor shows on the dungeon dot, and the dot's label names the floor while an aide is on it ("Silph Co · 7F"; two aides on different floors: "Silph Co · 3F, 7F"). Tapping the dot opens a floor list (name, number of floors, one row per floor, "🧑‍🔬 <aide> here" on the floor an aide is on); tapping a floor opens that floor's usual detail panel with a "‹ All floors" link back. **As built:** only discovered floors get a row (the map never shows undiscovered places); the count reads "11 floors" once all are found, otherwise "3 of 11 floors found".
-- The 21 groups: Kanto — Silph Co (11 floors), Seafoam Islands (9), Pokémon Tower (7), Rock Tunnel (5), Pokémon Mansion (4), Mt. Moon (3), Cerulean Cave (3), Victory Road (3), Diglett's Cave (3); Johto — Mt. Silver (9: Outside, Mountainside, 1F, 1F Top, 2F, 3F, 4F, Top, Summit), Whirl Islands (5), Union Cave (4), Mt. Mortar (4), Ice Path (4), Cliff Cave (3), Team Rocket HQ (3), Slowpoke Well (2), Dark Cave (2); Sevii — Mt. Ember (11: Outside, Summit Path 1F–3F, Summit, Ruby Path 1F, B1F–B5F), Icefall Cave (4), Lost Cave (2). The Kanto and Johto Safari Zones are not dungeons and keep a dot per area. Underground Path 5–8 have no dot; the tunnels stand in for them. **As built:** an aide passing through an Underground Path isn't shown on the map until it comes out (they have no encounters, so nobody researches there). The Ruins of Alph ↔ Union Cave link needs Surf; its tunnel is drawn dotted like the others (no red/green line), and the 🔒 Surf line still shows in both places' panels while no aide has Surf.
+- **v0.58: 32 groups** — the 21 below, Bell Tower (3), and Hoenn's ten (listed in Hoenn Region → Map).
+- The first 21: Kanto — Silph Co (11 floors), Seafoam Islands (9), Pokémon Tower (7), Rock Tunnel (5), Pokémon Mansion (4), Mt. Moon (3), Cerulean Cave (3), Victory Road (3), Diglett's Cave (3); Johto — Mt. Silver (9: Outside, Mountainside, 1F, 1F Top, 2F, 3F, 4F, Top, Summit), Whirl Islands (5), Union Cave (4), Mt. Mortar (4), Ice Path (4), Cliff Cave (3), Team Rocket HQ (3), Slowpoke Well (2), Dark Cave (2); Sevii — Mt. Ember (11: Outside, Summit Path 1F–3F, Summit, Ruby Path 1F, B1F–B5F), Icefall Cave (4), Lost Cave (2). The Kanto and Johto Safari Zones are not dungeons and keep a dot per area. Underground Path 5–8 have no dot; the tunnels stand in for them. **As built:** an aide passing through an Underground Path isn't shown on the map until it comes out (they have no encounters, so nobody researches there). The Ruins of Alph ↔ Union Cave link needs Surf; its tunnel is drawn dotted like the others (no red/green line), and the 🔒 Surf line still shows in both places' panels while no aide has Surf.
 
 **Dot placement rules (Jack, for every region):**
 - Dots sit on whole or half squares. A quarter square only to centre a dot on a straight run that has no other bend.
@@ -2981,7 +2989,7 @@ Built for Kanto, Johto and the Sevii Islands from previews Jack approved region 
 - **Condensed All view:** every region sits close together on one map. Where each one goes, and how the land looks, is the World Plan below.
 - **New Region Checklist link:** when a region is built, its terrain drawing (and fog) is part of "Map" on the checklist.
 
-#### World Plan (layout and land style approved by Jack, Dec 26, 2026 — a picture only, not in the game)
+#### World Plan (layout and land style approved by Jack, Dec 26, 2026; Kanto, Johto, Sevii and Hoenn are in the game from v0.58, the rest is a picture only)
 Where every region goes and how the land is drawn. `python3 tools/world_map.py OUT.png` draws it (`--no-names` for the land alone; `--game` for the game's format). It replaces the Dec 5, 2026 plan, which followed Jack's first fan world map.
 
 **Arrangement.** From a later fan map Jack picked (Mossen1998's world map, updated to 2023's Kitakami), used **for arrangement only**; the land itself is our own drawing. Three changes to it:
@@ -2994,7 +3002,7 @@ Also different from that map, and accepted with the plan: Hoenn stays southwest 
 | Region | Where | Columns | Rows | Status |
 |---|---|---|---|---|
 | Kanto, Johto, Sevii Islands | unchanged | 74–130 | 83–129.5 | Built |
-| Hoenn | southwest of Johto, by sea | 61–98 | 104–126 | Next (Hoenn Region → Map Draft) |
+| Hoenn | southwest of Johto, by sea | 61–98 | 104–126 | Built v0.58 (Hoenn Region → Map) |
 | Sinnoh | north of Kitakami, by sea; Battle Zone island northeast | 89–136 | 35–66 | Later (after Hoenn) |
 | Kitakami | the land north of Johto and Kanto | 73–125 | 67–88 | Later |
 | Kalos, Paldea, Unova | one western continent: Kalos north, Paldea west, Unova south | 2–71 | 55–127 | Later |
@@ -3030,14 +3038,14 @@ Positions are the rough outlines in the tool; real coasts vary by about a square
 - **Hoenn:** the island off Slateport, east of Route 110, is real (it's on the official map) and now has that map's shape and place. The bay between Routes 103 and 110 sits on the road, so Surf makes sense there. Route 119's river runs beside the road to the sea at Route 118. Sootopolis's lagoon is a round lake. Mt. Pyre is its own island.
 - **Kanto and Johto:** the Lake of Rage is one lake, the rivers by Cerulean and the Power Plant reach the sea, and three unnamed islands east of Kanto are gone.
 - **Sevii Islands:** Six Island's forest no longer has a straight edge. Small cave islands (Lost Cave, Altering Cave, and Hoenn's Shoal Cave, Sky Pillar and Island Cave) show rock around the cave.
-- **Left to clean up before it goes in the game:** a few tiny sand dots around the snow on Four Island.
+- **Cleaned up in v0.58:** the tiny sand dots around the snow on Four Island.
 
 **Still rough:** town markers in regions not built yet are approximate, and each region's coast will move a little once its real routes go in.
 
-**Going into the game** (decided by Jack, Dec 26, 2026)
-- **The whole map switches together.** Kanto, Johto and Sevii change to the new land in the same version that adds Hoenn, with its own approved change list. Until then the live map (`mapart.js`) stays as it is.
+**Going into the game** (decided by Jack, Dec 26, 2026; done in v0.58)
+- **The whole map switched together.** Kanto, Johto and Sevii changed to the new land in the version that added Hoenn (v0.58).
 - **Still a picture under the dots.** The new land uses the same method as today (see Drawn as a picture): the land is drawn once as one picture, dragging and zooming move that picture, and the dots, lines and names sit on top. Only the land shapes in `mapart.js` change.
-- **Making the land for the game:** `python3 tools/world_map.py OUT.json --game=57.5,83,72.5,47` gives `bounds`, `terrain` and `outline` for the map with Hoenn. `tools/map_build.py` still makes roads, towns and places.
+- **Making the land for the game:** `python3 tools/world_map.py OUT.json --game=57.5,83,72.5,50.5` (run by `tools/map_build.py`) gives `bounds`, `terrain` and `outline` for the map with Hoenn. `tools/map_build.py` still makes roads, towns and places.
 
 **Speed test (Dec 26, 2026).** Test copies of the game with only map data changed (Hoenn's 91 dots added where it says so), every place discovered, in Chrome at iPhone screen size with the processor slowed 4×, three runs each. The frame times are the middle one / the slowest 5%; 17 ms is 60 frames a second.
 
@@ -3055,7 +3063,9 @@ Positions are the rough outlines in the tool; real coasts vary by about a square
 
 **Whole world, for regions after Hoenn:** one picture at 32 pixels per square would be 5472 × 3520 (19.3 million pixels). iPhones before iOS 18 can't show a canvas over about 16.8 million, and it's choppy anyway. What worked in the test: a small ready-made overview image (16 pixels per square, 277 KB) as the picture under the dots, and close-ups drawn only from the pieces of land on screen (the world cut into 54 pieces). This needs game code changes, and that test code is not in the repo.
 
-**To settle when Hoenn is built:** the map with Hoenn also catches the edges of places that aren't in the game: a corner of the western continent at the top left and the top of Faraway Island at the bottom. Hide them or keep them as scenery.
+**Edges of the map (settled by Jack, Dec 29, 2026):** the land carries on past the last places, under the usual fog. A corner of the western continent shows at the top left once the fog lifts there, and Faraway Island is drawn whole at the bottom. No new fog rule: the fog lifts by nearest discovered place, as everywhere.
+
+**Speed as shipped (v0.58, Dec 29, 2026, same test, three runs each):** live map / v0.58 — first opening 1.6 / 1.7 s, dragging 17 / 17 ms a frame, longest freeze while sharpening 0.80 / 0.80 s, `mapart.js` 673 KB.
 
 **Fit with PokeProf** (Dec 2026 snapshot — wild tables + routes + gyms, out of 5): Kanto, Johto, Sevii 5 (built); Hoenn, Sinnoh 5; Unova, Kalos 4; Alola, Galar, Paldea 3; Isle of Armor, Crown Tundra, Kitakami, Blueberry Academy 2; Orre 2 (scenery: only three spots with wild Pokémon, no gyms); Hisui 2 (not on the map); Faraway Island 3 (scenery: Jack doubts he'll want it as a place); spin-off settings 1 — Fiore, Almia, Oblivia (Ranger), White City (Stadium), Ransei (Conquest), Ferrum (Pokkén), Lental (New Snap), Pokémon Island (Snap), Pasio (Masters EX), Ryme City (Detective Pikachu), Carmonte Island (Duel), Mintale Town (the first fan map's "Milote Town"; spelling unconfirmed), TCG Islands (TCG Game Boy), Tumblecube Island (Quest), Aeos Island (Unite).
 
@@ -3465,6 +3475,7 @@ When a region is added, check each of these against the region's own games befor
 - **Other places:** Safari Zone and its pass, gifts/contests/special encounters (Added Species), legendaries (tiers).
 - **Map:** free grid spots, sea lanes for any ferry (straight or 45°, never over land), region button (automatic). **v0.56:** a terrain preview approved by Jack, then regenerated into `mapart.js` (terrain, roads and bridges per connection, town squares, tunnels, dungeon `groups`); dots placed by the World Map Look placement rules; ship sailing times recomputed on the drawn map (Ships). The region goes where the World Plan puts it.
 - **Start option:** decide whether the region gets its own entry in `START_REGIONS` (town + starter).
+- **Start option, continued (v0.58):** walk a Lv 15, no-badge team from the start town to the nearest gym with each HM a player might buy first. It's how Hoenn's Surf problem was found.
 - **Johto audit (v0.55):** everything above exists in Kanto and Johto except what v0.55 added (Johto/Sevii Day Cares, Goldenrod Game Corner).
 
 ### Johto Gyms and Red (BUILT — v0.54)
@@ -3488,11 +3499,11 @@ When a region is added, check each of these against the region's own games befor
   > If you would like to learn more about any aspects of the game, press the "Info" button in the bottom right of the screen.
 
 ### Start Region Choice (SETTLED — v0.55, Jack)
-- **Second step of the Preamble**, after Welcome and before the Gym Battle Default question: **"Where will you start?"** with two buttons — **Kanto** (Pallet Town, starter **Rattata**) or **Johto** (New Bark Town, starter **Sentret**). Explicit choice only, no tap-outside dismiss.
-- **Carl Oak keeps his name** in either region. The starter is Lv 5, 50/50 gender, Catch #1 (so AdminMode/TurboMode and the "#1 can never be released" rule work the same).
+- **Second step of the Preamble**, after Welcome and before the Gym Battle Default question: **"Where will you start?"** with three buttons — **Kanto** (Pallet Town, starter **Rattata**), **Johto** (New Bark Town, starter **Sentret**) or **Hoenn** (Littleroot Town, starter **Zigzagoon**, v0.58). Explicit choice only, no tap-outside dismiss.
+- **Carl Oak keeps his name** in every region. The starter is Lv 5, 50/50 gender, Catch #1 (so AdminMode/TurboMode and the "#1 can never be released" rule work the same).
 - **How it works:** boot always creates a Kanto start (`buildNewGameState('palletTown')` + `init('Rattata')`). Choosing Johto replaces that brand-new save with `buildNewGameState('newBarkTown')` + `init('Sentret')` (`startNewGameIn()`); Kanto keeps it. The start place plus every place one step away is discovered (New Bark: Route 29, Route 27); the start place is visited. Region data lives in `START_REGIONS`.
 - **A reload before choosing keeps the Kanto start** — the save already exists by then, so the Preamble doesn't come back. No new saved field, no SAVE_VERSION change.
-- **No lockout:** every connection's gate item is sold at New Bark's full shop, so a Johto start can always reach Kanto (Surf via Route 27, or the S.S. Ticket ferries).
+- **No lockout:** every connection's gate item is sold at New Bark's full shop, so a Johto start can always reach Kanto (Surf via Route 27, or the S.S. Ticket ferries). Hoenn's gate items are sold at Littleroot's full shop the same way, but the first HM matters there (Hoenn Region → As Built).
 - Map opens on Johto automatically (the selected aide's region).
 
 ### Gym Battle Default Question (SETTLED — v0.44)
@@ -3520,7 +3531,7 @@ A second one-time modal chains immediately after the welcome preamble (same `!ha
 - **Fan-project note** in the Info menu, `README.md` and `privacy.html`: free, non-commercial, not affiliated with Nintendo, Game Freak or The Pokémon Company.
 
 ### `INFO_TOPICS` Extracted to `info.js` (SETTLED — v0.43)
-- **Hand-maintained since v0.52** (Excel and `converter.html` retired — see Data Pipeline): edit `info.js` directly, same `{id, title, sections:[{header, text}]}` shape. Its header comment says so as of v0.54.1. The converter history below is kept for reference. **v0.55 copy:** Map → *"You start in Pallet Town (Kanto) or New Bark Town (Johto) and can only see the places right next to it."*; both cheat codes say *"Nickname your starter (Catch #1)…"*; Daycare → Interaction lists all three Day Cares and says they share slots and pairs; Daycare → Slots typo fixed ("purchased").
+- **Hand-maintained since v0.52** (Excel and `converter.html` retired — see Data Pipeline): edit `info.js` directly, same `{id, title, sections:[{header, text}]}` shape. Its header comment says so as of v0.54.1. The converter history below is kept for reference. **v0.55 copy:** Map → *"You start in Pallet Town (Kanto), New Bark Town (Johto) or Littleroot Town (Hoenn) and can only see the places right next to it."* (Hoenn added v0.58); both cheat codes say *"Nickname your starter (Catch #1)…"*; Daycare → Interaction lists all three Day Cares and says they share slots and pairs; Daycare → Slots typo fixed ("purchased").
 - **Objectives (v0.54.1, Jack's wording):** Complete the Pokedex · Pokemon League — *"Earn 8 gym badges from any Gym in Kanto and/or Johto, in any order, then take on the Elite Four to become the Champion!"* · Collect Every Badge (new) — *"Earn every gym badge in Kanto and Johto. Track each Aide's progress with 🏅 All on its badge row."* · Defeat Red (new) — *"After becoming the Champion, climb to the summit of Mt. Silver and defeat Red to earn the Legend Ribbon."* · Shiny Hunting.
 `INFO_TOPICS` is generated data, not a hardcoded inline array — sourced from a dedicated Excel **Info** tab (`category | subCategory | text`, one row per idea) via `converter.html`'s `convertInfo()`, which groups rows by `category` in first-appearance order into `{id: category, title: category, sections: [{header: subCategory||null, text}]}` and outputs `info.js`'s `const INFO_TOPICS = [...]`. `text` is stored/rendered as raw HTML (`<br><br>` authored directly in the cell for line breaks). `showInfoMenu()`/`renderInfoTopicList()`/`renderInfoTopicPage()` and the hardcoded "🎨 Display" tile (first, unaffected — it's not part of `INFO_TOPICS`) are otherwise unchanged.
 
@@ -3950,11 +3961,12 @@ Every item shipped in these versions has been relocated to its topical section �
 | v0.57 | 14 | Save Protection (new), Images — Our Own Copy (new), Radio, Swarm and Headbutt Homes (new), Pokédex Compared with PokéAPI (new), Selling Items (new), Living Dex Toggle (Shinydex), Info Menu (live Objectives, What's New, privacy), Map System (locks, label size, notes), Theming System (screen readers), Branching Evolutions (Dunsparce), Data Pipeline, Future Goals, Road to v1.0, Resolved Bug Index. No save change. |
 | v0.57.1 | 2 | Save Protection → Home Screen App Edges (new: top bar, bottom space), Theming System → Persistence (colors saved with the game). No SAVE_VERSION change. |
 | v0.57.2 | 1 | Save Protection → Home Screen App Edges (spacing setting, blur bar switch, tighter defaults). Display screen no longer says colors are device-only. No SAVE_VERSION change. |
+| v0.58 | 14 | Hoenn Region (built), Measured Travel Times (built), Ships (two sailings changed, seven added), Mission Modal — Region Picker (new), Method Enum (`dive`), World Map Look + World Plan (new land, bounds, edges, speed), Day Care Network (five), Start Region Choice (Hoenn), New Region Checklist, Johto Region (Bell Tower split), SAVE_VERSION History (43, load gate is a range), Balance run, "Vermilion City" spelling, Outstanding Data Tasks. |
 
 
 *Note: the v0.45.7 row above shipped to players as **v0.46** (renamed at the last moment before release; there is no live v0.45.7).*
 
-`SAVE_VERSION`: 27→28 (v0.40), stays on 28 (v0.41–v0.43), reaches 30 across two bumps (v0.44), no bump (v0.44.1–v0.44.4), 30→31 (v0.45), no bump (v0.45.1–v0.45.3), 31→32 (v0.45.4), 32→33 (v0.45.5), no bump (v0.45.6 — display-only), no bump (v0.45.7/v0.46 — bugfixes + UI-only, no schema change), 33→34 (v0.47 — research cleanup migration only), no bump (v0.47.1 — sign-in only), 34→35 (v0.48 — `visitedLocations`), no bump (v0.48.1 — display-only), 35→36 (v0.49 — shiny cap), no bump (v0.49.1), no bump (v0.50), 36→37 (v0.51 — storage move, no new fields), 37→38 (v0.52 — Fly refund cleanup; additive `dexListPrefs`), no bump (v0.53 — Johto data, two-item gates), no bump (v0.53.1), no bump (v0.53.2), 38→39 (v0.54 — `badgeOrder`, hub removed), no bump (v0.54.1 — copy + gym push), no bump (v0.55 — start region, Day Care network and Goldenrod Game Corner are data/UI only), 39→40 (v0.56 — aides moved off the Power Plant without Surf), no bump (v0.56.1–v0.56.3), 40→41 (v0.56.4 — kept-forever log list and Custom log toggles), no bump (v0.56.5–v0.56.6), 41→42 (v0.56.7 — `completeLogged` on research pages, fully researched backfill).
+`SAVE_VERSION`: 27→28 (v0.40), stays on 28 (v0.41–v0.43), reaches 30 across two bumps (v0.44), no bump (v0.44.1–v0.44.4), 30→31 (v0.45), no bump (v0.45.1–v0.45.3), 31→32 (v0.45.4), 32→33 (v0.45.5), no bump (v0.45.6 — display-only), no bump (v0.45.7/v0.46 — bugfixes + UI-only, no schema change), 33→34 (v0.47 — research cleanup migration only), no bump (v0.47.1 — sign-in only), 34→35 (v0.48 — `visitedLocations`), no bump (v0.48.1 — display-only), 35→36 (v0.49 — shiny cap), no bump (v0.49.1), no bump (v0.50), 36→37 (v0.51 — storage move, no new fields), 37→38 (v0.52 — Fly refund cleanup; additive `dexListPrefs`), no bump (v0.53 — Johto data, two-item gates), no bump (v0.53.1), no bump (v0.53.2), 38→39 (v0.54 — `badgeOrder`, hub removed), no bump (v0.54.1 — copy + gym push), no bump (v0.55 — start region, Day Care network and Goldenrod Game Corner are data/UI only), 39→40 (v0.56 — aides moved off the Power Plant without Surf), no bump (v0.56.1–v0.56.3), 40→41 (v0.56.4 — kept-forever log list and Custom log toggles), no bump (v0.56.5–v0.56.6), 41→42 (v0.56.7 — `completeLogged` on research pages, fully researched backfill). 42→43 (v0.58 — discovers places behind links added to visited places).
 
 ---
 
@@ -4002,15 +4014,29 @@ Every item shipped in these versions has been relocated to its topical section �
 - The League isn't a wall: a Lv 95 team with all four moves maxed won every one of 480 test fights, even with common early-route Pokémon. With only one good move each, the same teams mostly lost.
 - The simulated player goes straight for badges. It doesn't fill the Pokédex, watch fights or make a person's mistakes, so real players will take longer.
 
+**Balance run, v0.58 (Dec 29, 2026; one aide, always away, checks in every hour, 16 simulated players per start and version).** The Dec 26 script wasn't kept, so this is a new simulated player: compare the columns with each other, not with the run above. Median hours:
+
+| Start | Version | First badge | 8 badges | League | Red |
+|---|---|---|---|---|---|
+| Kanto | v0.57.2 | 6 | 111 | 183 | 210 |
+| Kanto | v0.58 | 6 | 106 | 170 | 192 |
+| Johto | v0.57.2 | 37 | 116 | 172 | 195 |
+| Johto | v0.58 | 37 | 116 | 172 | 194 |
+| Hoenn | v0.58 | 34 | 136 | 233 | 277 (4 of 16 got there) |
+
+- **The new travel times don't slow the game down.** Johto is the same; Kanto is a little faster.
+- **Hoenn starts are slower:** no gyms there yet, so every badge is a ship ride away. All 16 became Champion. The Hoenn figures are for a player who buys Rock Smash first; the one test player who bought Surf first, and kept retrying that way, got no badge in 400 hours (Hoenn Region → As Built).
+- **Red from a Hoenn start is about the team, not a wall.** The 12 that stalled kept early bugs and grass (Beautifly, Dustox, Roselia) to Lv 100, a team that wins 0 of 100. Ordinary Hoenn teams with trained moves win 88 (Manectric, Sharpedo, Camerupt, Tropius, Hariyama, Wailord) to 100 (Manectric, Aggron, Walrein, Flygon, Hariyama, Milotic) of 100.
+
 **Settled for launch:** cheat codes stay listed openly (single-player game). IP risk: Nintendo / The Pokémon Company regularly take down fan games, so stay non-commercial, keep the fan-project note and keep backups (not legal advice). Cloud save's free plan covers about 10,000 daily players (see Quota Math). The regression suite is in the repo (`tests/regression.cjs`).
 
-**Regions (Jack, Dec 2026; Hoenn moved ahead of 1.0 on Dec 29, 2026):** Hoenn is next, as **v0.58 before 1.0**, together with the new land for the whole map. Sinnoh comes after 1.0. Hoenn is split the way Johto was: map, links and wild Pokémon first, gyms and trainers in a later version. Kyogre, Groudon and Rayquaza were held for it, and the S.S. Aqua lane already leaves room for it. **The full plan is in Hoenn Region (drafted Dec 26, 2026).**
+**Regions (Jack, Dec 2026; Hoenn moved ahead of 1.0 on Dec 29, 2026):** Hoenn came in **v0.58, before 1.0**, together with the new land for the whole map. Sinnoh comes after 1.0. Hoenn is split the way Johto was: map, links and wild Pokémon first (v0.58), gyms and trainers in a later version. Kyogre, Groudon and Rayquaza were held for it, and the S.S. Aqua lane already leaves room for it. Details: Hoenn Region.
 
 **After 1.0 — everything else:** Battle Frontier, Trainer Tower and Pokéathlon Dome features, more than two aides, trainer recruitment and abilities, gym sub-trainers, player-controlled battles, Mega/Gmax, sound, big region names and the condensed world map (World Map Look → Later, World Plan).
 
 ## Outstanding Data Tasks
 
-- **Next version: fix the name "Vermillion City"** in `locations.js` (it should be "Vermilion City"). Found Dec 29, 2026.
+- ~~"Vermillion City" spelling~~ — **fixed v0.58** (display name only; the id `vermillionCity` stays so saves are unaffected).
 
 *v0.52: these were "Jack's side — spreadsheet, not code" while Excel was the source of truth. With Excel retired (see "Data Pipeline"), they're now direct edits to the repo's data files, done by Claude in a versioned pull request once Jack picks them up.*
 

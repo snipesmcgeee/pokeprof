@@ -5,7 +5,7 @@
     python3 tools/world_map.py OUT.png --no-names   the land only
     python3 tools/world_map.py OUT.json --game=COL,ROW,WIDTH,HEIGHT
         that rectangle of the land in mapart.js's format: {bounds, terrain, outline}. Roads, towns and places
-        are not included (tools/map_build.py makes those). Today's map is 74,83,56,46.5; with Hoenn, 57.5,83,72.5,47.
+        are not included (tools/map_build.py makes those). The game's map is 57.5,83,72.5,50.5 (v0.58).
 
 Needs: pip install numpy opencv-python-headless shapely cairocffi (and the DejaVu Sans font for the names);
 --game also needs scikit-image. Same inputs give the same result. It only writes the OUT file you name, and
@@ -16,7 +16,7 @@ What it does (DESIGN.md: Map System -> World Map Look -> World Plan):
      squares (the same units as mapCol/mapRow). Change these to move or reshape a region.
   2. Kanto, Johto and Sevii come from tools/map_build.py and the repo's own data, so their places, roads
      and coasts near places stay exactly where the live map has them.
-  3. HOENN, below: the draft dots, links and land shapes (not in locations.js yet).
+  3. HOENN, below: the draft dots, links and land shapes (in the game since v0.58; locations.js has the live dots).
   4. Outlines are roughened into coasts, ranges into mountains; rivers run downhill to the sea; snow, desert
      and woods follow the climate list. Close to a place or road the land is held still.
 It prints any place on the wrong side of the coast and any ship lane that crosses land.

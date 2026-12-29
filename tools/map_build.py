@@ -1,14 +1,14 @@
-"""PokeProf world map build (v0.56) — writes ../mapart.js (MAP_ART: terrain, outline, edges, places,
+"""PokeProf world map build (v0.56; land from tools/world_map.py since v0.58) — writes ../mapart.js (MAP_ART: terrain, outline, edges, places,
 tunnels, groups, bounds). See DESIGN.md "Map System → World Map Look".
 
 Run from anywhere:   python3 tools/map_build.py            (needs: pip install shapely)
 Ship sailing times:  python3 tools/map_build.py --ships    (also needs numpy; prints the table only)
 
 Inputs are the repo's own data: dot positions (mapCol/mapRow) and names from locations.js, links from
-connections.js, sea-lane stops from MAP_SEA_LANES. Everything else — coasts, mountains, forests, rivers,
-the dungeon groups, the tunnels, colours — is drawn by the code below (it began as the approved
-preview sketches, Dec 2026). To move a dot: change its mapCol/mapRow in locations.js and rerun. To
-change the land, edit the shapes here. The script prints a problem line for any dot that ends up in
+connections.js, sea-lane stops from MAP_SEA_LANES. The land (coasts, mountains, forests,
+rivers, colours) comes from tools/world_map.py, which this script runs; roads, bridges, towns, dungeon
+groups and tunnels are made below. To move a dot: change its mapCol/mapRow in locations.js and rerun. To
+change the land, edit the shapes in tools/world_map.py. The script prints a problem line for any dot that ends up in
 the wrong place (a land dot near water, a sea dot on land) or any sea lane that crosses land.
 """
 import json, math, os, sys

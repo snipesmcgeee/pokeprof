@@ -234,12 +234,11 @@ const WHATS_NEW = [
   {
     "version": "0.58",
     "items": [
-      "Hoenn is here: 119 new places and 99 new Pokémon to find. Take the S.S. Tidal, or start a new game there with Zigzagoon. Gyms come later",
-      "New Dive encounters on six of Hoenn's sea routes",
-      "The whole map has been redrawn",
-      "Travel times are now based on how long each place takes to walk through",
-      "Bell Tower is now three places, with Ho-Oh only at the top",
-      "Choosing a destination now opens on your aide's region. Press ◀ Regions to pick another"
+      "Hoenn added as a region",
+      "New items added: HM Dive, Go-Goggles, Magma Emblem, Hoenn Safari Pass",
+      "Travel times adjusted throughout all regions",
+      "New map design",
+      "Bell Tower now has three floors"
     ]
   },
   {

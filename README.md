@@ -1,6 +1,6 @@
 # PokeProf
 
-A free, browser-based idle game. You're a Pokémon professor: send your aides out to explore Kanto, Johto and the Sevii Islands, catch Pokémon, win badges and finish every research page.
+A free, browser-based idle game. You're a Pokémon professor: send your aides out to explore Kanto, Johto, Hoenn and the Sevii Islands, catch Pokémon, win badges and finish every research page.
 
 **Play:** https://snipesmcgeee.github.io/pokeprof/pokeprof.html
 

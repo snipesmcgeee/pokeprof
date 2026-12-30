@@ -1795,13 +1795,18 @@ function getForcedTier(trainerId,trainerBag=state.aides[0].trainerBag){
     const own=typeof getTrainerBadge==='function'?getTrainerBadge(trainerId):null;
     return own&&trainerBag&&trainerBag[own]>0?10:9;
   }
+  // v0.58 — a League works like Red (Jack): tier 9 until its own trophy is held, 10 after. Before, being
+  // Champion of one League made the other's first clear tier 10, which trained Lv 100 teams lost 100 of 100.
+  if(isIndigoTrainer(trainerId)){
+    if(countRegularBadges(trainerBag)<8&&!hasChampionBadge(trainerBag)) return null;
+    return hasGymBadge(trainerId,trainerBag)?10:9;
+  }
   if(hasChampionBadge(trainerBag)) return 10;
-  if(isIndigoTrainer(trainerId)) return countRegularBadges(trainerBag)>=8?9:null;
   return Math.min(countRegularBadges(trainerBag)+1,8);
 }
 function isGymAccessible(trainerId,trainerBag=state.aides[0].trainerBag){
   if(requiresChampionTrainer(trainerId)) return hasChampionBadge(trainerBag); // v0.54 — Red
-  if(isIndigoTrainer(trainerId)) return countRegularBadges(trainerBag)>=8;
+  if(isIndigoTrainer(trainerId)) return countRegularBadges(trainerBag)>=8||hasChampionBadge(trainerBag);
   return true;
 }
 // v0.29 — eligibility for the mission-modal/offline weighted "Gym Battle" method specifically
@@ -5463,9 +5468,11 @@ function showWhatsNew(){
   modal.style.cssText='position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.85);z-index:1250;display:flex;align-items:center;justify-content:center;padding:16px;';
   modal.innerHTML='<div style="background:var(--main-panel);border:1px solid var(--accent);border-radius:8px;padding:16px;width:100%;max-width:340px;font-family:\'Courier New\',monospace;max-height:90vh;max-height:90dvh;overflow-y:auto;overscroll-behavior:contain;">'
     +'<div style="color:var(--accent);font-size:14px;font-weight:bold;margin-bottom:10px;">🎉 What\'s New</div>'
-    +list.map(v=>'<div style="color:#f4d03f;font-size:12px;font-weight:bold;margin:8px 0 4px;">v'+v.version+'</div><ul style="margin:0 0 8px 16px;color:var(--main-text);font-size:11px;line-height:1.6;">'+v.items.map(i=>'<li style="margin-bottom:4px;">'+i+'</li>').join('')+'</ul>').join('')
+    // v0.58 — both buttons above the list (Jack): the list grows every version and pushed them off the screen
+    +'<button class="primary" onclick="document.getElementById(\'whats-new-modal\').remove()" style="width:100%;padding:10px;margin-bottom:6px;">✔ Got it</button>'
     +discordLinkHtml()
-    +'<button class="primary" onclick="document.getElementById(\'whats-new-modal\').remove()" style="width:100%;padding:10px;margin-top:6px;">✔ Got it</button></div>';
+    +list.map(v=>'<div style="color:#f4d03f;font-size:12px;font-weight:bold;margin:8px 0 4px;">v'+v.version+'</div><ul style="margin:0 0 8px 16px;color:var(--main-text);font-size:11px;line-height:1.6;">'+v.items.map(i=>'<li style="margin-bottom:4px;">'+i+'</li>').join('')+'</ul>').join('')
+    +'</div>';
   document.body.appendChild(modal);
 }
 function checkWhatsNew(hadSave){

@@ -706,10 +706,22 @@ const BADGE_SPRITE_MAP={
   'mineral-badge':BADGE_SPRITE_BASE+'14.png',
   'glacier-badge':BADGE_SPRITE_BASE+'15.png',
   'rising-badge':BADGE_SPRITE_BASE+'16.png',
+  // v0.58 — Hoenn, same folder (17-24)
+  'stone-badge':BADGE_SPRITE_BASE+'17.png',
+  'knuckle-badge':BADGE_SPRITE_BASE+'18.png',
+  'dynamo-badge':BADGE_SPRITE_BASE+'19.png',
+  'heat-badge':BADGE_SPRITE_BASE+'20.png',
+  'balance-badge':BADGE_SPRITE_BASE+'21.png',
+  'feather-badge':BADGE_SPRITE_BASE+'22.png',
+  'mind-badge':BADGE_SPRITE_BASE+'23.png',
+  'rain-badge':BADGE_SPRITE_BASE+'24.png',
+  // v0.58 — Hoenn's League (the games' Champion Ribbon) and Steven (he collects rare stones)
+  'champion-ribbon':ASSET_BASE+'ribbons/generation-iii/champion-ribbon.png',
+  'hard-stone':ASSET_BASE+'items/hard-stone.png',
   // v0.54 — Red's trophy (HG/SS gives the Legend Ribbon for beating him)
   'legend-ribbon':ASSET_BASE+'ribbons/generation-iv/legend-ribbon.png'
 };
-// v0.54 — every regular gym badge, in data order (ITEMS_DATA order: Kanto 1-8, then Johto). A badge is
+// v0.54 — every regular gym badge, in data order (ITEMS_DATA order: Kanto 1-8, Johto, then Hoenn). A badge is
 // a non-gauntlet trainer's badgeItemId whose item is itemCategory 'badge' — trophies (Red's Legend
 // Ribbon, itemCategory 'trophy') and the Champion Badge (gauntlet) are not gym badges.
 let _gymBadgeIds=null;
@@ -720,10 +732,11 @@ function getAllGymBadgeIds(){
   _gymBadgeIds=ITEMS_DATA.filter(i=>ids.has(i.itemId)&&i.itemCategory==='badge').map(i=>i.itemId);
   return _gymBadgeIds;
 }
-// v0.54 — trophies: the Champion Badge and any itemCategory 'trophy' item (Red's Legend Ribbon).
+// v0.54 — trophies: the Champion Badge and any itemCategory 'trophy' item (Red's Legend Ribbon; v0.58:
+// Hoenn's Champion Ribbon and Steven's Hard Stone).
 function isTrophyItem(id){
   if(!id) return false;
-  if(id===getChampionBadgeId()) return true;
+  if(getChampionBadgeIds().includes(id)) return true;
   const it=typeof getItem==='function'?getItem(id):null;
   return !!(it&&it.itemCategory==='trophy');
 }
@@ -784,7 +797,7 @@ function showBadgesModal(idx){
     const n=ids.filter(id=>bag[id]>0).length;
     html+='<div style="color:var(--accent);font-size:12px;margin:10px 0 4px;">'+r+' — '+n+'/'+ids.length+'</div><div style="display:flex;flex-wrap:wrap;">'+ids.map(cell).join('')+'</div>';
   });
-  const trophies=[getChampionBadgeId(),...(typeof ITEMS_DATA!=='undefined'?ITEMS_DATA.filter(i=>i.itemCategory==='trophy').map(i=>i.itemId):[])].filter(Boolean);
+  const trophies=[...new Set([getChampionBadgeId(),...(typeof ITEMS_DATA!=='undefined'?ITEMS_DATA.filter(i=>i.itemCategory==='trophy').map(i=>i.itemId):[])])].filter(Boolean);
   if(trophies.length) html+='<div style="color:#f4d03f;font-size:12px;margin:12px 0 4px;">Trophies</div><div style="display:flex;flex-wrap:wrap;">'+trophies.map(cell).join('')+'</div>';
   const modal=document.createElement('div');
   modal.id='badges-modal';
@@ -1725,18 +1738,22 @@ function runTrainerBattle(playerTeam,enemyTeam){
 
 // The Champion badge is identified structurally — the badgeItemId shared by every isGauntlet
 // row — rather than a hardcoded itemId string, so this stays independent of Excel naming.
-function getChampionBadgeId(){
-  if(typeof TRAINERS_DATA==='undefined') return null;
-  const row=TRAINERS_DATA.find(t=>t.isGauntlet&&t.badgeItemId);
-  return row?row.badgeItemId:null;
+// v0.58 — one per League (Indigo Plateau's Champion Badge, Hoenn's Champion Ribbon). Beating either
+// League makes the aide a Champion everywhere: cap 100, tier 10, Red and Steven.
+let _championBadgeIds=null;
+function getChampionBadgeIds(){
+  if(_championBadgeIds) return _championBadgeIds;
+  if(typeof TRAINERS_DATA==='undefined') return [];
+  _championBadgeIds=[...new Set(TRAINERS_DATA.filter(t=>t.isGauntlet&&t.badgeItemId).map(t=>t.badgeItemId))];
+  return _championBadgeIds;
 }
+function getChampionBadgeId(){ return getChampionBadgeIds()[0]||null; } // the first League's (Indigo Plateau)
 // v0.39.1 — each now accepts an optional trainerBag param (defaults to state.aides[0].trainerBag,
 // exactly matching pre-v0.39.1 single-aide behavior for every existing call site unmodified). Not
 // yet actually wired to per-aide gym progress anywhere — that's still pending — but the functions
 // themselves are ready for it.
 function hasChampionBadge(trainerBag=state.aides[0].trainerBag){
-  const id=getChampionBadgeId();
-  return !!(id&&trainerBag[id]>0);
+  return getChampionBadgeIds().some(id=>trainerBag[id]>0);
 }
 // Counts distinct regular-gym badges held (excludes the Champion badge even if somehow present).
 // v0.54 — every region's gym badges count (global badges); trophies never do (getAllGymBadgeIds()).
@@ -1750,7 +1767,7 @@ function countRegularBadges(trainerBag=state.aides[0].trainerBag){
 function getLevelCap(trainerBag=state.aides[0].trainerBag){
   return hasChampionBadge(trainerBag)?100:Math.min(95,15+countRegularBadges(trainerBag)*10);
 }
-// v0.54 — trainers whose rows carry requiresChampion (Red): locked until the Champion Badge.
+// v0.54 — trainers whose rows carry requiresChampion (Red; v0.58: Steven): locked until any League is beaten.
 function requiresChampionTrainer(trainerId){
   return typeof TRAINERS_DATA!=='undefined'&&TRAINERS_DATA.some(t=>t.trainerId===trainerId&&t.requiresChampion);
 }
@@ -2133,7 +2150,22 @@ const TRAINER_SPRITE_MAP={
   'Jasmine':'https://archives.bulbagarden.net/media/upload/4/44/Spr_HGSS_Jasmine.png',
   'Pryce':'https://archives.bulbagarden.net/media/upload/4/43/Spr_HGSS_Pryce.png',
   'Clair':'https://archives.bulbagarden.net/media/upload/d/d7/Spr_HGSS_Clair.png',
-  'Red':'https://archives.bulbagarden.net/media/upload/e/e8/Spr_HGSS_Red.png'
+  'Red':'https://archives.bulbagarden.net/media/upload/e/e8/Spr_HGSS_Red.png',
+  // v0.58 — Hoenn: Emerald's own trainer pictures
+  'Roxanne':ASSET_BASE+'trainers/roxanne.png',
+  'Brawly':ASSET_BASE+'trainers/brawly.png',
+  'Wattson':ASSET_BASE+'trainers/wattson.png',
+  'Flannery':ASSET_BASE+'trainers/flannery.png',
+  'Norman':ASSET_BASE+'trainers/norman.png',
+  'Winona':ASSET_BASE+'trainers/winona.png',
+  'Tate & Liza':ASSET_BASE+'trainers/tate-and-liza.png',
+  'Juan':ASSET_BASE+'trainers/juan.png',
+  'Sidney':ASSET_BASE+'trainers/sidney.png',
+  'Phoebe':ASSET_BASE+'trainers/phoebe.png',
+  'Glacia':ASSET_BASE+'trainers/glacia.png',
+  'Drake':ASSET_BASE+'trainers/drake.png',
+  'Wallace':ASSET_BASE+'trainers/wallace.png',
+  'Steven':ASSET_BASE+'trainers/steven.png'
 };
 function getTrainerPortraitHtml(trainerName){
   const url=TRAINER_SPRITE_MAP[trainerName];
@@ -5413,6 +5445,7 @@ function objectiveProgressHtml(kind){
   if(kind==='league') return perAide((a,bag)=>hasChampionBadge(bag)?'Champion ✅':Math.min(8,countRegularBadges(bag))+' / 8 badges');
   if(kind==='badges'){ const t=getAllGymBadgeIds().length; return perAide((a,bag)=>{ const n=countRegularBadges(bag); return n+' / '+t+' badges'+(n>=t?' ✅':''); }); }
   if(kind==='red') return perAide((a,bag)=>bag['legend-ribbon']>0?'Legend Ribbon ✅':'not yet');
+  if(kind==='steven') return perAide((a,bag)=>bag['hard-stone']>0?'Hard Stone ✅':'not yet'); // v0.58
   if(kind==='shiny'){ const d=livingDexInfo(); return '✨ '+part(d.count('shiny'),d.total)+'<br><button onclick="openShinydex()" style="margin-top:6px;padding:6px 10px;font-size:10px;">Open Shinydex</button>'; }
   return '';
 }

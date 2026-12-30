@@ -1317,11 +1317,11 @@ Each link goes both ways unless its gate says otherwise.
 
 ---
 
-## Hoenn Region (SETTLED — v0.58; gyms not built yet)
+## Hoenn Region (SETTLED — v0.58)
 
-**Status: built in v0.58.** Places, links, ships, items, wild Pokémon, the Hoenn start and both Day Cares are in the game. Gyms, trainers and badges are not.
+**Status: built in v0.58.** Places, links, ships, items, wild Pokémon, the Hoenn start, both Day Cares, 8 gyms, the Hoenn League and Steven are in the game. Trainer Hill, Battle Resort and Contest battles come after 1.0.
 
-**Scope:** the Hoenn map (places, links, gates, heal and shop spots, travel times) and its wild Pokémon. Gyms, trainers and badges come in a later version, as with Johto.
+**Scope:** the Hoenn map (places, links, gates, heal and shop spots, travel times) and its wild Pokémon. Gyms, trainers and badges were added to the same version (Jack, Dec 29, 2026): Gym Building Guide → Hoenn Gyms, League and Steven.
 
 ### Decisions (Jack, Dec 26, 2026)
 - **Underwater Pokémon use a new `dive` method** on the route itself, like Surf: a Dive checkbox that needs the Dive HM. Six routes have it: 107, 124, 126, 128, 129 and 130. Relicanth and Clamperl live nowhere else in Hoenn.
@@ -1385,10 +1385,9 @@ Each link goes both ways unless its gate says otherwise.
 - **`mapLabel` on a place** (new, optional, `locations.js`): a shorter name used only on the map. Hoenn's Safari areas read "Safari 1" to "Safari 6" there because the full names ran into each other; the League reads "Pokémon League". Everywhere else shows `name`.
 - **`defaultEncounterMethod`:** the land method, else `surf`, else `grass`, as in Johto.
 - **"Coming later" notes:** Trainer Hill and Battle Resort.
-- **Leaving Hoenn's starting area takes one HM ($100, Littleroot's shop), and the choice matters.** Rock Smash opens Rusturf Tunnel and the walk to Mauville and Slateport. Surf opens the short way, Route 103 → Route 110, but owning Surf also adds Route 110's water Pokémon (Lv 5–35, over half its encounters) while a team with no badges is capped at Lv 15. Measured with a Lv 15 team of six, Littleroot → Slateport, 30 tries each: Rock Smash 30 arrived, about 26 minutes; Surf 15 arrived within a day. Without either, 24 places are open and none has a gym or a ship.
+- **Leaving Hoenn's starting area takes one HM ($100, Littleroot's shop), and the choice matters.** Rock Smash opens Rusturf Tunnel and the walk to Mauville and Slateport. Surf opens the short way, Route 103 → Route 110, but owning Surf also adds Route 110's water Pokémon (Lv 5–35, over half its encounters) while a team with no badges is capped at Lv 15. Measured with a Lv 15 team of six, Littleroot → Slateport, 30 tries each: Rock Smash 30 arrived, about 26 minutes; Surf 15 arrived within a day. Without either, 24 places are open, with three gyms (Rustboro, Petalburg, Lavaridge) and no ship.
 - **Surf gets no special treatment (Jack, Dec 29, 2026: "the game should operate as it does in every other region").** Owning Surf adds water Pokémon to every place that has them, in every region: a Lv 15 team with Surf reaches Cerulean from Pallet within a day 15 times in 30, and never makes it to Cinnabar over Route 21.
 - **Mr. Briney's boat stays out (Jack, Dec 29, 2026).** It was offered as a free way from Route 104 South to Dewford and Slateport. Jack's rule: it's fine for part of a region to be closed until the aide has the HMs. The aide can still leave Littleroot and reach 24 places with nothing bought.
-- **Not started:** Hoenn's gyms. Until then a Hoenn start earns badges in Johto or Kanto by ship (S.S. Ticket).
 
 ### Map (APPROVED by Jack — position and look Dec 26, 2026; every dot Dec 29, 2026)
 - **Position:** Hoenn sits southwest, below Johto, across open sea: columns 62.5–97.5, rows 107.5–125. The world map grows about 16 squares to the west and 1 to the south.
@@ -3151,7 +3150,7 @@ Positions are the rough outlines in the tool; real coasts vary by about a square
 - **Shiny-aware `spriteUrl` resolution (SETTLED — v0.43):** `getSpriteUrl()`'s early-return path for a populated `entry.spriteUrl` must still branch on `isShiny` — `return isShiny?entry.spriteUrl.replace('/pokemon/','/pokemon/shiny/'):entry.spriteUrl;` — rather than returning the stored URL unconditionally. Dormant until `spriteURL` values are populated in the data, but required before shiny form sprites can ever work correctly; this is the only read site of `entry.spriteUrl` in the codebase.
 
 ### Images — Our Own Copy (SETTLED — v0.57, NEW)
-- 2,710 Pokémon sprites (normal and shiny), 16 gym badges, the Legend Ribbon and 22 trainer portraits load from our own copy, not other people's sites. Not kept in this repo: the Claude Project that syncs it is at 1.8 of 2.0 MB.
+- 2,710 Pokémon sprites (normal and shiny), 24 gym badges, 3 trophies and 36 trainer portraits load from our own copy, not other people's sites. Not kept in this repo: the Claude Project that syncs it is at 1.8 of 2.0 MB.
 - **Repo (approved Dec 26, 2026):** a separate repo, `pokeprof-assets`, served by GitHub Pages at `snipesmcgeee.github.io/pokeprof-assets/`. Not `snipesmcgeee.github.io`: a copyright takedown on GitHub hits a whole repo, and that one also holds the landing page and the Google sign-in helper.
 - Sprites, badges and the ribbon: copied from the PokéAPI sprites repo at a pinned commit. The hand-set `spriteUrl` values keep pointing at the same pictures at the new address, and shiny still swaps `/pokemon/` for `/pokemon/shiny/`.
 - Kanto portraits (13): FireRed's own trainer pictures from pret's `pokefirered` (already the encounter source), background made transparent. Same art as today's.
@@ -3467,7 +3466,7 @@ How Kanto's gyms are built, written as rules so every new region's gyms match. J
 - **Johto shares Indigo Plateau and Kanto's Elite Four.** No Johto Elite Four is built. Plan for **each region's Elite Four to get its own Champion icon** when a region gets its own League.
 - **Johto gyms mirror Kanto as closely as possible:** the same tier level template and team sizes above, with Johto's leaders and types — Falkner (Violet, Flying), Bugsy (Azalea, Bug), Whitney (Goldenrod, Normal), Morty (Ecruteak, Ghost), Chuck (Cianwood, Fighting), Jasmine (Olivine, Steel), Pryce (Mahogany, Ice), Clair (Blackthorn, Dragon) — each leader's signature Pokémon as the tier-8 ace.
 - **Red at Mt. Silver's Summit**, built like the League: unlocked by the Champion trophy from any region. Tier 9 is the first clear (watched only) at about Lv 85 (HG/SS's team: Pikachu, Espeon, Snorlax, Venusaur, Charizard, Blastoise); tier 10 is the rematch at about Lv 95–100. First win gives a trophy shown in the view-all-badges area — the **Legend Ribbon** (v0.54: no hat image exists in our sources, and the Legend Ribbon is HG/SS's own reward for beating Red).
-- **When a new region is added (v0.54.1):** update Info → Objectives by hand — the Pokemon League and Collect Every Badge lines name the regions ("Kanto and/or Johto", "Kanto and Johto"). Badge counting, the View All Badges groups and the map region buttons are data-driven and need no change.
+- **When a new region is added (v0.54.1):** update Info → Objectives by hand — the Pokemon League and Collect Every Badge lines name the regions (v0.58: "Kanto, Johto and/or Hoenn", "Kanto, Johto and Hoenn"). Badge counting, the View All Badges groups and the map region buttons are data-driven and need no change.
 
 ### New Region Checklist (SETTLED — v0.55, Jack: "ensure this stuff is caught for future builds/regions")
 When a region is added, check each of these against the region's own games before calling it built:
@@ -3489,6 +3488,28 @@ When a region is added, check each of these against the region's own games befor
 - **Morty repeats Pokémon**: Johto has only two Ghost families (Gastly, Misdreavus) plus Annihilape from native Mankey — his real team repeats too.
 - **Moves** follow the tier table and the move caps above (generated by rule: about half STAB, physical/special split evenly, coverage from the species' highest caps).
 - **Red** at Mt. Silver Summit (`requiresChampion`): tier 9 = HG/SS's team (Pikachu 88, Espeon 84, Snorlax 82, Venusaur 84, Charizard 84, Blastoise 84); tier 10 = the same +12 (Pikachu 100, the rest 94–96). Trophy: `legend-ribbon` (`itemCategory: trophy`). No TMs.
+
+### Hoenn Gyms, League and Steven (BUILT — v0.58, Jack)
+- **Emerald's cast (Jack, Dec 29, 2026):** Juan runs the Sootopolis gym, Wallace is Champion, and Steven is a challenge in Meteor Falls - Steven's Cave. (Ruby, Sapphire and the remakes have Wallace at the gym and Steven as Champion.)
+- **Gyms:** same level template, team sizes, move powers, move caps and TM rewards as Kanto and Johto; every family is catchable in Hoenn; signature Pokémon last. `trainers.js` is the record of every team.
+
+| Gym | Badge | Tier 1 | Tier 8 | Tier 10 adds |
+|---|---|---|---|---|
+| Rustboro, Roxanne, Rock | `stone-badge` | Geodude, Nosepass | Golem, Cradily, Armaldo, Aggron, Probopass | Relicanth |
+| Dewford, Brawly, Fighting | `knuckle-badge` | Machop, Makuhita | Machamp, Medicham, Breloom, Heracross, Hariyama | Gallade |
+| Mauville, Wattson, Electric | `dynamo-badge` | Voltorb, Electrike | Electrode, Magnezone, Ampharos, Raichu, Manectric | Lanturn |
+| Lavaridge, Flannery, Fire | `heat-badge` | Numel, Torkoal | Camerupt, Magcargo, Ninetales, Houndoom, Torkoal | Blaziken |
+| Petalburg, Norman, Normal | `balance-badge` | Zigzagoon, Slakoth | Linoone, Spinda, Exploud, Zangoose, Slaking | Kecleon |
+| Fortree, Winona, Flying | `feather-badge` | Wingull, Swablu | Pelipper, Tropius, Skarmory, Swellow, Altaria | Crobat |
+| Mossdeep, Tate & Liza, Psychic | `mind-badge` | Lunatone, Solrock | Lunatone, Claydol, Xatu, Grumpig, Solrock | Gardevoir |
+| Sootopolis, Juan, Water | `rain-badge` | Luvdisc, Horsea | Luvdisc, Whiscash, Sealeo, Crawdaunt, Kingdra | Starmie (Sealeo is Walrein) |
+
+- **Hoenn League** (`hoennLeague`, at `hoennPokemonLeague`): Sidney, Phoebe, Glacia, Drake, Wallace. Opens at any 8 badges. Tier 9 is Emerald's teams and levels (46–58, including its unevolved Sealeo and Shelgon); tier 10 is six each at Lv 80, Wallace at 85.
+- **More than one League:** the Champion badge is every gauntlet's `badgeItemId` (`getChampionBadgeIds()`). Beating either League gives cap 100 and tier 10 everywhere, and opens Red and Steven. Hoenn's trophy is `champion-ribbon`, "Champion Ribbon" (the games' own). Indigo Plateau keeps the 🏆 Champion Badge.
+- **Consequence:** an aide who is already Champion meets the other League at tier 10, which is far harder than tier 9 (a Lv 100 team with trained moves won 0 of 100 at either League's tier 10).
+- **Steven** (`steven`, `requiresChampion`, like Red): tier 9 is Emerald's team and levels (Skarmory 77, Claydol 75, Aggron 76, Cradily 76, Armaldo 76, Metagross 78); tier 10 is the same +12, like Red. Trophy: `hard-stone`, "Hard Stone" (he collects rare stones; the games give nothing for beating him there). No TMs. He's easier than Red: ordinary Lv 100 Hoenn teams beat him 100 times in 100 (Red 89) and win 95 rematches in 100 (Red 1).
+- **Difficulty check:** random teams three levels under the cap, 250 fights per tier. Every Hoenn gym falls inside the range of Kanto's and Johto's. Norman's Slaking isn't an outlier, though PokeProf has no Truant. Tate & Liza are the hardest as a first or second badge, like Morty and Sabrina.
+- **Pictures:** badges 17–24, `ribbons/generation-iii/champion-ribbon.png`, `items/hard-stone.png` (PokéAPI sprites) and 14 portraits from `pret/pokeemerald`, all in `pokeprof-assets`.
 
 ## Onboarding — New Player Preamble Modal (SETTLED — v0.27, NEW)
 
@@ -3526,7 +3547,7 @@ A second one-time modal chains immediately after the welcome preamble (same `!ha
 - Full topic copy lives in the v0.27 change-request thread / commit message — not duplicated here to avoid drift between two copies of the same text; treat the in-code strings as canonical once implemented.
 
 ### Live Objectives, What's New, Privacy (SETTLED — v0.57, NEW)
-- **Live Objectives.** The Info → Objectives page keeps its text and gains a progress line under each: Pokédex (owned and fully researched forms, from the Living Dex counts) · Pokémon League (each aide's badges out of 8, then Champion ✅) · Every badge (each aide, out of 16) · Defeat Red (each aide's Legend Ribbon) · Shiny Hunting (the ✨ count). Computed when the page opens; nothing new is saved. One shared function supplies the Living Dex numbers to both screens.
+- **Live Objectives.** The Info → Objectives page keeps its text and gains a progress line under each: Pokédex (owned and fully researched forms, from the Living Dex counts) · Pokémon League (each aide's badges out of 8, then Champion ✅) · Every badge (each aide, out of all gym badges: 24 from v0.58) · Defeat Red (each aide's Legend Ribbon) · Defeat Steven (v0.58: Hard Stone) · Shiny Hunting (the ✨ count). Computed when the page opens; nothing new is saved. One shared function supplies the Living Dex numbers to both screens.
 - **What's New:** shown once per version on a device that already has a save, and any time from the Info menu. Text lives in `info.js` (`WHATS_NEW`), with the same wording as the Discord patch notes. The last version seen is device-local.
   - **Style (Jack):** short lines, one change each, plain words ("X now does Y", "X added", "…, fixed"). **Jack approves the wording before every release.**
 - **Discord link (Jack, Dec 2026):** a "Join the Discord" button in What's New and in the Info menu, from `DISCORD_URL` in `info.js` (an invite that never expires, opening on #patch-notes). It's the only way to reach players who haven't been in touch.
@@ -3964,7 +3985,7 @@ Every item shipped in these versions has been relocated to its topical section �
 | v0.57 | 14 | Save Protection (new), Images — Our Own Copy (new), Radio, Swarm and Headbutt Homes (new), Pokédex Compared with PokéAPI (new), Selling Items (new), Living Dex Toggle (Shinydex), Info Menu (live Objectives, What's New, privacy), Map System (locks, label size, notes), Theming System (screen readers), Branching Evolutions (Dunsparce), Data Pipeline, Future Goals, Road to v1.0, Resolved Bug Index. No save change. |
 | v0.57.1 | 2 | Save Protection → Home Screen App Edges (new: top bar, bottom space), Theming System → Persistence (colors saved with the game). No SAVE_VERSION change. |
 | v0.57.2 | 1 | Save Protection → Home Screen App Edges (spacing setting, blur bar switch, tighter defaults). Display screen no longer says colors are device-only. No SAVE_VERSION change. |
-| v0.58 | 14 | Hoenn Region (built), Measured Travel Times (built), Ships (two sailings changed, seven added), Mission Modal — Region Picker (new), Method Enum (`dive`), World Map Look + World Plan (new land, bounds, edges, speed), Day Care Network (five), Start Region Choice (Hoenn), New Region Checklist, Johto Region (Bell Tower split), SAVE_VERSION History (43, load gate is a range), Balance run, "Vermilion City" spelling, Outstanding Data Tasks. |
+| v0.58 | 15 | Hoenn Region (built), Hoenn Gyms, League and Steven (new), Measured Travel Times (built), Ships (two sailings changed, seven added), Mission Modal — Region Picker (new), Method Enum (`dive`), World Map Look + World Plan (new land, bounds, edges, speed), Day Care Network (five), Start Region Choice (Hoenn), New Region Checklist, Johto Region (Bell Tower split), SAVE_VERSION History (43, load gate is a range), Balance run, "Vermilion City" spelling, Outstanding Data Tasks. |
 
 
 *Note: the v0.45.7 row above shipped to players as **v0.46** (renamed at the last moment before release; there is no live v0.45.7).*
@@ -4025,15 +4046,16 @@ Every item shipped in these versions has been relocated to its topical section �
 | Kanto | v0.58 | 6 | 106 | 170 | 192 |
 | Johto | v0.57.2 | 37 | 116 | 172 | 195 |
 | Johto | v0.58 | 37 | 116 | 172 | 194 |
-| Hoenn | v0.58 | 34 | 136 | 233 | 277 (4 of 16 got there) |
+| Hoenn, before its gyms were added | v0.58 | 34 | 136 | 233 | 277 (4 of 16 got there) |
+| **Hoenn, as shipped** | v0.58 | 16 | 129 | 203 | 274 (15 of 16) |
 
-- **The new travel times don't slow the game down.** Johto is the same; Kanto is a little faster.
-- **Hoenn starts are slower:** no gyms there yet, so every badge is a ship ride away. All 16 became Champion. The Hoenn figures are for a player who buys Rock Smash first; the one test player who bought Surf first, and kept retrying that way, got no badge in 400 hours (Hoenn Region → As Built).
-- **Red from a Hoenn start is about the team, not a wall.** The 12 that stalled kept early bugs and grass (Beautifly, Dustox, Roselia) to Lv 100, a team that wins 0 of 100. Ordinary Hoenn teams with trained moves win 88 (Manectric, Sharpedo, Camerupt, Tropius, Hariyama, Wailord) to 100 (Manectric, Aggron, Walrein, Flygon, Hariyama, Milotic) of 100.
+- **The new travel times don't slow the game down.** Johto is the same; Kanto is a little faster. Adding Hoenn's gyms changed neither.
+- **Hoenn's own gyms halve the wait for the first badge.** Later badges still take longer than elsewhere, because most of the region needs HMs.
+- **Red from a Hoenn start is about the team, not a wall.** The simulated player keeps early bugs and grass (Beautifly, Dustox, Roselia) to Lv 100, a team that wins 0 of 100. Ordinary Hoenn teams with trained moves win 89 (Manectric, Sharpedo, Camerupt, Tropius, Hariyama, Wailord) to 100 (Manectric, Aggron, Walrein, Flygon, Hariyama, Milotic) of 100.
 
 **Settled for launch:** cheat codes stay listed openly (single-player game). IP risk: Nintendo / The Pokémon Company regularly take down fan games, so stay non-commercial, keep the fan-project note and keep backups (not legal advice). Cloud save's free plan covers about 10,000 daily players (see Quota Math). The regression suite is in the repo (`tests/regression.cjs`).
 
-**Regions (Jack, Dec 2026; Hoenn moved ahead of 1.0 on Dec 29, 2026):** Hoenn came in **v0.58, before 1.0**, together with the new land for the whole map. Sinnoh comes after 1.0. Hoenn is split the way Johto was: map, links and wild Pokémon first (v0.58), gyms and trainers in a later version. Kyogre, Groudon and Rayquaza were held for it, and the S.S. Aqua lane already leaves room for it. Details: Hoenn Region.
+**Regions (Jack, Dec 2026; Hoenn moved ahead of 1.0 on Dec 29, 2026):** Hoenn came in **v0.58, before 1.0**, together with the new land for the whole map. Sinnoh comes after 1.0. Unlike Johto, Hoenn's gyms and League came in the same version (Jack, Dec 29, 2026). Kyogre, Groudon and Rayquaza were held for it, and the S.S. Aqua lane already leaves room for it. Details: Hoenn Region.
 
 **After 1.0 — everything else:** Battle Frontier, Trainer Tower and Pokéathlon Dome features, more than two aides, trainer recruitment and abilities, gym sub-trainers, player-controlled battles, Mega/Gmax, sound, big region names and the condensed world map (World Map Look → Later, World Plan).
 

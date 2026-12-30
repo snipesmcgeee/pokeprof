@@ -14,18 +14,23 @@ const INFO_TOPICS = [
       },
       {
         "header": "Pokemon League",
-        "text": "Earn 8 gym badges from any Gym in Kanto and/or Johto, in any order, then take on the Elite Four to become the Champion!",
+        "text": "Earn 8 gym badges from any Gym in Kanto, Johto and/or Hoenn, in any order, then take on the Elite Four to become the Champion!",
         "progress": "league"
       },
       {
         "header": "Collect Every Badge",
-        "text": "Earn every gym badge in Kanto and Johto. Track each Aide's progress with 🏅 All on its badge row.",
+        "text": "Earn every gym badge in Kanto, Johto and Hoenn. Track each Aide's progress with 🏅 All on its badge row.",
         "progress": "badges"
       },
       {
         "header": "Defeat Red",
         "text": "After becoming the Champion, climb to the summit of Mt. Silver and defeat Red to earn the Legend Ribbon.",
         "progress": "red"
+      },
+      {
+        "header": "Defeat Steven",
+        "text": "After becoming the Champion, find Steven deep inside Meteor Falls and defeat him to earn the Hard Stone.",
+        "progress": "steven"
       },
       {
         "header": "Shiny Hunting",

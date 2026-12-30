@@ -39,9 +39,10 @@ function page(maxH){
         if(act[0]==='add'){ m[act[1]]={type:act[2].type,category:act[2].category,power:40}; } else m[act[1]].power+=5; state.professorBag.tm--; if(state.professorBag.tm<=0) delete state.professorBag.tm; if(n>=400) break; }
       if(done) break; } };
   const supply=(lean)=>{ const b=state.professorBag, q=id=>b[id]||0, ball=lean?'poke-ball':badges()>=5?'ultra-ball':badges()>=3?'great-ball':'poke-ball'; (lean?[['poke-ball',20],['potion',3]]:[['poke-ball',30],[ball,30],['potion',10],['revive',badges()<1?1:6]]).forEach(([id,w])=>{ for(let k=0;k<8&&q(id)<w;k++){ const n=Math.max(1,Math.min(w-q(id),Math.floor((state.funds-5)/getItem(id).shopPrice))); if(state.funds-5<getItem(id).shopPrice||!buy(id,n)) break; } }); };
+  const ALL=Object.fromEntries(ITEMS_DATA.filter(i=>i.bagType==='Trainer').map(i=>[i.itemId,1])), LEAGUES=[...new Set(TRAINERS_DATA.filter(t=>t.isGauntlet).map(t=>t.locationId))];
   const moves=()=>a.party.reduce((s,p)=>s+p.equippedMoves.filter(m=>m&&m.power>=75).length,0)/6;
   const KEYS=['expShare','hm-flash','hm-cut','hm-surf','hm-strength','hm-rockSmash','silphScope','pokeFlute'];
-  const need=t=>{ if(REGION==='Hoenn'&&badges()<1) return [...(buildTravelPath('littlerootTown','slateportCity',{},true).length?[]:['hm-rockSmash']),'sSTicket'].filter(i=>!(a.trainerBag[i]>0)); // no gyms in Hoenn yet: get to the ships // items missing on the shortest way to t
+  const need=t=>{  // items missing on the shortest way to t
     const all={}; ITEMS_DATA.forEach(i=>{ if(i.bagType==='Trainer') all[i.itemId]=1; }); const p=buildTravelPath(a.currentLocation,t,all,true); let f=a.currentLocation; const miss=new Set(); p.forEach(x=>{ const c=CONNECTIONS_DATA.find(c=>c.fromLocationId===f&&c.toLocationId===x); [].concat((c&&c.requiresItem)||[]).forEach(i=>{ if(!(a.trainerBag[i]>0)) miss.add(i); }); f=x; }); return [...miss]; };
   let h=0, stay=0, toShop=null, champ=false, tries=0, goalLv=null, lost=0, travelled=0;
   const T0=performance.now();
@@ -54,7 +55,7 @@ function page(maxH){
     if(!moving&&!isHealLocation(a.currentLocation)){ stay++; const b0=badges(); if(stay>=(b0<1?1:4)||(b0<8&&avg()>=cap()-(b0<1?3:6))){ stay=0; recallMission(0); } }
     if(isHealLocation(a.currentLocation)&&!(a.travelPath.length>0&&a.travelPathIndex<a.travelPath.length)){
       team();
-      const b=badges(), target=b<8?null:'indigoPlateau';
+      const b=badges(), target=b<8?null:LEAGUES.map(l=>[l,l===a.currentLocation?0:computeMissionDistanceX(a.currentLocation,buildTravelPath(a.currentLocation,l,ALL,true))]).sort((x,y)=>x[1]-y[1])[0][0];
       let dest=target; if(!dest){ const left=GYMS.filter(g=>!hasGymBadge(gymAt(g))); dest=left.map(g=>[g,full(a.currentLocation,g)]).filter(x=>x[1].length||x[0]===a.currentLocation).map(([g,p])=>[g,p.length?computeMissionDistanceX(a.currentLocation,p):0]).sort((x,y)=>x[1]-y[1]).map(x=>x[0])[0]||left[0]; }
       if(champ) dest='mtSilverSummit';
       const ready=avg()>=Math.min(cap(),100)-(b<1?3:b<8?6:3)-0.01&&a.party.length>=(b<1?4:6);

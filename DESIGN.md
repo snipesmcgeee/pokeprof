@@ -3,6 +3,7 @@
 This document is the authoritative source of truth for all settled design decisions.
 Every new chat session should read this before making any changes to the game.
 Do not change any mechanic marked **SETTLED** without explicit approval from the project owner.
+**Building a region? Start at "New Region Playbook".**
 
 ---
 
@@ -29,6 +30,8 @@ Filing rules:
 4. Default on close calls: file to the Resolved Bug Index, not as a note.
    A relearned gotcha costs one git-log lookup; an undisciplined default
    is how this document got to 2,191 lines.
+5. **Scripts (v0.58.1, Jack):** a script that makes a number or a file we use is saved in `tools/` the same day, with how to run it at the top. Never only in a scratch folder.
+6. **Jack's corrections:** when he corrects something an earlier decision already covered, add or sharpen the rule here in the same pull request.
 
 ---
 
@@ -195,7 +198,7 @@ There is no survival element. Aides do not need food, sleep, or anything like th
   - `evotree.js` — evolution branches
   - `typechart.js` — type effectiveness
   - `info.js` — Info-menu topic/section content (v0.43)
-- Dev tools: `tools/encounter_builder.py` + `tools/encounter_config.json` (v0.52 — builds `encounters.js`, see "Wild Encounter Table Rules"), `converter.html` (Excel → JS — retired v0.52, **removed v0.57**), `fetcher.html` (PokéAPI sprite/data fetcher), `tools/map_build.py` (v0.56 — builds `mapart.js`, see Map System → World Map Look), `tools/travel_times.py` (measures travel times from the games' maps, see Measured Travel Times; never writes a game file), `tools/world_map.py` (draws the whole-world picture, and with `--game` makes the new land in `mapart.js`'s format, see World Map Look → World Plan; never writes a game file itself), `MoveFetcher.html` (cross-game learnset fetcher — see "MoveFetcher.html — Cross-Game Learnset Tool" under Trainer Battle System), `FullFetcher.html` (exists, out of scope for now — see below)
+- Dev tools: `tools/encounter_builder.py` + `tools/encounter_config.json` (v0.52 — builds `encounters.js`, see "Wild Encounter Table Rules"), `converter.html` (Excel → JS — retired v0.52, **removed v0.57**), `fetcher.html` (PokéAPI sprite/data fetcher), `tools/map_build.py` (v0.56 — builds `mapart.js`, see Map System → World Map Look), `tools/travel_times.py` (measures travel times from the games' maps, see Measured Travel Times; never writes a game file), `tools/world_map.py` (draws the whole-world picture, and with `--game` makes the new land in `mapart.js`'s format, see World Map Look → World Plan; never writes a game file itself), `MoveFetcher.html` (cross-game learnset fetcher — see "MoveFetcher.html — Cross-Game Learnset Tool" under Trainer Battle System), **new in v0.58.1, all for building regions (see New Region Playbook):** `tools/region_data.py` (places, links, ships, items), `tools/gym_builder.py` + `tools/gym_config.json` (teams), `tools/region_check.cjs` (is a region finished?), `tools/region_pictures.py` (badges, ribbons, portraits), `tools/phone_shots.py` (screens at phone size), `tools/map_speed.py` (map against the live one), and v0.58's `tools/balance_run.cjs`; `FullFetcher.html` (exists, out of scope for now — see below)
 - **Regression Suite (`tests/regression.cjs`, Dec 2026, Jack):** starts the real `pokeprof.html` and checks past fixes and settled rules. Run it once before every pull request that touches the game or its data, on top of the quick check (`.claude/skills/verify/`), never instead of it: `NODE_PATH=/tmp/pokeprof-verify/node_modules node tests/regression.cjs .` (same two libraries as the quick check; takes seconds). Every line must say PASS.
 - **Balance run (`tools/balance_run.cjs`, v0.58, Jack):** simulated players start in Kanto, Johto or Hoenn and go for the badges, League and Red; prints how many got there and the median hours. Run it on the live version and the new one when travel times, wild tables, links, money or gyms change: `NODE_PATH=/tmp/pokeprof-verify/node_modules node tools/balance_run.cjs . Hoenn 16 500`. It takes minutes, so ask Jack first.
   - **Every version adds its own tests** — one per change or bug fix, named with the version. A bug-fix test must fail on the version before the fix. Never loosen a test to make it pass; if a settled rule changes, change this document first, then the test.
@@ -3421,6 +3424,108 @@ A dedicated per-aide flag, `aide.wipeRecallLocation`, is set **only** by an actu
 
 ---
 
+## New Region Playbook (v0.58.1 — how to build Sinnoh and every region after it)
+
+Written right after Hoenn (v0.58), from everything that build needed, everything that had to be done twice, and every comment Jack made that an earlier decision already answered. **Start here for any new region.** If a step turns out wrong or missing, fix it here in the same pull request.
+
+**A region is finished when `tools/region_check.cjs` has nothing to fix and Jack has already been told about every LOOK line.** Run on Hoenn's half-built versions, it reports the missing gyms and League, the README, the Day Cares, the overlapping Safari labels and the hard start, all of which Jack or a late test had to find.
+
+### Settled — build it this way and don't ask again
+| Topic | Rule |
+|---|---|
+| **What a region includes** | Everything, in one version: places, links, ships, wild Pokémon, items, Day Care, start choice, 8 gyms, League, trophy, challenge boss, new land on the map, texts. Not "gyms later" (Hoenn's were added at the end because Jack asked). |
+| **Same rules as every other region** | No exceptions, shortcuts or softer rules for one region, even when a test looks harsh. Surf adds water Pokémon everywhere. Areas closed until the aide has HMs are fine. Report the finding; don't propose a special case. |
+| **Which places** | Every place in the region's main games, including the third version and the remakes. A facility with nothing to do yet (battle facilities, contests) still goes in: it heals if the games have a nurse there, and gets a "Coming later: …" note. Left out: event-only islands, empty rooms, transport that only runs for part of the story. Give Jack the left-out list with a reason for each **before** he asks. |
+| **Names** | The games' spelling. A name another region already uses gets the region in brackets: "Victory Road (Hoenn)", "Altering Cave (Hoenn)". Long names that collide on the map get a short `mapLabel`. |
+| **Floors** | Floors that share a wild table can be one place only if the travel time stays the true walk. Split when one place would be far slower than the game's slowest. A legendary sits only on its real floor. |
+| **Travel time** | The measured walk through the place, averaged over its pairs of exits: 5 steps of grass or cave = 1, 6 of water = 1, 20 of plain ground = 1; a dead end is its far end × 0.8. No "1 per floor", no flat Safari number, no cap. (Travel & Location System → Measured Travel Times.) |
+| **Gates** | Only where every home game needs the item; per direction; Pokémon blockers and story events aren't gates. New gate items cost $100, full shop, once per aide. |
+| **Towns and shops** | Every town and city heals and has a basic shop; the start town and the department-store city have the full shop. |
+| **Day Care** | "Pokemon Daycare <Region>" where the games have it; a second one is named by place. Each adds a slot. |
+| **Wild Pokémon** | From the games' own data through `encounter_builder.py`. Main games weigh 1, remakes ½. Starters, fossils and gifts about 1 in 134; legendaries by tier; roamers 1 in 800 on every route. No honey, swarm, radio, Headbutt, DexNav or other one-off methods. A species found no other way gets one real home (Johto's rule). No species from a later region. |
+| **Gyms** | One level template for all (Gym Building Guide). Teams of the leader's type, families that are wild in that region, signature Pokémon last. |
+| **Cast** | The third version's (Emerald's, so Platinum's for Sinnoh). A strong trainer that version moves aside becomes the challenge boss, built like Red and Steven: opens after any League, real levels, rematch +12. |
+| **Its own League** | Opens at any 8 badges from any region. Normal (tier 9) until that League's own trophy is won, then tier 10. Winning any League makes the aide a Champion everywhere. |
+| **Trophies are ribbons** | The region's real Champion Ribbon from the games. If the games have none for the boss, draw one in the same style (`ribbons/pokeprof/`, keep the SVG). |
+| **Map** | One picture under the dots, never shapes. The whole map keeps one style. Land follows the World Plan and its Land style rules. The land carries on past the last places under the normal fog. |
+| **Long lists** | Anything that lists places groups by region, opens on the aide's own region and has a way back to the region list. |
+| **Pop-ups** | Closing buttons are visible without scrolling. Look at every new or grown pop-up at phone size. |
+| **What's New** | Four to six very short lines, one per change, no explanation: "Sinnoh added as a region", "New items added: …", "New map design". Jack approves the wording. |
+| **Saves** | A new save version is routine. Don't present it as a risk; a backup is optional, as always. |
+
+### What Jack decides — ask once, near the start, as one quiz with a recommendation for each
+1. The left-out places list, with reasons.
+2. Start town and starter Pokémon (Kanto, Johto and Hoenn use the early-route Normal type: Rattata, Sentret, Zigzagoon).
+3. New items: name, what it does in the games, what it does here, price.
+4. Anything the table above doesn't answer: floors to split or combine, odd wild Pokémon homes, how the region connects by ship.
+5. Who the challenge boss is, with one line on who each person is.
+6. OK for the long balance run (a few minutes).
+
+Then he approves, in this order: the land picture, the dots and links, the gym teams, the numbered change list with the version number, and the What's New wording. Nothing else should need a question.
+
+### Steps
+Work on one branch named for the version. **Any script that makes a number or a file we use goes into `tools/` the same day,** with a note at the top saying how to run it. Hoenn's step counter was overwritten, the balance script was written twice and the screenshot script several times, all because they lived in a scratch folder.
+
+1. **Read** this section, the Gym Building Guide, the last region's section and World Plan. Run `node tools/region_check.cjs . Hoenn` to see what done looks like.
+2. **Sources.** Pin each game's source (pret decompilations) in `tools/encounter_config.json`. Remakes without one need two independent sources that agree.
+3. **Places.** List every map in the games, match it to a place, then list what's left out. Write the table in the region's DESIGN.md section (id, name, heals, shop, steps, time) and the floor-matching table.
+4. **Links and gates.** Walk the game's map files with every item, then with each item missing. Write the table.
+5. **Travel times.** Measure from the map files. `tools/travel_times.py` walks Game Boy Advance maps; DS maps (Sinnoh, Unova) need a new reader, so write it as `tools/` from the first day. Test it on two or three places counted by hand.
+6. **Wild tables.** Add the region to `encounter_config.json` with `"planned": true`, build with `--planned FILE`, and check for species with no home and evolution items not for sale.
+7. **Quiz** (list above).
+8. **Land.** Draw it in `tools/world_map.py`. Before Jack sees it: lay it beside the official map (islands, lakes, river mouths, bays), look at close-ups of the whole region, not one corner, and fix blunt river ends, stray sand and straight edges. Send the whole map and the new region on its own.
+9. **Dots.** Whole or half squares, links straight or at 45°, 1 square apart, no line over another dot.
+10. **Data.** Put places, links, ships, lanes and items in a region file, then `python3 tools/region_data.py add FILE --dry` and without `--dry`. `export Hoenn FILE` writes a worked example. Remove `planned`, run `encounter_builder.py`.
+11. **Map build.** `python3 tools/map_build.py` (dungeon groups, tunnels, bounds), then `--ships` for sailing times. Changing the land can change old sailings too.
+12. **Gyms.** Add the region to `tools/gym_config.json`; `python3 tools/gym_builder.py REGION` prints teams and rule problems; `--write` once Jack has approved the teams.
+13. **Pictures.** `python3 tools/region_pictures.py` into a branch of `pokeprof-assets`. Look at `check.png`.
+14. **Game code** (`pokeprof.html`): `GAME_VERSION`; `SAVE_VERSION` + 1 with the "discover places next to visited ones" step (new links are added to places already visited); `START_REGIONS` and its button; `DAYCARE_LOCATION_IDS`; `ENC_METHOD_NAMES` if there's a new method; `BADGE_SPRITE_MAP`, `TRAINER_SPRITE_MAP`; `objectiveProgressHtml()` for the boss. Badge counts, region buttons, the badge pop-up and the mission region list follow the data by themselves.
+15. **Texts:** `info.js` (Objectives: League, Every Badge, the boss; start towns; Day Cares; encounter types; `WHATS_NEW`), `README.md`, `privacy.html` if anything about data changes.
+16. **Tests.** Update tests that count things (badges, places, trip lengths) and add the region's own: gym list, trip lengths, trophies, start, an older save opening.
+17. **Checks** (below), then DESIGN.md, then the pull requests.
+
+### Checks, in this order
+Libraries as in Regression Suite. Everything but the last two takes seconds to a minute.
+
+| Command | It answers |
+|---|---|
+| `node .claude/skills/verify/check.cjs .` | Does the game still work? |
+| `node tests/regression.cjs .` | Did anything old break? |
+| `node tools/region_check.cjs . REGION` | Is the region finished, and can a beginner get going? |
+| `python3 tools/encounter_builder.py --check`, `gym_builder.py REGION --check`, `map_build.py --ships` | Does the data still match its builders? |
+| `python3 tools/phone_shots.py OUT.png REGION` | How do the main screens look on a phone? **Look at the picture.** |
+| `python3 tools/map_speed.py /tmp/live .` | Is the map as smooth as the live one? |
+| `node tools/balance_run.cjs . REGION 16 500`, and the other starts on both versions | How long do badges, League and Red take? Did other regions change? |
+
+### Telling Jack
+- Lead with what's ready and what he has to decide. Number the questions and give a recommendation for each.
+- Explain a number in game terms the first time: "travel time 5 means five encounters while walking through".
+- Say who a person or what an item is the first time it comes up (Juan, Magma Emblem).
+- Compare with what he knows: old number → new number, or the same place in Kanto.
+- Say plainly what "can't reach" means. Aides could always leave Littleroot; "stuck in the start area" was wrong.
+- Two repos means two pull requests, pictures first. Say so with both links.
+- He tests on his iPhone after merging, because the site only shows the merged version.
+
+### What went wrong with Hoenn, so it doesn't again
+| What happened | Now |
+|---|---|
+| Scripts lost or written again (step counter, balance run, screenshots, speed test) | All in `tools/`; new ones go there the same day |
+| v0.58 would have refused every current save | The load check is a range, and a test opens an older save |
+| Gyms, League, trophy and boss came after the region was "ready" | Part of the region from the first list; `region_check.cjs` fails without them |
+| A Champion's first try at the second League was the rematch version, which nobody could win | Settled rule and test |
+| A Surf exception, a free boat and unticked boxes were proposed for Hoenn | "Same rules as every other region" |
+| River mouths, a removed island and stray sand reached Jack | Step 8's comparison and close-ups |
+| What's New buttons were off the screen | Pop-up rule; `phone_shots.py` shows it |
+| The repo outgrew the Claude Project's 2.0 MB | `region_check.cjs` measures it |
+
+### Head start on Sinnoh
+Checked Dec 29, 2026: decompilations exist (`pret/pokeplatinum`, `pret/pokediamond`); the badge pictures are numbers 25–32 and the ribbon is `generation-viii/sinnoh-champion-ribbon` in our picture source; World Plan puts Sinnoh at columns 89–136, rows 35–66, reached by sea.
+Not checked yet, so look these up first:
+- **Map size.** Sinnoh sits far north, so the one picture under the dots grows by about 50 rows, to roughly double its height. Run `map_speed.py` on a trial before drawing details. The fallback is already tested (World Plan → Whole world).
+- **DS map files** use a different format from everything measured so far.
+- **Phone width.** A fourth start button and a sixth region button have to fit.
+- **Cast.** By the third-version rule, Platinum's gym order and League with Cynthia as Champion. Platinum moves nobody aside, so the boss is a real question for Jack.
+
 ## Gym Building Guide — New Regions (SETTLED — v0.53.2, from a study of Kanto's `trainers.js`)
 
 How Kanto's gyms are built, written as rules so every new region's gyms match. Johto's decisions follow.
@@ -3469,7 +3574,7 @@ How Kanto's gyms are built, written as rules so every new region's gyms match. J
 - **When a new region is added (v0.54.1):** update Info → Objectives by hand — the Pokemon League and Collect Every Badge lines name the regions (v0.58: "Kanto, Johto and/or Hoenn", "Kanto, Johto and Hoenn"). Badge counting, the View All Badges groups and the map region buttons are data-driven and need no change.
 
 ### New Region Checklist (SETTLED — v0.55, Jack: "ensure this stuff is caught for future builds/regions")
-When a region is added, check each of these against the region's own games before calling it built:
+**From v0.58.1 this is part of the New Region Playbook, and `tools/region_check.cjs` checks most of it.** Details behind each point:
 - **Day Care:** a "Pokemon Daycare <Region>" place joined to the Day Care network (`DAYCARE_LOCATION_IDS`), placed where the games have it. Two in one region → name the second by place. Each one discovered adds a Day Care slot (v0.56.2), and Info → Daycare's Interaction line names the places by hand.
 - **Game Corner:** a "<City> Game Corner" if the games have one — Coin Case gate from its city, prize table from the decomp's prize script (cost and level per version), weighted by the Goldenrod rule (see Encounter Methods → Game Corner prizes).
 - **Shops and healing:** full and basic shops (`shopTier`), Pokémon Centers (`heals`); aide hiring comes free with any full shop.

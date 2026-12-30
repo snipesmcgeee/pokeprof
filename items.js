@@ -479,9 +479,9 @@ const ITEMS_DATA = [
   },
   {
     "itemId": "champion-badge",
-    "name": "Champion Badge",
+    "name": "Champion Ribbon",
     "itemCategory": "badge",
-    "description": "Proof of victory over a Gym Leader. Raises your aide's level cap by 10.",
+    "description": "Proof of defeating Kanto's Elite Four and Champion. A trophy — it doesn't count as a badge.",
     "effect": "raise-level-cap",
     "effectValue": null,
     "shopPrice": null,
@@ -496,8 +496,8 @@ const ITEMS_DATA = [
     "bagType": "Trainer"
   },
   {
-    "itemId": "champion-ribbon",
-    "name": "Champion Ribbon",
+    "itemId": "hoenn-champion-ribbon",
+    "name": "Hoenn Champion Ribbon",
     "itemCategory": "trophy",
     "description": "Proof of defeating Hoenn's Elite Four and Champion. A trophy — it doesn't count as a badge.",
     "effect": null,
@@ -532,8 +532,8 @@ const ITEMS_DATA = [
     "bagType": "Trainer"
   },
   {
-    "itemId": "hard-stone",
-    "name": "Hard Stone",
+    "itemId": "steel-ribbon",
+    "name": "Steel Ribbon",
     "itemCategory": "trophy",
     "description": "Proof of defeating Steven in Meteor Falls. A trophy — it doesn't count as a badge.",
     "effect": null,

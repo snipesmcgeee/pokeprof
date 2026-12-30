@@ -1939,7 +1939,7 @@ The single `state.bag` is replaced with two separate inventories:
 
 ### `bagType` Field on Items
 - Every item in `items.js` has a `bagType` column: `"Professor"` or `"Trainer"`
-- **`gymType` (v0.56.6):** set only on the 16 gym badges — the leader's type, shown on the mission screen (see "Mission Modal — Location Markers to Match Map"); `null`/absent everywhere else, including the Champion Badge.
+- **`gymType` (v0.56.6):** set only on the 16 gym badges — the leader's type, shown on the mission screen (see "Mission Modal — Location Markers to Match Map"); `null`/absent everywhere else, including the trophies.
 - This is the authoritative routing field — shop purchases, item consumption, and `requiresItem` checks all reference `bagType`
 - Adding a new item requires explicitly setting `bagType` in the spreadsheet
 
@@ -3084,12 +3084,12 @@ Positions are the rough outlines in the tool; real coasts vary by about a square
 - The aide panel layout changes to two lines: **Line 1** is the aide name (e.g. "🧑‍🔬 Carl Oak") followed inline by sprite icons for every badge currently held in that aide's `aide.trainerBag`. **Line 2** is the party Pokémon mini-sprites, moved down from their previous spot on the name line.
 - Badge sprites are resolved via a hardcoded `BADGE_SPRITE_MAP` in `pokeprof.html` (itemId → image URL), **not** the Items sheet's `sprite` column — that column is currently unused dead data (a slug intended for a future general item-sprite pipeline against a different base path) and doesn't fit the Kanto badge sprites' numbered (not slug-named) filenames in the source repo anyway.
   - Source: `ASSET_BASE + 'badges/'` (our own copy since v0.57; originally PokéAPI's) — `1.png`–`8.png` map to Boulder/Cascade/Thunder/Rainbow/Soul/Marsh/Volcano/Earth respectively (verified visually against Bulbapedia's official badge images).
-  - `champion-badge` has no real-game sprite (it's a PokeProf-original item) — renders as a 🏆 emoji fallback instead of an image.
+  - ~~`champion-badge` has no real-game sprite — renders as a 🏆 emoji~~ — **v0.58 (Jack): it's now the "Champion Ribbon"** with the games' own picture (FireRed/LeafGreen give it at Indigo Plateau). The id stays `champion-badge`, so saves keep it.
 - The `#aide-bag-items` "Aide bag: ..." text row is **removed as of v0.30** — see "Party Tab — Bag Summary & Full Inventory Modal" below.
 - The `🎖 Badges: X/8 · Level Cap: X` summary line is unchanged, unaffected by this display change.
 - **v0.54 — first 8 badges + View All, every region:**
   - The badge row shows the **first 8 gym badges the aide earned, in the order earned** (`aide.badgeOrder`, SAVE_VERSION 39). Johto's badges use the same PokeAPI folder: `9.png`–`16.png` = Zephyr, Hive, Plain, Fog, Storm, Mineral, Glacier, Rising.
-  - A small **🏅 All** chip after the row (shown once the aide holds any badge or trophy) opens **View All Badges**: every gym badge grouped by region (earned bright, not yet earned dimmed), then **Trophies** — the Champion Badge (🏆) and Red's **Legend Ribbon** (PokeAPI `ribbons/generation-iv/legend-ribbon.png`; HG/SS's reward for beating Red). Tapping the chip doesn't collapse the card.
+  - A small **🏅 All** chip after the row (shown once the aide holds any badge or trophy) opens **View All Badges**: every gym badge grouped by region (earned bright, not yet earned dimmed), then **Trophies** — the Champion Ribbon (v0.58; "Champion Badge" 🏆 before) and Red's **Legend Ribbon** (PokeAPI `ribbons/generation-iv/legend-ribbon.png`; HG/SS's reward for beating Red). Tapping the chip doesn't collapse the card.
   - The Champion Badge moves from the badge row to Trophies.
   - The readout reads `🎖 Badges: X · Level Cap: Y` — a total across regions, no "/8".
 - **v0.54 — collapsed card shows location:** a collapsed aide card shows the same 📍 line as the open card (where the aide is, where it's headed with encounters left or "Researching", and the next-encounter timer). The skip button, gym button and mission buttons stay open-card only.
@@ -3150,7 +3150,7 @@ Positions are the rough outlines in the tool; real coasts vary by about a square
 - **Shiny-aware `spriteUrl` resolution (SETTLED — v0.43):** `getSpriteUrl()`'s early-return path for a populated `entry.spriteUrl` must still branch on `isShiny` — `return isShiny?entry.spriteUrl.replace('/pokemon/','/pokemon/shiny/'):entry.spriteUrl;` — rather than returning the stored URL unconditionally. Dormant until `spriteURL` values are populated in the data, but required before shiny form sprites can ever work correctly; this is the only read site of `entry.spriteUrl` in the codebase.
 
 ### Images — Our Own Copy (SETTLED — v0.57, NEW)
-- 2,710 Pokémon sprites (normal and shiny), 24 gym badges, 3 trophies and 36 trainer portraits load from our own copy, not other people's sites. Not kept in this repo: the Claude Project that syncs it is at 1.8 of 2.0 MB.
+- 2,710 Pokémon sprites (normal and shiny), 24 gym badges, 4 trophy ribbons and 36 trainer portraits load from our own copy, not other people's sites. Not kept in this repo: the Claude Project that syncs it is at 1.8 of 2.0 MB.
 - **Repo (approved Dec 26, 2026):** a separate repo, `pokeprof-assets`, served by GitHub Pages at `snipesmcgeee.github.io/pokeprof-assets/`. Not `snipesmcgeee.github.io`: a copyright takedown on GitHub hits a whole repo, and that one also holds the landing page and the Google sign-in helper.
 - Sprites, badges and the ribbon: copied from the PokéAPI sprites repo at a pinned commit. The hand-set `spriteUrl` values keep pointing at the same pictures at the new address, and shiny still swaps `/pokemon/` for `/pokemon/shiny/`.
 - Kanto portraits (13): FireRed's own trainer pictures from pret's `pokefirered` (already the encounter source), background made transparent. Same art as today's.
@@ -3505,11 +3505,12 @@ When a region is added, check each of these against the region's own games befor
 | Sootopolis, Juan, Water | `rain-badge` | Luvdisc, Horsea | Luvdisc, Whiscash, Sealeo, Crawdaunt, Kingdra | Starmie (Sealeo is Walrein) |
 
 - **Hoenn League** (`hoennLeague`, at `hoennPokemonLeague`): Sidney, Phoebe, Glacia, Drake, Wallace. Opens at any 8 badges. Tier 9 is Emerald's teams and levels (46–58, including its unevolved Sealeo and Shelgon); tier 10 is six each at Lv 80, Wallace at 85.
-- **More than one League:** the Champion badge is every gauntlet's `badgeItemId` (`getChampionBadgeIds()`). Beating either League gives cap 100 and tier 10 at every gym, and opens Red and Steven. Hoenn's trophy is `champion-ribbon`, "Champion Ribbon" (the games' own). Indigo Plateau keeps the 🏆 Champion Badge.
+- **More than one League:** the Champion badge is every gauntlet's `badgeItemId` (`getChampionBadgeIds()`). Beating either League gives cap 100 and tier 10 at every gym, and opens Red and Steven. 
+- **Trophies are four matching ribbons (Jack, Dec 29, 2026):** Kanto League "Champion Ribbon" (id `champion-badge`), Hoenn League "Hoenn Champion Ribbon" (`hoenn-champion-ribbon`), Red "Legend Ribbon" (`legend-ribbon`), Steven "Steel Ribbon" (`steel-ribbon`). The first three are real ribbons; the games have none for Steven, so his is drawn for PokeProf (steel medal, blue gem; the SVG is kept next to the picture). A later region's League uses its own Champion Ribbon.
 - **Each League works like Red (Jack, Dec 29, 2026):** tier 9 until that League's own trophy is held, tier 10 after, even for an aide who is already Champion of the other one. Tier 10 is far harder: Lv 100 teams with trained moves won 0 of 100 at either League. Gyms are still tier 10 everywhere once an aide is Champion of either League.
-- **Steven** (`steven`, `requiresChampion`, like Red): tier 9 is Emerald's team and levels (Skarmory 77, Claydol 75, Aggron 76, Cradily 76, Armaldo 76, Metagross 78); tier 10 is the same +12, like Red. Trophy: `hard-stone`, "Hard Stone" (he collects rare stones; the games give nothing for beating him there). No TMs. Jack kept Emerald's levels, knowing he's easier than Red: ordinary Lv 100 Hoenn teams beat him 100 times in 100 (Red 89) and win 95 rematches in 100 (Red 1).
+- **Steven** (`steven`, `requiresChampion`, like Red): tier 9 is Emerald's team and levels (Skarmory 77, Claydol 75, Aggron 76, Cradily 76, Armaldo 76, Metagross 78); tier 10 is the same +12, like Red. Trophy: `steel-ribbon`. No TMs. Jack kept Emerald's levels, knowing he's easier than Red: ordinary Lv 100 Hoenn teams beat him 100 times in 100 (Red 89) and win 95 rematches in 100 (Red 1).
 - **Difficulty check:** random teams three levels under the cap, 250 fights per tier. Every Hoenn gym falls inside the range of Kanto's and Johto's. Norman's Slaking isn't an outlier, though PokeProf has no Truant. Tate & Liza are the hardest as a first or second badge, like Morty and Sabrina.
-- **Pictures:** badges 17–24, `ribbons/generation-iii/champion-ribbon.png`, `items/hard-stone.png` (PokéAPI sprites) and 14 portraits from `pret/pokeemerald`, all in `pokeprof-assets`.
+- **Pictures:** badges 17–24, the Champion, Hoenn Champion and Legend Ribbons (`ribbons/generation-viii/`, PokéAPI sprites), 14 portraits from `pret/pokeemerald` and our own `ribbons/pokeprof/steel-ribbon.png`, all in `pokeprof-assets`. The old Legend Ribbon picture (`generation-iv/`) stays there because older versions of the game use it.
 
 ## Onboarding — New Player Preamble Modal (SETTLED — v0.27, NEW)
 
@@ -3547,7 +3548,7 @@ A second one-time modal chains immediately after the welcome preamble (same `!ha
 - Full topic copy lives in the v0.27 change-request thread / commit message — not duplicated here to avoid drift between two copies of the same text; treat the in-code strings as canonical once implemented.
 
 ### Live Objectives, What's New, Privacy (SETTLED — v0.57, NEW)
-- **Live Objectives.** The Info → Objectives page keeps its text and gains a progress line under each: Pokédex (owned and fully researched forms, from the Living Dex counts) · Pokémon League (each aide's badges out of 8, then Champion ✅) · Every badge (each aide, out of all gym badges: 24 from v0.58) · Defeat Red (each aide's Legend Ribbon) · Defeat Steven (v0.58: Hard Stone) · Shiny Hunting (the ✨ count). Computed when the page opens; nothing new is saved. One shared function supplies the Living Dex numbers to both screens.
+- **Live Objectives.** The Info → Objectives page keeps its text and gains a progress line under each: Pokédex (owned and fully researched forms, from the Living Dex counts) · Pokémon League (each aide's badges out of 8, then Champion ✅) · Every badge (each aide, out of all gym badges: 24 from v0.58) · Defeat Red (each aide's Legend Ribbon) · Defeat Steven (v0.58: Steel Ribbon) · Shiny Hunting (the ✨ count). Computed when the page opens; nothing new is saved. One shared function supplies the Living Dex numbers to both screens.
 - **What's New:** shown once per version on a device that already has a save, and any time from the Info menu. Text lives in `info.js` (`WHATS_NEW`), with the same wording as the Discord patch notes. The last version seen is device-local.
   - **Buttons on top (v0.58, Jack):** Got it and Join the Discord sit above the list, so nobody has to scroll to close it.
   - **Style (Jack):** short lines, one change each, plain words ("X now does Y", "X added", "…, fixed"). **Jack approves the wording before every release.**

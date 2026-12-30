@@ -29,7 +29,7 @@ const INFO_TOPICS = [
       },
       {
         "header": "Defeat Steven",
-        "text": "After becoming the Champion, find Steven deep inside Meteor Falls and defeat him to earn the Hard Stone.",
+        "text": "After becoming the Champion, find Steven deep inside Meteor Falls and defeat him to earn the Steel Ribbon.",
         "progress": "steven"
       },
       {

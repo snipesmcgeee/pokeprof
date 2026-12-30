@@ -682,8 +682,7 @@ function typeBadgeHtml(t){
 
 // v0.27 — Badge sprite display. Hardcoded (not the Items sheet's unused `sprite` column — see
 // DESIGN.md "Aide Panel — Badge Sprite Display"). Source: PokeAPI/sprites badges folder, numbered
-// 1-8, verified visually against Bulbapedia's official Kanto badge images. Champion Badge has no
-// real-game sprite (PokeProf-original item) — renders as a 🏆 emoji fallback instead.
+// 1-8, verified visually against Bulbapedia's official Kanto badge images. Champion Ribbon: see below.
 // v0.57 — every picture comes from our own copy (repo pokeprof-assets), so a change on someone else's
 // site can't blank the game. Exact copies of PokeAPI/sprites and pokefirered at the commits pinned there.
 const ASSET_BASE='https://snipesmcgeee.github.io/pokeprof-assets/';
@@ -715,15 +714,17 @@ const BADGE_SPRITE_MAP={
   'feather-badge':BADGE_SPRITE_BASE+'22.png',
   'mind-badge':BADGE_SPRITE_BASE+'23.png',
   'rain-badge':BADGE_SPRITE_BASE+'24.png',
-  // v0.58 — Hoenn's League (the games' Champion Ribbon) and Steven (he collects rare stones)
-  'champion-ribbon':ASSET_BASE+'ribbons/generation-iii/champion-ribbon.png',
-  'hard-stone':ASSET_BASE+'items/hard-stone.png',
+  // v0.58 — trophies are ribbons (Jack): the games' own for Indigo Plateau (its item id stays champion-badge,
+  // so saves are unaffected) and Hoenn's League; Steven's Steel Ribbon is our own drawing
+  'champion-badge':ASSET_BASE+'ribbons/generation-viii/champion-ribbon.png',
+  'hoenn-champion-ribbon':ASSET_BASE+'ribbons/generation-viii/hoenn-champion-ribbon.png',
+  'steel-ribbon':ASSET_BASE+'ribbons/pokeprof/steel-ribbon.png',
   // v0.54 — Red's trophy (HG/SS gives the Legend Ribbon for beating him)
-  'legend-ribbon':ASSET_BASE+'ribbons/generation-iv/legend-ribbon.png'
+  'legend-ribbon':ASSET_BASE+'ribbons/generation-viii/legend-ribbon.png'
 };
 // v0.54 — every regular gym badge, in data order (ITEMS_DATA order: Kanto 1-8, Johto, then Hoenn). A badge is
 // a non-gauntlet trainer's badgeItemId whose item is itemCategory 'badge' — trophies (Red's Legend
-// Ribbon, itemCategory 'trophy') and the Champion Badge (gauntlet) are not gym badges.
+// Ribbon, itemCategory 'trophy') and the Champion Ribbons (gauntlets) are not gym badges.
 let _gymBadgeIds=null;
 function getAllGymBadgeIds(){
   if(_gymBadgeIds) return _gymBadgeIds;
@@ -732,8 +733,8 @@ function getAllGymBadgeIds(){
   _gymBadgeIds=ITEMS_DATA.filter(i=>ids.has(i.itemId)&&i.itemCategory==='badge').map(i=>i.itemId);
   return _gymBadgeIds;
 }
-// v0.54 — trophies: the Champion Badge and any itemCategory 'trophy' item (Red's Legend Ribbon; v0.58:
-// Hoenn's Champion Ribbon and Steven's Hard Stone).
+// v0.54 — trophies: the Champion Ribbon and any itemCategory 'trophy' item (Red's Legend Ribbon; v0.58:
+// the Hoenn Champion Ribbon and Steven's Steel Ribbon).
 function isTrophyItem(id){
   if(!id) return false;
   if(getChampionBadgeIds().includes(id)) return true;
@@ -754,7 +755,7 @@ function badgeIconHtml(id,cls,dim){
   const name=it?it.name:id;
   const style=dim?' style="opacity:0.25;filter:grayscale(1);"':'';
   if(BADGE_SPRITE_MAP[id]) return '<img alt="" src="'+BADGE_SPRITE_MAP[id]+'" class="'+cls+'" title="'+name+'"'+style+' onerror="this.style.display=\'none\'">';
-  return '<span class="aide-badge-emoji" title="'+name+'"'+style+'>🏆</span>'; // Champion Badge fallback
+  return '<span class="aide-badge-emoji" title="'+name+'"'+style+'>🏆</span>'; // no picture
 }
 // Builds the inline badge sprite HTML for an aide's header.
 // v0.39.1 — per-aide (was the global state.aides[0].trainerBag).
@@ -771,7 +772,7 @@ function buildBadgeSpritesHtml(aide,idx){
   return '<span class="aide-badge-sprites">'+icons+chip+'</span>';
 }
 // v0.54 — View All Badges: every gym badge grouped by region (earned bright, not yet dimmed), then
-// Trophies (Champion Badge, Legend Ribbon). Same fixed-overlay pattern as the team-order modal.
+// Trophies (the ribbons). Same fixed-overlay pattern as the team-order modal.
 function showBadgesModal(idx){
   const aide=state.aides[idx]; if(!aide) return;
   const existing=document.getElementById('badges-modal'); if(existing) existing.remove();
@@ -1738,7 +1739,7 @@ function runTrainerBattle(playerTeam,enemyTeam){
 
 // The Champion badge is identified structurally — the badgeItemId shared by every isGauntlet
 // row — rather than a hardcoded itemId string, so this stays independent of Excel naming.
-// v0.58 — one per League (Indigo Plateau's Champion Badge, Hoenn's Champion Ribbon). Beating either
+// v0.58 — one per League (Indigo Plateau's Champion Ribbon, id champion-badge, and the Hoenn Champion Ribbon). Beating either
 // League makes the aide a Champion everywhere: cap 100, tier 10, Red and Steven.
 let _championBadgeIds=null;
 function getChampionBadgeIds(){
@@ -1882,7 +1883,7 @@ function awardGymWin(trainerId,tier,idx=0){
   // v0.31 — badge-earning is separated from TM-granting so a rematch (badge already held) can
   // still award a TM. First win: tier+4 TMs. Rematch: flat 1 TM. Gauntlet (Indigo): never any TM.
   const alreadyEarned=(aide.trainerBag[badgeId]||0)>0;
-  const trophy=isTrophyItem(badgeId); // v0.54 — Champion Badge / Legend Ribbon
+  const trophy=isTrophyItem(badgeId); // v0.54 — the ribbons
   if(!alreadyEarned){
     aide.trainerBag[badgeId]=(aide.trainerBag[badgeId]||0)+1;
     recordBadgeEarned(aide,badgeId); // v0.54 — first-8 badge row order
@@ -2131,7 +2132,7 @@ function runGymEncounterSilent(trainerId,tier,summary,idx=0){
 // trainerName -> portrait image URL. All 13 verified against Bulbagarden Archives (FRLG set —
 // chosen for a consistent single era across all 13, since Agatha/Lorelei have no HGSS sprites
 // at all: HGSS's Kanto rematch reuses Johto's own Elite Four, not a Lorelei/Agatha reunion).
-// Falls back to a 🧑 emoji (same pattern as champion-badge's 🏆 fallback) if a URL ever breaks.
+// Falls back to a 🧑 emoji (same pattern as badgeIconHtml()'s 🏆) if a URL ever breaks.
 const TRAINER_SPRITE_MAP={
   'Brock':ASSET_BASE+'trainers/brock.png',
   'Misty':ASSET_BASE+'trainers/misty.png',
@@ -5450,7 +5451,7 @@ function objectiveProgressHtml(kind){
   if(kind==='league') return perAide((a,bag)=>hasChampionBadge(bag)?'Champion ✅':Math.min(8,countRegularBadges(bag))+' / 8 badges');
   if(kind==='badges'){ const t=getAllGymBadgeIds().length; return perAide((a,bag)=>{ const n=countRegularBadges(bag); return n+' / '+t+' badges'+(n>=t?' ✅':''); }); }
   if(kind==='red') return perAide((a,bag)=>bag['legend-ribbon']>0?'Legend Ribbon ✅':'not yet');
-  if(kind==='steven') return perAide((a,bag)=>bag['hard-stone']>0?'Hard Stone ✅':'not yet'); // v0.58
+  if(kind==='steven') return perAide((a,bag)=>bag['steel-ribbon']>0?'Steel Ribbon ✅':'not yet'); // v0.58
   if(kind==='shiny'){ const d=livingDexInfo(); return '✨ '+part(d.count('shiny'),d.total)+'<br><button onclick="openShinydex()" style="margin-top:6px;padding:6px 10px;font-size:10px;">Open Shinydex</button>'; }
   return '';
 }
@@ -7511,7 +7512,7 @@ function buildAideCapReadoutHtml(aide){
   if(typeof TRAINERS_DATA==='undefined'||!TRAINERS_DATA.length) return '';
   const badges=countRegularBadges(aide.trainerBag);
   const cap=getLevelCap(aide.trainerBag);
-  // v0.54 — a total across regions (no "/8"); the Champion Badge shows under Trophies in View All.
+  // v0.54 — a total across regions (no "/8"); the Champion Ribbon shows under Trophies in View All.
   return '<div style="font-size:10px;color:#f4d03f;padding:2px 12px 0;">🎖 Badges: '+badges+' · Level Cap: '+cap+'</div>';
 }
 

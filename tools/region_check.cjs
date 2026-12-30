@@ -59,11 +59,11 @@ function inPage(REGION,FAST){
   const gymIds=[...new Set(TRAINERS_DATA.filter(t=>!t.isGauntlet&&!t.requiresChampion&&ids.has(t.locationId)).map(t=>t.trainerId))], league=[...new Set(TRAINERS_DATA.filter(t=>t.isGauntlet&&ids.has(t.locationId)).map(t=>t.trainerId))], chal=[...new Set(TRAINERS_DATA.filter(t=>t.requiresChampion&&ids.has(t.locationId)).map(t=>t.trainerId))];
   if(gymIds.length) fail('Info > Objectives names the region (League and Every Badge)',(topic('Objectives').split(REGION).length-1)>=2?[]:['found '+(topic('Objectives').split(REGION).length-1)+' of 2']);
   dc.length&&fail('Info names its Day Care places',info.includes(REGION)&&dc.every(l=>info.includes(l.name)||info.includes(l.name.replace('Pokemon Daycare ','')))?[]:['not all']);
-  const st=START_REGIONS[REGION]; look('the region is a start choice',st?[]:['no']);
+  const st=START_REGIONS[REGION]; look('a new game can start there',st?[]:['no: fine if Jack said so']);
   if(st){ fail('its start town and starter are real',[getLocation(st.locationId)&&ids.has(st.locationId)?'':'town',POKEDEX_DATA.some(p=>p.name===st.starter)?'':'starter'].filter(Boolean)); fail('Info names its start town',info.includes(nm(st.locationId))?[]:[nm(st.locationId)]); }
 
   // ── gyms, League, challenge ──
-  fail('it has 8 gyms',gymIds.length===8?[]:['has '+gymIds.length]); look('it has its own League',league.length?[]:['no (Johto shares Indigo Plateau)']); look('it has a challenge after the League (like Red and Steven)',chal.length?[]:['no']);
+  fail('it has 8 gyms',gymIds.length===8?[]:['has '+gymIds.length]); look('it has its own League',league.length?[]:['no: fine if the games share one, like Johto and Indigo Plateau']); look('it has a boss after the League (like Red and Steven)',chal.length?[]:['no: fine if Jack said so']);
   const T=id=>TRAINERS_DATA.filter(t=>t.trainerId===id), badge=id=>(T(id).find(t=>t.badgeItemId)||{}).badgeItemId;
   const everyone=[...gymIds,...league,...chal]; if(everyone.length){
     fail('every badge and trophy is an item with a picture',everyone.map(badge).filter(b=>!b||!getItem(b)||!BADGE_SPRITE_MAP[b])); fail('every gym badge has its type',gymIds.map(badge).filter(b=>!(getItem(b)||{}).gymType));

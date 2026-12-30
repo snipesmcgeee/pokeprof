@@ -14,18 +14,23 @@ const INFO_TOPICS = [
       },
       {
         "header": "Pokemon League",
-        "text": "Earn 8 gym badges from any Gym in Kanto and/or Johto, in any order, then take on the Elite Four to become the Champion!",
+        "text": "Earn 8 gym badges from any Gym in Kanto, Johto and/or Hoenn, in any order, then take on the Elite Four to become the Champion!",
         "progress": "league"
       },
       {
         "header": "Collect Every Badge",
-        "text": "Earn every gym badge in Kanto and Johto. Track each Aide's progress with 🏅 All on its badge row.",
+        "text": "Earn every gym badge in Kanto, Johto and Hoenn. Track each Aide's progress with 🏅 All on its badge row.",
         "progress": "badges"
       },
       {
         "header": "Defeat Red",
         "text": "After becoming the Champion, climb to the summit of Mt. Silver and defeat Red to earn the Legend Ribbon.",
         "progress": "red"
+      },
+      {
+        "header": "Defeat Steven",
+        "text": "After becoming the Champion, find Steven deep inside Meteor Falls and defeat him to earn the Steel Ribbon.",
+        "progress": "steven"
       },
       {
         "header": "Shiny Hunting",
@@ -122,7 +127,7 @@ const INFO_TOPICS = [
       },
       {
         "header": "Interaction",
-        "text": "A rep must be present at a Day Care to interact via the Map: Kanto (next to Route 5), Johto (next to Route 34) or the Sevii Islands (on Four Island). All three share the same slots and pairs."
+        "text": "A rep must be present at a Day Care to interact via the Map: Kanto (next to Route 5), Johto (next to Route 34), the Sevii Islands (on Four Island) or Hoenn (next to Route 117 and at the Battle Resort). All five share the same slots and pairs."
       },
       {
         "header": "Slots",
@@ -158,7 +163,7 @@ const INFO_TOPICS = [
     "sections": [
       {
         "header": "Starting Location",
-        "text": "You start in Pallet Town (Kanto) or New Bark Town (Johto) and can only see the places right next to it."
+        "text": "You start in Pallet Town (Kanto), New Bark Town (Johto) or Littleroot Town (Hoenn) and can only see the places right next to it."
       },
       {
         "header": "Exploration",
@@ -176,7 +181,7 @@ const INFO_TOPICS = [
     "sections": [
       {
         "header": "Types",
-        "text": "Each location shows you the types of encounters you can have: grass, surf, fish, cave, rock-smash."
+        "text": "Each location shows you the types of encounters you can have: grass, surf, dive, fish, cave, rock-smash."
       },
       {
         "header": "Rate",
@@ -231,6 +236,16 @@ const DISCORD_URL = "https://discord.gg/xhjmHmxDZd";
 
 // Shown once after an update and under Info > What's New. Same wording as the Discord patch notes.
 const WHATS_NEW = [
+  {
+    "version": "0.58",
+    "items": [
+      "Hoenn added as a region",
+      "New items added: HM Dive, Go-Goggles, Magma Emblem, Hoenn Safari Pass",
+      "Travel times adjusted throughout all regions",
+      "New map design",
+      "Bell Tower now has three floors"
+    ]
+  },
   {
     "version": "0.57.2",
     "items": [

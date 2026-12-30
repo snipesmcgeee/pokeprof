@@ -1,6 +1,6 @@
 // PokeProf — Locations Database
 // Auto-generated: 9/26/2026, 9:06:20 PM
-// Entries: 252
+// Entries: 373
 
 const LOCATIONS = [
   {
@@ -20,7 +20,7 @@ const LOCATIONS = [
     "region": "Kanto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 6,
+    "travelTime": 5,
     "mapCol": 111,
     "mapRow": 97,
     "defaultEncounterMethod": "grass"
@@ -31,7 +31,7 @@ const LOCATIONS = [
     "region": "Kanto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 15,
+    "travelTime": 16,
     "mapCol": 111,
     "mapRow": 101,
     "defaultEncounterMethod": "grass"
@@ -86,7 +86,7 @@ const LOCATIONS = [
     "region": "Kanto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 3,
+    "travelTime": 5,
     "mapCol": 110,
     "mapRow": 95,
     "defaultEncounterMethod": "grass"
@@ -97,7 +97,7 @@ const LOCATIONS = [
     "region": "Kanto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 21,
+    "travelTime": 17,
     "mapCol": 111,
     "mapRow": 92.5,
     "defaultEncounterMethod": "grass"
@@ -130,7 +130,7 @@ const LOCATIONS = [
     "region": "Kanto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 15,
+    "travelTime": 30,
     "mapCol": null,
     "mapRow": null,
     "defaultEncounterMethod": "cave"
@@ -141,7 +141,7 @@ const LOCATIONS = [
     "region": "Kanto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 4,
+    "travelTime": 7,
     "mapCol": 112.5,
     "mapRow": 90,
     "defaultEncounterMethod": "grass"
@@ -163,7 +163,7 @@ const LOCATIONS = [
     "region": "Kanto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 3,
+    "travelTime": 6,
     "mapCol": 118,
     "mapRow": 90,
     "defaultEncounterMethod": "grass"
@@ -185,7 +185,7 @@ const LOCATIONS = [
     "region": "Kanto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 14,
+    "travelTime": 19,
     "mapCol": 116,
     "mapRow": 90,
     "defaultEncounterMethod": "cave"
@@ -196,7 +196,7 @@ const LOCATIONS = [
     "region": "Kanto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 2,
+    "travelTime": 8,
     "mapCol": null,
     "mapRow": null,
     "defaultEncounterMethod": "cave"
@@ -207,7 +207,7 @@ const LOCATIONS = [
     "region": "Kanto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 10,
+    "travelTime": 20,
     "mapCol": null,
     "mapRow": null,
     "defaultEncounterMethod": "cave"
@@ -240,7 +240,7 @@ const LOCATIONS = [
     "region": "Kanto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 3,
+    "travelTime": 4,
     "mapCol": 121,
     "mapRow": 89,
     "defaultEncounterMethod": "grass"
@@ -251,7 +251,7 @@ const LOCATIONS = [
     "region": "Kanto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 11,
+    "travelTime": 21,
     "mapCol": 119,
     "mapRow": 89,
     "defaultEncounterMethod": "cave"
@@ -262,7 +262,7 @@ const LOCATIONS = [
     "region": "Kanto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 10,
+    "travelTime": 14,
     "mapCol": null,
     "mapRow": null,
     "defaultEncounterMethod": "cave"
@@ -273,7 +273,7 @@ const LOCATIONS = [
     "region": "Kanto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 10,
+    "travelTime": 20,
     "mapCol": null,
     "mapRow": null,
     "defaultEncounterMethod": "cave"
@@ -284,7 +284,7 @@ const LOCATIONS = [
     "region": "Kanto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 3,
+    "travelTime": 2,
     "mapCol": 120,
     "mapRow": 92,
     "defaultEncounterMethod": "grass"
@@ -295,7 +295,7 @@ const LOCATIONS = [
     "region": "Kanto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 1,
+    "travelTime": 2,
     "mapCol": null,
     "mapRow": null,
     "defaultEncounterMethod": "grass"
@@ -306,7 +306,7 @@ const LOCATIONS = [
     "region": "Kanto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 1,
+    "travelTime": 2,
     "mapCol": null,
     "mapRow": null,
     "defaultEncounterMethod": "grass"
@@ -317,14 +317,14 @@ const LOCATIONS = [
     "region": "Kanto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 5,
+    "travelTime": 3,
     "mapCol": 120,
     "mapRow": 95.5,
     "defaultEncounterMethod": "grass"
   },
   {
     "locationId": "vermillionCity",
-    "name": "Vermillion City",
+    "name": "Vermilion City",
     "region": "Kanto",
     "heals": true,
     "shopTier": "basic",
@@ -350,7 +350,7 @@ const LOCATIONS = [
     "region": "Kanto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 9,
+    "travelTime": 5,
     "mapCol": 122,
     "mapRow": 97,
     "defaultEncounterMethod": "grass"
@@ -361,7 +361,7 @@ const LOCATIONS = [
     "region": "Kanto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 17,
+    "travelTime": 11,
     "mapCol": 123,
     "mapRow": 97,
     "defaultEncounterMethod": "surf"
@@ -372,7 +372,7 @@ const LOCATIONS = [
     "region": "Kanto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 5,
+    "travelTime": 6,
     "mapCol": 121.5,
     "mapRow": 90,
     "defaultEncounterMethod": "grass"
@@ -383,7 +383,7 @@ const LOCATIONS = [
     "region": "Kanto",
     "heals": true,
     "shopTier": null,
-    "travelTime": 2,
+    "travelTime": 7,
     "mapCol": 123,
     "mapRow": 90,
     "defaultEncounterMethod": "grass"
@@ -405,7 +405,7 @@ const LOCATIONS = [
     "region": "Kanto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 6,
+    "travelTime": 10,
     "mapCol": 123,
     "mapRow": 91.5,
     "defaultEncounterMethod": "cave"
@@ -416,7 +416,7 @@ const LOCATIONS = [
     "region": "Kanto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 7,
+    "travelTime": 18,
     "mapCol": null,
     "mapRow": null,
     "defaultEncounterMethod": "cave"
@@ -427,7 +427,7 @@ const LOCATIONS = [
     "region": "Kanto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 5,
+    "travelTime": 7,
     "mapCol": null,
     "mapRow": null,
     "defaultEncounterMethod": "cave"
@@ -438,7 +438,7 @@ const LOCATIONS = [
     "region": "Kanto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 6,
+    "travelTime": 9,
     "mapCol": null,
     "mapRow": null,
     "defaultEncounterMethod": "cave"
@@ -449,7 +449,7 @@ const LOCATIONS = [
     "region": "Kanto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 4,
+    "travelTime": 9,
     "mapCol": null,
     "mapRow": null,
     "defaultEncounterMethod": "cave"
@@ -460,7 +460,7 @@ const LOCATIONS = [
     "region": "Kanto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 1,
+    "travelTime": 2,
     "mapCol": 123,
     "mapRow": 93,
     "defaultEncounterMethod": "surf"
@@ -504,7 +504,7 @@ const LOCATIONS = [
     "region": "Kanto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 1,
+    "travelTime": 5,
     "mapCol": null,
     "mapRow": null,
     "defaultEncounterMethod": "cave"
@@ -515,7 +515,7 @@ const LOCATIONS = [
     "region": "Kanto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 1,
+    "travelTime": 4,
     "mapCol": null,
     "mapRow": null,
     "defaultEncounterMethod": "cave"
@@ -526,7 +526,7 @@ const LOCATIONS = [
     "region": "Kanto",
     "heals": true,
     "shopTier": null,
-    "travelTime": 1,
+    "travelTime": 4,
     "mapCol": null,
     "mapRow": null,
     "defaultEncounterMethod": "cave"
@@ -537,7 +537,7 @@ const LOCATIONS = [
     "region": "Kanto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 1,
+    "travelTime": 7,
     "mapCol": null,
     "mapRow": null,
     "defaultEncounterMethod": "cave"
@@ -548,7 +548,7 @@ const LOCATIONS = [
     "region": "Kanto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 1,
+    "travelTime": 2,
     "mapCol": null,
     "mapRow": null,
     "defaultEncounterMethod": "cave"
@@ -559,7 +559,7 @@ const LOCATIONS = [
     "region": "Kanto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 4,
+    "travelTime": 3,
     "mapCol": 121.5,
     "mapRow": 94,
     "defaultEncounterMethod": "grass"
@@ -570,7 +570,7 @@ const LOCATIONS = [
     "region": "Kanto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 1,
+    "travelTime": 2,
     "mapCol": null,
     "mapRow": null,
     "defaultEncounterMethod": "grass"
@@ -581,7 +581,7 @@ const LOCATIONS = [
     "region": "Kanto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 1,
+    "travelTime": 2,
     "mapCol": null,
     "mapRow": null,
     "defaultEncounterMethod": "grass"
@@ -614,7 +614,7 @@ const LOCATIONS = [
     "region": "Kanto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 1,
+    "travelTime": 2,
     "mapCol": 119,
     "mapRow": 93,
     "defaultEncounterMethod": "grass"
@@ -735,7 +735,7 @@ const LOCATIONS = [
     "region": "Kanto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 17,
+    "travelTime": 3,
     "mapCol": 117,
     "mapRow": 95,
     "defaultEncounterMethod": "grass"
@@ -757,7 +757,7 @@ const LOCATIONS = [
     "region": "Kanto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 6,
+    "travelTime": 3,
     "mapCol": 120.5,
     "mapRow": 102,
     "defaultEncounterMethod": "grass"
@@ -790,7 +790,7 @@ const LOCATIONS = [
     "region": "Kanto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 9,
+    "travelTime": 4,
     "mapCol": 117,
     "mapRow": 101,
     "defaultEncounterMethod": "grass"
@@ -801,7 +801,7 @@ const LOCATIONS = [
     "region": "Kanto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 9,
+    "travelTime": 11,
     "mapCol": 118,
     "mapRow": 101,
     "defaultEncounterMethod": "grass"
@@ -812,7 +812,7 @@ const LOCATIONS = [
     "region": "Kanto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 9,
+    "travelTime": 3,
     "mapCol": 117,
     "mapRow": 100,
     "defaultEncounterMethod": "grass"
@@ -823,7 +823,7 @@ const LOCATIONS = [
     "region": "Kanto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 9,
+    "travelTime": 2,
     "mapCol": 116,
     "mapRow": 101,
     "defaultEncounterMethod": "grass"
@@ -834,7 +834,7 @@ const LOCATIONS = [
     "region": "Kanto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 2,
+    "travelTime": 3,
     "mapCol": 115,
     "mapRow": 94,
     "defaultEncounterMethod": "grass"
@@ -878,7 +878,7 @@ const LOCATIONS = [
     "region": "Kanto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 5,
+    "travelTime": 9,
     "mapCol": 115,
     "mapRow": 103,
     "defaultEncounterMethod": "surf"
@@ -889,7 +889,7 @@ const LOCATIONS = [
     "region": "Kanto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 7,
+    "travelTime": 12,
     "mapCol": 112,
     "mapRow": 103,
     "defaultEncounterMethod": "surf"
@@ -900,7 +900,7 @@ const LOCATIONS = [
     "region": "Kanto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 1,
+    "travelTime": 4,
     "mapCol": 114,
     "mapRow": 103,
     "defaultEncounterMethod": "cave"
@@ -911,7 +911,7 @@ const LOCATIONS = [
     "region": "Kanto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 5,
+    "travelTime": 6,
     "mapCol": null,
     "mapRow": null,
     "defaultEncounterMethod": "cave"
@@ -922,7 +922,7 @@ const LOCATIONS = [
     "region": "Kanto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 3,
+    "travelTime": 4,
     "mapCol": null,
     "mapRow": null,
     "defaultEncounterMethod": "cave"
@@ -944,7 +944,7 @@ const LOCATIONS = [
     "region": "Kanto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 10,
+    "travelTime": 4,
     "mapCol": null,
     "mapRow": null,
     "defaultEncounterMethod": "cave"
@@ -955,7 +955,7 @@ const LOCATIONS = [
     "region": "Kanto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 7,
+    "travelTime": 10,
     "mapCol": null,
     "mapRow": null,
     "defaultEncounterMethod": "cave"
@@ -966,7 +966,7 @@ const LOCATIONS = [
     "region": "Kanto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 7,
+    "travelTime": 1,
     "mapCol": null,
     "mapRow": null,
     "defaultEncounterMethod": "cave"
@@ -977,7 +977,7 @@ const LOCATIONS = [
     "region": "Kanto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 5,
+    "travelTime": 2,
     "mapCol": null,
     "mapRow": null,
     "defaultEncounterMethod": "cave"
@@ -988,7 +988,7 @@ const LOCATIONS = [
     "region": "Kanto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 9,
+    "travelTime": 1,
     "mapCol": null,
     "mapRow": null,
     "defaultEncounterMethod": "cave"
@@ -1054,7 +1054,7 @@ const LOCATIONS = [
     "region": "Kanto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 19,
+    "travelTime": 13,
     "mapCol": 109,
     "mapRow": 95,
     "defaultEncounterMethod": "surf"
@@ -1076,7 +1076,7 @@ const LOCATIONS = [
     "region": "Kanto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 18,
+    "travelTime": 21,
     "mapCol": null,
     "mapRow": null,
     "defaultEncounterMethod": "cave"
@@ -1087,7 +1087,7 @@ const LOCATIONS = [
     "region": "Kanto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 16,
+    "travelTime": 17,
     "mapCol": null,
     "mapRow": null,
     "defaultEncounterMethod": "cave"
@@ -1153,7 +1153,7 @@ const LOCATIONS = [
     "region": "Sevii Islands",
     "heals": false,
     "shopTier": null,
-    "travelTime": 3,
+    "travelTime": 5,
     "mapCol": 110,
     "mapRow": 112,
     "defaultEncounterMethod": "surf"
@@ -1164,7 +1164,7 @@ const LOCATIONS = [
     "region": "Sevii Islands",
     "heals": false,
     "shopTier": null,
-    "travelTime": 8,
+    "travelTime": 14,
     "mapCol": 111,
     "mapRow": 109.5,
     "defaultEncounterMethod": "surf"
@@ -1175,7 +1175,7 @@ const LOCATIONS = [
     "region": "Sevii Islands",
     "heals": false,
     "shopTier": null,
-    "travelTime": 14,
+    "travelTime": 3,
     "mapCol": 111,
     "mapRow": 108,
     "defaultEncounterMethod": "grass"
@@ -1186,7 +1186,7 @@ const LOCATIONS = [
     "region": "Sevii Islands",
     "heals": false,
     "shopTier": null,
-    "travelTime": 3,
+    "travelTime": 5,
     "mapCol": null,
     "mapRow": null,
     "defaultEncounterMethod": "cave"
@@ -1197,7 +1197,7 @@ const LOCATIONS = [
     "region": "Sevii Islands",
     "heals": false,
     "shopTier": null,
-    "travelTime": 5,
+    "travelTime": 13,
     "mapCol": null,
     "mapRow": null,
     "defaultEncounterMethod": "cave"
@@ -1208,7 +1208,7 @@ const LOCATIONS = [
     "region": "Sevii Islands",
     "heals": false,
     "shopTier": null,
-    "travelTime": 2,
+    "travelTime": 3,
     "mapCol": null,
     "mapRow": null,
     "defaultEncounterMethod": "cave"
@@ -1230,7 +1230,7 @@ const LOCATIONS = [
     "region": "Sevii Islands",
     "heals": false,
     "shopTier": null,
-    "travelTime": 5,
+    "travelTime": 7,
     "mapCol": null,
     "mapRow": null,
     "defaultEncounterMethod": "cave"
@@ -1241,7 +1241,7 @@ const LOCATIONS = [
     "region": "Sevii Islands",
     "heals": false,
     "shopTier": null,
-    "travelTime": 4,
+    "travelTime": 6,
     "mapCol": null,
     "mapRow": null,
     "defaultEncounterMethod": "cave"
@@ -1252,7 +1252,7 @@ const LOCATIONS = [
     "region": "Sevii Islands",
     "heals": false,
     "shopTier": null,
-    "travelTime": 3,
+    "travelTime": 5,
     "mapCol": null,
     "mapRow": null,
     "defaultEncounterMethod": "cave"
@@ -1263,7 +1263,7 @@ const LOCATIONS = [
     "region": "Sevii Islands",
     "heals": false,
     "shopTier": null,
-    "travelTime": 6,
+    "travelTime": 10,
     "mapCol": null,
     "mapRow": null,
     "defaultEncounterMethod": "cave"
@@ -1274,7 +1274,7 @@ const LOCATIONS = [
     "region": "Sevii Islands",
     "heals": false,
     "shopTier": null,
-    "travelTime": 3,
+    "travelTime": 5,
     "mapCol": null,
     "mapRow": null,
     "defaultEncounterMethod": "cave"
@@ -1285,7 +1285,7 @@ const LOCATIONS = [
     "region": "Sevii Islands",
     "heals": false,
     "shopTier": null,
-    "travelTime": 1,
+    "travelTime": 2,
     "mapCol": null,
     "mapRow": null,
     "defaultEncounterMethod": "cave"
@@ -1307,7 +1307,7 @@ const LOCATIONS = [
     "region": "Sevii Islands",
     "heals": false,
     "shopTier": null,
-    "travelTime": 4,
+    "travelTime": 3,
     "mapCol": 117,
     "mapRow": 110,
     "defaultEncounterMethod": "grass"
@@ -1318,7 +1318,7 @@ const LOCATIONS = [
     "region": "Sevii Islands",
     "heals": false,
     "shopTier": null,
-    "travelTime": 2,
+    "travelTime": 1,
     "mapCol": 125,
     "mapRow": 113,
     "defaultEncounterMethod": "grass"
@@ -1340,7 +1340,7 @@ const LOCATIONS = [
     "region": "Sevii Islands",
     "heals": false,
     "shopTier": null,
-    "travelTime": 12,
+    "travelTime": 8,
     "mapCol": 123,
     "mapRow": 112,
     "defaultEncounterMethod": "grass"
@@ -1351,7 +1351,7 @@ const LOCATIONS = [
     "region": "Sevii Islands",
     "heals": false,
     "shopTier": null,
-    "travelTime": 17,
+    "travelTime": 11,
     "mapCol": 121,
     "mapRow": 112,
     "defaultEncounterMethod": "grass"
@@ -1439,7 +1439,7 @@ const LOCATIONS = [
     "region": "Sevii Islands",
     "heals": false,
     "shopTier": null,
-    "travelTime": 4,
+    "travelTime": 8,
     "mapCol": 122.5,
     "mapRow": 116.5,
     "defaultEncounterMethod": "grass"
@@ -1450,7 +1450,7 @@ const LOCATIONS = [
     "region": "Sevii Islands",
     "heals": false,
     "shopTier": null,
-    "travelTime": 7,
+    "travelTime": 9,
     "mapCol": 124,
     "mapRow": 118,
     "defaultEncounterMethod": "surf"
@@ -1461,7 +1461,7 @@ const LOCATIONS = [
     "region": "Sevii Islands",
     "heals": false,
     "shopTier": null,
-    "travelTime": 12,
+    "travelTime": 4,
     "mapCol": 120.5,
     "mapRow": 115.5,
     "defaultEncounterMethod": "surf"
@@ -1472,7 +1472,7 @@ const LOCATIONS = [
     "region": "Sevii Islands",
     "heals": false,
     "shopTier": null,
-    "travelTime": 7,
+    "travelTime": 8,
     "mapCol": 121.5,
     "mapRow": 114.5,
     "defaultEncounterMethod": "surf"
@@ -1483,7 +1483,7 @@ const LOCATIONS = [
     "region": "Sevii Islands",
     "heals": false,
     "shopTier": null,
-    "travelTime": 22,
+    "travelTime": 11,
     "mapCol": 122.5,
     "mapRow": 114.5,
     "defaultEncounterMethod": "cave"
@@ -1494,7 +1494,7 @@ const LOCATIONS = [
     "region": "Sevii Islands",
     "heals": false,
     "shopTier": null,
-    "travelTime": 5,
+    "travelTime": 2,
     "mapCol": null,
     "mapRow": null,
     "defaultEncounterMethod": "cave"
@@ -1516,7 +1516,7 @@ const LOCATIONS = [
     "region": "Sevii Islands",
     "heals": false,
     "shopTier": null,
-    "travelTime": 14,
+    "travelTime": 9,
     "mapCol": 124.5,
     "mapRow": 122,
     "defaultEncounterMethod": "surf"
@@ -1527,7 +1527,7 @@ const LOCATIONS = [
     "region": "Sevii Islands",
     "heals": false,
     "shopTier": null,
-    "travelTime": 22,
+    "travelTime": 16,
     "mapCol": 123.5,
     "mapRow": 123,
     "defaultEncounterMethod": "grass"
@@ -1538,7 +1538,7 @@ const LOCATIONS = [
     "region": "Sevii Islands",
     "heals": false,
     "shopTier": null,
-    "travelTime": 6,
+    "travelTime": 4,
     "mapCol": 122.5,
     "mapRow": 120,
     "defaultEncounterMethod": "surf"
@@ -1549,7 +1549,7 @@ const LOCATIONS = [
     "region": "Sevii Islands",
     "heals": false,
     "shopTier": null,
-    "travelTime": 18,
+    "travelTime": 6,
     "mapCol": 123.5,
     "mapRow": 120,
     "defaultEncounterMethod": "grass"
@@ -1571,7 +1571,7 @@ const LOCATIONS = [
     "region": "Sevii Islands",
     "heals": false,
     "shopTier": null,
-    "travelTime": 6,
+    "travelTime": 5,
     "mapCol": 120.5,
     "mapRow": 119,
     "defaultEncounterMethod": "cave"
@@ -1616,7 +1616,7 @@ const LOCATIONS = [
     "region": "Sevii Islands",
     "heals": false,
     "shopTier": null,
-    "travelTime": 14,
+    "travelTime": 13,
     "mapCol": 113,
     "mapRow": 122,
     "defaultEncounterMethod": "grass"
@@ -1627,7 +1627,7 @@ const LOCATIONS = [
     "region": "Sevii Islands",
     "heals": false,
     "shopTier": null,
-    "travelTime": 5,
+    "travelTime": 8,
     "mapCol": 113,
     "mapRow": 123.5,
     "defaultEncounterMethod": "surf"
@@ -1638,7 +1638,7 @@ const LOCATIONS = [
     "region": "Sevii Islands",
     "heals": false,
     "shopTier": null,
-    "travelTime": 1,
+    "travelTime": 4,
     "mapCol": 111,
     "mapRow": 123.5,
     "defaultEncounterMethod": "cave"
@@ -1649,7 +1649,7 @@ const LOCATIONS = [
     "region": "Sevii Islands",
     "heals": false,
     "shopTier": null,
-    "travelTime": 1,
+    "travelTime": 4,
     "mapCol": 111,
     "mapRow": 124.5,
     "defaultEncounterMethod": "cave"
@@ -1660,7 +1660,7 @@ const LOCATIONS = [
     "region": "Sevii Islands",
     "heals": false,
     "shopTier": null,
-    "travelTime": 1,
+    "travelTime": 6,
     "mapCol": 112,
     "mapRow": 124.5,
     "defaultEncounterMethod": "cave"
@@ -1671,7 +1671,7 @@ const LOCATIONS = [
     "region": "Sevii Islands",
     "heals": false,
     "shopTier": null,
-    "travelTime": 1,
+    "travelTime": 4,
     "mapCol": 113,
     "mapRow": 124.5,
     "defaultEncounterMethod": "cave"
@@ -1682,7 +1682,7 @@ const LOCATIONS = [
     "region": "Sevii Islands",
     "heals": false,
     "shopTier": null,
-    "travelTime": 1,
+    "travelTime": 4,
     "mapCol": 114,
     "mapRow": 124.5,
     "defaultEncounterMethod": "cave"
@@ -1693,7 +1693,7 @@ const LOCATIONS = [
     "region": "Sevii Islands",
     "heals": false,
     "shopTier": null,
-    "travelTime": 1,
+    "travelTime": 4,
     "mapCol": 115,
     "mapRow": 124.5,
     "defaultEncounterMethod": "cave"
@@ -1704,7 +1704,7 @@ const LOCATIONS = [
     "region": "Sevii Islands",
     "heals": false,
     "shopTier": null,
-    "travelTime": 1,
+    "travelTime": 6,
     "mapCol": 115,
     "mapRow": 123.5,
     "defaultEncounterMethod": "cave"
@@ -1744,13 +1744,35 @@ const LOCATIONS = [
   },
   {
     "locationId": "bellTower",
-    "name": "Bell Tower",
+    "name": "Bell Tower 1F-3F",
     "region": "Johto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 9,
+    "travelTime": 12,
     "mapCol": 95.5,
     "mapRow": 89.5,
+    "defaultEncounterMethod": "cave"
+  },
+  {
+    "locationId": "bellTower4F",
+    "name": "Bell Tower - 4F-6F",
+    "region": "Johto",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 18,
+    "mapCol": null,
+    "mapRow": null,
+    "defaultEncounterMethod": "cave"
+  },
+  {
+    "locationId": "bellTowerTop",
+    "name": "Bell Tower - 7F-Top",
+    "region": "Johto",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 12,
+    "mapCol": null,
+    "mapRow": null,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -1781,7 +1803,7 @@ const LOCATIONS = [
     "region": "Johto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 2,
+    "travelTime": 5,
     "mapCol": 93.5,
     "mapRow": 89.5,
     "defaultEncounterMethod": "cave"
@@ -1969,7 +1991,7 @@ const LOCATIONS = [
     "region": "Johto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 3,
+    "travelTime": 14,
     "mapCol": 97,
     "mapRow": 92,
     "defaultEncounterMethod": "cave"
@@ -1980,7 +2002,7 @@ const LOCATIONS = [
     "region": "Johto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 1,
+    "travelTime": 2,
     "mapCol": 102,
     "mapRow": 91.5,
     "defaultEncounterMethod": "grass"
@@ -1991,7 +2013,7 @@ const LOCATIONS = [
     "region": "Johto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 1,
+    "travelTime": 3,
     "mapCol": null,
     "mapRow": null,
     "defaultEncounterMethod": "grass"
@@ -2002,7 +2024,7 @@ const LOCATIONS = [
     "region": "Johto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 1,
+    "travelTime": 2,
     "mapCol": null,
     "mapRow": null,
     "defaultEncounterMethod": "grass"
@@ -2212,7 +2234,7 @@ const LOCATIONS = [
     "region": "Johto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 5,
+    "travelTime": 2,
     "mapCol": 82,
     "mapRow": 93.5,
     "defaultEncounterMethod": "grass"
@@ -2223,7 +2245,7 @@ const LOCATIONS = [
     "region": "Johto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 5,
+    "travelTime": 2,
     "mapCol": 82,
     "mapRow": 94.5,
     "defaultEncounterMethod": "grass"
@@ -2234,7 +2256,7 @@ const LOCATIONS = [
     "region": "Johto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 5,
+    "travelTime": 2,
     "mapCol": 82,
     "mapRow": 95.5,
     "defaultEncounterMethod": "grass"
@@ -2333,7 +2355,7 @@ const LOCATIONS = [
     "region": "Johto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 5,
+    "travelTime": 2,
     "mapCol": 81,
     "mapRow": 93.5,
     "defaultEncounterMethod": "grass"
@@ -2344,7 +2366,7 @@ const LOCATIONS = [
     "region": "Johto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 5,
+    "travelTime": 2,
     "mapCol": 81,
     "mapRow": 94.5,
     "defaultEncounterMethod": "grass"
@@ -2355,7 +2377,7 @@ const LOCATIONS = [
     "region": "Johto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 5,
+    "travelTime": 2,
     "mapCol": 81,
     "mapRow": 95.5,
     "defaultEncounterMethod": "grass"
@@ -2421,7 +2443,7 @@ const LOCATIONS = [
     "region": "Johto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 5,
+    "travelTime": 2,
     "mapCol": 80,
     "mapRow": 93.5,
     "defaultEncounterMethod": "grass"
@@ -2432,7 +2454,7 @@ const LOCATIONS = [
     "region": "Johto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 5,
+    "travelTime": 2,
     "mapCol": 80,
     "mapRow": 94.5,
     "defaultEncounterMethod": "grass"
@@ -2443,7 +2465,7 @@ const LOCATIONS = [
     "region": "Johto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 5,
+    "travelTime": 2,
     "mapCol": 80,
     "mapRow": 95.5,
     "defaultEncounterMethod": "grass"
@@ -2553,7 +2575,7 @@ const LOCATIONS = [
     "region": "Johto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 5,
+    "travelTime": 2,
     "mapCol": 79,
     "mapRow": 93.5,
     "defaultEncounterMethod": "grass"
@@ -2564,7 +2586,7 @@ const LOCATIONS = [
     "region": "Johto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 5,
+    "travelTime": 2,
     "mapCol": 79,
     "mapRow": 94.5,
     "defaultEncounterMethod": "grass"
@@ -2575,7 +2597,7 @@ const LOCATIONS = [
     "region": "Johto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 5,
+    "travelTime": 2,
     "mapCol": 79,
     "mapRow": 95.5,
     "defaultEncounterMethod": "grass"
@@ -2777,6 +2799,1324 @@ const LOCATIONS = [
     "mapCol": null,
     "mapRow": null,
     "defaultEncounterMethod": "cave"
+  },
+  {
+    "locationId": "littlerootTown",
+    "name": "Littleroot Town",
+    "region": "Hoenn",
+    "heals": true,
+    "shopTier": "full",
+    "travelTime": 1,
+    "mapCol": 68.5,
+    "mapRow": 121.5,
+    "defaultEncounterMethod": "grass"
+  },
+  {
+    "locationId": "oldaleTown",
+    "name": "Oldale Town",
+    "region": "Hoenn",
+    "heals": true,
+    "shopTier": "basic",
+    "travelTime": 1,
+    "mapCol": 68.5,
+    "mapRow": 119.5,
+    "defaultEncounterMethod": "grass"
+  },
+  {
+    "locationId": "petalburgCity",
+    "name": "Petalburg City",
+    "region": "Hoenn",
+    "heals": true,
+    "shopTier": "basic",
+    "travelTime": 1,
+    "mapCol": 65,
+    "mapRow": 119.5,
+    "defaultEncounterMethod": "surf"
+  },
+  {
+    "locationId": "rustboroCity",
+    "name": "Rustboro City",
+    "region": "Hoenn",
+    "heals": true,
+    "shopTier": "basic",
+    "travelTime": 1,
+    "mapCol": 63.5,
+    "mapRow": 114.5,
+    "defaultEncounterMethod": "grass"
+  },
+  {
+    "locationId": "dewfordTown",
+    "name": "Dewford Town",
+    "region": "Hoenn",
+    "heals": true,
+    "shopTier": "basic",
+    "travelTime": 1,
+    "mapCol": 66,
+    "mapRow": 125,
+    "defaultEncounterMethod": "surf"
+  },
+  {
+    "locationId": "slateportCity",
+    "name": "Slateport City",
+    "region": "Hoenn",
+    "heals": true,
+    "shopTier": "basic",
+    "travelTime": 1,
+    "mapCol": 73,
+    "mapRow": 121,
+    "defaultEncounterMethod": "surf"
+  },
+  {
+    "locationId": "mauvilleCity",
+    "name": "Mauville City",
+    "region": "Hoenn",
+    "heals": true,
+    "shopTier": "basic",
+    "travelTime": 1,
+    "mapCol": 73,
+    "mapRow": 114.5,
+    "defaultEncounterMethod": "grass"
+  },
+  {
+    "locationId": "verdanturfTown",
+    "name": "Verdanturf Town",
+    "region": "Hoenn",
+    "heals": true,
+    "shopTier": "basic",
+    "travelTime": 1,
+    "mapCol": 68.5,
+    "mapRow": 114.5,
+    "defaultEncounterMethod": "grass"
+  },
+  {
+    "locationId": "lavaridgeTown",
+    "name": "Lavaridge Town",
+    "region": "Hoenn",
+    "heals": true,
+    "shopTier": "basic",
+    "travelTime": 1,
+    "mapCol": 70,
+    "mapRow": 112.5,
+    "defaultEncounterMethod": "grass"
+  },
+  {
+    "locationId": "fallarborTown",
+    "name": "Fallarbor Town",
+    "region": "Hoenn",
+    "heals": true,
+    "shopTier": "basic",
+    "travelTime": 1,
+    "mapCol": 66.5,
+    "mapRow": 107.5,
+    "defaultEncounterMethod": "grass"
+  },
+  {
+    "locationId": "fortreeCity",
+    "name": "Fortree City",
+    "region": "Hoenn",
+    "heals": true,
+    "shopTier": "basic",
+    "travelTime": 1,
+    "mapCol": 80.5,
+    "mapRow": 107.5,
+    "defaultEncounterMethod": "grass"
+  },
+  {
+    "locationId": "lilycoveCity",
+    "name": "Lilycove City",
+    "region": "Hoenn",
+    "heals": true,
+    "shopTier": "full",
+    "travelTime": 1,
+    "mapCol": 88,
+    "mapRow": 112,
+    "defaultEncounterMethod": "surf"
+  },
+  {
+    "locationId": "mossdeepCity",
+    "name": "Mossdeep City",
+    "region": "Hoenn",
+    "heals": true,
+    "shopTier": "basic",
+    "travelTime": 1,
+    "mapCol": 95,
+    "mapRow": 112,
+    "defaultEncounterMethod": "surf"
+  },
+  {
+    "locationId": "sootopolisCity",
+    "name": "Sootopolis City",
+    "region": "Hoenn",
+    "heals": true,
+    "shopTier": "basic",
+    "travelTime": 1,
+    "mapCol": 91,
+    "mapRow": 116.5,
+    "defaultEncounterMethod": "surf"
+  },
+  {
+    "locationId": "pacifidlogTown",
+    "name": "Pacifidlog Town",
+    "region": "Hoenn",
+    "heals": true,
+    "shopTier": "basic",
+    "travelTime": 1,
+    "mapCol": 87,
+    "mapRow": 121,
+    "defaultEncounterMethod": "surf"
+  },
+  {
+    "locationId": "everGrandeCity",
+    "name": "Ever Grande City",
+    "region": "Hoenn",
+    "heals": true,
+    "shopTier": null,
+    "travelTime": 1,
+    "mapCol": 97.5,
+    "mapRow": 119,
+    "defaultEncounterMethod": "surf"
+  },
+  {
+    "locationId": "hoennPokemonLeague",
+    "name": "Pokémon League (Hoenn)",
+    "mapLabel": "Pokémon League",
+    "region": "Hoenn",
+    "heals": true,
+    "shopTier": "basic",
+    "travelTime": 1,
+    "mapCol": 97.5,
+    "mapRow": 116,
+    "defaultEncounterMethod": "grass"
+  },
+  {
+    "locationId": "route101",
+    "name": "Route 101",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 3,
+    "mapCol": 68.5,
+    "mapRow": 120.5,
+    "defaultEncounterMethod": "grass"
+  },
+  {
+    "locationId": "route102",
+    "name": "Route 102",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 6,
+    "mapCol": 67,
+    "mapRow": 119.5,
+    "defaultEncounterMethod": "grass"
+  },
+  {
+    "locationId": "route103",
+    "name": "Route 103",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 8,
+    "mapCol": 70,
+    "mapRow": 118,
+    "defaultEncounterMethod": "grass"
+  },
+  {
+    "locationId": "route104S",
+    "name": "Route 104 - South",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 3,
+    "mapCol": 63.5,
+    "mapRow": 119.5,
+    "defaultEncounterMethod": "grass"
+  },
+  {
+    "locationId": "route104N",
+    "name": "Route 104 - North",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 4,
+    "mapCol": 63.5,
+    "mapRow": 116.5,
+    "defaultEncounterMethod": "grass"
+  },
+  {
+    "locationId": "route105",
+    "name": "Route 105",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 13,
+    "mapCol": 63.5,
+    "mapRow": 122.5,
+    "defaultEncounterMethod": "surf"
+  },
+  {
+    "locationId": "route106",
+    "name": "Route 106",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 5,
+    "mapCol": 65,
+    "mapRow": 124,
+    "defaultEncounterMethod": "surf"
+  },
+  {
+    "locationId": "route107",
+    "name": "Route 107",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 10,
+    "mapCol": 68.5,
+    "mapRow": 125,
+    "defaultEncounterMethod": "surf"
+  },
+  {
+    "locationId": "route108",
+    "name": "Route 108",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 7,
+    "mapCol": 71.5,
+    "mapRow": 125,
+    "defaultEncounterMethod": "surf"
+  },
+  {
+    "locationId": "route109",
+    "name": "Route 109",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 8,
+    "mapCol": 73,
+    "mapRow": 123.5,
+    "defaultEncounterMethod": "surf"
+  },
+  {
+    "locationId": "route110",
+    "name": "Route 110",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 10,
+    "mapCol": 73,
+    "mapRow": 118,
+    "defaultEncounterMethod": "grass"
+  },
+  {
+    "locationId": "route111S",
+    "name": "Route 111 - South",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 3,
+    "mapCol": 73,
+    "mapRow": 112.5,
+    "defaultEncounterMethod": "surf"
+  },
+  {
+    "locationId": "route111Desert",
+    "name": "Route 111 - Desert",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 5,
+    "mapCol": 73,
+    "mapRow": 110,
+    "defaultEncounterMethod": "grass"
+  },
+  {
+    "locationId": "route111N",
+    "name": "Route 111 - North",
+    "region": "Hoenn",
+    "heals": true,
+    "shopTier": null,
+    "travelTime": 2,
+    "mapCol": 73,
+    "mapRow": 107.5,
+    "defaultEncounterMethod": "grass"
+  },
+  {
+    "locationId": "route112S",
+    "name": "Route 112 - South",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 2,
+    "mapCol": 71.5,
+    "mapRow": 111,
+    "defaultEncounterMethod": "grass"
+  },
+  {
+    "locationId": "route112N",
+    "name": "Route 112 - North",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 2,
+    "mapCol": 71.5,
+    "mapRow": 109,
+    "defaultEncounterMethod": "grass"
+  },
+  {
+    "locationId": "route113",
+    "name": "Route 113",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 11,
+    "mapCol": 69.5,
+    "mapRow": 107.5,
+    "defaultEncounterMethod": "grass"
+  },
+  {
+    "locationId": "route114",
+    "name": "Route 114",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 7,
+    "mapCol": 65,
+    "mapRow": 109,
+    "defaultEncounterMethod": "grass"
+  },
+  {
+    "locationId": "route115",
+    "name": "Route 115",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 5,
+    "mapCol": 63.5,
+    "mapRow": 112.5,
+    "defaultEncounterMethod": "grass"
+  },
+  {
+    "locationId": "route116",
+    "name": "Route 116",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 5,
+    "mapCol": 65.5,
+    "mapRow": 114.5,
+    "defaultEncounterMethod": "grass"
+  },
+  {
+    "locationId": "route117",
+    "name": "Route 117",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 4,
+    "mapCol": 70.5,
+    "mapRow": 114.5,
+    "defaultEncounterMethod": "grass"
+  },
+  {
+    "locationId": "route118",
+    "name": "Route 118",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 6,
+    "mapCol": 77.5,
+    "mapRow": 114.5,
+    "defaultEncounterMethod": "grass"
+  },
+  {
+    "locationId": "route119",
+    "name": "Route 119",
+    "region": "Hoenn",
+    "heals": true,
+    "shopTier": null,
+    "travelTime": 22,
+    "mapCol": 77.5,
+    "mapRow": 110.5,
+    "defaultEncounterMethod": "grass"
+  },
+  {
+    "locationId": "route120",
+    "name": "Route 120",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 13,
+    "mapCol": 82,
+    "mapRow": 109,
+    "defaultEncounterMethod": "grass"
+  },
+  {
+    "locationId": "route121",
+    "name": "Route 121",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 5,
+    "mapCol": 85,
+    "mapRow": 112,
+    "defaultEncounterMethod": "grass"
+  },
+  {
+    "locationId": "route122",
+    "name": "Route 122",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 7,
+    "mapCol": 85,
+    "mapRow": 113,
+    "defaultEncounterMethod": "surf"
+  },
+  {
+    "locationId": "route123",
+    "name": "Route 123",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 10,
+    "mapCol": 83.5,
+    "mapRow": 114.5,
+    "defaultEncounterMethod": "grass"
+  },
+  {
+    "locationId": "route124",
+    "name": "Route 124",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 14,
+    "mapCol": 91,
+    "mapRow": 112,
+    "defaultEncounterMethod": "surf"
+  },
+  {
+    "locationId": "route125",
+    "name": "Route 125",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 4,
+    "mapCol": 93,
+    "mapRow": 110,
+    "defaultEncounterMethod": "surf"
+  },
+  {
+    "locationId": "route126",
+    "name": "Route 126",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 7,
+    "mapCol": 91,
+    "mapRow": 115,
+    "defaultEncounterMethod": "surf"
+  },
+  {
+    "locationId": "route127",
+    "name": "Route 127",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 6,
+    "mapCol": 95,
+    "mapRow": 115,
+    "defaultEncounterMethod": "surf"
+  },
+  {
+    "locationId": "route128",
+    "name": "Route 128",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 6,
+    "mapCol": 95,
+    "mapRow": 119,
+    "defaultEncounterMethod": "surf"
+  },
+  {
+    "locationId": "route129",
+    "name": "Route 129",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 8,
+    "mapCol": 95,
+    "mapRow": 121,
+    "defaultEncounterMethod": "surf"
+  },
+  {
+    "locationId": "route130",
+    "name": "Route 130",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 14,
+    "mapCol": 92,
+    "mapRow": 121,
+    "defaultEncounterMethod": "surf"
+  },
+  {
+    "locationId": "route131",
+    "name": "Route 131",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 8,
+    "mapCol": 89.5,
+    "mapRow": 121,
+    "defaultEncounterMethod": "surf"
+  },
+  {
+    "locationId": "route132",
+    "name": "Route 132",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 14,
+    "mapCol": 84,
+    "mapRow": 121,
+    "defaultEncounterMethod": "surf"
+  },
+  {
+    "locationId": "route133",
+    "name": "Route 133",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 14,
+    "mapCol": 80.5,
+    "mapRow": 121,
+    "defaultEncounterMethod": "surf"
+  },
+  {
+    "locationId": "route134",
+    "name": "Route 134",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 8,
+    "mapCol": 76.5,
+    "mapRow": 121,
+    "defaultEncounterMethod": "surf"
+  },
+  {
+    "locationId": "petalburgWoods",
+    "name": "Petalburg Woods",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 7,
+    "mapCol": 63.5,
+    "mapRow": 118,
+    "defaultEncounterMethod": "grass"
+  },
+  {
+    "locationId": "rusturfTunnel",
+    "name": "Rusturf Tunnel",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 4,
+    "mapCol": 67,
+    "mapRow": 114.5,
+    "defaultEncounterMethod": "cave"
+  },
+  {
+    "locationId": "graniteCave1F",
+    "name": "Granite Cave 1F",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 6,
+    "mapCol": 64,
+    "mapRow": 125,
+    "defaultEncounterMethod": "cave"
+  },
+  {
+    "locationId": "graniteCaveB1F",
+    "name": "Granite Cave - B1F",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 1,
+    "mapCol": null,
+    "mapRow": null,
+    "defaultEncounterMethod": "cave"
+  },
+  {
+    "locationId": "graniteCaveB2F",
+    "name": "Granite Cave - B2F",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 5,
+    "mapCol": null,
+    "mapRow": null,
+    "defaultEncounterMethod": "cave"
+  },
+  {
+    "locationId": "graniteCaveStevensRoom",
+    "name": "Granite Cave - Steven's Room",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 2,
+    "mapCol": null,
+    "mapRow": null,
+    "defaultEncounterMethod": "cave"
+  },
+  {
+    "locationId": "fieryPath",
+    "name": "Fiery Path",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 9,
+    "mapCol": 71.5,
+    "mapRow": 110,
+    "defaultEncounterMethod": "cave"
+  },
+  {
+    "locationId": "mtChimney",
+    "name": "Mt. Chimney",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 1,
+    "mapCol": 69.5,
+    "mapRow": 109,
+    "defaultEncounterMethod": "grass"
+  },
+  {
+    "locationId": "jaggedPass",
+    "name": "Jagged Pass",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 2,
+    "mapCol": 69.5,
+    "mapRow": 111,
+    "defaultEncounterMethod": "grass"
+  },
+  {
+    "locationId": "magmaHideout",
+    "name": "Magma Hideout 1F",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 14,
+    "mapCol": 68.5,
+    "mapRow": 110,
+    "defaultEncounterMethod": "cave"
+  },
+  {
+    "locationId": "magmaHideout2F",
+    "name": "Magma Hideout - 2F",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 15,
+    "mapCol": null,
+    "mapRow": null,
+    "defaultEncounterMethod": "cave"
+  },
+  {
+    "locationId": "magmaHideout3F",
+    "name": "Magma Hideout - 3F",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 11,
+    "mapCol": null,
+    "mapRow": null,
+    "defaultEncounterMethod": "cave"
+  },
+  {
+    "locationId": "magmaHideout4F",
+    "name": "Magma Hideout - 4F",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 15,
+    "mapCol": null,
+    "mapRow": null,
+    "defaultEncounterMethod": "cave"
+  },
+  {
+    "locationId": "meteorFalls1F",
+    "name": "Meteor Falls 1F",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 7,
+    "mapCol": 63.5,
+    "mapRow": 110.5,
+    "defaultEncounterMethod": "cave"
+  },
+  {
+    "locationId": "meteorFalls1FBack",
+    "name": "Meteor Falls - 1F Back",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 3,
+    "mapCol": null,
+    "mapRow": null,
+    "defaultEncounterMethod": "cave"
+  },
+  {
+    "locationId": "meteorFallsB1F",
+    "name": "Meteor Falls - B1F",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 6,
+    "mapCol": null,
+    "mapRow": null,
+    "defaultEncounterMethod": "cave"
+  },
+  {
+    "locationId": "meteorFallsB1FBack",
+    "name": "Meteor Falls - B1F Back",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 2,
+    "mapCol": null,
+    "mapRow": null,
+    "defaultEncounterMethod": "cave"
+  },
+  {
+    "locationId": "meteorFallsStevensCave",
+    "name": "Meteor Falls - Steven's Cave",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 6,
+    "mapCol": null,
+    "mapRow": null,
+    "defaultEncounterMethod": "cave"
+  },
+  {
+    "locationId": "desertRuins",
+    "name": "Desert Ruins",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 3,
+    "mapCol": 74,
+    "mapRow": 111,
+    "defaultEncounterMethod": "cave"
+  },
+  {
+    "locationId": "islandCave",
+    "name": "Island Cave",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 3,
+    "mapCol": 62.5,
+    "mapRow": 121.5,
+    "defaultEncounterMethod": "cave"
+  },
+  {
+    "locationId": "ancientTomb",
+    "name": "Ancient Tomb",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 3,
+    "mapCol": 81,
+    "mapRow": 110,
+    "defaultEncounterMethod": "cave"
+  },
+  {
+    "locationId": "mirageTower",
+    "name": "Mirage Tower",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 17,
+    "mapCol": 74,
+    "mapRow": 109,
+    "defaultEncounterMethod": "cave"
+  },
+  {
+    "locationId": "desertUnderpass",
+    "name": "Desert Underpass",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 21,
+    "mapCol": 64,
+    "mapRow": 108,
+    "defaultEncounterMethod": "cave"
+  },
+  {
+    "locationId": "newMauvilleEntrance",
+    "name": "New Mauville - Entrance",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 1,
+    "mapCol": 74,
+    "mapRow": 117,
+    "defaultEncounterMethod": "cave"
+  },
+  {
+    "locationId": "newMauville",
+    "name": "New Mauville",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 2,
+    "mapCol": null,
+    "mapRow": null,
+    "defaultEncounterMethod": "cave"
+  },
+  {
+    "locationId": "mtPyre1F",
+    "name": "Mt. Pyre 1F",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 4,
+    "mapCol": 86,
+    "mapRow": 113,
+    "defaultEncounterMethod": "cave"
+  },
+  {
+    "locationId": "mtPyre2F",
+    "name": "Mt. Pyre - 2F-3F",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 6,
+    "mapCol": null,
+    "mapRow": null,
+    "defaultEncounterMethod": "cave"
+  },
+  {
+    "locationId": "mtPyre4F",
+    "name": "Mt. Pyre - 4F-6F",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 15,
+    "mapCol": null,
+    "mapRow": null,
+    "defaultEncounterMethod": "cave"
+  },
+  {
+    "locationId": "mtPyreExterior",
+    "name": "Mt. Pyre - Exterior",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 6,
+    "mapCol": null,
+    "mapRow": null,
+    "defaultEncounterMethod": "grass"
+  },
+  {
+    "locationId": "mtPyreSummit",
+    "name": "Mt. Pyre - Summit",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 2,
+    "mapCol": null,
+    "mapRow": null,
+    "defaultEncounterMethod": "grass"
+  },
+  {
+    "locationId": "hoennSafariArea1",
+    "name": "Safari Zone (Hoenn) - Area 1",
+    "mapLabel": "Safari 1",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 4,
+    "mapCol": 86,
+    "mapRow": 111,
+    "defaultEncounterMethod": "grass"
+  },
+  {
+    "locationId": "hoennSafariArea2",
+    "name": "Safari Zone (Hoenn) - Area 2",
+    "mapLabel": "Safari 2",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 3,
+    "mapCol": 85,
+    "mapRow": 111,
+    "defaultEncounterMethod": "grass"
+  },
+  {
+    "locationId": "hoennSafariArea3",
+    "name": "Safari Zone (Hoenn) - Area 3",
+    "mapLabel": "Safari 3",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 3,
+    "mapCol": 85,
+    "mapRow": 110,
+    "defaultEncounterMethod": "grass"
+  },
+  {
+    "locationId": "hoennSafariArea4",
+    "name": "Safari Zone (Hoenn) - Area 4",
+    "mapLabel": "Safari 4",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 2,
+    "mapCol": 86,
+    "mapRow": 110,
+    "defaultEncounterMethod": "grass"
+  },
+  {
+    "locationId": "hoennSafariArea5",
+    "name": "Safari Zone (Hoenn) - Area 5",
+    "mapLabel": "Safari 5",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 2,
+    "mapCol": 87,
+    "mapRow": 111,
+    "defaultEncounterMethod": "grass"
+  },
+  {
+    "locationId": "hoennSafariArea6",
+    "name": "Safari Zone (Hoenn) - Area 6",
+    "mapLabel": "Safari 6",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 2,
+    "mapCol": 87,
+    "mapRow": 110,
+    "defaultEncounterMethod": "grass"
+  },
+  {
+    "locationId": "aquaHideout",
+    "name": "Team Aqua Hideout",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 11,
+    "mapCol": 89,
+    "mapRow": 111,
+    "defaultEncounterMethod": "surf"
+  },
+  {
+    "locationId": "abandonedShip",
+    "name": "Abandoned Ship",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 10,
+    "mapCol": 71.5,
+    "mapRow": 124,
+    "defaultEncounterMethod": "surf"
+  },
+  {
+    "locationId": "shoalCave",
+    "name": "Shoal Cave",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 10,
+    "mapCol": 93,
+    "mapRow": 109,
+    "defaultEncounterMethod": "cave"
+  },
+  {
+    "locationId": "shoalCaveLower",
+    "name": "Shoal Cave - Lower Rooms",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 5,
+    "mapCol": null,
+    "mapRow": null,
+    "defaultEncounterMethod": "cave"
+  },
+  {
+    "locationId": "shoalCaveIce",
+    "name": "Shoal Cave - Ice Room",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 6,
+    "mapCol": null,
+    "mapRow": null,
+    "defaultEncounterMethod": "cave"
+  },
+  {
+    "locationId": "seafloorCavernEntrance",
+    "name": "Seafloor Cavern - Entrance",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 1,
+    "mapCol": 93.5,
+    "mapRow": 119,
+    "defaultEncounterMethod": "surf"
+  },
+  {
+    "locationId": "seafloorCavern",
+    "name": "Seafloor Cavern",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 22,
+    "mapCol": null,
+    "mapRow": null,
+    "defaultEncounterMethod": "cave"
+  },
+  {
+    "locationId": "caveOfOriginEntrance",
+    "name": "Cave of Origin - Entrance",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 3,
+    "mapCol": 92,
+    "mapRow": 116.5,
+    "defaultEncounterMethod": "cave"
+  },
+  {
+    "locationId": "caveOfOrigin",
+    "name": "Cave of Origin",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 5,
+    "mapCol": null,
+    "mapRow": null,
+    "defaultEncounterMethod": "cave"
+  },
+  {
+    "locationId": "caveOfOriginB1F",
+    "name": "Cave of Origin - B1F-B3F",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 14,
+    "mapCol": null,
+    "mapRow": null,
+    "defaultEncounterMethod": "cave"
+  },
+  {
+    "locationId": "caveOfOriginDepths",
+    "name": "Cave of Origin - Depths",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 3,
+    "mapCol": null,
+    "mapRow": null,
+    "defaultEncounterMethod": "cave"
+  },
+  {
+    "locationId": "scorchedSlab",
+    "name": "Scorched Slab",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 2,
+    "mapCol": 83,
+    "mapRow": 108,
+    "defaultEncounterMethod": "cave"
+  },
+  {
+    "locationId": "sealedChamber",
+    "name": "Sealed Chamber",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 6,
+    "mapCol": 76.5,
+    "mapRow": 122,
+    "defaultEncounterMethod": "surf"
+  },
+  {
+    "locationId": "skyPillar1F",
+    "name": "Sky Pillar 1F-2F",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 12,
+    "mapCol": 89.5,
+    "mapRow": 120,
+    "defaultEncounterMethod": "cave"
+  },
+  {
+    "locationId": "skyPillar3F",
+    "name": "Sky Pillar - 3F-4F",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 4,
+    "mapCol": null,
+    "mapRow": null,
+    "defaultEncounterMethod": "cave"
+  },
+  {
+    "locationId": "skyPillar5F",
+    "name": "Sky Pillar - 5F",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 9,
+    "mapCol": null,
+    "mapRow": null,
+    "defaultEncounterMethod": "cave"
+  },
+  {
+    "locationId": "skyPillarTop",
+    "name": "Sky Pillar - Top",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 1,
+    "mapCol": null,
+    "mapRow": null,
+    "defaultEncounterMethod": "cave"
+  },
+  {
+    "locationId": "hoennVictoryRoad1F",
+    "name": "Victory Road (Hoenn) 1F",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 10,
+    "mapCol": 97.5,
+    "mapRow": 117.5,
+    "defaultEncounterMethod": "cave"
+  },
+  {
+    "locationId": "hoennVictoryRoadB1F",
+    "name": "Victory Road (Hoenn) - B1F",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 4,
+    "mapCol": null,
+    "mapRow": null,
+    "defaultEncounterMethod": "cave"
+  },
+  {
+    "locationId": "hoennVictoryRoadB2F",
+    "name": "Victory Road (Hoenn) - B2F",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 7,
+    "mapCol": null,
+    "mapRow": null,
+    "defaultEncounterMethod": "cave"
+  },
+  {
+    "locationId": "battleResort",
+    "name": "Battle Resort",
+    "region": "Hoenn",
+    "heals": true,
+    "shopTier": "basic",
+    "travelTime": 1,
+    "mapCol": 88,
+    "mapRow": 124,
+    "defaultEncounterMethod": "surf",
+    "note": "Coming later: Battle Resort battles. For now you can heal, shop and find Surf and fishing Pokémon here."
+  },
+  {
+    "locationId": "artisanCave",
+    "name": "Artisan Cave",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 9,
+    "mapCol": 89,
+    "mapRow": 124,
+    "defaultEncounterMethod": "cave"
+  },
+  {
+    "locationId": "mirageIsland",
+    "name": "Mirage Island",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 3,
+    "mapCol": 92,
+    "mapRow": 122,
+    "defaultEncounterMethod": "grass"
+  },
+  {
+    "locationId": "sSTidal",
+    "name": "S.S. Tidal",
+    "region": "Hoenn",
+    "heals": true,
+    "shopTier": null,
+    "travelTime": 1,
+    "mapCol": 74,
+    "mapRow": 122,
+    "defaultEncounterMethod": "grass"
+  },
+  {
+    "locationId": "pokemonDaycareHoenn",
+    "name": "Pokemon Daycare Hoenn",
+    "region": "Hoenn",
+    "heals": true,
+    "shopTier": null,
+    "travelTime": 1,
+    "mapCol": 70.5,
+    "mapRow": 113.5,
+    "defaultEncounterMethod": "grass"
+  },
+  {
+    "locationId": "pokemonDaycareBattleResort",
+    "name": "Pokemon Daycare Battle Resort",
+    "region": "Hoenn",
+    "heals": true,
+    "shopTier": null,
+    "travelTime": 1,
+    "mapCol": 88,
+    "mapRow": 123,
+    "defaultEncounterMethod": "grass"
+  },
+  {
+    "locationId": "hoennAlteringCave",
+    "name": "Altering Cave (Hoenn)",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 5,
+    "mapCol": 72,
+    "mapRow": 117,
+    "defaultEncounterMethod": "cave"
+  },
+  {
+    "locationId": "trainerHill",
+    "name": "Trainer Hill",
+    "region": "Hoenn",
+    "heals": true,
+    "shopTier": null,
+    "travelTime": 1,
+    "mapCol": 74,
+    "mapRow": 113.5,
+    "defaultEncounterMethod": "grass",
+    "note": "Coming later: Trainer Hill battles. For now you can only heal here."
   }
 ];
 

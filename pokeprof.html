@@ -682,8 +682,7 @@ function typeBadgeHtml(t){
 
 // v0.27 — Badge sprite display. Hardcoded (not the Items sheet's unused `sprite` column — see
 // DESIGN.md "Aide Panel — Badge Sprite Display"). Source: PokeAPI/sprites badges folder, numbered
-// 1-8, verified visually against Bulbapedia's official Kanto badge images. Champion Badge has no
-// real-game sprite (PokeProf-original item) — renders as a 🏆 emoji fallback instead.
+// 1-8, verified visually against Bulbapedia's official Kanto badge images. Champion Ribbon: see below.
 // v0.57 — every picture comes from our own copy (repo pokeprof-assets), so a change on someone else's
 // site can't blank the game. Exact copies of PokeAPI/sprites and pokefirered at the commits pinned there.
 const ASSET_BASE='https://snipesmcgeee.github.io/pokeprof-assets/';
@@ -706,12 +705,26 @@ const BADGE_SPRITE_MAP={
   'mineral-badge':BADGE_SPRITE_BASE+'14.png',
   'glacier-badge':BADGE_SPRITE_BASE+'15.png',
   'rising-badge':BADGE_SPRITE_BASE+'16.png',
+  // v0.58 — Hoenn, same folder (17-24)
+  'stone-badge':BADGE_SPRITE_BASE+'17.png',
+  'knuckle-badge':BADGE_SPRITE_BASE+'18.png',
+  'dynamo-badge':BADGE_SPRITE_BASE+'19.png',
+  'heat-badge':BADGE_SPRITE_BASE+'20.png',
+  'balance-badge':BADGE_SPRITE_BASE+'21.png',
+  'feather-badge':BADGE_SPRITE_BASE+'22.png',
+  'mind-badge':BADGE_SPRITE_BASE+'23.png',
+  'rain-badge':BADGE_SPRITE_BASE+'24.png',
+  // v0.58 — trophies are ribbons (Jack): the games' own for Indigo Plateau (its item id stays champion-badge,
+  // so saves are unaffected) and Hoenn's League; Steven's Steel Ribbon is our own drawing
+  'champion-badge':ASSET_BASE+'ribbons/generation-viii/champion-ribbon.png',
+  'hoenn-champion-ribbon':ASSET_BASE+'ribbons/generation-viii/hoenn-champion-ribbon.png',
+  'steel-ribbon':ASSET_BASE+'ribbons/pokeprof/steel-ribbon.png',
   // v0.54 — Red's trophy (HG/SS gives the Legend Ribbon for beating him)
-  'legend-ribbon':ASSET_BASE+'ribbons/generation-iv/legend-ribbon.png'
+  'legend-ribbon':ASSET_BASE+'ribbons/generation-viii/legend-ribbon.png'
 };
-// v0.54 — every regular gym badge, in data order (ITEMS_DATA order: Kanto 1-8, then Johto). A badge is
+// v0.54 — every regular gym badge, in data order (ITEMS_DATA order: Kanto 1-8, Johto, then Hoenn). A badge is
 // a non-gauntlet trainer's badgeItemId whose item is itemCategory 'badge' — trophies (Red's Legend
-// Ribbon, itemCategory 'trophy') and the Champion Badge (gauntlet) are not gym badges.
+// Ribbon, itemCategory 'trophy') and the Champion Ribbons (gauntlets) are not gym badges.
 let _gymBadgeIds=null;
 function getAllGymBadgeIds(){
   if(_gymBadgeIds) return _gymBadgeIds;
@@ -720,10 +733,11 @@ function getAllGymBadgeIds(){
   _gymBadgeIds=ITEMS_DATA.filter(i=>ids.has(i.itemId)&&i.itemCategory==='badge').map(i=>i.itemId);
   return _gymBadgeIds;
 }
-// v0.54 — trophies: the Champion Badge and any itemCategory 'trophy' item (Red's Legend Ribbon).
+// v0.54 — trophies: the Champion Ribbon and any itemCategory 'trophy' item (Red's Legend Ribbon; v0.58:
+// the Hoenn Champion Ribbon and Steven's Steel Ribbon).
 function isTrophyItem(id){
   if(!id) return false;
-  if(id===getChampionBadgeId()) return true;
+  if(getChampionBadgeIds().includes(id)) return true;
   const it=typeof getItem==='function'?getItem(id):null;
   return !!(it&&it.itemCategory==='trophy');
 }
@@ -741,7 +755,7 @@ function badgeIconHtml(id,cls,dim){
   const name=it?it.name:id;
   const style=dim?' style="opacity:0.25;filter:grayscale(1);"':'';
   if(BADGE_SPRITE_MAP[id]) return '<img alt="" src="'+BADGE_SPRITE_MAP[id]+'" class="'+cls+'" title="'+name+'"'+style+' onerror="this.style.display=\'none\'">';
-  return '<span class="aide-badge-emoji" title="'+name+'"'+style+'>🏆</span>'; // Champion Badge fallback
+  return '<span class="aide-badge-emoji" title="'+name+'"'+style+'>🏆</span>'; // no picture
 }
 // Builds the inline badge sprite HTML for an aide's header.
 // v0.39.1 — per-aide (was the global state.aides[0].trainerBag).
@@ -758,7 +772,7 @@ function buildBadgeSpritesHtml(aide,idx){
   return '<span class="aide-badge-sprites">'+icons+chip+'</span>';
 }
 // v0.54 — View All Badges: every gym badge grouped by region (earned bright, not yet dimmed), then
-// Trophies (Champion Badge, Legend Ribbon). Same fixed-overlay pattern as the team-order modal.
+// Trophies (the ribbons). Same fixed-overlay pattern as the team-order modal.
 function showBadgesModal(idx){
   const aide=state.aides[idx]; if(!aide) return;
   const existing=document.getElementById('badges-modal'); if(existing) existing.remove();
@@ -784,7 +798,7 @@ function showBadgesModal(idx){
     const n=ids.filter(id=>bag[id]>0).length;
     html+='<div style="color:var(--accent);font-size:12px;margin:10px 0 4px;">'+r+' — '+n+'/'+ids.length+'</div><div style="display:flex;flex-wrap:wrap;">'+ids.map(cell).join('')+'</div>';
   });
-  const trophies=[getChampionBadgeId(),...(typeof ITEMS_DATA!=='undefined'?ITEMS_DATA.filter(i=>i.itemCategory==='trophy').map(i=>i.itemId):[])].filter(Boolean);
+  const trophies=[...new Set([getChampionBadgeId(),...(typeof ITEMS_DATA!=='undefined'?ITEMS_DATA.filter(i=>i.itemCategory==='trophy').map(i=>i.itemId):[])])].filter(Boolean);
   if(trophies.length) html+='<div style="color:#f4d03f;font-size:12px;margin:12px 0 4px;">Trophies</div><div style="display:flex;flex-wrap:wrap;">'+trophies.map(cell).join('')+'</div>';
   const modal=document.createElement('div');
   modal.id='badges-modal';
@@ -825,7 +839,7 @@ function evoMethodName(m){ return EVO_METHOD_NAMES[m]||m; }
 const FISH_ROD_SUBMETHODS={oldRod:'fish-old',goodRod:'fish-good',superRod:'fish-super'};
 const FISH_ROD_LABELS={'fish-old':'Old Rod','fish-good':'Good Rod','fish-super':'Super Rod'};
 // v0.56.4 — readable names for Species Detail's Encountered At rows (was the raw keys: cave, rock-smash, fish-old).
-const ENC_METHOD_NAMES={'grass':'Grass','cave':'Cave','surf':'Surf','rock-smash':'Rock Smash','fish':'Fishing','fish-old':'Old Rod','fish-good':'Good Rod','fish-super':'Super Rod'};
+const ENC_METHOD_NAMES={'grass':'Grass','cave':'Cave','surf':'Surf','dive':'Dive','rock-smash':'Rock Smash','fish':'Fishing','fish-old':'Old Rod','fish-good':'Good Rod','fish-super':'Super Rod'};
 function encMethodName(m){ return ENC_METHOD_NAMES[m]||m; }
 function getEncounterSubMethod(method,requiresItem){
   if(method==='fish'&&requiresItem&&FISH_ROD_SUBMETHODS[requiresItem]) return FISH_ROD_SUBMETHODS[requiresItem];
@@ -859,7 +873,7 @@ const ENC_INTERVAL_CLOSED = 30;
 // string independently, with nothing forcing them to agree — v0.44.3's delivery updated one and
 // missed the other. Both now render FROM this constant at boot (see init()) — bumping a version
 // is a one-line edit here, and the two displays can no longer drift apart.
-const GAME_VERSION = '0.57.2';
+const GAME_VERSION = '0.58';
 const FRIENDSHIP_THRESHOLD = 220;
 // v0.22 — highest level-based evolution across the whole franchise is Zweilous->Hydreigon
 // at level 64; 65 clears it with the minimum safe margin. Used to rule out 'level' as a
@@ -1725,18 +1739,22 @@ function runTrainerBattle(playerTeam,enemyTeam){
 
 // The Champion badge is identified structurally — the badgeItemId shared by every isGauntlet
 // row — rather than a hardcoded itemId string, so this stays independent of Excel naming.
-function getChampionBadgeId(){
-  if(typeof TRAINERS_DATA==='undefined') return null;
-  const row=TRAINERS_DATA.find(t=>t.isGauntlet&&t.badgeItemId);
-  return row?row.badgeItemId:null;
+// v0.58 — one per League (Indigo Plateau's Champion Ribbon, id champion-badge, and the Hoenn Champion Ribbon). Beating either
+// League makes the aide a Champion everywhere: cap 100, tier 10, Red and Steven.
+let _championBadgeIds=null;
+function getChampionBadgeIds(){
+  if(_championBadgeIds) return _championBadgeIds;
+  if(typeof TRAINERS_DATA==='undefined') return [];
+  _championBadgeIds=[...new Set(TRAINERS_DATA.filter(t=>t.isGauntlet&&t.badgeItemId).map(t=>t.badgeItemId))];
+  return _championBadgeIds;
 }
+function getChampionBadgeId(){ return getChampionBadgeIds()[0]||null; } // the first League's (Indigo Plateau)
 // v0.39.1 — each now accepts an optional trainerBag param (defaults to state.aides[0].trainerBag,
 // exactly matching pre-v0.39.1 single-aide behavior for every existing call site unmodified). Not
 // yet actually wired to per-aide gym progress anywhere — that's still pending — but the functions
 // themselves are ready for it.
 function hasChampionBadge(trainerBag=state.aides[0].trainerBag){
-  const id=getChampionBadgeId();
-  return !!(id&&trainerBag[id]>0);
+  return getChampionBadgeIds().some(id=>trainerBag[id]>0);
 }
 // Counts distinct regular-gym badges held (excludes the Champion badge even if somehow present).
 // v0.54 — every region's gym badges count (global badges); trophies never do (getAllGymBadgeIds()).
@@ -1750,7 +1768,7 @@ function countRegularBadges(trainerBag=state.aides[0].trainerBag){
 function getLevelCap(trainerBag=state.aides[0].trainerBag){
   return hasChampionBadge(trainerBag)?100:Math.min(95,15+countRegularBadges(trainerBag)*10);
 }
-// v0.54 — trainers whose rows carry requiresChampion (Red): locked until the Champion Badge.
+// v0.54 — trainers whose rows carry requiresChampion (Red; v0.58: Steven): locked until any League is beaten.
 function requiresChampionTrainer(trainerId){
   return typeof TRAINERS_DATA!=='undefined'&&TRAINERS_DATA.some(t=>t.trainerId===trainerId&&t.requiresChampion);
 }
@@ -1778,13 +1796,18 @@ function getForcedTier(trainerId,trainerBag=state.aides[0].trainerBag){
     const own=typeof getTrainerBadge==='function'?getTrainerBadge(trainerId):null;
     return own&&trainerBag&&trainerBag[own]>0?10:9;
   }
+  // v0.58 — a League works like Red (Jack): tier 9 until its own trophy is held, 10 after. Before, being
+  // Champion of one League made the other's first clear tier 10, which trained Lv 100 teams lost 100 of 100.
+  if(isIndigoTrainer(trainerId)){
+    if(countRegularBadges(trainerBag)<8&&!hasChampionBadge(trainerBag)) return null;
+    return hasGymBadge(trainerId,trainerBag)?10:9;
+  }
   if(hasChampionBadge(trainerBag)) return 10;
-  if(isIndigoTrainer(trainerId)) return countRegularBadges(trainerBag)>=8?9:null;
   return Math.min(countRegularBadges(trainerBag)+1,8);
 }
 function isGymAccessible(trainerId,trainerBag=state.aides[0].trainerBag){
   if(requiresChampionTrainer(trainerId)) return hasChampionBadge(trainerBag); // v0.54 — Red
-  if(isIndigoTrainer(trainerId)) return countRegularBadges(trainerBag)>=8;
+  if(isIndigoTrainer(trainerId)) return countRegularBadges(trainerBag)>=8||hasChampionBadge(trainerBag);
   return true;
 }
 // v0.29 — eligibility for the mission-modal/offline weighted "Gym Battle" method specifically
@@ -1860,7 +1883,7 @@ function awardGymWin(trainerId,tier,idx=0){
   // v0.31 — badge-earning is separated from TM-granting so a rematch (badge already held) can
   // still award a TM. First win: tier+4 TMs. Rematch: flat 1 TM. Gauntlet (Indigo): never any TM.
   const alreadyEarned=(aide.trainerBag[badgeId]||0)>0;
-  const trophy=isTrophyItem(badgeId); // v0.54 — Champion Badge / Legend Ribbon
+  const trophy=isTrophyItem(badgeId); // v0.54 — the ribbons
   if(!alreadyEarned){
     aide.trainerBag[badgeId]=(aide.trainerBag[badgeId]||0)+1;
     recordBadgeEarned(aide,badgeId); // v0.54 — first-8 badge row order
@@ -2109,7 +2132,7 @@ function runGymEncounterSilent(trainerId,tier,summary,idx=0){
 // trainerName -> portrait image URL. All 13 verified against Bulbagarden Archives (FRLG set —
 // chosen for a consistent single era across all 13, since Agatha/Lorelei have no HGSS sprites
 // at all: HGSS's Kanto rematch reuses Johto's own Elite Four, not a Lorelei/Agatha reunion).
-// Falls back to a 🧑 emoji (same pattern as champion-badge's 🏆 fallback) if a URL ever breaks.
+// Falls back to a 🧑 emoji (same pattern as badgeIconHtml()'s 🏆) if a URL ever breaks.
 const TRAINER_SPRITE_MAP={
   'Brock':ASSET_BASE+'trainers/brock.png',
   'Misty':ASSET_BASE+'trainers/misty.png',
@@ -2133,7 +2156,22 @@ const TRAINER_SPRITE_MAP={
   'Jasmine':'https://archives.bulbagarden.net/media/upload/4/44/Spr_HGSS_Jasmine.png',
   'Pryce':'https://archives.bulbagarden.net/media/upload/4/43/Spr_HGSS_Pryce.png',
   'Clair':'https://archives.bulbagarden.net/media/upload/d/d7/Spr_HGSS_Clair.png',
-  'Red':'https://archives.bulbagarden.net/media/upload/e/e8/Spr_HGSS_Red.png'
+  'Red':'https://archives.bulbagarden.net/media/upload/e/e8/Spr_HGSS_Red.png',
+  // v0.58 — Hoenn: Emerald's own trainer pictures
+  'Roxanne':ASSET_BASE+'trainers/roxanne.png',
+  'Brawly':ASSET_BASE+'trainers/brawly.png',
+  'Wattson':ASSET_BASE+'trainers/wattson.png',
+  'Flannery':ASSET_BASE+'trainers/flannery.png',
+  'Norman':ASSET_BASE+'trainers/norman.png',
+  'Winona':ASSET_BASE+'trainers/winona.png',
+  'Tate & Liza':ASSET_BASE+'trainers/tate-and-liza.png',
+  'Juan':ASSET_BASE+'trainers/juan.png',
+  'Sidney':ASSET_BASE+'trainers/sidney.png',
+  'Phoebe':ASSET_BASE+'trainers/phoebe.png',
+  'Glacia':ASSET_BASE+'trainers/glacia.png',
+  'Drake':ASSET_BASE+'trainers/drake.png',
+  'Wallace':ASSET_BASE+'trainers/wallace.png',
+  'Steven':ASSET_BASE+'trainers/steven.png'
 };
 function getTrainerPortraitHtml(trainerName){
   const url=TRAINER_SPRITE_MAP[trainerName];
@@ -4729,6 +4767,12 @@ function startMission(idx=0){
 // Transient UI-only state — not persisted to `state`, resets every time the modal opens.
 let missionSortField=null; // null|'distance'|'alpha'|'encounters'|'catches'
 let missionSortDir='asc';
+// v0.58 — the destination list shows one region at a time (Jack): it opens on the aide's own region, and
+// "◀ Regions" goes back to a list of regions to pick from. null = that list; MAP_ALL_REGIONS = every
+// region at once (the list as it was before v0.58). Wander is unaffected: it still picks from everywhere.
+let missionRegion=null;
+function missionRegionOf(locId){ const l=getLocation(locId); return (l&&l.region)||'Other'; }
+function selectMissionRegion(region){ missionRegion=region; renderDestList(); const el=document.getElementById('dest-list-container'); if(el) el.scrollTop=0; }
 // v0.27 — Shop Condensing. Only applied when the location's shopTier is 'full' (currently
 // Celadon City, 58 purchasable items) — basic/lab tier shops stay flat lists (see DESIGN.md
 // "Shop UI"). null = showing category tiles; a key below = showing that category's item list.
@@ -5005,6 +5049,24 @@ function setMissionSort(field){
 function renderDestList(){
   const currentLoc=state.aides[missionModalAideIndex].currentLocation||'palletTown';
   let reachable=getReachableDiscoveredLocations(currentLoc,state.aides[missionModalAideIndex].trainerBag);
+  // v0.58 — regions with somewhere to go, in map order. With only one there is nothing to pick, so no
+  // back button and no region list.
+  const inRegion={}; reachable.forEach(loc=>{ const r=missionRegionOf(loc); inRegion[r]=(inRegion[r]||0)+1; });
+  const regions=getMapRegions().filter(r=>inRegion[r]);
+  if(regions.length<2) missionRegion=MAP_ALL_REGIONS;
+  else if(missionRegion!==null&&missionRegion!==MAP_ALL_REGIONS&&!inRegion[missionRegion]) missionRegion=null;
+  const regionBar=document.getElementById('dest-region-bar'), sortWrap=document.getElementById('dest-sort-buttons'), listBox=document.getElementById('dest-list-container');
+  if(sortWrap) sortWrap.style.display=missionRegion===null?'none':'flex';
+  if(regionBar) regionBar.innerHTML=regions.length<2?''
+    :missionRegion===null?'<div style="color:var(--main-text-secondary);font-size:11px;margin-bottom:8px;">Choose a region</div>'
+    :'<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;"><button onclick="selectMissionRegion(null)" style="padding:6px 10px;font-size:11px;border-color:var(--accent);color:var(--accent-light);">◀ Regions</button><span style="color:var(--main-text);font-size:12px;font-weight:bold;">'+(missionRegion===MAP_ALL_REGIONS?'All regions':missionRegion)+'</span></div>';
+  if(missionRegion===null){
+    const home=missionRegionOf(currentLoc);
+    const btn=(r,label,n)=>'<button onclick="selectMissionRegion(\''+r+'\')" style="display:flex;justify-content:space-between;width:100%;margin-bottom:6px;padding:10px;text-align:left;border-color:var(--main-border);color:var(--main-text-secondary);"><span>'+label+(r===home?' 📍':'')+'</span><span style="color:var(--main-text-muted);">'+fmtNum(n)+(n===1?' place':' places')+'</span></button>';
+    if(listBox) listBox.innerHTML=regions.map(r=>btn(r,r,inRegion[r])).join('')+btn(MAP_ALL_REGIONS,'All regions',reachable.length);
+    return;
+  }
+  if(missionRegion!==MAP_ALL_REGIONS) reachable=reachable.filter(loc=>missionRegionOf(loc)===missionRegion);
   // v0.28 — while sorted by Encounters specifically, hide locations with zero wild encounter
   // table rows (buildRouteTable().length===0) — these can never contribute a nonzero encounter
   // count and only cluttered that sort (Day Care, pure shop towns, Indigo pre-8-badges, etc.).
@@ -5084,6 +5146,7 @@ function showMissionModal(){
   missionSortField=null;
   missionSortDir='asc';
   const currentLoc=state.aides[missionModalAideIndex].currentLocation||'palletTown';
+  missionRegion=missionRegionOf(currentLoc); // v0.58 — opens on the aide's own region
   const modal=document.createElement('div');
   modal.id='mission-modal';
   modal.style.cssText='position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.85);z-index:1000;display:flex;align-items:center;justify-content:center;padding:16px;';
@@ -5098,7 +5161,7 @@ function showMissionModal(){
     '<button onclick="selectWanderMode(\'encounters\')" id="wander-select-btn-encounters" style="width:100%;padding:8px;margin-bottom:4px;font-size:11px;border-color:var(--main-border);color:var(--main-text-secondary);">🧭 Wander (lowest encounters)</button>'+
     '<button onclick="selectWanderMode(\'catches\')" id="wander-select-btn-catches" style="width:100%;padding:8px;margin-bottom:4px;font-size:11px;border-color:var(--main-border);color:var(--main-text-secondary);">🧭 Wander (lowest catches)</button>'+
     '<button onclick="selectWanderMode(\'random\')" id="wander-select-btn-random" style="width:100%;padding:8px;margin-bottom:8px;font-size:11px;border-color:var(--main-border);color:var(--main-text-secondary);">🧭 Wander (random)</button>';
-  modal.innerHTML='<div style="background:var(--main-panel);border:1px solid var(--accent);border-radius:8px;padding:16px;width:100%;max-width:340px;font-family:\'Courier New\',monospace;max-height:90vh;max-height:90dvh;overflow-y:auto;overscroll-behavior:contain;"><div style="color:var(--accent);font-size:13px;font-weight:bold;margin-bottom:12px;">🗺 Choose Destination</div><div style="font-size:10px;color:var(--main-text-muted);margin-bottom:8px;">From: '+currentLoc+'</div>'+wanderButtonHtml+sortButtonsHtml+'<div id="dest-list-container" style="max-height:220px;overflow-y:auto;overscroll-behavior:contain;"></div><div id="mission-summary" style="color:var(--main-text-secondary);font-size:11px;margin:10px 0;min-height:18px;"></div><div id="method-prefs"></div><div id="shop-section-container"></div><div style="display:flex;gap:8px;position:sticky;bottom:-16px;margin:8px -16px -16px;padding:10px 16px 16px;background:var(--main-panel);border-top:1px solid var(--main-border);"><button onclick="document.getElementById(\'mission-modal\').remove()" style="flex:1;">✕ Cancel</button><button id="confirm-mission" onclick="confirmMission()" class="primary" style="flex:1;" disabled>▶ Dispatch</button></div></div>';
+  modal.innerHTML='<div style="background:var(--main-panel);border:1px solid var(--accent);border-radius:8px;padding:16px;width:100%;max-width:340px;font-family:\'Courier New\',monospace;max-height:90vh;max-height:90dvh;overflow-y:auto;overscroll-behavior:contain;"><div style="color:var(--accent);font-size:13px;font-weight:bold;margin-bottom:12px;">🗺 Choose Destination</div><div style="font-size:10px;color:var(--main-text-muted);margin-bottom:8px;">From: '+((getLocation(currentLoc)||{}).name||currentLoc)+'</div>'+wanderButtonHtml+'<div id="dest-region-bar"></div>'+sortButtonsHtml+'<div id="dest-list-container" style="max-height:220px;overflow-y:auto;overscroll-behavior:contain;"></div><div id="mission-summary" style="color:var(--main-text-secondary);font-size:11px;margin:10px 0;min-height:18px;"></div><div id="method-prefs"></div><div id="shop-section-container"></div><div style="display:flex;gap:8px;position:sticky;bottom:-16px;margin:8px -16px -16px;padding:10px 16px 16px;background:var(--main-panel);border-top:1px solid var(--main-border);"><button onclick="document.getElementById(\'mission-modal\').remove()" style="flex:1;">✕ Cancel</button><button id="confirm-mission" onclick="confirmMission()" class="primary" style="flex:1;" disabled>▶ Dispatch</button></div></div>';
   document.body.appendChild(modal);
   renderDestList();
   renderShopSection(currentLoc);
@@ -5300,7 +5363,7 @@ function showPreambleModal(){
   document.body.appendChild(modal);
 }
 // v0.55 — New Player Preamble, part 2 (Jack): where to start. Kanto: Pallet Town with Rattata;
-// Johto: New Bark Town with Sentret. Carl Oak keeps his name either way. Explicit choice only (no
+// Johto: New Bark Town with Sentret; Hoenn (v0.58): Littleroot Town with Zigzagoon. Carl Oak keeps his name either way. Explicit choice only (no
 // dismiss by tapping outside), then the Gym Battle Default question as before.
 function showStartRegionModal(){
   const existing=document.getElementById('start-region-modal'); if(existing) existing.remove();
@@ -5318,8 +5381,8 @@ function showStartRegionModal(){
   };
   modal.innerHTML='<div style="background:var(--main-panel);border:1px solid var(--accent);border-radius:8px;padding:18px;width:100%;max-width:340px;max-height:90vh;max-height:90dvh;overflow-y:auto;overscroll-behavior:contain;font-family:\'Courier New\',monospace;">'
     +'<div style="color:var(--accent);font-size:14px;font-weight:bold;margin-bottom:12px;">Where will you start?</div>'
-    +'<div style="color:var(--main-text);font-size:12px;line-height:1.7;margin-bottom:16px;">Choose your starting region and your first Pokémon. You can travel to the other region later.</div>'
-    +'<div style="display:flex;gap:8px;">'+opt('Kanto','Pallet Town')+opt('Johto','New Bark Town')+'</div>'
+    +'<div style="color:var(--main-text);font-size:12px;line-height:1.7;margin-bottom:16px;">Choose your starting region and your first Pokémon. You can travel to the other regions later.</div>'
+    +'<div style="display:flex;gap:8px;">'+opt('Kanto','Pallet Town')+opt('Johto','New Bark Town')+opt('Hoenn','Littleroot Town')+'</div>'
     +'</div>';
   document.body.appendChild(modal);
 }
@@ -5388,6 +5451,7 @@ function objectiveProgressHtml(kind){
   if(kind==='league') return perAide((a,bag)=>hasChampionBadge(bag)?'Champion ✅':Math.min(8,countRegularBadges(bag))+' / 8 badges');
   if(kind==='badges'){ const t=getAllGymBadgeIds().length; return perAide((a,bag)=>{ const n=countRegularBadges(bag); return n+' / '+t+' badges'+(n>=t?' ✅':''); }); }
   if(kind==='red') return perAide((a,bag)=>bag['legend-ribbon']>0?'Legend Ribbon ✅':'not yet');
+  if(kind==='steven') return perAide((a,bag)=>bag['steel-ribbon']>0?'Steel Ribbon ✅':'not yet'); // v0.58
   if(kind==='shiny'){ const d=livingDexInfo(); return '✨ '+part(d.count('shiny'),d.total)+'<br><button onclick="openShinydex()" style="margin-top:6px;padding:6px 10px;font-size:10px;">Open Shinydex</button>'; }
   return '';
 }
@@ -5405,9 +5469,11 @@ function showWhatsNew(){
   modal.style.cssText='position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.85);z-index:1250;display:flex;align-items:center;justify-content:center;padding:16px;';
   modal.innerHTML='<div style="background:var(--main-panel);border:1px solid var(--accent);border-radius:8px;padding:16px;width:100%;max-width:340px;font-family:\'Courier New\',monospace;max-height:90vh;max-height:90dvh;overflow-y:auto;overscroll-behavior:contain;">'
     +'<div style="color:var(--accent);font-size:14px;font-weight:bold;margin-bottom:10px;">🎉 What\'s New</div>'
-    +list.map(v=>'<div style="color:#f4d03f;font-size:12px;font-weight:bold;margin:8px 0 4px;">v'+v.version+'</div><ul style="margin:0 0 8px 16px;color:var(--main-text);font-size:11px;line-height:1.6;">'+v.items.map(i=>'<li style="margin-bottom:4px;">'+i+'</li>').join('')+'</ul>').join('')
+    // v0.58 — both buttons above the list (Jack): the list grows every version and pushed them off the screen
+    +'<button class="primary" onclick="document.getElementById(\'whats-new-modal\').remove()" style="width:100%;padding:10px;margin-bottom:6px;">✔ Got it</button>'
     +discordLinkHtml()
-    +'<button class="primary" onclick="document.getElementById(\'whats-new-modal\').remove()" style="width:100%;padding:10px;margin-top:6px;">✔ Got it</button></div>';
+    +list.map(v=>'<div style="color:#f4d03f;font-size:12px;font-weight:bold;margin:8px 0 4px;">v'+v.version+'</div><ul style="margin:0 0 8px 16px;color:var(--main-text);font-size:11px;line-height:1.6;">'+v.items.map(i=>'<li style="margin-bottom:4px;">'+i+'</li>').join('')+'</ul>').join('')
+    +'</div>';
   document.body.appendChild(modal);
 }
 function checkWhatsNew(hadSave){
@@ -6048,7 +6114,7 @@ const DAYCARE_LOCATION_ID='pokemonDaycare'; // Kanto's (Route 5) — kept as the
 // pairs and eggs (state.daycareSlots is global); an aide at any of them can drop off and collect.
 // Naming: "Pokemon Daycare <Region>"; a region with two names its second by place. See DESIGN.md
 // "Day Care Network" and the New Region Checklist.
-const DAYCARE_LOCATION_IDS=['pokemonDaycare','pokemonDaycareJohto','pokemonDaycareSevii'];
+const DAYCARE_LOCATION_IDS=['pokemonDaycare','pokemonDaycareJohto','pokemonDaycareSevii','pokemonDaycareHoenn','pokemonDaycareBattleResort']; // v0.58 — Hoenn's two
 function isDaycareLocation(locId){ return DAYCARE_LOCATION_IDS.includes(locId); }
 function isAnyAideAtDaycare(){ return state.aides.some(a=>isDaycareLocation(a.currentLocation)); }
 // The Day Care place to redraw after a Day Care action: the one open on the map, else one an aide
@@ -7446,7 +7512,7 @@ function buildAideCapReadoutHtml(aide){
   if(typeof TRAINERS_DATA==='undefined'||!TRAINERS_DATA.length) return '';
   const badges=countRegularBadges(aide.trainerBag);
   const cap=getLevelCap(aide.trainerBag);
-  // v0.54 — a total across regions (no "/8"); the Champion Badge shows under Trophies in View All.
+  // v0.54 — a total across regions (no "/8"); the Champion Ribbon shows under Trophies in View All.
   return '<div style="font-size:10px;color:#f4d03f;padding:2px 12px 0;">🎖 Badges: '+badges+' · Level Cap: '+cap+'</div>';
 }
 
@@ -9369,7 +9435,7 @@ const SAVE_KEY='pokeprof_save';
 // batch-evolve prompt, offline friendship parity, dual-root family breeding, Ditto
 // breeding-placeholder fix, Family IV Inheritance pool fix) is a bug fix or UI/logic-only, no
 // additional schema impact.
-const SAVE_VERSION=42; // v0.56.7 — research pages gain completeLogged; pages already complete added once to the kept-forever list (milestone code 'r', time 0). Previously 41: v0.56.4 — Custom log toggles (logCustomFilters.toggles, migrated from categories) + kept-forever state.logMilestones; log entries gain kind/t. Previously 40: v0.56 — Route 10 North ↔ Power Plant now needs Surf: one-time move of any aide stranded at/heading to the Power Plant without Surf; no new fields. Previously 39: v0.54 — per-aide badgeOrder (first-8 badge row) + Sevii Transit Hub removal cleanup. Previously 38: v0.52 — one-time cleanup: HM Fly (removed from items.js) taken out of every aide's bag and refunded; no new fields. Previously 37: v0.51 — storage moved to per-record IndexedDB, no new fields. Previously 36: v0.49 — shinyCap + shinyCapOverrides. Previously 35: v0.48 — state.visitedLocations (Wander unexplored priority). Previously 34: v0.47 — one-time research cleanup (Same-Method Multi-Branch Completeness) + Shedinja backfill; no new fields. Previously 33: v0.45.5 — state.locationEncounterLog re-keyed from bare dexId to dexId+'|'+(formName||'') (see migrateLocationEncounterLogKeys(), "Wild Encounter Form Resolution" in DESIGN.md)
+const SAVE_VERSION=43; // v0.58 — Hoenn and the two new Bell Tower places: every place next to a visited one is discovered once (links added after the visit); no new fields. Previously 42: v0.56.7 — research pages gain completeLogged; pages already complete added once to the kept-forever list (milestone code 'r', time 0). Previously 41: v0.56.4 — Custom log toggles (logCustomFilters.toggles, migrated from categories) + kept-forever state.logMilestones; log entries gain kind/t. Previously 40: v0.56 — Route 10 North ↔ Power Plant now needs Surf: one-time move of any aide stranded at/heading to the Power Plant without Surf; no new fields. Previously 39: v0.54 — per-aide badgeOrder (first-8 badge row) + Sevii Transit Hub removal cleanup. Previously 38: v0.52 — one-time cleanup: HM Fly (removed from items.js) taken out of every aide's bag and refunded; no new fields. Previously 37: v0.51 — storage moved to per-record IndexedDB, no new fields. Previously 36: v0.49 — shinyCap + shinyCapOverrides. Previously 35: v0.48 — state.visitedLocations (Wander unexplored priority). Previously 34: v0.47 — one-time research cleanup (Same-Method Multi-Branch Completeness) + Shedinja backfill; no new fields. Previously 33: v0.45.5 — state.locationEncounterLog re-keyed from bare dexId to dexId+'|'+(formName||'') (see migrateLocationEncounterLogKeys(), "Wild Encounter Form Resolution" in DESIGN.md)
 // v0.45.4 — state.researchLog re-keyed from bare dexId to dexId+'|'+(formName||'') (per-form research identity; see "Research Log — Per-Form Identity" in DESIGN.md)
 let saveTimer=0;
 
@@ -9627,7 +9693,9 @@ function loadGame(data){ // v0.51 — takes the parsed save object; storage is r
     // genuine v0.45.4 save (version 32) would have been rejected outright on load. Same mechanical
     // gap this comment's own migration-history model is supposed to prevent — see rule 17/19 in
     // workflow.md (grep the old version string, confirm zero unintended hits) — added `!==32` below.
-    if(data.version!==SAVE_VERSION&&data.version!==41&&data.version!==40&&data.version!==39&&data.version!==38&&data.version!==37&&data.version!==36&&data.version!==35&&data.version!==34&&data.version!==33&&data.version!==32&&data.version!==31&&data.version!==30&&data.version!==29&&data.version!==28&&data.version!==27&&data.version!==26&&data.version!==25&&data.version!==24&&data.version!==23&&data.version!==22&&data.version!==21&&data.version!==20&&data.version!==19&&data.version!==18&&data.version!==17&&data.version!==16&&data.version!==15&&data.version!==14&&data.version!==13&&data.version!==12&&data.version!==11) return false;
+    // v0.58 — a range instead of a list with one entry per version (forgetting to add the last one would
+    // lock every player out of their save; caught twice). Oldest supported: 11.
+    if(!(data.version>=11&&data.version<=SAVE_VERSION)) return false;
     const s=data.state;
     // v0.39.1 — aide-owned fields (party/dex/trainerBag/currentLocation/mission-and-travel/
     // gymProgress/lastHealLocation/wanderMode) now live in state.aides[]. A pre-v26 save has them
@@ -10098,6 +10166,14 @@ function loadGame(data){ // v0.51 — takes the parsed save object; storage is r
         if(aide.lastHealLocation===PLANT) aide.lastHealLocation=TO;
         if(aide.wipeRecallLocation===PLANT) aide.wipeRecallLocation=null;
       });
+    }
+    // ── SAVE_VERSION 43 MIGRATION (v0.58) ── places next to a visited one are discovered on arrival, so a
+    // link added in an update stays hidden until the aide goes back. Reveal them once: the upper parts of
+    // Bell Tower for anyone who has been there, and Hoenn's ports for anyone who has been aboard the S.S.
+    // Aqua or S.S. Anne. Nothing else can change (every older link was already revealed on the visit).
+    if(data.version<43&&typeof CONNECTIONS_DATA!=='undefined'){
+      const been=new Set([...(state.visitedLocations||[]),...state.aides.map(x=>x.currentLocation)]);
+      CONNECTIONS_DATA.forEach(c=>{ if(been.has(c.fromLocationId)&&getLocation(c.toLocationId)) state.discoveredLocations.add(c.toLocationId); });
     }
     // v0.45.1 fix — the actual bug: state.formsDiscovered was only ever assigned inside the
     // backfill block below, which is guarded to skip any save that already HAS the field. That
@@ -10651,14 +10727,15 @@ function openCloudPanel(){
 }
 
 // v0.55 — starting regions (Jack): chosen in the New Player Preamble. Kanto is the default a new
-// save is created with; choosing Johto rebuilds the brand-new save there (startNewGameIn()).
+// save is created with; choosing Johto or Hoenn rebuilds the brand-new save there (startNewGameIn()).
 const START_REGIONS={
   Kanto:{locationId:'palletTown',starter:'Rattata'},
-  Johto:{locationId:'newBarkTown',starter:'Sentret'}
+  Johto:{locationId:'newBarkTown',starter:'Sentret'},
+  Hoenn:{locationId:'littlerootTown',starter:'Zigzagoon'} // v0.58
 };
 function init(starter='Rattata'){
   const carl=state.aides[0];
-  const s=makePokemon(starter,5,Math.random()<0.5?'M':'F',carl.name); // Rattata and Sentret are both 50/50
+  const s=makePokemon(starter,5,Math.random()<0.5?'M':'F',carl.name); // Rattata, Sentret and Zigzagoon are all 50/50
   carl.party.push(s); state.dex.push(s);
   state.dexHistory[s.pokedexId]=(state.dexHistory[s.pokedexId]||0)+1;
   recordFormDiscovered(s.pokedexId,s.formName); // v0.45
@@ -10706,8 +10783,8 @@ function buildNewGameState(startLoc){
     logMilestones:[]
   };
 }
-// v0.55 — the Preamble's region choice. Kanto keeps the save boot already made; Johto replaces it with
-// a fresh Johto start (nothing has happened in the save yet — the choice comes before play).
+// v0.55 — the Preamble's region choice. Kanto keeps the save boot already made; any other region replaces
+// it with a fresh start there (nothing has happened in the save yet — the choice comes before play).
 function startNewGameIn(region){
   const r=START_REGIONS[region]||START_REGIONS.Kanto;
   if(region!=='Kanto'){
@@ -10738,7 +10815,7 @@ if(!hasSave&&boot.data&&boot.data.version>SAVE_VERSION) throw new Error('This sa
 if(!hasSave&&(boot.data||boot.unreadable)) throw Object.assign(new Error(boot.unreadable||_loadGameError||'This save could not be loaded'),{name:'SaveLoadError'});
 _bootLocalSavedAt=hasSave&&boot.data?(boot.data.savedAt||0):0;
 if(!hasSave){
-  // v0.55 — a new save starts in Kanto; the Preamble's region choice can move it to Johto. A reload
+  // v0.55 — a new save starts in Kanto; the Preamble's region choice can move it. A reload
   // before choosing keeps this Kanto start (the save already exists then).
   state=buildNewGameState(START_REGIONS.Kanto.locationId);
   init(START_REGIONS.Kanto.starter);
@@ -11421,7 +11498,7 @@ function renderMap(){
     // v0.54 — label thinning: non-town labels (places that don't heal) hide when zoomed far out.
     const isTown=locData.heals===true||locData.heals==='TRUE'||locData.heals==='true';
     // v0.56 — a dungeon dot is labelled with the dungeon's name, plus the floor an aide is on.
-    let labelText=group?group.label:(locData.name||locId);
+    let labelText=group?group.label:(locData.mapLabel||locData.name||locId); // v0.58 — mapLabel: a shorter name for the map only
     if(group&&isCurrent){
       const floors=[...new Set(aidesHere.map(a=>{ const f=group.floors.find(f=>f[0]===a.currentLocation); return f?f[1]:null; }).filter(Boolean))];
       if(floors.length) labelText+=' · '+floors.join(', ');

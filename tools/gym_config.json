@@ -1,0 +1,26 @@
+{
+ "_about": "Gym, League and challenge teams by region, read by tools/gym_builder.py. Species lists read left to right: 'Geodude Graveler@25 Golem@t8' = Geodude, Graveler from Lv 25, Golem from tier 8 (use @t8 for stone and trade evolutions). See DESIGN.md 'New Region Playbook'.",
+ "Hoenn": {
+  "gyms": [
+   {"id": "roxanne", "name": "Roxanne", "place": "rustboroCity", "badge": "stone-badge", "type": "Rock", "first": "Geodude Graveler@25 Golem@t8", "tier3": "Lileep Cradily@40", "tier5": "Anorith Armaldo@40", "tier8": "Aggron", "ace": "Nosepass Probopass@t8", "tier10": "Relicanth"},
+   {"id": "brawly", "name": "Brawly", "place": "dewfordTown", "badge": "knuckle-badge", "type": "Fighting", "first": "Machop Machoke@28 Machamp@t8", "tier3": "Meditite Medicham@37", "tier5": "Breloom", "tier8": "Heracross", "ace": "Makuhita Hariyama@24", "tier10": "Gallade"},
+   {"id": "wattson", "name": "Wattson", "place": "mauvilleCity", "badge": "dynamo-badge", "type": "Electric", "first": "Voltorb Electrode@30", "tier3": "Magnemite Magneton@30 Magnezone@t8", "tier5": "Ampharos", "tier8": "Raichu", "ace": "Electrike Manectric@26", "tier10": "Lanturn"},
+   {"id": "flannery", "name": "Flannery", "place": "lavaridgeTown", "badge": "heat-badge", "type": "Fire", "first": "Numel Camerupt@33", "tier3": "Slugma Magcargo@38", "tier5": "Ninetales", "tier8": "Houndoom", "ace": "Torkoal", "tier10": "Blaziken"},
+   {"id": "norman", "name": "Norman", "place": "petalburgCity", "badge": "balance-badge", "type": "Normal", "first": "Zigzagoon Linoone@20", "tier3": "Spinda", "tier5": "Loudred Exploud@40", "tier8": "Zangoose", "ace": "Slakoth Vigoroth@18 Slaking@36", "tier10": "Kecleon"},
+   {"id": "winona", "name": "Winona", "place": "fortreeCity", "badge": "feather-badge", "type": "Flying", "first": "Wingull Pelipper@25", "tier3": "Tropius", "tier5": "Skarmory", "tier8": "Swellow", "ace": "Swablu Altaria@35", "tier10": "Crobat"},
+   {"id": "tateAndLiza", "name": "Tate & Liza", "place": "mossdeepCity", "badge": "mind-badge", "type": "Psychic", "first": "Lunatone", "tier3": "Baltoy Claydol@36", "tier5": "Xatu", "tier8": "Grumpig", "ace": "Solrock", "tier10": "Gardevoir"},
+   {"id": "juan", "name": "Juan", "place": "sootopolisCity", "badge": "rain-badge", "type": "Water", "first": "Luvdisc", "tier3": "Barboach Whiscash@30", "tier5": "Sealeo Walrein@44", "tier8": "Crawdaunt", "ace": "Horsea Seadra@32 Kingdra@t8", "tier10": "Starmie"}
+  ],
+  "league": {
+   "id": "hoennLeague", "place": "hoennPokemonLeague", "trophy": "hoenn-champion-ribbon",
+   "legs": [
+    {"name": "Sidney", "type": "Dark", "tier9": "Mightyena 46, Shiftry 48, Cacturne 46, Crawdaunt 48, Absol 49", "tier10": "Mightyena, Shiftry, Cacturne, Crawdaunt, Sharpedo, Absol"},
+    {"name": "Phoebe", "type": "Ghost", "tier9": "Dusclops 48, Banette 49, Sableye 50, Banette 49, Dusclops 51", "tier10": "Banette, Sableye, Dusknoir, Froslass, Banette, Dusknoir"},
+    {"name": "Glacia", "type": "Ice", "tier9": "Sealeo 50, Glalie 50, Sealeo 52, Glalie 52, Walrein 53", "tier10": "Glalie, Froslass, Walrein, Glalie, Froslass, Walrein"},
+    {"name": "Drake", "type": "Dragon", "tier9": "Shelgon 52, Altaria 54, Kingdra 53, Flygon 53, Salamence 55", "tier10": "Altaria, Kingdra, Flygon, Salamence, Flygon, Salamence"},
+    {"name": "Wallace", "type": "Water", "tier9": "Wailord 57, Tentacruel 55, Ludicolo 56, Whiscash 56, Gyarados 56, Milotic 58", "tier10": "Wailord, Tentacruel, Ludicolo, Whiscash, Gyarados, Milotic"}
+   ]
+  },
+  "challenge": {"id": "steven", "name": "Steven", "place": "meteorFallsStevensCave", "trophy": "steel-ribbon", "type": "Steel", "tier9": "Skarmory 77, Claydol 75, Aggron 76, Cradily 76, Armaldo 76, Metagross 78"}
+ }
+}

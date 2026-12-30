@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""PokeProf - whole-world map picture (planning tool, nothing in the game uses it yet).
+"""PokeProf - whole-world map picture, and since v0.58 the game's land (tools/map_build.py runs it).
 
     python3 tools/world_map.py OUT.png              the world plan with names
     python3 tools/world_map.py OUT.png --no-names   the land only
@@ -9,7 +9,7 @@
 
 Needs: pip install numpy opencv-python-headless shapely cairocffi (and the DejaVu Sans font for the names);
 --game also needs scikit-image. Same inputs give the same result. It only writes the OUT file you name, and
-refuses mapart.js: putting the land in the game is its own version.
+refuses mapart.js: tools/map_build.py writes that.
 
 What it does (DESIGN.md: Map System -> World Map Look -> World Plan):
   1. LAYOUT, below: every region's rough outline, mountain ranges, climate, lakes, towns and names, in map

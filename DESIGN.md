@@ -161,7 +161,7 @@ proceeds; new entries are appended in the version order they were fixed.
 - New places next to visited ones stayed hidden on a save that ran v0.58's one-time step with old files — fixed v0.59, see Discovery
 - Regional and other forms showed the regular sprite, and fought with the regular types, in gym and League battles — fixed v0.59, see Move-Picker, Battle-Math, and Display Fixes
 - A slow start used up the offline catch-up limit, and a reload right after opening threw the result away — fixed v0.59, see Offline Catch-Up
-- Mt. Moon, Ice Path and Granite Cave could be crossed without their lower floors — fixed v0.59, see Split Floors
+- Several dungeons could be crossed without their lower floors or the walk back up (Mt. Moon, Ice Path, Granite Cave, Pokémon Mansion, Meteor Falls, Shoal Cave, Hoenn's Victory Road, Mt. Silver) — fixed v0.59, see Split Floors
 
 ---
 
@@ -553,9 +553,9 @@ that section, rather than left as a second source of truth.
 - **How it's measured:** the shortest walk through the game's own map between a place's exits, averaged over every pair of exits, every HM and door assumed open. Then 5 steps of grass or cave floor = 1 cycle, 6 of water = 1, 20 of plain ground = 1. A dead end is the walk to its far end × 0.8 (it only counts when a Wandering aide leaves). Rounded, never below 1; a full route at least 2. Same formula as Johto Region → Travel Times. Example: Pokémon Tower 3F, 23 steps between its stairs, 23 ÷ 5 = 4.6 → 5.
 - **No wild Pokémon in the game means plain ground,** whatever the tiles look like (Pokémon Tower 1F and 2F stay at 1; Silph Co, Rocket Hideout, Team Rocket HQ).
 - **Dungeons whose path loops back** (Mt. Moon, Ice Path, Cerulean Cave, Seafoam Islands, Lost Cave) use the walk needed to get through, floor by floor. Holes aren't used as shortcuts.
-- **v0.59:** Mt. Moon and Ice Path were remeasured with their split floors, and Granite Cave B2F gained the walk back up to Steven's Room. Numbers in Split Floors, below.
+- **v0.59:** dungeons were traced again by their real path and every HeartGold/SoulSilver estimate was replaced by a real walk. Numbers in Split Floors, below; they win over older tables.
 - **Victory Road counts its boulder puzzles.** They're solved once and stay solved, so each floor is the average of the first trip and later ones: 1F 100 and 31 steps → 13, 2F 148 and 62 → 21, 3F 164 and 10 → 17.
-- **Not changed:** towns (1), Pokémon Mansion (its switch doors make the measurement a rough guess), Icefall Cave (Jack's numbers there set the ice rate), and every Johto place already measured in v0.53. Puzzles anywhere but Victory Road aren't counted.
+- **Not changed:** towns (1), Pokémon Mansion (its switch doors make the measurement a rough guess), Icefall Cave (Jack's numbers there set the ice rate), and every Johto place already measured in v0.53. Puzzles anywhere but Victory Road aren't counted. *(v0.59: Pokémon Mansion is measured now.)*
 - **Bell Tower becomes three places on one dot,** because it measured 44 as one: **Bell Tower 1F-3F** (`bellTower`, keeps its id for saves) 12, **Bell Tower - 4F-6F** (`bellTower4F`) 18, **Bell Tower - 7F-Top** (`bellTowerTop`) 12. They link in a row; the Rainbow Wing gate stays at Ecruteak. Rattata and Gastly are on all three with the same table. **Ho-Oh is only at the top**, 30 cycles up from Ecruteak. Spinda and Chatot stay on 1F-3F. This replaces the v0.53 decision to keep it as one place.
 - **Steps, Bell Tower (Crystal):** 1F 23 (plain), 2F 15, 3F 37, 4F 22, 5F 26, 6F 41, 7F 32, 8F 18, 9F 21, roof 10 (plain).
 - **Tool:** `python3 tools/travel_times.py --firered PATH` measures Kanto and Sevii (needs a copy of `pret/pokefirered`), including Victory Road's puzzles, and lists every place that differs from `locations.js`. It never writes a game file. Bell Tower and Team Rocket HQ were measured from `pret/pokecrystal`; the Johto Safari areas are estimates from map size. The script behind Hoenn's step counts wasn't kept; the counts are in Hoenn Region → Places.
@@ -570,39 +570,111 @@ that section, rather than left as a second source of truth.
 | Celadon → Fuchsia | 14 | 15 |
 | One Island → Summit | 32 | 38 |
 
-### Split Floors — No Skipping Through Dungeons (v0.59, Jack)
-- **Rule (Jack): an aide has to go through the floors the games make you go through.** When one floor is two halves that don't connect, it is two places, so a dungeon can't be crossed by skipping the floors between them. Rock Tunnel, Seafoam and both Victory Roads already worked this way.
-- **Found by checking the FireRed, Crystal and Emerald maps** for floors whose exits can't reach each other. Three dungeons were wrong:
+### Split Floors — Every Floor by Its Real Path (v0.59, Jack)
+- **Rule (Jack): as close to the games as possible.** An aide gets to any floor by the path the games make you take, and each floor's number is only the walk through that floor.
+- **A floor whose halves don't connect is two places** (1FW and 1FE), each with its own time and the floor's wild table. That's how one floor can be passed twice with two different times. Rock Tunnel and Seafoam already worked this way.
+- **Never** pile a later floor's walk onto an earlier floor, and never average two halves into one number (both tried and dropped, Dec 31, 2026).
+- **The number counts only while an aide passes through.** An aide researching on a floor isn't affected by it.
+- **Same way of measuring as v0.58** (Measured Travel Times): shortest walk, grass share, 5 grass or cave = 1, 6 water = 1, 20 plain = 1. Jack looked at a walker that goes out of its way for grass and kept this one (Dec 31, 2026).
+- **How they were found:** the real walk to every dungeon floor, traced tile by tile in FireRed, Emerald, Crystal and HeartGold, compared with the route the game's links give.
 
-| Dungeon | v0.58 let aides go | The games need | v0.59 |
+**Paths and times** (**bold** = new place; the half you enter first keeps the old id, so saves, records and aides there are unaffected):
+
+| Dungeon | Path, in order | Total | v0.58 |
 |---|---|---|---|
-| Mt. Moon | 1F → B1F → Route 4, past B2F | 1F → B1F → B2F → the other half of B1F → Route 4 | B1F becomes B1FW and B1FE |
-| Ice Path | 1F → Blackthorn, past three floors | down to B3F, then back up the other side | 1F, B1F and B2F each become W and E |
-| Granite Cave | 1F → Steven's Room, past B1F and B2F | in through B1F and B2F; out by two ledges straight to 1F | Steven's Room: in from B2F, out to 1F |
+| Mt. Moon | 1F 19, B1FW 7, B2F 25, **B1FE 1** | 52 | 27 |
+| Ice Path | 1FW 28, B1FW 12, B2FW 2, B3F 6, **B2FE 3**, **B1FE 7**, **1FE 4** | 62 | 16 |
+| Victory Road (Kanto) | 1F 13, 2FW 18, 3F 17, **2FE 3** | 51 | 51 |
+| Victory Road (Hoenn) | 1FW 9, B1FE 14, B2F 13, **B1FW 5**, **1FE 12** | 53 | 21 |
+| Granite Cave → Steven's Room | 1FE 6, B1FE 1, B2F 12, **B1FW 8**, **1FW 7** | 34 | 6 |
+| Pokémon Mansion → B1F | 1FW 4, 2F 8, 3F 2, **1FE 4** | 18 | 11 |
+| Meteor Falls → Steven's Cave | 1F 7, 1F Back 3, B1F 6, **1F North 1** | 17 | 7 |
+| Meteor Falls → B1F Back | 1F 7, 1F Back 3, B1F 6, **1F Back West 8**, **B1F East 5** | 29 | 16 |
+| Shoal Cave → Ice Room | Entrance 16, **Stairs 5**, **Inner 17**, Lower 6 | 44 | 15 |
+| Cerulean Cave → B1F | 1F 21, 2F 14, **1FW 1** | 36 | 35 |
+| Mt. Silver → Summit (Red) | 1F 5, Mountainside 9, **1F North 12**, 1F Top 36, Top 13, 4F 8 | 83 | 34 |
+| Union Cave, Route 32 → 33 | 1F 6, 1FS 6 | 12 | 32 |
 
-- **Places.** The half you enter first keeps the old id, so saves, records and aides standing there are unaffected. Both halves use the floor's existing wild table.
+**New places (18).** All sit in their dungeon's floor list; none gets a dot.
 
-| Id | Name | Travel time | Steps behind it |
+| Id | Name | Time | Steps |
 |---|---|---|---|
-| `mtMoon` | Mt. Moon | 19 (same) | 94 |
-| `mtMoonB1F` | Mt. Moon - B1FW (was B1F) | 8 → 7 | 34 |
-| `mtMoonB2F` | Mt. Moon - B2F | 20 → 25 | 123 to cross it; it was measured as a dead end |
-| `mtMoonB1FE` | Mt. Moon - B1FE (**new**) | 1 | 6 |
-| `icePath` | Ice Path 1FW (was 1F) | 16 → 28 | 97, 18 of them ice |
-| `icePathB1F` | Ice Path - B1FW (was B1F) | 8 → 12 | 34 to the ladder |
-| `icePathB2F` | Ice Path - B2FW (was B2F) | 1 → 2 | 18, 14 ice |
-| `icePathB3F` | Ice Path - B3F | 4 → 6 | 18; it was measured as a dead end |
-| `icePathB2FE` | Ice Path - B2FE (**new**) | 3 | 18, 11 ice |
-| `icePathB1FE` | Ice Path - B1FE (**new**) | 7 | 28, 8 ice |
-| `icePath1FE` | Ice Path - 1FE (**new**) | 4 | 18, 6 ice |
-| `graniteCaveB2F` | Granite Cave - B2F | 5 → 28 | 61, then 42 back through B1F and 37 through the back of 1F |
+| `mtMoonB1FE` | Mt. Moon - B1FE | 1 | 6 |
+| `icePathB2FE` | Ice Path - B2FE | 3 | 18, 11 ice |
+| `icePathB1FE` | Ice Path - B1FE | 7 | 28, 8 ice |
+| `icePath1FE` | Ice Path - 1FE | 4 | 18, 6 ice |
+| `victoryRoad2FE` | Victory Road - 2FE | 3 | 13 |
+| `hoennVictoryRoadB1FW` | Victory Road (Hoenn) - B1FW | 5 | 24 |
+| `hoennVictoryRoad1FE` | Victory Road (Hoenn) - 1FE | 12 | 59 |
+| `graniteCaveB1FW` | Granite Cave - B1FW | 8 | 42 |
+| `graniteCave1FW` | Granite Cave - 1FW | 7 | 37 |
+| `pokemonMansion1FE` | Pokemon Mansion - 1FE | 4 | 18 in from the hole, 23 out |
+| `meteorFalls1FN` | Meteor Falls - 1F North | 1 | 3 |
+| `meteorFalls1FBackW` | Meteor Falls - 1F Back West | 8 | 39 |
+| `meteorFallsB1FE` | Meteor Falls - B1F East | 5 | 28, 17 water |
+| `shoalCaveStairs` | Shoal Cave - Stairs Room | 5 | 26 |
+| `shoalCaveInner` | Shoal Cave - Inner Room | 17 | 83 |
+| `ceruleanCave1FW` | Cerulean Cave - 1FW | 1 | 4 |
+| `mtSilver1FN` | Mt. Silver - 1F North | 12 | 61 |
+| `unionCaveB1FN` | Union Cave - B1FN | 8 | 44, 11 water |
 
-- **Links.** Mt. Moon: 1F – B1FW – B2F – B1FE – Route 4 (B1FW no longer touches Route 4). Ice Path: Route 44 – 1FW – B1FW – B2FW – B3F – B2FE – B1FE – 1FE – Blackthorn (1FW no longer touches Blackthorn). The Strength gate stays between B2FW and B3F, both ways, where the boulder puzzle is; the 1F – Blackthorn Strength gate goes away with its link.
-- **Steven's Room** is the first one-way link: B2F → Steven's Room, no item of its own (Flash is already needed for B1F and B2F), and Steven's Room → 1F, as before. 1F → Steven's Room is removed. The walk back up is counted on B2F because travel time is spent on places an aide passes *through*, never on its destination. It's the only home of Beldum (about 1 in 134).
-- **Trips** (encounters to cross, all items held): Route 4 West → Route 4 27 → 52. Route 44 → Blackthorn 16 → 62. For comparison, Kanto's Victory Road is 51.
-- **Kept as is:** Union Cave, which Jack drew with B1F and B2F between its halves even though the games link Routes 32 and 33 on 1F.
-- **Tests:** no route through Mt. Moon or Ice Path misses a floor; Wander and mission routes work with the one-way link; an aide saved partway through one of these dungeons keeps going and arrives.
-- `tools/travel_times.py`'s hand-set Mt. Moon numbers and its map split change with this.
+**Renamed or re-timed (old id kept):**
+
+| Id | Name | Time | Steps |
+|---|---|---|---|
+| `mtMoon` | same | 19 | 94 |
+| `mtMoonB1F` | Mt. Moon - B1FW | 8 → 7 | 34 |
+| `mtMoonB2F` | same | 20 → 25 | 123 to cross; it was a dead end |
+| `icePath` | Ice Path 1FW | 16 → 28 | 97, 18 ice |
+| `icePathB1F` | Ice Path - B1FW | 8 → 12 | 34 to the ladder |
+| `icePathB2F` | Ice Path - B2FW | 1 → 2 | 18, 14 ice |
+| `icePathB3F` | same | 4 → 6 | 18 to cross; it was a dead end |
+| `victoryRoad2F` | Victory Road - 2FW | 21 → 18 | first trip 135, later 49 (puzzle average, as before) |
+| `hoennVictoryRoad1F` | Victory Road (Hoenn) 1FW | 10 → 9 | 44 |
+| `hoennVictoryRoadB1F` | Victory Road (Hoenn) - B1FE | 4 → 14 | 68 |
+| `hoennVictoryRoadB2F` | same | 7 → 13 | 70, 45 water |
+| `graniteCave1F` | Granite Cave 1FE | 6 | 29 |
+| `graniteCaveB1F` | Granite Cave - B1FE | 1 | 4 |
+| `graniteCaveB2F` | same | 5 → 12 | 61 to cross; it was a dead end |
+| `pokemonMansion` | Pokemon Mansion 1FW | 11 → 4 | 22 |
+| `pokemonMansion2F` | same | 11 → 8 | 41, to the stairs for the hole |
+| `pokemonMansion3F` | same | 7 → 2 | 11 |
+| `shoalCave` | same (entrance and first half of the inner room) | 10 → 16 | 78 |
+| `shoalCaveLower` | Shoal Cave - Lower Room | 5 → 6 | 30 |
+| `skyPillar3F` | same | 4 → 10 | 3F 36 + 4, 4F 30 + 6 as plain ground (no wild Pokémon). The Mach Bike rides over the cracks |
+| `unionCave`, `unionCave1FS` | same | 11 and 10 → 6 and 6 | 60 from Route 32 to Route 33, half each |
+| `mtSilver1F` | same | 13 → 5 | 26 |
+| `mtSilverMountainside` | same | 4 → 9 | 87, 39% grass |
+| `mtSilver1FTop` | same | 10 → 36 | 181: the floor is a maze |
+| `mtSilverTop` | same | 5 → 13 | 99 in five pieces, two of them small caves |
+| `mtSilver4F` | same | 7 → 8 | 38 |
+| `mtSilver2F`, `mtSilver3F`, `mtSilverSummit` | same | 9, 5, 4 → 5, 1, 1 | dead ends: 30, 9 and 27 to the far end |
+| `cliffCave`, `cliffCave2F`, `cliffCaveB1F` | same | 3 each → 1, 2, 2 | 4, 10, 9 |
+| `whirlIslandsB3F` | same | 5 → 1 | 4. Whirl Islands keeps Jack's layout (Lugia at the bottom) |
+| `route47`, `route48`, `cliffEdgeGate` | same | 5, 3, 4 → 6, 4, 2 | average 73; 35, 15 water; 46 plain |
+| `safariZoneRockyBeach` | same | 2 → 3 | 32, a third of it water. The other 11 Johto areas measured 2, as they are |
+
+Pokémon Mansion's floors were Jack's own numbers because of the switch doors; the doors are solved now. Its B1F stays at 11.
+
+**Links**
+- **Mt. Moon:** 1F – B1FW – B2F – B1FE – Route 4. B1FW no longer touches Route 4.
+- **Ice Path:** Route 44 – 1FW – B1FW – B2FW – (Strength) – B3F – B2FE – B1FE – 1FE – Blackthorn. 1FW no longer touches Blackthorn, and that link's Strength gate goes with it.
+- **Victory Road (Kanto):** 2FW – 3F – 2FE – Indigo Plateau. Strength from 3F to 2FE (it was 3F to Indigo Plateau), none back.
+- **Victory Road (Hoenn):** 1FW – B1FE – B2F – B1FW – 1FE – Pokémon League. First links as before. B2F – B1FW: Flash both ways. B1FW – 1FE: Strength out, Strength + Flash back.
+- **Granite Cave:** 1FE – B1FE – B2F – B1FW – 1FW – Steven's Room, then **1FW → 1FE one way** (a ledge). Flash into B1FW and B2F. Steven's Room no longer touches 1FE. It's the only home of Beldum (about 1 in 134).
+- **Pokémon Mansion:** 1FW – 2F – 3F, **3F → 1FE one way** (the hole), 1FE – B1F, **1FE → Cinnabar one way** (the back door). 1FW no longer touches B1F.
+- **Meteor Falls:** B1F – 1F North – Steven's Cave (1F no longer touches it). **B1F → 1F Back West one way**, 1F Back West – B1F East, B1F East – B1F Back (Surf), **1F Back West → 1F Back one way** (a ledge). B1F no longer touches B1F Back.
+- **Shoal Cave:** Entrance – Stairs – Inner – Lower – (Strength) – Ice Room, and **Lower → Entrance one way** (a ledge).
+- **Cerulean Cave:** 1F – 2F – 1FW – B1F.
+- **Mt. Silver follows HeartGold/SoulSilver all the way (Jack, Dec 31, 2026);** before, it mixed in Crystal's three rooms. Outside – 1F – (Rock Climb) – Mountainside – 1F North – 1F Top – Top – (Rock Climb) – 4F – (Rock Climb) – Summit. 1F – 2F needs Surf, Waterfall and Rock Climb; 1F – 3F Surf and Waterfall, as before. Removed: 1F – 1F Top and 2F – Top. Top stays one place because every way through crosses all five pieces.
+- **Union Cave follows Crystal (Jack, Dec 31, 2026):** 1F – 1FS directly, no gate. 1FS – B1F – (Surf) – B2F is the side trip. B1F is two halves too: 1F – B1FN – (Surf) – Ruins of Alph. Removed: 1F – B1F, B2F – 1FS, and 1F – Ruins of Alph (it moves to B1FN; the map's dotted tunnel looks the same).
+- **Route 45 → Route 46 becomes one way (proposed, needs Jack's OK).** In Crystal the ledges only go down, so nobody walks up from Route 29 to Blackthorn. Left open, aides would skip the real Ice Path (62) through that link (28).
+- **Aides with Surf and Flash still go around Ice Path,** through Dark Cave (Route 44 → Blackthorn 29), because that way is real in the games and shorter. Without them they cross Ice Path.
+- These are the first one-way links.
+
+**Tests:** for every trip in the first table, the game's route is that list and that total, both ways; no route misses a floor; Wander and mission routes work with one-way links; every place can still reach every other with all items; an aide saved partway through one of these dungeons keeps going and arrives.
+- **No `SAVE_VERSION` change:** old ids stay and new ones are only added, as with Johto in v0.53.
+- **Tools:** the walkers that did this go into `tools/floor_paths.py` (FireRed, Emerald, Crystal and HeartGold maps) so the next region can use them. `tools/travel_times.py`'s hand-set numbers and map splits change to match.
 
 **Every change (old → new), 111 of 252 places:**
 - **Kanto (57 of 103):** `route1` 6→5, `route21` 15→16, `route22` 3→5, `viridianForest` 21→17, `diglettsCaveB1F` 15→30, `route3` 4→7, `route4` 3→6, `mtMoon` 14→19, `mtMoonB1F` 2→8, `mtMoonB2F` 10→20, `route25` 3→4, `ceruleanCave` 11→21, `ceruleanCave2F` 10→14, `ceruleanCaveB1F` 10→20, `route5` 3→2, `undergroundPath5` 1→2, `undergroundPath6` 1→2, `route6` 5→3, `route11` 9→5, `route12` 17→11, `route9` 5→6, `route10N` 2→7, `rockTunnel` 6→10, `rockTunnelB1FE` 7→18, `rockTunnel1FW` 5→7, `rockTunnelB1FW` 6→9, `rockTunnel1FS` 4→9, `route10S` 1→2, `pokemonTower3F` 1→5, `pokemonTower4F` 1→4, `pokemonTower5F` 1→4, `pokemonTower6F` 1→7, `pokemonTower7F` 1→2, `route8` 4→3, `undergroundPath8` 1→2, `undergroundPath7` 1→2, `silphCo` 1→2, `rocketHideout` 17→3, `route14` 6→3, `safariZone1` 9→4, `safariZone2` 9→11, `safariZone3` 9→3, `safariZone4` 9→2, `route16` 2→3, `route20E` 5→9, `route20W` 7→12, `seafoamIslandsW` 1→4, `seafoamIslandsB1FW` 5→6, `seafoamIslandsB2FW` 3→4, `seafoamIslandsB4F` 10→4, `seafoamIslandsB3FE` 7→10, `seafoamIslandsB2FE` 7→1, `seafoamIslandsB1FE` 5→2, `seafoamIslandsE` 9→1, `route23` 19→13, `victoryRoad2F` 18→21, `victoryRoad3F` 16→17.
@@ -918,7 +990,7 @@ Every wild table in `encounters.js` is generated by `tools/encounter_builder.py`
 ### Decisions (Dec 2026)
 None open.
 
-**Settled Dec 2026 (Jack's answers):** Bell Tower gate = Rainbow Wing; no gates for Pokémon blockers (Sudowoodo, like Snorlax); separate Kanto and Johto Safari Passes; links may need two items; Flash is a gate (details in Gates). Mt. Silver uses the game layout; Whirl Islands stays as drawn, because Lugia being at the bottom matters (details in Floor Matching). Mt. Mortar 2F's second item is Waterfall.
+**Settled Dec 2026 (Jack's answers):** Bell Tower gate = Rainbow Wing; no gates for Pokémon blockers (Sudowoodo, like Snorlax); separate Kanto and Johto Safari Passes; links may need two items; Flash is a gate (details in Gates). Mt. Silver uses the game layout (v0.59: HeartGold/SoulSilver's only); Whirl Islands stays as drawn, because Lugia being at the bottom matters (details in Floor Matching). Mt. Mortar 2F's second item is Waterfall.
 
 ### Map Source
 - Jack's grid map (Kanto in black, Johto in red), decoded into 95 Johto locations and 107 drawn links. Grid positions are checked against Kanto's (Viridian City is col 111, row 95 on both). Every link was re-checked pixel by pixel after one miss (Pokéathlon Dome ↔ National Park).
@@ -963,7 +1035,7 @@ None open.
 - Ice ×1.7 (Ice Path), from Jack's own Icefall Cave values.
 - Rounded, never below 1; every full route at least 2 (Jack, Dec 2026 — as in Kanto, where only partial spots like Route 4 West are 1; only Route 33 is raised). Towns and building floors 1 (Team Rocket HQ: 1 per floor, Jack's call). A single location made of several building floors gets 1 per floor: Bell Tower 9, Sprout Tower 3, Burned Tower 2. Ships fixed (S.S. Aqua 20).
 - Safari Zone areas 5 each (Jack's call: his Kanto Safari pace on the smaller HG/SS areas).
-- HG/SS-only places (Routes 47–48, Cliff Cave, Cliff Edge Gate, Whirl Islands B3F, Mt. Silver's HG/SS rooms, the Safari Zone) can't be walked step by step: their map tiles aren't in the HG/SS disassembly, only the map grid. Their steps are estimated from map size (about 12 steps per map block across, from Johto places in both games); caves count as all grass/cave, outdoor places use the average Johto route mix (13% grass, 15% surf, 72% plain). All flagged.
+- HG/SS-only places (Routes 47–48, Cliff Cave, Cliff Edge Gate, Whirl Islands B3F, Mt. Silver's HG/SS rooms, the Safari Zone) were estimated from map size until v0.59, because this document wrongly said their map tiles aren't in the HG/SS disassembly. They are, in `files/a/0/6/5` (one block per 32 × 32 tiles, placed by `files/fielddata/mapmatrix`; the tiles start at 0x14 plus the block's sound-data size). All are measured now: Split Floors.
 
 **Fit check:** against Jack's 71 non-town Kanto/Sevii values this lands within 30% for 30 of them, with a lower overall error than the earlier versions (walk's own grass tiles: 31 of 71; best-fitting plain-land rate of 10 steps = 1: 30 of 71). Jack's rule is used. Jack's Kanto numbers carry judgment walking distance doesn't capture (Cerulean Cave floors all 10–11, Pokémon Mansion floors 11, Ruby Path and Summit Path low), so the Johto numbers are consistent with each other and in Kanto's range, not a copy of the eyeballing. **Kanto and Sevii values are not changed.**
 
@@ -987,10 +1059,11 @@ None open.
 | `route32` | Route 32 | 83 | 13/7/63 | 7 |  |
 | `sproutTower` | Sprout Tower | 86 | 86/0/0 | 3 | dead end ×0.8; building floors: 3 (1 per floor); formula 14 |
 | `ruinsOfAlph` | Ruins of Alph | 27 | 1/0/26 | 1 |  |
-| `unionCave` | Union Cave | 56 | 46/10/0 | 11 | both halves measured on the whole 1F map |
-| `unionCaveB1F` | Union Cave - B1F | 16 | 6/10/0 | 3 |  |
+| `unionCave` | Union Cave | 30 | 30/0/0 | 6 | v0.59: half of the 60 steps from Route 32 to Route 33 |
+| `unionCaveB1F` | Union Cave - B1F | 16 | 6/10/0 | 3 | v0.59: the south half, by B2F |
+| `unionCaveB1FN` | Union Cave - B1FN | 44 | 33/11/0 | 8 | v0.59, new: the north half, by the Ruins of Alph |
 | `unionCaveB2F` | Union Cave - B2F | 55 | 18/37/0 | 8 | dead end ×0.8 |
-| `unionCave1FS` | Union Cave - 1FS | 63 | 49/14/0 | 10 | dead end ×0.8; both halves measured on the whole 1F map |
+| `unionCave1FS` | Union Cave - 1FS | 30 | 30/0/0 | 6 | v0.59: the other half of 1F |
 | `slowpokeWell` | Slowpoke Well | 54 | 46/8/0 | 11 |  |
 | `slowpokeWellB1F` | Slowpoke Well - B1F | 22 | 11/11/0 | 3 | dead end ×0.8 |
 | `ilexForest` | Ilex Forest | 61 | 55/6/0 | 12 |  |
@@ -1003,25 +1076,25 @@ None open.
 | `whirlIslands` | Whirl Islands 1F | 4 | 4/0/0 | 1 |  |
 | `whirlIslandsB1F` | Whirl Islands - B1F | 65 | 65/0/0 | 13 |  |
 | `whirlIslandsB2F` | Whirl Islands - B2F | 35 | 0/35/0 | 5 | dead end ×0.8 |
-| `whirlIslandsB3F` | Whirl Islands - B3F | 24 | 24/0/0 | 5 | HG/SS only: estimated from map size |
+| `whirlIslandsB3F` | Whirl Islands - B3F | 4 | 4/0/0 | 1 | measured v0.59 |
 | `whirlIslandsBottom` | Whirl Islands - Bottom | 12 | 12/0/0 | 2 | Lugia's room: small chamber, sized by eye (no wild walk) |
-| `cliffEdgeGate` | Cliff Edge Gate | 48 | 0/14/34 | 4 | HG/SS only: estimated from map size (only Surf encounters there, so its land counts as plain; about 30% surf assumed) |
-| `cliffCave` | Cliff Cave 1F | 16 | 16/0/0 | 3 | HG/SS only: estimated from map size, one cave split three ways |
-| `cliffCave2F` | Cliff Cave - 2F | 16 | 16/0/0 | 3 | HG/SS only: estimated from map size, one cave split three ways |
-| `cliffCaveB1F` | Cliff Cave - B1F | 16 | 16/0/0 | 3 | HG/SS only: estimated from map size, one cave split three ways |
+| `cliffEdgeGate` | Cliff Edge Gate | 46 | 0/0/46 | 2 | measured v0.59 (only Surf encounters there, so its land counts as plain) |
+| `cliffCave` | Cliff Cave 1F | 4 | 4/0/0 | 1 | measured v0.59 |
+| `cliffCave2F` | Cliff Cave - 2F | 10 | 10/0/0 | 2 | measured v0.59 |
+| `cliffCaveB1F` | Cliff Cave - B1F | 9 | 9/0/0 | 2 | measured v0.59 |
 | `safariZoneGate` | Safari Zone Gate | – | – | 1 | town |
-| `safariZoneWasteland` | Safari Zone - Wasteland | ~24 (est.) | – | 5 | Safari area (Jack: 5 each) |
-| `safariZoneDesert` | Safari Zone - Desert | ~24 (est.) | – | 5 | Safari area (Jack: 5 each) |
-| `safariZoneSavannah` | Safari Zone - Savannah | ~24 (est.) | – | 5 | Safari area (Jack: 5 each) |
-| `safariZonePeak` | Safari Zone - Peak | ~24 (est.) | – | 5 | Safari area (Jack: 5 each) |
-| `safariZonePlains` | Safari Zone - Plains | ~24 (est.) | – | 5 | Safari area (Jack: 5 each) |
-| `safariZoneMeadow` | Safari Zone - Meadow | ~24 (est.) | – | 5 | Safari area (Jack: 5 each) |
-| `safariZoneMountain` | Safari Zone - Mountain | ~24 (est.) | – | 5 | Safari area (Jack: 5 each) |
-| `safariZoneRockyBeach` | Safari Zone - Rocky Beach | ~24 (est.) | – | 5 | Safari area (Jack: 5 each) |
-| `safariZoneForest` | Safari Zone - Forest | ~24 (est.) | – | 5 | Safari area (Jack: 5 each) |
-| `safariZoneMarshland` | Safari Zone - Marshland | ~24 (est.) | – | 5 | Safari area (Jack: 5 each) |
-| `safariZoneWetland` | Safari Zone - Wetland | ~24 (est.) | – | 5 | Safari area (Jack: 5 each) |
-| `safariZoneSwamp` | Safari Zone - Swamp | ~24 (est.) | – | 5 | Safari area (Jack: 5 each) |
+| `safariZoneWasteland` | Safari Zone - Wasteland | 26–32 | – | 2 | measured v0.59 (v0.58: 2, v0.53: 5) |
+| `safariZoneDesert` | Safari Zone - Desert | 26–32 | – | 2 | measured v0.59 (v0.58: 2, v0.53: 5) |
+| `safariZoneSavannah` | Safari Zone - Savannah | 26–32 | – | 2 | measured v0.59 (v0.58: 2, v0.53: 5) |
+| `safariZonePeak` | Safari Zone - Peak | 26–32 | – | 2 | measured v0.59 (v0.58: 2, v0.53: 5) |
+| `safariZonePlains` | Safari Zone - Plains | 26–32 | – | 2 | measured v0.59 (v0.58: 2, v0.53: 5) |
+| `safariZoneMeadow` | Safari Zone - Meadow | 26–32 | – | 2 | measured v0.59 (v0.58: 2, v0.53: 5) |
+| `safariZoneMountain` | Safari Zone - Mountain | 26–32 | – | 2 | measured v0.59 (v0.58: 2, v0.53: 5) |
+| `safariZoneRockyBeach` | Safari Zone - Rocky Beach | 32 | – | 3 | measured v0.59 (v0.58: 2, v0.53: 5) |
+| `safariZoneForest` | Safari Zone - Forest | 26–32 | – | 2 | measured v0.59 (v0.58: 2, v0.53: 5) |
+| `safariZoneMarshland` | Safari Zone - Marshland | 26–32 | – | 2 | measured v0.59 (v0.58: 2, v0.53: 5) |
+| `safariZoneWetland` | Safari Zone - Wetland | 26–32 | – | 2 | measured v0.59 (v0.58: 2, v0.53: 5) |
+| `safariZoneSwamp` | Safari Zone - Swamp | 26–32 | – | 2 | measured v0.59 (v0.58: 2, v0.53: 5) |
 | `mtMortar` | Mt. Mortar 1F | 12 | 12/0/0 | 2 |  |
 | `mtMortar1F2` | Mt. Mortar - 1F-2 | 84 | 84/0/0 | 17 |  |
 | `mtMortar1F3` | Mt. Mortar - 1F-3 | 157 | 117/40/0 | 24 | dead end ×0.8; slowest spot in the game (Kanto/Sevii top out at 22) — Jack: keep |
@@ -1030,23 +1103,24 @@ None open.
 | `teamRocketHQ` | Team Rocket HQ | – | – | 1 | building floor (Jack: 1 each) |
 | `teamRocketHQB2F` | Team Rocket HQ - B2F | – | – | 1 | building floor (Jack: 1 each) |
 | `teamRocketHQB3F` | Team Rocket HQ - B3F | – | – | 1 | building floor (Jack: 1 each) |
-| `icePath` | Ice Path 1F | 58 | 45/0/12 | 16 | ice ×1.7 (Jack's Icefall Cave rate). **v0.59: split and remeasured, all four floors — see Split Floors** |
-| `icePathB1F` | Ice Path - B1F | 26 | 22/0/4 | 8 | ice ×1.7 (Jack's Icefall Cave rate) |
-| `icePathB2F` | Ice Path - B2F | 4 | 1/0/3 | 1 | ice ×1.7 (Jack's Icefall Cave rate) |
-| `icePathB3F` | Ice Path - B3F | 14 | 14/0/0 | 4 | ice ×1.7 (Jack's Icefall Cave rate); dead end ×0.8 |
+| `icePath` | Ice Path 1FW | 97 | – | 28 | 18 ice, ×1.7 (Jack's Icefall Cave rate). v0.59: all seven Ice Path places are in Split Floors |
+| `icePathB1F` | Ice Path - B1FW | 34 | – | 12 | v0.59, see Split Floors |
+| `icePathB2F` | Ice Path - B2FW | 18 | – | 2 | 14 ice; v0.59, see Split Floors |
+| `icePathB3F` | Ice Path - B3F | 18 | – | 6 | v0.59, see Split Floors |
 | `dragonsDen` | Dragon's Den | 84 | 24/60/0 | 12 | dead end ×0.8 |
 | `darkCaveW` | Dark Cave - West | 31 | 20/12/0 | 6 |  |
 | `darkCaveE` | Dark Cave - East | 48 | 23/25/0 | 9 |  |
 | `tohjoFalls` | Tohjo Falls | 20 | 7/13/0 | 3 | dead end ×0.8 |
 | `mtSilver` | Mt. Silver | 30 | 3/0/27 | 2 |  |
-| `mtSilver1F` | Mt. Silver - 1F | 65 | 65/0/0 | 13 |  |
-| `mtSilver1FTop` | Mt. Silver - 1F Top | 48 | 48/0/0 | 10 | HG/SS only: estimated from map size |
-| `mtSilver2F` | Mt. Silver - 2F | 46 | 46/0/0 | 9 |  |
-| `mtSilver3F` | Mt. Silver - 3F | 24 | 24/0/0 | 5 | HG/SS only: estimated from map size |
-| `mtSilverMountainside` | Mt. Silver - Mountainside | 47 | 6/7/34 | 4 | HG/SS only: estimated from map size, typical Johto route mix of grass/surf/plain |
-| `mtSilver4F` | Mt. Silver - 4F | 36 | 36/0/0 | 7 | HG/SS only: estimated from map size |
-| `mtSilverTop` | Mt. Silver - Top | 30 | 30/0/0 | 5 | dead end ×0.8 |
-| `mtSilverSummit` | Mt. Silver - Summit | 47 | 6/7/34 | 4 | HG/SS only: estimated from map size, typical Johto route mix of grass/surf/plain |
+| `mtSilver1F` | Mt. Silver - 1F | 26 | 26/0/0 | 5 | v0.59: HeartGold's map, the walk to Mountainside |
+| `mtSilver1FN` | Mt. Silver - 1F North | 61 | 61/0/0 | 12 | v0.59, new |
+| `mtSilver1FTop` | Mt. Silver - 1F Top | 181 | 181/0/0 | 36 | measured v0.59: a maze |
+| `mtSilver2F` | Mt. Silver - 2F | 30 | 30/0/0 | 5 | v0.59: HeartGold's Moltres chamber; dead end ×0.8 |
+| `mtSilver3F` | Mt. Silver - 3F | 9 | 9/0/0 | 1 | measured v0.59; dead end ×0.8 |
+| `mtSilverMountainside` | Mt. Silver - Mountainside | 87 | 34/0/53 | 9 | measured v0.59 |
+| `mtSilver4F` | Mt. Silver - 4F | 38 | 38/0/0 | 8 | measured v0.59 |
+| `mtSilverTop` | Mt. Silver - Top | 99 | 53/0/46 | 13 | v0.59: HeartGold's map, three stretches of mountainside and two small caves |
+| `mtSilverSummit` | Mt. Silver - Summit | 27 | 0/0/27 | 1 | measured v0.59; dead end ×0.8 |
 | `route27` | Route 27 | 56 | 2/38/16 | 7 |  |
 | `route28` | Route 28 | 41 | 7/4/30 | 4 |  |
 | `route29` | Route 29 | 53 | 16/0/37 | 5 |  |
@@ -1066,8 +1140,8 @@ None open.
 | `route44` | Route 44 | 63 | 2/0/61 | 3 |  |
 | `route45` | Route 45 | 49 | 7/0/42 | 3 |  |
 | `route46` | Route 46 | 35 | 4/0/31 | 2 |  |
-| `route47` | Route 47 | 58 | 8/9/42 | 5 | HG/SS only: estimated from map size, typical Johto route mix of grass/surf/plain |
-| `route48` | Route 48 | 35 | 5/5/25 | 3 | HG/SS only: estimated from map size, typical Johto route mix of grass/surf/plain |
+| `route47` | Route 47 | 73 | 2/21/50 | 6 | measured v0.59 |
+| `route48` | Route 48 | 35 | 6/15/14 | 4 | measured v0.59 |
 
 ### Floor Matching (done Dec 2026 — from the games' map files)
 Each location's game maps, matched by warps (Gold/Silver/Crystal: pret pokecrystal; HG/SS: pret pokeheartgold) and checked against the species and levels on Serebii/veekun for the HG/SS-only names. A location covering several maps averages them. Towns and routes use the map of the same name (Routes 26–28 sit with Kanto's tables in the Gold/Silver/Crystal data).
@@ -1077,6 +1151,8 @@ Each location's game maps, matched by warps (Gold/Silver/Crystal: pret pokecryst
 | Sprout Tower | 1F–3F (wild on 2F, 3F) | 2F, 3F | |
 | Ruins of Alph | Outside + Inner Chamber | Ruins of Alph + Underground Hall | Unown come from the chambers |
 | Union Cave / Union Cave - 1FS | 1F | 1F | Both halves use the 1F table |
+| Union Cave - B1FN | B1F | B1F | v0.59: same table as B1F |
+| Mt. Silver - 1F North | Room 1 | 1F | v0.59: same table as 1F |
 | Union Cave - B1F / B2F | B1F / B2F | B1F / B2F | |
 | Slowpoke Well / - B1F | B1F / B2F | B1F / B2F | Serebii's "1F" is the games' B1F (the floor you enter from Azalea). HG/SS's Entrance map has no wild Pokémon |
 | Burned Tower | 1F + B1F | 1F + B1F | |
@@ -1160,6 +1236,7 @@ Each location's game maps, matched by warps (Gold/Silver/Crystal: pret pokecryst
 - Kanto/Sevii rows are unchanged except the four legendary weights retiered (Articuno, Zapdos, Moltres ×2, Mewtwo — see Wild Encounter Table Rules).
 
 ### Locations (95)
+*(v0.59 adds five inside existing dungeons, with no dot of their own: `icePathB2FE`, `icePathB1FE`, `icePath1FE`, `mtSilver1FN`, `unionCaveB1FN`. See Split Floors.)*
 Heals/Shop are the proposals above. `travelTime` is in Travel Times; `defaultEncounterMethod` comes at build time.
 
 | # | Map label | `locationId` | Name | Col, Row | Heals | Shop | Notes |
@@ -1280,12 +1357,13 @@ Each link goes both ways unless its gate says otherwise.
 | 3 | `burnedTower` | `ecruteakCity` | None |
 | 4 | `dragonsDen` | `blackthornCity` | None |
 | 5 | `mtSilver1F` | `mtSilver` | None |
-| 6 | `mtSilver1FTop` | `mtSilver1F` | Rock Climb |
-| 7 | `mtSilver2F` | `mtSilver1F` | None (GSC Room 1 → Room 2 is free; HG/SS's Moltres chamber needs Surf, Waterfall and Rock Climb) |
+| 6 | `mtSilver1FTop` | `mtSilver1FN` | None (v0.59; was 1F with Rock Climb) |
+| 6a | `mtSilver1FN` | `mtSilverMountainside` | None (v0.59) |
+| 7 | `mtSilver2F` | `mtSilver1F` | Surf + Waterfall + Rock Climb (v0.59: HG/SS's Moltres chamber; was free, from Crystal's rooms) |
 | 8 | `mtSilver3F` | `mtSilver1F` | Surf + Waterfall (HG/SS's Expert Belt chamber; HG/SS only) |
 | 9 | `mtSilverMountainside` | `mtSilver1F` | Rock Climb (HG/SS lower mountainside) |
-| 10 | `mtSilverTop` | `mtSilver1FTop` | Rock Climb |
-| 11 | `mtSilverTop` | `mtSilver2F` | None (GSC Room 2 → Room 3 is free) |
+| 10 | `mtSilverTop` | `mtSilver1FTop` | None (v0.59; was Rock Climb, which the way up already needs) |
+| 11 | ~~`mtSilverTop`~~ | ~~`mtSilver2F`~~ | Removed v0.59 (Crystal's Room 2 → Room 3) |
 | 12 | `mtSilver4F` | `mtSilverTop` | Rock Climb |
 | 13 | `mtSilverSummit` | `mtSilver4F` | Rock Climb |
 | 14 | `mtSilver` | `route28` | None |
@@ -1306,14 +1384,15 @@ Each link goes both ways unless its gate says otherwise.
 | 29 | `violetCity` | `route31` | None |
 | 30 | `violetCity` | `route32` | None |
 | 31 | `route31` | `route30` | None |
-| 32 | `route45` | `route46` | None (Route 46 → Route 45 is one-way down ledges in the games; PokeProf links are two-way) |
+| 32 | `route45` | `route46` | None, and **one way only from v0.59 (proposed)**: the games' ledges only go down from Route 45 to Route 46 |
 | 33 | `route40` | `route41` | Surf |
 | 34 | `whirlIslandsB3F` | `whirlIslandsB2F` | None (Surf, already needed to enter, reaches B3F) |
 | 35 | `route35` | `goldenrodCity` | None |
-| 36 | `ruinsOfAlph` | `unionCave` | Surf (Ruins ↔ the main cave crosses B1F's pond in both games) |
+| 36 | `ruinsOfAlph` | `unionCaveB1FN` | Surf (B1F's pond). v0.59: was `unionCave` |
 | 37 | `route32` | `unionCave` | None |
 | 38 | `route30` | `cherrygroveCity` | None |
-| 39 | `unionCave` | `unionCaveB1F` | None (north stairs; the far side of B1F needs Surf) |
+| 39 | `unionCave1FS` | `unionCaveB1F` | None (south stairs). v0.59: was `unionCave` |
+| 39a | `unionCave` | `unionCaveB1FN` | None (north stairs; v0.59) |
 | 40 | `route46` | `route29` | None |
 | 41 | `route48` | `route47` | None (through Cliff Cave's upper path in the games) |
 | 42 | `cliffCave` | `route47` | None |
@@ -1322,7 +1401,7 @@ Each link goes both ways unless its gate says otherwise.
 | 45 | `unionCaveB1F` | `unionCaveB2F` | Surf |
 | 46 | `tohjoFalls` | `route27` | Surf |
 | 47 | `slowpokeWell` | `azaleaTown` | None |
-| 48 | `unionCaveB2F` | `unionCave1FS` | Surf (HG/SS: 1F's southwest pool leads to B2F; GSC has no direct link) |
+| 48 | `unionCave` | `unionCave1FS` | None (v0.59, straight through 1F as in Crystal; was `unionCaveB2F` ↔ `unionCave1FS` with Surf) |
 | 49 | `cherrygroveCity` | `route29` | None |
 | 50 | `route29` | `newBarkTown` | None |
 | 51 | `route27` | `route26` | None |
@@ -1445,7 +1524,7 @@ Each link goes both ways unless its gate says otherwise.
 ### Gates
 - **Same rules as Johto:** a gate only where every home game needs the item; per direction; Pokémon blockers and story events aren't gates; ledges count both ways.
 - **How they were found:** a step-by-step walk of the Ruby/Sapphire and Emerald map files (collision, height, ledges, currents, waterfalls, diving, bikes, Cut trees, rocks, boulders), then relaxed where ORAS needs less (from the ORAS source's access notes and Bulbapedia).
-- **Dark in every home game, so Flash to enter:** Granite Cave B1F and B2F, Victory Road B1F and B2F.
+- **Dark in every home game, so Flash to enter:** Granite Cave B1F and B2F, Victory Road B1F and B2F (both halves of each B1F).
 - **ORAS drops Rock Smash** from Victory Road and Seafloor Cavern, so both need only Strength (plus Surf in the Cavern).
 - **Shoal Cave's Ice Room:** Strength, or the Mach Bike in ORAS. A gate can't say "either", so Strength is used.
 - **Dive is `hm-dive`**, on the standard HM row, effect `unlock-dive`.
@@ -1463,7 +1542,7 @@ Each link goes both ways unless its gate says otherwise.
 - **Position:** Hoenn sits southwest, below Johto, across open sea: columns 62.5–97.5, rows 107.5–125. The world map grows about 16 squares to the west and 1 to the south.
 - **Shape:** from the real in-game map, stitched from the Emerald map files. The mainland is 1 square to 20 tiles; the eastern sea is squeezed to 30 tiles a square. The coast was then loosened in the World Plan's land style (the first preview was close to a rectangle), with fixes from Jack's Dec 29, 2026 review (World Plan → Land review). Dots, links and land shapes are in `tools/world_map.py`.
 - **Rules:** all 98 drawn lines run straight or at 45°, no two dots are closer than 1 square, and no line crosses another place's dot. **One exception (v0.59, approved by Jack from a picture):** the Safari Zone Gate is 0.7 of a square from Route 121, because the coast leaves no room for a full one.
-- **Dungeon dots:** Meteor Falls (5 places); Granite Cave (4 places); New Mauville (2 places); Magma Hideout (4 places); Mt. Pyre (5 places); Shoal Cave (3 places); Seafloor Cavern (2 places); Cave of Origin (4 places); Sky Pillar (4 places); Victory Road (3 places). The Safari Zone keeps a dot per area, like Kanto and Johto. The Cable Car is an ordinary line for now.
+- **Dungeon dots:** Meteor Falls (8 places since v0.59); Granite Cave (6); New Mauville (2 places); Magma Hideout (4 places); Mt. Pyre (5 places); Shoal Cave (5); Seafloor Cavern (2 places); Cave of Origin (4 places); Sky Pillar (4 places); Victory Road (5). The Safari Zone keeps a dot per area, like Kanto and Johto. The Cable Car is an ordinary line for now.
 - **Ferry lane:** Slateport → south coast → Battle Resort; a branch runs north between Routes 132 and Pacifidlog, past Lilycove, and joins the S.S. Aqua lane at (90, 105.5).
 - **Dots (column, row):** Route 115 (63.5, 112.5), Meteor Falls (63.5, 110.5), Route 114 (65, 109), Desert Underpass (64, 108), Fallarbor Town (66.5, 107.5), Route 113 (69.5, 107.5), Route 111 North (73, 107.5), Route 111 Desert (73, 110), Mirage Tower (74, 109), Desert Ruins (74, 111), Route 111 South (73, 112.5), Mauville City (73, 114.5), Route 112 North (71.5, 109), Fiery Path (71.5, 110), Route 112 South (71.5, 111), Mt. Chimney (69.5, 109), Jagged Pass (69.5, 111), Magma Hideout (68.5, 110), Lavaridge Town (70, 112.5), Rustboro City (63.5, 114.5), Route 116 (65.5, 114.5), Rusturf Tunnel (67, 114.5), Verdanturf Town (68.5, 114.5), Route 117 (70.5, 114.5), Pokemon Daycare Hoenn (70.5, 113.5), Route 104 North (63.5, 116.5), Petalburg Woods (63.5, 118), Route 104 South (63.5, 119.5), Petalburg City (65, 119.5), Route 102 (67, 119.5), Oldale Town (68.5, 119.5), Route 101 (68.5, 120.5), Littleroot Town (68.5, 121.5), Route 103 (70, 118), Route 110 (73, 118), New Mauville (74, 117), Slateport City (73, 121), Route 109 (73, 123.5), Route 108 (71.5, 125), Abandoned Ship (71.5, 124), Route 107 (68.5, 125), Dewford Town (66, 125), Route 106 (65, 124), Granite Cave (64, 125), Route 105 (63.5, 122.5), Island Cave (62.5, 121.5), Route 118 (77.5, 114.5), Route 119 (77.5, 110.5), Fortree City (80.5, 107.5), Route 120 (82, 109), Ancient Tomb (81, 110), Scorched Slab (83, 108), Route 121 (85, 112), Safari Zone Gate (85.5, 111.5), Area 1 (86.5, 110.5), Area 2 (85.5, 110.5), Area 3 (85.5, 109.5), Area 4 (86.5, 109.5), Area 5 (87.5, 110.5), Area 6 (87.5, 109.5), Route 122 (85, 113), Mt. Pyre (86, 113), Route 123 (83.5, 114.5), Lilycove City (88, 112), Team Aqua Hideout (89, 111), Route 124 (91, 112), Route 125 (93, 110), Shoal Cave (93, 109), Mossdeep City (95, 112), Route 126 (91, 115), Sootopolis City (91, 116.5), Cave of Origin (92, 116.5), Route 127 (95, 115), Route 128 (95, 119), Seafloor Cavern (93.5, 119), Ever Grande City (97.5, 119), Victory Road (97.5, 117.5), Pokémon League (97.5, 116), Route 129 (95, 121), Route 130 (92, 121), Mirage Island (92, 122), Route 131 (89.5, 121), Sky Pillar (89.5, 120), Pacifidlog Town (87, 121), Route 132 (84, 121), Route 133 (80.5, 121), Route 134 (76.5, 121), Sealed Chamber (76.5, 122), S.S. Tidal (74, 122), Battle Resort (88, 124), Artisan Cave (89, 124), Pokemon Daycare Battle Resort (88, 123), Altering Cave (Hoenn) (72, 117), Trainer Hill (74, 113.5).
 
@@ -1473,7 +1552,7 @@ Each link goes both ways unless its gate says otherwise.
 - **Gate:** none to reach it; the Hoenn Safari Pass from the gate into Area 1, not on the way back.
 - **Map:** the six Safari dots move half a square up and half a square right, in the same arrangement. The gate's name is drawn **beside** its dot (`"labelSide": "right"` in `locations.js`, new and optional), because below it would cover Route 121. Any other crowded place can use the same field.
 
-### Places (120)
+### Places (129)
 Heals and shops follow Kanto's pattern: every town heals, Littleroot (Birch's Lab) and Lilycove (Dept. Store) get the full shop, other towns the basic one. Dewford and Pacifidlog have no Poké Mart in the games; they get the basic shop like Cianwood. Steps are total (grass or cave / Surf / plain), measured like Johto's; sea crossings are averaged over the whole shared edge. `travelTime` is the full measured walk, with no cap; at a dead end it only counts when a Wandering aide leaves.
 
 | # | `locationId` | Name | Heals | Shop | Wild tables | Steps | `travelTime` | Notes |
@@ -1535,9 +1614,11 @@ Heals and shops follow Kanto's pattern: every town heals, Littleroot (Birch's La
 | 55 | `route134` | Route 134 |  |  | Surf, rods | 57 (0/47/10) | 8 |  |
 | 56 | `petalburgWoods` | Petalburg Woods |  |  | land | 58 (25/0/33) | 7 |  |
 | 57 | `rusturfTunnel` | Rusturf Tunnel |  |  | land, Rock Smash | 18 (18/0/0) | 4 |  |
-| 58 | `graniteCave1F` | Granite Cave 1F |  |  | land | 30 (29/0/1) | 6 |  |
-| 59 | `graniteCaveB1F` | Granite Cave - B1F |  |  | land | 5 (4/0/1) | 1 |  |
-| 60 | `graniteCaveB2F` | Granite Cave - B2F |  |  | land, Rock Smash | 61 + 79 back up (v0.59) | 28 | was 33 steps, 5, as a dead end |
+| 58 | `graniteCave1F` | Granite Cave 1FE (v0.59; was 1F) |  |  | land | 30 (29/0/1) | 6 |  |
+| 59 | `graniteCaveB1F` | Granite Cave - B1FE (v0.59; was B1F) |  |  | land | 5 (4/0/1) | 1 |  |
+| 60 | `graniteCaveB2F` | Granite Cave - B2F |  |  | land, Rock Smash | 61 | 12 | v0.59; was 5 as a dead end |
+| 60a | `graniteCaveB1FW` | Granite Cave - B1FW |  |  | as B1FE | 42 | 8 | v0.59 |
+| 60b | `graniteCave1FW` | Granite Cave - 1FW |  |  | as 1FE | 37 | 7 | v0.59 |
 | 61 | `graniteCaveStevensRoom` | Granite Cave - Steven's Room |  |  | land | 11 (11/0/0) | 2 |  |
 | 62 | `fieryPath` | Fiery Path |  |  | land | 45 (43/0/2) | 9 |  |
 | 63 | `mtChimney` | Mt. Chimney |  |  | – | 8 (0/0/8) | 1 |  |
@@ -1549,6 +1630,9 @@ Heals and shops follow Kanto's pattern: every town heals, Littleroot (Birch's La
 | 69 | `meteorFalls1F` | Meteor Falls 1F |  |  | land, Surf, rods | 38 (26/8/4) | 7 |  |
 | 70 | `meteorFalls1FBack` | Meteor Falls - 1F Back |  |  | land, Surf, rods | 18 (10/6/3) | 3 |  |
 | 71 | `meteorFallsB1F` | Meteor Falls - B1F |  |  | land, Surf, rods | 32 (16/15/1) | 6 |  |
+| 71a | `meteorFalls1FN` | Meteor Falls - 1F North |  |  | as 1F | 3 | 1 | v0.59 |
+| 71b | `meteorFalls1FBackW` | Meteor Falls - 1F Back West |  |  | as 1F Back | 39 | 8 | v0.59 |
+| 71c | `meteorFallsB1FE` | Meteor Falls - B1F East |  |  | as B1F | 28 (11/17/0) | 5 | v0.59 |
 | 72 | `meteorFallsB1FBack` | Meteor Falls - B1F Back |  |  | land, Surf, rods | 15 (6/9/0) | 2 |  |
 | 73 | `meteorFallsStevensCave` | Meteor Falls - Steven's Cave |  |  | land | – | 6 | Emerald only |
 | 74 | `desertRuins` | Desert Ruins |  |  | land | 23 (19/0/4) | 3 | Regirock |
@@ -1572,8 +1656,10 @@ Heals and shops follow Kanto's pattern: every town heals, Littleroot (Birch's La
 | 91 | `hoennSafariArea6` | Safari Zone (Hoenn) - Area 6 |  |  | land, Rock Smash | 42 (5/0/37) | 2 | Emerald only |
 | 92 | `aquaHideout` | Team Aqua Hideout |  |  | Surf, rods | 177 (0/39/138) | 11 |  |
 | 93 | `abandonedShip` | Abandoned Ship |  |  | Surf, rods | 79 (55/6/18) | 10 | Sea Mauville in ORAS |
-| 94 | `shoalCave` | Shoal Cave |  |  | land, Surf, Rock Smash, rods | 56 (49/0/7) | 10 |  |
-| 95 | `shoalCaveLower` | Shoal Cave - Lower Rooms |  |  | land | 28 (26/0/2) | 5 |  |
+| 94 | `shoalCave` | Shoal Cave |  |  | land, Surf, Rock Smash, rods | 78 | 16 | v0.59; was 10 |
+| 94a | `shoalCaveStairs` | Shoal Cave - Stairs Room |  |  | as Lower Room | 26 | 5 | v0.59 |
+| 94b | `shoalCaveInner` | Shoal Cave - Inner Room |  |  | as Shoal Cave | 83 | 17 | v0.59 |
+| 95 | `shoalCaveLower` | Shoal Cave - Lower Room (v0.59; was Lower Rooms) |  |  | land | 30 | 6 |  |
 | 96 | `shoalCaveIce` | Shoal Cave - Ice Room |  |  | land | 64 (32/0/32) | 6 |  |
 | 97 | `seafloorCavernEntrance` | Seafloor Cavern - Entrance |  |  | Surf, rods | 10 (0/4/6) | 1 |  |
 | 98 | `seafloorCavern` | Seafloor Cavern |  |  | land, Surf, Rock Smash, rods | 159 (46/111/2) | 22 |  |
@@ -1584,12 +1670,14 @@ Heals and shops follow Kanto's pattern: every town heals, Littleroot (Birch's La
 | 103 | `scorchedSlab` | Scorched Slab |  |  | land, Surf, rods | 16 (7/9/0) | 2 |  |
 | 104 | `sealedChamber` | Sealed Chamber |  |  | Surf, rods | 60 (30/0/30) | 6 |  |
 | 105 | `skyPillar1F` | Sky Pillar 1F-2F |  |  | land | 108 (44/0/64) | 12 |  |
-| 106 | `skyPillar3F` | Sky Pillar - 3F-4F |  |  | land | 42 (21/0/21) | 4 |  |
+| 106 | `skyPillar3F` | Sky Pillar - 3F-4F |  |  | land | 76 (40/0/36) | 10 | v0.59; was 4 |
 | 107 | `skyPillar5F` | Sky Pillar - 5F |  |  | land | 44 (43/0/1) | 9 |  |
 | 108 | `skyPillarTop` | Sky Pillar - Top |  |  | land | 19 (0/0/19) | 1 | Rayquaza |
-| 109 | `hoennVictoryRoad1F` | Victory Road (Hoenn) 1F |  |  | land, Surf, rods | 52 (49/0/4) | 10 |  |
-| 110 | `hoennVictoryRoadB1F` | Victory Road (Hoenn) - B1F |  |  | land, Rock Smash | 20 (18/0/1) | 4 |  |
-| 111 | `hoennVictoryRoadB2F` | Victory Road (Hoenn) - B2F |  |  | land, Surf, rods | 47 (28/17/2) | 7 |  |
+| 109 | `hoennVictoryRoad1F` | Victory Road (Hoenn) 1FW (v0.59; was 1F) |  |  | land, Surf, rods | 44 | 9 |  |
+| 110 | `hoennVictoryRoadB1F` | Victory Road (Hoenn) - B1FE (v0.59; was B1F) |  |  | land, Rock Smash | 68 | 14 |  |
+| 111 | `hoennVictoryRoadB2F` | Victory Road (Hoenn) - B2F |  |  | land, Surf, rods | 70 (25/45/0) | 13 | v0.59; was 7 |
+| 111a | `hoennVictoryRoadB1FW` | Victory Road (Hoenn) - B1FW |  |  | as B1FE | 24 | 5 | v0.59 |
+| 111b | `hoennVictoryRoad1FE` | Victory Road (Hoenn) - 1FE |  |  | as 1FW | 59 | 12 | v0.59 |
 | 112 | `battleResort` | Battle Resort | ✓ | basic | Surf, rods | – | 1 | Battle Tower in Ruby/Sapphire, Battle Frontier in Emerald |
 | 113 | `artisanCave` | Artisan Cave |  |  | land | 61 (57/0/4) | 9 | Emerald only |
 | 114 | `mirageIsland` | Mirage Island |  |  | land | – | 3 | Wynaut |
@@ -1620,7 +1708,7 @@ Heals and shops follow Kanto's pattern: every town heals, Littleroot (Birch's La
 - **Two existing sailings changed with the new coastline (v0.58):** S.S. Anne ↔ S.S. Aqua 22 → 21, Four ↔ Five Island 4 → 5. The other 27 stay the same.
 - **Recompute** (`tools/map_build.py --ships`) if the land, a dock or a ship stop moves.
 
-### Links (134)
+### Links (146)
 "Out" is the item needed from the first place to the second, "Back" the other way.
 
 | # | From | To | Out | Back | Notes |
@@ -1639,10 +1727,13 @@ Heals and shops follow Kanto's pattern: every town heals, Littleroot (Birch's La
 | 12 | Route 105 | Route 106 | Surf | Surf |  |
 | 13 | Route 105 | Island Cave | Surf | Surf | Opens in the games after the Sealed Chamber puzzle; left open |
 | 14 | Route 106 | Dewford Town | – | – |  |
-| 15 | Route 106 | Granite Cave 1F | – | – |  |
-| 16 | Granite Cave 1F | Granite Cave - B1F | Flash | – |  |
-| 17 | Granite Cave - B1F | Granite Cave - B2F | Flash | Flash |  |
-| 18 | Granite Cave - B2F | Granite Cave - Steven's Room | – | one-way | v0.59: in from B2F, out to Granite Cave 1F (was 1F both ways) |
+| 15 | Route 106 | Granite Cave 1FE | – | – |  |
+| 16 | Granite Cave 1FE | Granite Cave - B1FE | Flash | – |  |
+| 17 | Granite Cave - B1FE | Granite Cave - B2F | Flash | Flash |  |
+| 18 | Granite Cave - B2F | Granite Cave - B1FW | Flash | Flash | v0.59 |
+| 18a | Granite Cave - B1FW | Granite Cave - 1FW | – | Flash | v0.59 |
+| 18b | Granite Cave - 1FW | Granite Cave - Steven's Room | – | – | v0.59 (was 1FE) |
+| 18c | Granite Cave - 1FW | Granite Cave 1FE | – | one way only | v0.59: a ledge |
 | 19 | Dewford Town | Route 107 | Surf | – |  |
 | 20 | Route 107 | Route 108 | Surf | Surf |  |
 | 21 | Route 108 | Abandoned Ship | Surf | Surf |  |
@@ -1664,8 +1755,12 @@ Heals and shops follow Kanto's pattern: every town heals, Littleroot (Birch's La
 | 37 | Meteor Falls 1F | Route 114 | – | – |  |
 | 38 | Meteor Falls 1F | Meteor Falls - 1F Back | Surf + Waterfall | Surf |  |
 | 39 | Meteor Falls - 1F Back | Meteor Falls - B1F | – | – |  |
-| 40 | Meteor Falls - B1F | Meteor Falls - B1F Back | Surf | Surf |  |
-| 41 | Meteor Falls 1F | Meteor Falls - Steven's Cave | Surf + Waterfall | Surf | Emerald only |
+| 40 | Meteor Falls - B1F East | Meteor Falls - B1F Back | Surf | Surf | v0.59: was B1F |
+| 41 | Meteor Falls - B1F | Meteor Falls - 1F North | – | – | v0.59 |
+| 41a | Meteor Falls - 1F North | Meteor Falls - Steven's Cave | – | – | Emerald only; v0.59 (was 1F, Surf + Waterfall) |
+| 41b | Meteor Falls - B1F | Meteor Falls - 1F Back West | – | one way only | v0.59 |
+| 41c | Meteor Falls - 1F Back West | Meteor Falls - 1F Back | – | one way only | v0.59: a ledge |
+| 41d | Meteor Falls - 1F Back West | Meteor Falls - B1F East | – | – | v0.59 |
 | 42 | Mauville City | Route 111 - South | – | – |  |
 | 43 | Route 111 - South | Route 112 - South | Rock Smash | Rock Smash |  |
 | 44 | Route 111 - South | Route 111 - Desert | Rock Smash + Go-Goggles | Rock Smash |  |
@@ -1718,8 +1813,11 @@ Heals and shops follow Kanto's pattern: every town heals, Littleroot (Birch's La
 | 90 | Mossdeep City | Route 125 | Surf | – |  |
 | 91 | Mossdeep City | Route 127 | Surf | – |  |
 | 92 | Route 125 | Shoal Cave | Surf | Surf |  |
-| 93 | Shoal Cave | Shoal Cave - Lower Rooms | – | – |  |
-| 94 | Shoal Cave - Lower Rooms | Shoal Cave - Ice Room | Strength | Strength |  |
+| 93 | Shoal Cave | Shoal Cave - Stairs Room | – | – | v0.59 |
+| 93a | Shoal Cave - Stairs Room | Shoal Cave - Inner Room | – | – | v0.59 |
+| 93b | Shoal Cave - Inner Room | Shoal Cave - Lower Room | – | – | v0.59 |
+| 93c | Shoal Cave - Lower Room | Shoal Cave | – | one way only | v0.59: a ledge |
+| 94 | Shoal Cave - Lower Room | Shoal Cave - Ice Room | Strength | Strength |  |
 | 95 | Route 126 | Sootopolis City | Dive | Surf + Dive |  |
 | 96 | Sootopolis City | Cave of Origin - Entrance | Surf | Surf |  |
 | 97 | Cave of Origin - Entrance | Cave of Origin | – | – |  |
@@ -1730,10 +1828,12 @@ Heals and shops follow Kanto's pattern: every town heals, Littleroot (Birch's La
 | 102 | Route 128 | Seafloor Cavern - Entrance | Dive | Dive |  |
 | 103 | Seafloor Cavern - Entrance | Seafloor Cavern | Surf + Strength | Surf + Strength |  |
 | 104 | Route 128 | Ever Grande City | Waterfall | Surf |  |
-| 105 | Ever Grande City | Victory Road (Hoenn) 1F | – | – |  |
-| 106 | Victory Road (Hoenn) 1F | Victory Road (Hoenn) - B1F | Strength + Flash | Strength |  |
-| 107 | Victory Road (Hoenn) - B1F | Victory Road (Hoenn) - B2F | Flash | Flash |  |
-| 108 | Victory Road (Hoenn) - B2F | Pokémon League (Hoenn) | – | – |  |
+| 105 | Ever Grande City | Victory Road (Hoenn) 1FW | – | – |  |
+| 106 | Victory Road (Hoenn) 1FW | Victory Road (Hoenn) - B1FE | Strength + Flash | Strength |  |
+| 107 | Victory Road (Hoenn) - B1FE | Victory Road (Hoenn) - B2F | Flash | Flash |  |
+| 108 | Victory Road (Hoenn) - B2F | Victory Road (Hoenn) - B1FW | Flash | Flash | v0.59 |
+| 108a | Victory Road (Hoenn) - B1FW | Victory Road (Hoenn) - 1FE | Strength | Strength + Flash | v0.59 |
+| 108b | Victory Road (Hoenn) - 1FE | Pokémon League (Hoenn) | – | – | v0.59 (was B2F) |
 | 109 | Route 128 | Route 129 | Surf | Surf |  |
 | 110 | Route 129 | Route 130 | Surf | Surf |  |
 | 111 | Route 130 | Mirage Island | Surf | Surf |  |
@@ -3033,7 +3133,7 @@ Built for Kanto, Johto and the Sevii Islands from previews Jack approved region 
 - `outline` — coast and mountain-edge lines, used only just past the fog's edge.
 - `edges` — per connection, keyed `"<idA>|<idB>"` (the two map dots' ids, sorted): the road and bridge paths drawn for it.
 - `places` — per place: town squares (places that heal and have a shop) and the 12 Johto Safari Zone tiles.
-- `tunnels` — `{name, ends:[idA,idB], points:[[col,row],…], replaces:[connection keys]}`: Underground Path (×2), Diglett's Cave, Union Cave ↔ Ruins of Alph. Drawn dotted.
+- `tunnels` — `{name, ends:[idA,idB], points:[[col,row],…], replaces:[connection keys]}`: Underground Path (×2), Diglett's Cave, Union Cave ↔ Ruins of Alph (from v0.59 the link's cave end is `unionCaveB1FN`; it looks the same). Drawn dotted.
 - `groups` — the dungeon dots (see Dungeon dots below).
 - `bounds` — `[col, row, width, height]` of the map's rectangle. **v0.56.1 (Jack):** the rectangle is fixed around the whole world, **5 squares past the furthest places** in each direction (west: Johto's Safari Zone, east: Three Island, north: Lake of Rage, south: Tanoby's chambers) — `[74, 83, 56, 46.5]` until v0.57. **v0.58: `[57.5, 83, 72.5, 50.5]`,** set in `tools/map_build.py`: 5 squares past Hoenn in the west, and far enough south to show Faraway Island whole. The sea background (`#2aa6c8`) is the first thing in `terrain` and fills it; nothing is drawn outside it. (v0.56 used a fixed `[68, 78, 72, 56]` box.)
 - Kept under about 1 MB (repeated tree and peak marks reuse one shape each).
@@ -3069,7 +3169,7 @@ Built for Kanto, Johto and the Sevii Islands from previews Jack approved region 
 - A group dot shows once the dot's place or any floor is discovered.
 - Lines: a connection is drawn between the two dots its ends belong to; a connection inside one dungeon isn't drawn. If several connections join the same two dots, one line is drawn: solid if any of them is ungated, otherwise gated, and an aide's line is green if that aide can use any of them. **As built:** each place-to-place link counts once, and its first direction in `connections.js` decides whether it is gated — exactly as the map always drew one-way gates (e.g. Route 10 North → Rock Tunnel stays dashed). No dot pair in today's data merges more than one link; the rule is there for future dungeons.
 - An aide on any floor shows on the dungeon dot, and the dot's label names the floor while an aide is on it ("Silph Co · 7F"; two aides on different floors: "Silph Co · 3F, 7F"). Tapping the dot opens a floor list (name, number of floors, one row per floor, "🧑‍🔬 <aide> here" on the floor an aide is on); tapping a floor opens that floor's usual detail panel with a "‹ All floors" link back. **As built:** only discovered floors get a row (the map never shows undiscovered places); the count reads "11 floors" once all are found, otherwise "3 of 11 floors found".
-- **v0.58: 32 groups** — the 21 below, Bell Tower (3), and Hoenn's ten (listed in Hoenn Region → Map). **v0.59:** still 32; Mt. Moon goes from 3 places to 4, Ice Path from 4 to 7 (Split Floors).
+- **v0.58: 32 groups** — the 21 below, Bell Tower (3), and Hoenn's ten (listed in Hoenn Region → Map). **v0.59:** still 32, with more floors in eleven of them (Split Floors): Mt. Moon 4, Ice Path 7, Cerulean Cave 4, both Victory Roads (Kanto 4, Hoenn 5), Pokémon Mansion 5, Mt. Silver 10, Union Cave 5, Granite Cave 6, Meteor Falls 8, Shoal Cave 5.
 - The first 21: Kanto — Silph Co (11 floors), Seafoam Islands (9), Pokémon Tower (7), Rock Tunnel (5), Pokémon Mansion (4), Mt. Moon (3), Cerulean Cave (3), Victory Road (3), Diglett's Cave (3); Johto — Mt. Silver (9: Outside, Mountainside, 1F, 1F Top, 2F, 3F, 4F, Top, Summit), Whirl Islands (5), Union Cave (4), Mt. Mortar (4), Ice Path (4), Cliff Cave (3), Team Rocket HQ (3), Slowpoke Well (2), Dark Cave (2); Sevii — Mt. Ember (11: Outside, Summit Path 1F–3F, Summit, Ruby Path 1F, B1F–B5F), Icefall Cave (4), Lost Cave (2). The Kanto and Johto Safari Zones are not dungeons and keep a dot per area. Underground Path 5–8 have no dot; the tunnels stand in for them. **As built:** an aide passing through an Underground Path isn't shown on the map until it comes out (they have no encounters, so nobody researches there). The Ruins of Alph ↔ Union Cave link needs Surf; its tunnel is drawn dotted like the others (no red/green line), and the 🔒 Surf line still shows in both places' panels while no aide has Surf.
 
 **Dot placement rules (Jack, for every region):**
@@ -3546,7 +3646,7 @@ Written right after Hoenn (v0.58), from everything that build needed, everything
 | **Same rules as every other region** | No exceptions, shortcuts or softer rules for one region, even when a test looks harsh. Surf adds water Pokémon everywhere. Areas closed until the aide has HMs are fine. Report the finding; don't propose a special case. |
 | **Which places** | Every place in the region's main games, including the third version and the remakes. A facility with nothing to do yet (battle facilities, contests) still goes in: it heals if the games have a nurse there, and gets a "Coming later: …" note. Left out: event-only islands, empty rooms, transport that only runs for part of the story. Give Jack the left-out list with a reason for each **before** he asks. |
 | **Names** | The games' spelling. A name another region already uses gets the region in brackets: "Victory Road (Hoenn)", "Altering Cave (Hoenn)". Long names that collide on the map get a short `mapLabel`. |
-| **Floors** | Floors that share a wild table can be one place only if the travel time stays the true walk. Split when one place would be far slower than the game's slowest. A legendary sits only on its real floor. **Check every floor for halves that don't connect** (which exits can reach each other, ledges included): each half is its own place, so nobody skips the floors between (v0.59, Split Floors). A way that only works in one direction in the games is a one-way link. |
+| **Floors** | Floors that share a wild table can be one place only if every way through crosses all of it and the travel time stays the true walk. Split when one place would be far slower than the game's slowest. A legendary sits only on its real floor. **A floor whose halves don't connect is two places** (1FW and 1FE), each with its own time and the same table, so aides take the games' real path (v0.59, Split Floors). Never average the halves or move a walk onto another floor. A way that only works in one direction in the games is a one-way link. Trace every floor's real path and compare it with our route. |
 | **Travel time** | The measured walk through the place, averaged over its pairs of exits: 5 steps of grass or cave = 1, 6 of water = 1, 20 of plain ground = 1; a dead end is its far end × 0.8. A split floor or a loop uses the walk you need to get through. No "1 per floor", no flat Safari number, no cap. (Travel & Location System → Measured Travel Times.) |
 | **Healing** | A place heals if the games have a Pokémon Center, a PC or a bed to rest in there, or anything else that heals on every visit. One-time story heals don't count. Check each game's files for every place, buildings included. (Travel & Location System → Healing Spots.) |
 | **Safari Zone** | If its entrance building has a PC, it's a "Safari Zone Gate" place that heals, between the route and the first area; the pass is needed from the gate inward. |
@@ -3581,7 +3681,7 @@ Work on one branch named for the version. **Any script that makes a number or a 
 2. **Sources.** Pin each game's source (pret decompilations) in `tools/encounter_config.json`. Remakes without one need two independent sources that agree.
 3. **Places.** List every map in the games, match it to a place, then list what's left out. Check each floor for unconnected halves and each place for a Pokémon Center, PC or bed. Write the table in the region's DESIGN.md section (id, name, heals, shop, steps, time) and the floor-matching table.
 4. **Links and gates.** Walk the game's map files with every item, then with each item missing. Write the table.
-5. **Travel times.** Measure from the map files. `tools/travel_times.py` walks Game Boy Advance maps; DS maps (Sinnoh, Unova) need a new reader, so write it as `tools/` from the first day. Test it on two or three places counted by hand.
+5. **Travel times.** Measure from the map files. `tools/travel_times.py` walks Game Boy Advance maps; `tools/floor_paths.py` (v0.59) also reads Crystal and HeartGold maps; Sinnoh's use the same DS format as HeartGold's. Test it on two or three places counted by hand.
 6. **Wild tables.** Add the region to `encounter_config.json` with `"planned": true`, build with `--planned FILE`, and check for species with no home and evolution items not for sale.
 7. **Quiz** (list above).
 8. **Land.** Draw it in `tools/world_map.py`. Before Jack sees it: lay it beside the official map (islands, lakes, river mouths, bays), look at close-ups of the whole region, not one corner, and fix blunt river ends, stray sand and straight edges. Send the whole map and the new region on its own.
@@ -3629,7 +3729,8 @@ Libraries as in Regression Suite. Everything but the last two takes seconds to a
 | What's New buttons were off the screen | Pop-up rule; `phone_shots.py` shows it |
 | The repo outgrew the Claude Project's 2.0 MB | Empty fields taken out of the two biggest files; `region_check.cjs` measures the size |
 | Players saw v0.58 without Hoenn for about 10 minutes, and some saves kept it hidden | Versions in the data file addresses, and discovery on every load (v0.59) |
-| Aides could walk through Mt. Moon, Ice Path and Granite Cave without the lower floors | Floors rule: check for unconnected halves |
+| Aides could skip floors in nine dungeons, and a first check by eye found only three of them | Floors rule: trace the real path to every floor with `tools/floor_paths.py` and compare it with our route |
+| HeartGold/SoulSilver floors were guessed for five versions because this document said the maps weren't available | Look for the data again before calling anything unmeasurable |
 | The Safari Zone had no heal spot, though its entrance has a PC | Healing and Safari Zone rules |
 | The big region names, due with Hoenn, were forgotten | On step 9 |
 
@@ -4210,7 +4311,7 @@ Every item shipped in these versions has been relocated to its topical section �
 | v0.57.1 | 2 | Save Protection → Home Screen App Edges (new: top bar, bottom space), Theming System → Persistence (colors saved with the game). No SAVE_VERSION change. |
 | v0.57.2 | 1 | Save Protection → Home Screen App Edges (spacing setting, blur bar switch, tighter defaults). Display screen no longer says colors are device-only. No SAVE_VERSION change. |
 | v0.58 | 15 | Hoenn Region (built), Hoenn Gyms, League and Steven (new), Measured Travel Times (built), Ships (two sailings changed, seven added), Mission Modal — Region Picker (new), Method Enum (`dive`), World Map Look + World Plan (new land, bounds, edges, speed), Day Care Network (five), Start Region Choice (Hoenn), New Region Checklist, Johto Region (Bell Tower split), SAVE_VERSION History (43, load gate is a range), Balance run, "Vermilion City" spelling, Outstanding Data Tasks. |
-| v0.59 (**list approved by Jack Dec 31, 2026; not built yet**) | 16 | 1 Page and Files Match After an Update (new) · 2 Discovery (every load), Migration-Wipe Gating (exception) · 3 this document: Versioning (release order), New Region Playbook, Road to v1.0, Future Goals · 4 What's New (wording approved at the end) · 5 Map Rings and Legend (new), Mission Modal — Location Markers · 6 Images — Our Own Copy (9 portraits; `pokeprof-assets`, merged first) · 7 Region Names (new) · 8 Move-Picker, Battle-Math, and Display Fixes · 9 Hoenn → Safari Zone Gate (new), Label Positioning (`labelSide`) · 10 Healing Spots (new) · 11 Offline Catch-Up, Local Save · 12 Full World Map (region buttons, LOG label) · 13 Full World Map (zoom limit) · 14 Split Floors (new) · 15–16 Aide Panel (buttons on top, bigger sprites), EXP Share. No SAVE_VERSION change. |
+| v0.59 (**list approved by Jack Dec 31, 2026; not built yet**) | 16 | 1 Page and Files Match After an Update (new) · 2 Discovery (every load), Migration-Wipe Gating (exception) · 3 this document: Versioning (release order), New Region Playbook, Road to v1.0, Future Goals · 4 What's New (wording approved at the end) · 5 Map Rings and Legend (new), Mission Modal — Location Markers · 6 Images — Our Own Copy (9 portraits; `pokeprof-assets`, merged first) · 7 Region Names (new) · 8 Move-Picker, Battle-Math, and Display Fixes · 9 Hoenn → Safari Zone Gate (new), Label Positioning (`labelSide`) · 10 Healing Spots (new) · 11 Offline Catch-Up, Local Save · 12 Full World Map (region buttons, LOG label) · 13 Full World Map (zoom limit) · 14 Split Floors (new: 18 places, real paths in 12 dungeons, and every HeartGold/SoulSilver estimate measured) · 15–16 Aide Panel (buttons on top, bigger sprites), EXP Share. No SAVE_VERSION change. |
 
 
 *Note: the v0.45.7 row above shipped to players as **v0.46** (renamed at the last moment before release; there is no live v0.45.7).*

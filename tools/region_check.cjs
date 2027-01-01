@@ -22,10 +22,17 @@ function inPage(REGION,FAST){
   // ── places, links, map ──
   const all=reach('palletTown','all');
   fail('every place can be reached',L.filter(l=>!all.has(l.locationId)).map(l=>l.name));
-  fail('every link goes both ways',mine.filter(c=>!C.some(d=>d.fromLocationId===c.toLocationId&&d.toLocationId===c.fromLocationId)).map(c=>nm(c.fromLocationId)+' > '+nm(c.toLocationId)));
-  const names={}; LOCATIONS.forEach(l=>(names[l.name]=names[l.name]||[]).push(l)); const plain=s=>s.replace(/ \([^)]*\)/,'');
-  fail('no two places share a name',L.filter(l=>names[l.name].length>1).map(l=>l.name));
-  look('names used in another region say which region they are',L.filter(l=>l.name===plain(l.name)&&LOCATIONS.some(o=>o.region!==REGION&&plain(o.name).replace(/ - .*/,'')===l.name.replace(/ - .*/,''))).map(l=>l.name));
+  look('one-way links: only real ledges and holes',mine.filter(c=>!C.some(d=>d.fromLocationId===c.toLocationId&&d.toLocationId===c.fromLocationId)).map(c=>nm(c.fromLocationId)+' > '+nm(c.toLocationId)));
+  // v0.59 — DESIGN.md "Dungeon paths": hidden halves, waypoint-only places, and nobody cut off
+  const H=L.filter(l=>l.partOf), P=L.filter(l=>!l.partOf); const nb=id=>C.filter(c=>c.fromLocationId===id).map(c=>c.toLocationId);
+  fail('every hidden half belongs to a real floor with its name, and has no dot, wild Pokemon, shop or heal',H.filter(l=>{ const f=getLocation(l.partOf); return !f||f.partOf||f.region!==REGION||f.name!==l.name||l.mapCol!==null||wildAt[l.locationId]||l.shopTier||l.heals; }).map(l=>l.locationId));
+  fail('every hidden half leads somewhere: two or more links',H.filter(l=>nb(l.locationId).length<2).map(l=>l.locationId));
+  fail('waypoint-only places have nothing to do in them',L.filter(l=>l.waypointOnly&&(wildAt[l.locationId]||l.shopTier||l.heals||getGymTrainerIdsAtLocation(l.locationId).length||isDaycareLocation(l.locationId))).map(l=>l.name));
+  fail('you can get back from every place',(()=>{ const back=new Set(['palletTown']),q=['palletTown']; while(q.length){ const t=q.shift(); C.forEach(c=>{ if(c.toLocationId===t&&!back.has(c.fromLocationId)){ back.add(c.fromLocationId); q.push(c.fromLocationId); } }); } return L.filter(l=>!back.has(l.locationId)).map(l=>l.name); })());
+  fail('every place gets discovered by going next to it',(()=>{ const keep=state.discoveredLocations; try{ state.discoveredLocations=new Set(['palletTown']); const seen=new Set(),q=['palletTown']; while(q.length){ const u=q.shift(); if(seen.has(u)) continue; seen.add(u); discoverAround(u,()=>{}); state.discoveredLocations.forEach(x=>{ if(!seen.has(x)) q.push(x); }); } return L.filter(l=>!state.discoveredLocations.has(l.locationId)).map(l=>l.name); }finally{ state.discoveredLocations=keep; } })());
+  const names={}; LOCATIONS.filter(l=>!l.partOf).forEach(l=>(names[l.name]=names[l.name]||[]).push(l)); const plain=s=>s.replace(/ \([^)]*\)/,'');
+  fail('no two places share a name',P.filter(l=>names[l.name].length>1).map(l=>l.name));
+  look('names used in another region say which region they are',P.filter(l=>l.name===plain(l.name)&&LOCATIONS.some(o=>o.region!==REGION&&plain(o.name).replace(/ - .*/,'')===l.name.replace(/ - .*/,''))).map(l=>l.name));
   fail('travel times are whole numbers, 1 or more',L.filter(l=>!(Number.isInteger(l.travelTime)&&l.travelTime>=1)).map(l=>l.name));
   look('no place takes far longer than any other region\'s slowest',L.filter(l=>l.travelTime>Math.max(...LOCATIONS.filter(o=>o.region!==REGION).map(o=>o.travelTime))).map(l=>l.name+' '+l.travelTime));
   const dot=id=>{ const g=getMapDotId(id); const l=g&&getLocation(g); return l&&l.mapCol!=null?[l.mapCol,l.mapRow]:null; };
@@ -47,7 +54,7 @@ function inPage(REGION,FAST){
   const ownGi=gi.filter(g=>!C.some(c=>!mine.includes(c)&&gates(c).includes(g))); look('new gate items (name and price need Jack\'s OK)',ownGi.map(g=>(getItem(g)||{}).name+' $'+(getItem(g)||{}).shopPrice));
 
   // ── wild Pokemon ──
-  look('a place with no wild Pokemon, no healing and no note needs a reason',L.filter(l=>!wildAt[l.locationId]&&!l.heals&&!l.note).map(l=>l.name));
+  look('a place with no wild Pokemon, no healing and no note needs a reason',P.filter(l=>!l.waypointOnly&&!wildAt[l.locationId]&&!l.heals&&!l.note).map(l=>l.name));
   const NAMES=new Set(Object.keys(ENC_METHOD_NAMES).map(k=>k.replace(/^fish-.*/,'fish'))); fail('every encounter method has a name in the game',[...new Set(L.flatMap(l=>(wildAt[l.locationId]||[]).map(e=>e.encounterMethod)))].filter(m=>!NAMES.has(m)));
   const sp=new Set(L.flatMap(l=>(wildAt[l.locationId]||[]).map(e=>e.dexId))), sold=new Set(ITEMS_DATA.map(i=>i.name)), need=new Set();
   [...sp].forEach(d=>getFormEvolutionEdges(d,null).forEach(e=>{ if(e.evolveItem&&/item|stone|trade/.test(e.evolveMethod||'')&&!sold.has(e.evolveItem)) need.add(e.evolveItem); })); fail('every evolution item its Pokemon need is sold',[...need]);

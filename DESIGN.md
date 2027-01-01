@@ -265,7 +265,7 @@ There is no survival element. Aides do not need food, sleep, or anything like th
 - Increment the version on every deployed change, data files included (see Page and Files Match After an Update)
 - **Release order (v0.59, Jack):** build → tests and checks → **Jack OKs the full What's New wording** → push and pull request. He approves the wording once, at the end, not line by line while the list is being built.
 - `SAVE_VERSION` in `pokeprof.html` must be incremented whenever `state` structure changes
-- **Current save version: 43** (v0.58), **44 from v0.59** (was 42 from v0.56.7, 41 from v0.56.4, 40 from v0.56, 39 from v0.54). *(This line had drifted three times — it read 39 while the code was on 41 since v0.56.4; corrected v0.56.7. Before that — it read 36 while the code was on 38 since v0.52; corrected v0.53. Earlier it read "31 … v0.45.4 requires 32" while the code was already on 33; corrected v0.47.)*
+- **Current save version: 44** (v0.59; was 43 from v0.58, 42 from v0.56.7, 41 from v0.56.4, 40 from v0.56, 39 from v0.54). *(This line had drifted three times — it read 39 while the code was on 41 since v0.56.4; corrected v0.56.7. Before that — it read 36 while the code was on 38 since v0.52; corrected v0.53. Earlier it read "31 … v0.45.4 requires 32" while the code was already on 33; corrected v0.47.)*
 
 ### SAVE_VERSION History
 
@@ -564,7 +564,7 @@ that section, rather than left as a second source of truth.
 
 | Trip (encounters, all items held) | Before | v0.58 |
 |---|---|---|
-| Pewter → Cerulean | 24 | 41 |
+| Pewter → Cerulean | 24 | 41 (v0.59: 66, or 46 with Cut, through Diglett's Cave) |
 | Lavender → Pokémon Tower 7F | 6 | 22 |
 | Viridian → Indigo Plateau | 69 | 69 |
 | Fuchsia → Cinnabar | 70 | 64 |
@@ -672,12 +672,14 @@ Pokémon Mansion's floors were Jack's own numbers because of the switch doors; t
 - **Mt. Silver follows HeartGold/SoulSilver all the way (Jack, Dec 31, 2026);** before, it mixed in Crystal's three rooms. Outside – 1F – (Rock Climb) – Mountainside – 1F North – 1F Top – Top – (Rock Climb) – 4F – (Rock Climb) – Summit. 1F – 2F needs Surf, Waterfall and Rock Climb; 1F – 3F Surf and Waterfall, as before. Removed: 1F – 1F Top and 2F – Top. Top stays one place because every way through crosses all five pieces.
 - **Union Cave follows Crystal (Jack, Dec 31, 2026):** 1F – 1FS directly, no gate. 1FS – B1F – (Surf) – B2F is the side trip. B1F is two halves too: 1F – B1FN – (Surf) – Ruins of Alph. Removed: 1F – B1F, B2F – 1FS, and 1F – Ruins of Alph (it moves to B1FN; the map's dotted tunnel looks the same).
 - **Route 45 → Route 46 becomes one way (Jack, Dec 31, 2026).** The ledges only go down in Crystal and in HeartGold/SoulSilver (both traced), so nobody walks up from Route 29 to Blackthorn. Left open, aides would skip the real Ice Path (62) through that link (28).
+- **Going back, Blackthorn → Route 44 is 28:** down the real ledges of Route 45 and 46, then around by Ecruteak. Ice Path itself is 62 both ways.
+- **Mt. Moon has a real way around too:** Pewter → Cerulean is 66 through Mt. Moon, but with Cut aides take Diglett's Cave (46), as the games allow.
 - **Aides with Surf and Flash still go around Ice Path,** through Dark Cave (Route 44 → Blackthorn 29), because that way is real in the games and shorter. Without them they cross Ice Path.
 - These are the first one-way links.
 
 **Tests:** for every trip in the first table, the game's route is that list and that total, both ways; no route misses a floor; Wander and mission routes work with one-way links; every place can still reach every other with all items; an aide saved partway through one of these dungeons keeps going and arrives.
 - **`SAVE_VERSION` 44** (Hidden Halves → Saves).
-- **Tools:** the walkers that did this go into `tools/floor_paths.py` (FireRed, Emerald, Crystal and HeartGold maps) so the next region can use them. `tools/travel_times.py`'s hand-set numbers and map splits change to match.
+- **Tools:** `tools/floor_paths.py` traces FireRed, Emerald and Crystal dungeons and compares them with our links; `--doors MAP` times one map door to door (HeartGold too, by map code). Its steps are plain walks: ice floors, switch doors, boulders and cracked floors still need the hand work noted above. `tools/travel_times.py` matches `locations.js` with 0 differences. `tools/region_data.py` writes hidden halves, waypoint-only places and one-way links (`false` as the gate back).
 
 ### Hidden Halves and Waypoint-Only Places (v0.59, Jack)
 - **Why (Jack):** the mission list stays clean. Places that exist only so an aide walks the right way aren't new areas to explore.
@@ -4360,7 +4362,7 @@ Every item shipped in these versions has been relocated to its topical section �
 | v0.57.1 | 2 | Save Protection → Home Screen App Edges (new: top bar, bottom space), Theming System → Persistence (colors saved with the game). No SAVE_VERSION change. |
 | v0.57.2 | 1 | Save Protection → Home Screen App Edges (spacing setting, blur bar switch, tighter defaults). Display screen no longer says colors are device-only. No SAVE_VERSION change. |
 | v0.58 | 15 | Hoenn Region (built), Hoenn Gyms, League and Steven (new), Measured Travel Times (built), Ships (two sailings changed, seven added), Mission Modal — Region Picker (new), Method Enum (`dive`), World Map Look + World Plan (new land, bounds, edges, speed), Day Care Network (five), Start Region Choice (Hoenn), New Region Checklist, Johto Region (Bell Tower split), SAVE_VERSION History (43, load gate is a range), Balance run, "Vermilion City" spelling, Outstanding Data Tasks. |
-| v0.59 (**list approved by Jack Dec 31, 2026; not built yet**) | 16 | 1 Page and Files Match After an Update (new) · 2 Discovery (every load), Migration-Wipe Gating (exception) · 3 this document: Versioning (release order), New Region Playbook, Road to v1.0, Future Goals · 4 What's New (wording approved at the end) · 5 Map Rings and Legend (new), Mission Modal — Location Markers · 6 Images — Our Own Copy (9 portraits; `pokeprof-assets`, merged first) · 7 Region Names (new) · 8 Move-Picker, Battle-Math, and Display Fixes · 9 Hoenn → Safari Zone Gate (new), Label Positioning (`labelSide`) · 10 Healing Spots (new) · 11 Offline Catch-Up, Local Save · 12 Full World Map (region buttons, LOG label) · 13 Full World Map (zoom limit) · 14 Split Floors (new: real paths in 12 dungeons, every HeartGold/SoulSilver estimate measured), Hidden Halves and Waypoint-Only Places (new) · 15–16 Aide Panel (buttons on top, bigger sprites), EXP Share. SAVE_VERSION 44. |
+| v0.59 (list approved by Jack Dec 31, 2026; built the same day) | 16 | 1 Page and Files Match After an Update (new) · 2 Discovery (every load), Migration-Wipe Gating (exception) · 3 this document: Versioning (release order), New Region Playbook, Road to v1.0, Future Goals · 4 What's New (wording approved at the end) · 5 Map Rings and Legend (new), Mission Modal — Location Markers · 6 Images — Our Own Copy (9 portraits; `pokeprof-assets`, merged first) · 7 Region Names (new) · 8 Move-Picker, Battle-Math, and Display Fixes · 9 Hoenn → Safari Zone Gate (new), Label Positioning (`labelSide`) · 10 Healing Spots (new) · 11 Offline Catch-Up, Local Save · 12 Full World Map (region buttons, LOG label) · 13 Full World Map (zoom limit) · 14 Split Floors (new: real paths in 12 dungeons, every HeartGold/SoulSilver estimate measured), Hidden Halves and Waypoint-Only Places (new) · 15–16 Aide Panel (buttons on top, bigger sprites), EXP Share. SAVE_VERSION 44. |
 
 
 *Note: the v0.45.7 row above shipped to players as **v0.46** (renamed at the last moment before release; there is no live v0.45.7).*

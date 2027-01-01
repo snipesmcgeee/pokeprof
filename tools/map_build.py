@@ -23,7 +23,11 @@ def read_js(name, const):
     i = txt.index('=', i) + 1
     return json.JSONDecoder().raw_decode(txt[i:].lstrip())[0]
 LOCS = read_js('locations.js', 'LOCATIONS')
-CONNS = read_js('connections.js', 'CONNECTIONS_DATA')
+# v0.59 — hidden halves (partOf) never show on the map: their links count as the floor's own.
+PART = {l['locationId']: l['partOf'] for l in LOCS if l.get('partOf')}
+LOCS = [l for l in LOCS if not l.get('partOf')]
+CONNS = [dict(c, fromLocationId=PART.get(c['fromLocationId'], c['fromLocationId']), toLocationId=PART.get(c['toLocationId'], c['toLocationId'])) for c in read_js('connections.js', 'CONNECTIONS_DATA')]
+CONNS = [c for c in CONNS if c['fromLocationId'] != c['toLocationId']]
 LANES = read_js('connections.js', 'MAP_SEA_LANES')
 D = {'locs': [{'id': l['locationId'], 'name': l['name'], 'region': l['region'], 'c': l['mapCol'], 'r': l['mapRow']} for l in LOCS],
      'conns': [[c['fromLocationId'], c['toLocationId']] for c in CONNS if not c.get('travelTime')]}
@@ -48,7 +52,7 @@ JCOLLAPSE = {
     'mtMortar': ('Mt. Mortar', ['mtMortar1F2', 'mtMortar1F3', 'mtMortarB1F']),
     'icePath': ('Ice Path', ['icePathB1F', 'icePathB2F', 'icePathB3F']),
     'whirlIslands': ('Whirl Islands', ['whirlIslandsB1F', 'whirlIslandsB2F', 'whirlIslandsB3F', 'whirlIslandsBottom']),
-    'unionCave': ('Union Cave', ['unionCaveB1F', 'unionCaveB2F', 'unionCave1FS']),
+    'unionCave': ('Union Cave', ['unionCaveB1F', 'unionCaveB2F']),
     'cliffCave': ('Cliff Cave', ['cliffCave2F', 'cliffCaveB1F']),
     'teamRocketHQ': ('Team Rocket HQ', ['teamRocketHQB2F', 'teamRocketHQB3F']),
     'slowpokeWell': ('Slowpoke Well', ['slowpokeWellB1F']),
@@ -516,7 +520,7 @@ print('PROBLEMS:\n' + '\n'.join(problems) if problems else 'no problems')
 def floor_label(rep, fid):
     base = COLLAPSE[rep][0]
     if fid == rep and rep in ('mtSilver', 'mtEmber'): return 'Outside'
-    FIX = {'diglettsCave': 'B1F', 'teamRocketHQ': 'B1F', 'unionCave': '1F North', 'unionCave1FS': '1F South'}
+    FIX = {'diglettsCave': 'B1F', 'teamRocketHQ': 'B1F'}
     if fid in FIX: return FIX[fid]
     nm = L[fid]['name'] if isinstance(L.get(fid), dict) else LNAME.get(fid, fid)
     for b in (base, base.replace('.', ''), base.replace('é', 'e')):

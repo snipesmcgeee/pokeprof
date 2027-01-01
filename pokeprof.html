@@ -91,16 +91,16 @@ window.PokeProfCrash=(function(){
   return {read,record,report,box};
 })();
 </script>
-<script src="pokedex.js"></script>
-<script src="encounters.js"></script>
-<script src="locations.js"></script>
-<script src="connections.js"></script>
-<script src="mapart.js"></script>
-<script src="typechart.js"></script>
-<script src="evotree.js"></script>
-<script src="items.js"></script>
-<script src="trainers.js"></script>
-<script src="info.js"></script>
+<script src="pokedex.js?v=0.59"></script>
+<script src="encounters.js?v=0.59"></script>
+<script src="locations.js?v=0.59"></script>
+<script src="connections.js?v=0.59"></script>
+<script src="mapart.js?v=0.59"></script>
+<script src="typechart.js?v=0.59"></script>
+<script src="evotree.js?v=0.59"></script>
+<script src="items.js?v=0.59"></script>
+<script src="trainers.js?v=0.59"></script>
+<script src="info.js?v=0.59"></script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
@@ -158,7 +158,7 @@ window.PokeProfCrash=(function(){
   #tab-bar { display:flex; background:var(--main-card); border-bottom:1px solid var(--main-border); flex-shrink:0; }
   .tab-btn { flex:1; padding:10px 4px; text-align:center; font-family:'Courier New',monospace; font-size:11px; letter-spacing:1px; text-transform:uppercase; color:var(--main-text-muted); background:none; border:none; border-bottom:2px solid transparent; cursor:pointer; }
   .tab-btn.active { color:var(--main-text); border-bottom-color:var(--accent); }
-  .tab-icon { display:block; font-size:16px; margin-bottom:2px; }
+  .tab-icon { display:block; font-size:16px; height:20px; line-height:20px; overflow:hidden; margin-bottom:2px; } /* v0.59 — same height for every icon, so the four labels line up */
 
   #panels { flex:1; overflow:hidden; }
   .panel { display:none; flex-direction:column; height:100%; overflow:hidden; }
@@ -225,7 +225,9 @@ window.PokeProfCrash=(function(){
   .dex-holder { font-size:10px; color:var(--main-text-secondary); margin-top:2px; }
   .shiny-badge { color:#f4d03f; font-size:10px; margin-left:4px; }
   .aide-party-sprites { display:inline-flex; gap:4px; vertical-align:middle; margin-left:0; margin-top:4px; }
-  .aide-sprite-mini { width:28px; height:28px; }
+  .aide-sprite-mini { width:42px; height:42px; } /* v0.59 — was 28 */
+  .aide-controls button { font-size:11px; padding:8px 9px; letter-spacing:0.5px; white-space:nowrap; }
+  @media (max-width:380px){ .aide-controls button { font-size:10px; padding:8px 7px; letter-spacing:0; } }
   .aide-badge-sprites { display:inline-flex; gap:3px; vertical-align:middle; margin-left:8px; }
   .aide-badge-sprite { width:18px; height:18px; image-rendering:pixelated; }
   .aide-badge-emoji { font-size:15px; line-height:18px; }
@@ -853,6 +855,7 @@ function getEncounterSubMethod(method,requiresItem){
 // defaulting to aides[0] so any pre-existing bare call keeps working exactly as before.
 function buildRouteTable(locationId,trainerBag=state.aides[0].trainerBag){
   if(typeof ENCOUNTERS==='undefined'||!ENCOUNTERS.length) return [];
+  locationId=floorOf(locationId); // v0.59 — both halves of a floor share its table
   return ENCOUNTERS
     .filter(e=>e.locationId===locationId)
     .filter(e=>{
@@ -873,7 +876,7 @@ const ENC_INTERVAL_CLOSED = 30;
 // string independently, with nothing forcing them to agree — v0.44.3's delivery updated one and
 // missed the other. Both now render FROM this constant at boot (see init()) — bumping a version
 // is a one-line edit here, and the two displays can no longer drift apart.
-const GAME_VERSION = '0.58';
+const GAME_VERSION = '0.59'; // also in the 10 data file addresses in <head> (v0.59)
 const FRIENDSHIP_THRESHOLD = 220;
 // v0.22 — highest level-based evolution across the whole franchise is Zweilous->Hydreigon
 // at level 64; 65 clears it with the minimum safe margin. Used to rule out 'level' as a
@@ -1220,6 +1223,34 @@ function shipLegCycles(fromId,toId){
   const c=list.find(x=>x.toLocationId===toId);
   return c&&c.travelTime?Math.max(1,parseInt(c.travelTime)||1):0;
 }
+// v0.59 — hidden halves and waypoint-only places (DESIGN.md "Hidden Halves and Waypoint-Only Places").
+// A floor whose halves don't connect is two ids: the floor, and a half with `partOf: "<floor id>"`.
+// MOVING uses the half (route, time, gates, where the aide stands); everything a player sees or
+// collects uses the floor: floorOf(id) gives it (the id itself for any ordinary place).
+let _partOfIndex=null;
+function floorOf(locId){
+  if(!_partOfIndex){ _partOfIndex={}; if(typeof LOCATIONS!=='undefined') LOCATIONS.forEach(l=>{ if(l.partOf) _partOfIndex[l.locationId]=l.partOf; }); }
+  return _partOfIndex[locId]||locId;
+}
+// A place with nothing to do in it that only joins two others (Underground Path): never a destination.
+function isWaypointOnly(locId){ const l=getLocation(locId); return !!(l&&l.waypointOnly); }
+// Discover everything next to locId. Hidden halves and waypoint-only places are looked through: what's
+// beyond them is discovered too, up to the next ordinary place. onNew(floorId) runs once for each floor
+// or place that wasn't known yet (never for a waypoint-only one).
+function discoverAround(locId,onNew){
+  const done=new Set([locId]), queue=[locId];
+  while(queue.length){
+    for(const c of (getConnIndex().get(queue.shift())||[])){
+      const id=c.toLocationId, loc=getLocation(id);
+      if(done.has(id)||!loc) continue;
+      done.add(id);
+      const floor=floorOf(id), isNew=!state.discoveredLocations.has(floor);
+      state.discoveredLocations.add(id); state.discoveredLocations.add(floor);
+      if(isNew&&onNew&&!loc.waypointOnly) onNew(floor);
+      if(loc.partOf||loc.waypointOnly) queue.push(id);
+    }
+  }
+}
 // A place's own wait as a waypoint (its travelTime, never below 1).
 function locationDwell(locId){
   const l=typeof LOCATIONS!=='undefined'?getLocation(locId):null;
@@ -1231,18 +1262,20 @@ function locationDwell(locId){
 // fewest sailings first, then the fewest encounters. dist is then not a real trip length — callers
 // that pass it only read prev. See DESIGN.md "Pathfinding".
 const SHIP_AVOID_COST=1000000;
+// v0.59 — a target floor is reached at whichever of its halves comes first (`hit`); a tie goes to the main one.
 function travelCostSearch(fromId,trainerBag,ignoreDiscovery,targetId,avoidShips=false){
   const dist=new Map([[fromId,0]]), hops=new Map([[fromId,0]]), prev=new Map(), done=new Set();
   const heap=[[0,0,fromId]];
   const less=(a,b)=>a[0]<b[0]||(a[0]===b[0]&&a[1]<b[1]);
   const push=x=>{ heap.push(x); let i=heap.length-1; while(i>0){ const p=(i-1)>>1; if(!less(heap[i],heap[p])) break; [heap[i],heap[p]]=[heap[p],heap[i]]; i=p; } };
   const pop=()=>{ const top=heap[0], last=heap.pop(); if(heap.length){ heap[0]=last; let i=0; for(;;){ const l=2*i+1, r=l+1; let m=i; if(l<heap.length&&less(heap[l],heap[m])) m=l; if(r<heap.length&&less(heap[r],heap[m])) m=r; if(m===i) break; [heap[i],heap[m]]=[heap[m],heap[i]]; i=m; } } return top; };
-  const idx=getConnIndex();
+  const idx=getConnIndex(), targetFloor=targetId==null?null:floorOf(targetId);
+  let hit=null;
   while(heap.length){
     const [cost,h,u]=pop();
     if(done.has(u)) continue;
     done.add(u);
-    if(u===targetId) break;
+    if(targetFloor!==null&&floorOf(u)===targetFloor){ hit=dist.get(targetFloor)===cost?targetFloor:u; break; }
     const wait=u===fromId?0:locationDwell(u);
     for(const c of (idx.get(u)||[])){
       const v=c.toLocationId;
@@ -1255,7 +1288,7 @@ function travelCostSearch(fromId,trainerBag,ignoreDiscovery,targetId,avoidShips=
       }
     }
   }
-  return {dist,prev};
+  return {dist,prev,hit};
 }
 // v0.39.5 FIX — requiresItem gating for connection traversal (e.g. Surf/Bicycle-gated paths)
 // always checked state.aides[0].trainerBag regardless of which aide was actually pathfinding.
@@ -1265,15 +1298,15 @@ function travelCostSearch(fromId,trainerBag,ignoreDiscovery,targetId,avoidShips=
 // When true, the search skips its discoveredLocations check entirely, so a path can be computed
 // straight through and to undiscovered nodes. requiresItem gating is untouched either way.
 // v0.54 — cheapest path by encounter cycles (travelCostSearch above), was fewest-stops BFS.
-// Path excludes fromId and ends at toId; [] when unreachable.
+// Path excludes fromId and ends at toId (v0.59: at the nearest half of toId's floor); [] when unreachable.
 // v0.56.8 — avoidShips (Wander only, Jack): by land whenever a boat-free route is open to this aide.
 function buildTravelPath(fromId,toId,trainerBag=state.aides[0].trainerBag,ignoreDiscovery=false,avoidShips=false){
   if(typeof CONNECTIONS_DATA!=='undefined'){
-    if(fromId===toId) return [];
-    const {dist,prev}=travelCostSearch(fromId,trainerBag,ignoreDiscovery,toId,avoidShips);
-    if(!dist.has(toId)) return [];
+    if(floorOf(fromId)===floorOf(toId)) return [];
+    const {prev,hit}=travelCostSearch(fromId,trainerBag,ignoreDiscovery,toId,avoidShips);
+    if(!hit) return [];
     const path=[];
-    for(let n=toId;n!==fromId;n=prev.get(n)) path.unshift(n);
+    for(let n=hit;n!==fromId;n=prev.get(n)) path.unshift(n);
     return path;
   }
   if(typeof CONNECTIONS!=='undefined'&&typeof getConnectedLocations==='function'){
@@ -1297,9 +1330,10 @@ function buildTravelPath(fromId,toId,trainerBag=state.aides[0].trainerBag,ignore
 // v0.54 — starts a journey from fromId along path (excludes fromId). A first leg that is a ship
 // voyage is a departure wait at fromId (travelPathIndex=-1, like Wander's redirect) — the aide stays
 // and researches there while sailing; otherwise arrival at path[0] is instant, as before.
-// Caller sets missionDestination first; advanceTravelPath()'s -1 branch re-sets it to the path's end.
+// v0.59 — missionDestination becomes the path's end: the half of the floor the aide really goes to.
 function beginTravel(aide,fromId,path){
   aide.travelPath=path;
+  if(path.length) aide.missionDestination=path[path.length-1];
   const leg=path.length?shipLegCycles(fromId,path[0]):0;
   if(leg>0){
     aide.travelPathIndex=-1;
@@ -1312,14 +1346,16 @@ function beginTravel(aide,fromId,path){
 
 // BFS to find all discovered locations reachable from fromId (respecting requiresItem against trainerBag).
 // v0.39.5 FIX — same requiresItem gating bug as buildTravelPath() above.
+// v0.59 — returns floors, once each: never a hidden half, never a waypoint-only place. Both are still walked through.
 function getReachableDiscoveredLocations(fromId,trainerBag=state.aides[0].trainerBag){
-  const reachable=[];
+  const reachable=[], listed=new Set();
+  const list=id=>{ const f=floorOf(id); if(listed.has(f)||isWaypointOnly(f)) return; listed.add(f); reachable.push(f); };
   if(typeof CONNECTIONS_DATA==='undefined') return reachable;
   // v0.26 — current location is now always a valid destination (previously the BFS below
   // permanently excluded it, since `visited` was pre-seeded with fromId before the walk began —
   // see "Remove Idle State"). Trivially reachable at 0 distance, so just add it directly rather
   // than relying on graph topology to loop back to it.
-  if(state.discoveredLocations.has(fromId)) reachable.push(fromId);
+  if(state.discoveredLocations.has(fromId)) list(fromId);
   const visited=new Set([fromId]);
   const queue=[fromId];
   while(queue.length){
@@ -1340,7 +1376,7 @@ function getReachableDiscoveredLocations(fromId,trainerBag=state.aides[0].traine
       const n=conn.toLocationId;
       if(visited.has(n)) continue;
       visited.add(n);
-      if(state.discoveredLocations.has(n)) reachable.push(n);
+      if(state.discoveredLocations.has(n)) list(n);
       queue.push(n);
     }
   }
@@ -1354,19 +1390,22 @@ function getReachableDiscoveredLocations(fromId,trainerBag=state.aides[0].traine
 // v0.54 — encounter-cycle distances (same costs as buildTravelPath), was connection hops. Name kept.
 function getDiscoveredHopDistances(fromId,trainerBag=state.aides[0].trainerBag){
   if(typeof CONNECTIONS_DATA==='undefined') return new Map([[fromId,0]]);
-  return travelCostSearch(fromId,trainerBag,false,null).dist;
+  const dist=travelCostSearch(fromId,trainerBag,false,null).dist;
+  dist.forEach((d,id)=>{ const f=floorOf(id); if(f!==id&&!(dist.get(f)<=d)) dist.set(f,d); }); // v0.59 — a floor is as far as its nearest half
+  return dist;
 }
 
 function arriveAtLocation(locId,aide=state.aides[0]){
+  const sameFloor=aide.currentLocation!==locId&&floorOf(aide.currentLocation)===floorOf(locId); // v0.59 — one half straight into the other
   aide.currentLocation=locId;
-  if(state.visitedLocations) state.visitedLocations.add(locId); // v0.48 — Wander's "unexplored" tracking
+  if(state.visitedLocations){ state.visitedLocations.add(locId); state.visitedLocations.add(floorOf(locId)); } // v0.48 — Wander's "unexplored" tracking; v0.59 — by floor
   // v0.44 — a genuine arrival anywhere other than the wipe-recall spot means the aide has
   // actually left; the gym-battle guard in rollEncounter() only needs to hold for this one
   // immediate escape, not forever.
   if(aide.wipeRecallLocation&&locId!==aide.wipeRecallLocation) aide.wipeRecallLocation=null;
   const locData=typeof LOCATIONS!=='undefined'?getLocation(locId):null;
   const locName=locData?locData.name:locId;
-  addLog('📍 '+aide.name+' arrived at '+locName+'!','info','travel',aide.id,'arrival');
+  if(!sameFloor) addLog('📍 '+aide.name+' arrived at '+locName+'!','info','travel',aide.id,'arrival');
 
   // Update lastHealLocation and heal party only at locations with heals:true
   if(locData&&(locData.heals==='TRUE'||locData.heals===true||locData.heals==='true')){
@@ -1389,17 +1428,10 @@ function arriveAtLocation(locId,aide=state.aides[0]){
   }
 
   // Discover ALL adjacent locations regardless of requiresItem
-  if(typeof CONNECTIONS_DATA!=='undefined'){
-    (CONNECTIONS_DATA||[]).forEach(conn=>{
-      if(conn.fromLocationId===locId){
-        if(!state.discoveredLocations.has(conn.toLocationId)){
-          state.discoveredLocations.add(conn.toLocationId);
-          const newLoc=typeof LOCATIONS!=='undefined'?getLocation(conn.toLocationId):null;
-          addLog('🗺️ New area discovered: '+(newLoc?newLoc.name:conn.toLocationId)+'!','info','travel',aide.id,'newArea');
-        }
-      }
-    });
-  }
+  discoverAround(locId,floor=>{ // v0.59 — looks through hidden halves and waypoint-only places
+    const newLoc=getLocation(floor);
+    addLog('🗺️ New area discovered: '+(newLoc?newLoc.name:floor)+'!','info','travel',aide.id,'newArea');
+  });
 
   if(document.getElementById('panel-map').classList.contains('active')) renderMap();
 }
@@ -1981,7 +2013,7 @@ function awardPerKOExp(result,enemyTeam,silent,idx=0,totals=null){
 // awarded per-KO (see awardPerKOExp above), not pooled to every survivor.
 function runOneGymBattle(enemyTeam,idx=0){
   const aide=state.aides[idx];
-  const playerTeam=aide.party.filter(p=>p.currentHP>0).map(p=>({id:p.id,pokedexId:p.pokedexId,level:p.level,currentHP:p.currentHP,maxHP:p.maxHP,stats:p.stats,equippedMoves:p.equippedMoves||[]}));
+  const playerTeam=aide.party.filter(p=>p.currentHP>0).map(p=>({id:p.id,pokedexId:p.pokedexId,formName:p.formName||null,level:p.level,currentHP:p.currentHP,maxHP:p.maxHP,stats:p.stats,equippedMoves:p.equippedMoves||[]}));
   if(!playerTeam.length||!enemyTeam.length) return {winner:'enemy',log:[]};
   const result=runTrainerBattle(playerTeam,enemyTeam);
   // Write HP back to the real party objects — runTrainerBattle operates on copies.
@@ -2061,7 +2093,7 @@ function runGymEncounter(trainerId,tier,idx=0){
 // period — consistent with how offline wild encounters already use giveExpSilent().
 function runOneGymBattleSilent(enemyTeam,idx=0){
   const aide=state.aides[idx];
-  const playerTeam=aide.party.filter(p=>p.currentHP>0).map(p=>({id:p.id,pokedexId:p.pokedexId,level:p.level,currentHP:p.currentHP,maxHP:p.maxHP,stats:p.stats,equippedMoves:p.equippedMoves||[]}));
+  const playerTeam=aide.party.filter(p=>p.currentHP>0).map(p=>({id:p.id,pokedexId:p.pokedexId,formName:p.formName||null,level:p.level,currentHP:p.currentHP,maxHP:p.maxHP,stats:p.stats,equippedMoves:p.equippedMoves||[]}));
   if(!playerTeam.length||!enemyTeam.length) return {winner:'enemy',log:[]};
   const result=runTrainerBattle(playerTeam,enemyTeam);
   playerTeam.forEach(pt=>{
@@ -2147,16 +2179,16 @@ const TRAINER_SPRITE_MAP={
   'Agatha':ASSET_BASE+'trainers/agatha.png',
   'Lance':ASSET_BASE+'trainers/lance.png',
   'Blue':ASSET_BASE+'trainers/blue.png',
-  // v0.54 — Johto leaders and Red: HG/SS set (Spr_HGSS_<Name>.png), same 🧑 fallback
-  'Falkner':'https://archives.bulbagarden.net/media/upload/2/2b/Spr_HGSS_Falkner.png',
-  'Bugsy':'https://archives.bulbagarden.net/media/upload/b/b6/Spr_HGSS_Bugsy.png',
-  'Whitney':'https://archives.bulbagarden.net/media/upload/f/fc/Spr_HGSS_Whitney.png',
-  'Morty':'https://archives.bulbagarden.net/media/upload/c/ca/Spr_HGSS_Morty.png',
-  'Chuck':'https://archives.bulbagarden.net/media/upload/f/fd/Spr_HGSS_Chuck.png',
-  'Jasmine':'https://archives.bulbagarden.net/media/upload/4/44/Spr_HGSS_Jasmine.png',
-  'Pryce':'https://archives.bulbagarden.net/media/upload/4/43/Spr_HGSS_Pryce.png',
-  'Clair':'https://archives.bulbagarden.net/media/upload/d/d7/Spr_HGSS_Clair.png',
-  'Red':'https://archives.bulbagarden.net/media/upload/e/e8/Spr_HGSS_Red.png',
+  // v0.54 — Johto leaders and Red: HG/SS set, same 🧑 fallback; v0.59 — from our own copy (was Bulbagarden)
+  'Falkner':ASSET_BASE+'trainers/falkner.png',
+  'Bugsy':ASSET_BASE+'trainers/bugsy.png',
+  'Whitney':ASSET_BASE+'trainers/whitney.png',
+  'Morty':ASSET_BASE+'trainers/morty.png',
+  'Chuck':ASSET_BASE+'trainers/chuck.png',
+  'Jasmine':ASSET_BASE+'trainers/jasmine.png',
+  'Pryce':ASSET_BASE+'trainers/pryce.png',
+  'Clair':ASSET_BASE+'trainers/clair.png',
+  'Red':ASSET_BASE+'trainers/red.png',
   // v0.58 — Hoenn: Emerald's own trainer pictures
   'Roxanne':ASSET_BASE+'trainers/roxanne.png',
   'Brawly':ASSET_BASE+'trainers/brawly.png',
@@ -2371,11 +2403,11 @@ function showBattleScreen(playerTeamSnapshot,enemyTeam,result){
         '<div style="margin-bottom:10px;">'+
           '<div style="color:var(--main-text);font-size:11px;">'+(enEntry?enEntry.name:'???')+' Lv'+(en?en.level:'?')+'</div>'+
           '<div style="background:var(--main-bg);border-radius:3px;height:8px;margin:3px 0;overflow:hidden;"><div style="height:100%;width:'+enPct+'%;background:'+barColor(enPct)+';transition:width 0.3s;"></div></div>'+
-          '<img alt="" src="'+(en?getSpriteUrl(en.pokedexId,'',en.isShiny||false):'')+'" style="width:80px;height:80px;image-rendering:pixelated;display:block;margin:4px auto;" onerror="this.style.display=\'none\'">'+
+          '<img alt="" src="'+(en?getSpriteUrl(en.pokedexId,'',en.isShiny||false,en.formName):'')+'" style="width:80px;height:80px;image-rendering:pixelated;display:block;margin:4px auto;" onerror="this.style.display=\'none\'">'+
         '</div>'+
         '<div id="battle-log-line" style="color:#f4d03f;font-size:11px;min-height:16px;text-align:center;margin:6px 0;"></div>'+
         '<div style="margin-top:10px;">'+
-          '<img alt="" src="'+(p?getSpriteUrl(p.pokedexId,'',p.isShiny||false):'')+'" style="width:80px;height:80px;image-rendering:pixelated;display:block;margin:4px auto;transform:scaleX(-1);" onerror="this.style.display=\'none\'">'+
+          '<img alt="" src="'+(p?getSpriteUrl(p.pokedexId,'',p.isShiny||false,p.formName):'')+'" style="width:80px;height:80px;image-rendering:pixelated;display:block;margin:4px auto;transform:scaleX(-1);" onerror="this.style.display=\'none\'">'+
           '<div style="background:var(--main-bg);border-radius:3px;height:8px;margin:3px 0;overflow:hidden;"><div style="height:100%;width:'+pPct+'%;background:'+barColor(pPct)+';transition:width 0.3s;"></div></div>'+
           '<div style="color:var(--main-text);font-size:11px;">'+(pEntry?pEntry.name:'???')+' Lv'+(p?p.level:'?')+'</div>'+
         '</div>'
@@ -3461,7 +3493,7 @@ let aidePriorityFlip=false;
 // device covers more time away. Replaces the 2,000-per-aide OFFLINE_LOOP_CAP (v0.33), measured
 // at ~0.5 s (computer) / ~2.4 s (CPU slowed 4x) for 2,000 x 2. Money and friendship still count
 // for the whole time away. See DESIGN.md "Offline Catch-Up — 5-Second Limit & Progress Bar".
-const OFFLINE_TIME_BUDGET_MS=5000;
+const OFFLINE_TIME_BUDGET_MS=10000; // v0.59 (Jack) — was 5000; runOfflineCatchUp() counts only its own working time
 const OFFLINE_BAR_AFTER_MS=1000; // progress bar only if catch-up is still running after ~1 s
 const OFFLINE_SLICE_MS=40;       // work per batch before letting the page draw
 // v0.56.5 — commas in every number over 999 (Jack): money, counts, catch numbers, friendship, BST,
@@ -3515,11 +3547,13 @@ function runOfflineCatchUp(secsAway,onDone){
   if(secsAway<10){ if(onDone) onDone(null); return; }
   const job=beginOfflineCatchUp(secsAway);
   _offlineJob=job;
-  const deadline=job.startedAt+OFFLINE_TIME_BUDGET_MS;
+  let worked=0; // v0.59 — only time spent simulating counts: a slow start used to eat the whole limit
   const slice=()=>{
-    const allDone=stepOfflineCatchUp(job,Math.min(deadline,offlineNow()+OFFLINE_SLICE_MS));
+    const t0=offlineNow();
+    const allDone=stepOfflineCatchUp(job,t0+Math.min(OFFLINE_SLICE_MS,OFFLINE_TIME_BUDGET_MS-worked));
     const now=offlineNow();
-    if(allDone||now>=deadline){
+    worked+=now-t0;
+    if(allDone||worked>=OFFLINE_TIME_BUDGET_MS){
       const summary=finishOfflineCatchUp(job);
       _offlineJob=null; hideOfflineProgress();
       if(onDone) onDone(summary);
@@ -3529,7 +3563,7 @@ function runOfflineCatchUp(secsAway,onDone){
     }
     if(now-job.startedAt>=OFFLINE_BAR_AFTER_MS){
       const simShare=Math.min(...job.runs.map(r=>r.done?1:r.simulated()/job.secsAway));
-      showOfflineProgress(Math.max(simShare,(now-job.startedAt)/OFFLINE_TIME_BUDGET_MS));
+      showOfflineProgress(Math.max(simShare,worked/OFFLINE_TIME_BUDGET_MS));
     }
     setTimeout(slice,0);
   };
@@ -3554,7 +3588,8 @@ function hideOfflineProgress(){ const el=document.getElementById('offline-progre
 // once the game has booted (during loadGame() the boot itself redraws right after).
 function finishOfflineReturn(summary){
   if(summary&&(summary.encounters>0||summary.income>0)) showOfflineBanner(summary.awaySecs,summary);
-  if(window._booted){ render(); requestSave(); }
+  if(window._booted){ render(); saveGame(); } // v0.59 — saved at once: a reload right after opening used to throw the catch-up away
+  else window._saveAfterBoot=true;
 }
 // v0.56.5 — days, hours, minutes and seconds (Jack), e.g. "15h 37m 58s", "1d 2h 5m 9s"; units that
 // would be zero at the front are left off (never "0d"). Used for "Away for" and "encounters cover".
@@ -3678,7 +3713,7 @@ function makeAideOfflineRun(idx,secsAway,summary){
     if(enc){
       state.totalSightings++; // v0.52 — one count per offline encounter, at appearance (was: only on a catch)
       // Write seen to encounter log
-      const encLocKey=aide.currentLocation;
+      const encLocKey=floorOf(aide.currentLocation); // v0.59 — one record per floor
       if(!state.locationEncounterLog[encLocKey]) state.locationEncounterLog[encLocKey]={};
       const encDexKey=parseInt(enc.pokedexId)||0;
       const encFormKey=encLogKey(encDexKey,enc.formName); // v0.45.5 — dexId+'|'+(formName||'')
@@ -3841,7 +3876,7 @@ function showOfflineBanner(secsAway,summary){
 // Destination uses state.locationMethodPrefs[locId] (or defaultEncounterMethod if no pref set).
 function rollEncounter(idx=0){
   const aide=state.aides[idx];
-  const locId=aide.currentLocation;
+  const locId=floorOf(aide.currentLocation); // v0.59 — table, method checkboxes and gym are the floor's
   const table=buildRouteTable(locId,aide.trainerBag);
   // v0.44 fix, round 2 — gym encounters are excluded only at aide.wipeRecallLocation: the exact
   // spot a party wipe (endMission('faint')) just sent the aide back to, and ONLY until they
@@ -4367,7 +4402,7 @@ function resolveEncounterStep(idx=0){
     logCaptureRarity(caught,false);
     // v0.50 — live parity with the offline shiny path: count the catch at this location (Wander's
     // "lowest catches" reads this) and run the species/shiny cap check.
-    const seenAt=enc.seenAt||aide.currentLocation; // v0.56.8 — where it appeared
+    const seenAt=enc.seenAt||floorOf(aide.currentLocation); // v0.56.8 — where it appeared
     if(!state.locationEncounterLog[seenAt]) state.locationEncounterLog[seenAt]={};
     const shLid=parseInt(caught.pokedexId)||0;
     if(shLid){
@@ -4582,7 +4617,7 @@ function catchPokemon(lead,enc,isShiny,idx=0){
   document.getElementById('total-catches').textContent=fmtNum(state.totalCatches);
   document.getElementById('total-sightings').textContent=fmtNum(state.totalSightings);
   // Write caught to encounter log — {seen, caught} schema
-  const seenAt=enc.seenAt||aide.currentLocation; // v0.56.8 — where it appeared
+  const seenAt=enc.seenAt||floorOf(aide.currentLocation); // v0.56.8 — where it appeared
   if(!state.locationEncounterLog[seenAt]) state.locationEncounterLog[seenAt]={};
   const lid=parseInt(caught.pokedexId);
   const lidFormKey=encLogKey(lid,caught.formName); // v0.45.5 — dexId+'|'+(formName||'')
@@ -4718,13 +4753,14 @@ function processAideTick(idx){
       return;
     }
     // Write seen to encounter log — always use parseInt for numeric key
-    if(!state.locationEncounterLog[aide.currentLocation]) state.locationEncounterLog[aide.currentLocation]={};
+    const encFloor=floorOf(aide.currentLocation); // v0.59 — one record per floor
+    if(!state.locationEncounterLog[encFloor]) state.locationEncounterLog[encFloor]={};
     const encDexKey=parseInt(enc.pokedexId)||0;
     const encFormKey=encLogKey(encDexKey,enc.formName); // v0.45.5 — dexId+'|'+(formName||'')
-    enc.seenAt=aide.currentLocation; // v0.56.8 — a time-away catch-up can move the aide before this resolves; the catch is logged here
+    enc.seenAt=encFloor; // v0.56.8 — a time-away catch-up can move the aide before this resolves; the catch is logged here
     if(encDexKey){
-      if(!state.locationEncounterLog[aide.currentLocation][encFormKey]) state.locationEncounterLog[aide.currentLocation][encFormKey]={seen:0,caught:0};
-      state.locationEncounterLog[aide.currentLocation][encFormKey].seen++;
+      if(!state.locationEncounterLog[encFloor][encFormKey]) state.locationEncounterLog[encFloor][encFormKey]={seen:0,caught:0};
+      state.locationEncounterLog[encFloor][encFormKey].seen++;
       // v0.24 — fires here, at encounter generation, regardless of catch outcome (fixes the bug
       // where fleeing/losing an encounter never populated researchLog, so the Pokédex grid never
       // showed a silhouette for anything only ever seen, not caught).
@@ -4785,7 +4821,7 @@ const SHOP_CATEGORY_ORDER=['evoItems','keyItems','consumables'];
 // strictly before the destination itself (excludes the destination's own travelTime, per the
 // settled travelTime rule — a destination never delays arrival at itself). One-hop = 0.
 function computeMissionDistance(fromId,toId,trainerBag=state.aides[0].trainerBag){
-  if(fromId===toId) return 0; // v0.26 — current location is now a valid destination, 0 travel
+  if(floorOf(fromId)===floorOf(toId)) return 0; // v0.26 — current location is now a valid destination, 0 travel (v0.59 — either half of it)
   const path=buildTravelPath(fromId,toId,trainerBag);
   if(!path.length) return Infinity;
   // v0.54 — plus every ship leg's sailing cycles (the first leg's from fromId included).
@@ -4905,7 +4941,7 @@ function chooseWanderDestination(fromLoc,metric,trainerBag,opts){
   const party=opts.party, skip=opts._skip||null;
   const pool=getReachableDiscoveredLocations(fromLoc,trainerBag).filter(l=>!skip||!skip.has(l));
   const visited=state.visitedLocations||new Set();
-  const isUnexplored=l=>l!==fromLoc&&!visited.has(l);
+  const isUnexplored=l=>l!==floorOf(fromLoc)&&!visited.has(l); // v0.59 — l is always a floor
   const hasEncounters=l=>buildRouteTable(l,trainerBag).length>0;
   const wanderOk=l=>!isWanderSkipped(l,trainerBag); // v0.53.2 — every wild box unchecked: never a Wander target
   if(metric==='random'){
@@ -4960,7 +4996,7 @@ function wanderMetricLabel(metric){ return metric==='random'?'random':(metric===
 function wanderRepickAfterWipe(aide,returnLocId,silent,headingTo,wipedAt){
   if(!aide.wanderMode) return false;
   const metric=aide.wanderMetric||'encounters';
-  const exclude=metric==='random'?null:new Set([headingTo,wipedAt].filter(Boolean));
+  const exclude=metric==='random'?null:new Set([headingTo,wipedAt].filter(Boolean).map(floorOf)); // v0.59 — whole floors
   const pick=chooseWanderDestination(returnLocId,metric,aide.trainerBag,{party:aide.party,exclude,gymBlockedAt:aide.wipeRecallLocation});
   if(!pick||pick.loc===returnLocId){
     aide.missionDestination=returnLocId; aide.travelPath=[]; aide.travelPathIndex=0; aide.travelCyclesRemaining=0;
@@ -5007,7 +5043,7 @@ function evaluateWanderTarget(idx=0){
   const pick=chooseWanderDestination(currentLoc,metric,aide.trainerBag,{party:aide.party,gymBlockedAt:aide.wipeRecallLocation});
   if(!pick) return; // nothing visible qualifies — nothing to do
   const best=pick.loc;
-  if(best===aide.missionDestination) return; // current target is still the best — no redirect
+  if(best===floorOf(aide.missionDestination)) return; // current target is still the best — no redirect
   const path=buildTravelPath(currentLoc,best,aide.trainerBag,false,true); // v0.56.8 — by land if possible
   if(!path.length) return; // defensive — the pool is already walkable
   // v0.34 fix — the current location is about to stop being the destination, so it must be
@@ -5110,8 +5146,7 @@ function renderDestList(){
           const isSel=state._missionDest===loc;
           // v0.44 — idle border reflects shop/heal status (matching the map), overridden by the
           // existing 2px accent "selected" style when this destination is the current pick.
-          const markerColor=getDestMarkerColor(locData);
-          const idleStyle=markerColor?('border-color:'+markerColor+';color:var(--main-text-secondary);'):'border-color:var(--main-border);color:var(--main-text-secondary);';
+          const idleStyle=(getDestMarkerBorder(locData)||'border-color:var(--main-border);')+'color:var(--main-text-secondary);';
           const selStyle=isSel?'border:2px solid var(--accent);color:var(--accent-light);':idleStyle;
           // v0.43 — combined level range across every currently-valid encounter row at this
           // location (respects the aide's trainerBag, same rod/item gating buildRouteTable()
@@ -5707,7 +5742,8 @@ function confirmMission(){
   // getReachableDiscoveredLocations) needs 0 travel, but buildTravelPath() only ever returns a
   // path when it finds an edge leading back to the start, which an empty/same-location "path"
   // never does. Special-case it here rather than treating an empty path as an error.
-  if(state.aides[missionModalAideIndex].missionOrigin===state.aides[missionModalAideIndex].missionDestination){
+  if(floorOf(state.aides[missionModalAideIndex].missionOrigin)===floorOf(state.aides[missionModalAideIndex].missionDestination)){
+    state.aides[missionModalAideIndex].missionDestination=state.aides[missionModalAideIndex].missionOrigin; // v0.59 — already on that floor: stay on this half
     state.aides[missionModalAideIndex].travelPath=[]; state.aides[missionModalAideIndex].travelPathIndex=0; state.aides[missionModalAideIndex].travelCyclesRemaining=0;
   } else {
     // v0.48 — discovery-gated for every dispatch, Wander included (Wander's v0.43 ignoreDiscovery
@@ -7524,27 +7560,28 @@ function renderAideSectionHtml(aide,idx){
     +'<span class="aide-name" style="color:var(--accent);font-size:13px;flex:1;">'+aide.name+badgesHtml+'</span>'
     +'<span style="color:var(--main-text-secondary);font-size:11px;">'+(collapsed?'▸':'▾')+'</span>'
     +'</div>';
-  // v0.40 — EXP Share button sits directly next to the sprite row (same flex container), visible
-  // in both collapsed and expanded states since the sprite row itself is. Only rendered at all if
-  // this aide actually owns the item — no button shown for an aide who hasn't bought it.
-  const spritesRow='<div style="display:flex;align-items:center;gap:6px;padding:4px 12px;"><div id="aide-party-sprites-row-'+idx+'" style="flex:1;"></div>'+buildExpShareButtonHtml(aide,idx)+'</div>';
+  // v0.59 (Jack) — the mission buttons are near the top, open or collapsed: sprites, 📍 line, then Send on
+  // Mission · Recall · Exp Share (only if this aide owns one) in one row. Were at the bottom, open card only.
+  const spritesRow='<div style="padding:4px 12px;"><div id="aide-party-sprites-row-'+idx+'"></div></div>';
+  const controls='<div class="aide-controls" style="display:flex;gap:6px;padding:6px 12px 8px;align-items:stretch;">'
+    +'<button id="btn-start-'+idx+'" onclick="startMission('+idx+')">▶ Send on Mission</button>'
+    +'<button id="btn-recall-'+idx+'" onclick="recallMission('+idx+')">⏹ Recall</button>'
+    +buildExpShareButtonHtml(aide,idx)
+    +'</div>';
   if(collapsed){
-    // v0.54 — the same 📍 line as the open card (updateAideLocationDisplay() fills it); skip, gym and
-    // mission buttons stay open-card only.
-    return '<div class="aide-section collapsed" id="aide-section-'+idx+'">'+header+spritesRow+'<div class="aide-location" id="aide-location-'+idx+'"></div></div>';
+    // v0.54 — the same 📍 line as the open card (updateAideLocationDisplay() fills it); skip and gym
+    // buttons stay open-card only.
+    return '<div class="aide-section collapsed" id="aide-section-'+idx+'">'+header+spritesRow+'<div class="aide-location" id="aide-location-'+idx+'"></div>'+controls+'</div>';
   }
   const bodyTop='<div id="aide-info-'+idx+'">'
     +'<div class="aide-location" id="aide-location-'+idx+'"></div>'
+    +controls
     +buildAideCapReadoutHtml(aide)
-    +'<button id="skip-encounter-btn-'+idx+'" onclick="skipToNextEncounter('+idx+')" style="display:none;margin:6px 12px 0;font-size:10px;padding:5px 10px;border-color:var(--main-border);color:var(--main-text-secondary);">⏭ Skip to Encounter x50</button>'
-    +'<button id="battle-gym-btn-'+idx+'" style="display:none;margin:6px 12px 0;font-size:10px;padding:5px 10px;border-color:var(--accent);color:var(--accent-light);">⚔ Battle Gym</button>'
+    +'<button id="skip-encounter-btn-'+idx+'" onclick="skipToNextEncounter('+idx+')" style="display:none;margin:6px 12px 8px;font-size:10px;padding:5px 10px;border-color:var(--main-border);color:var(--main-text-secondary);">⏭ Skip to Encounter x50</button>'
+    +'<button id="battle-gym-btn-'+idx+'" style="display:none;margin:6px 12px 8px;font-size:10px;padding:5px 10px;border-color:var(--accent);color:var(--accent-light);">⚔ Battle Gym</button>'
     +'</div>';
   const partyList='<div id="party-list-'+idx+'"></div>';
-  const controls='<div class="aide-controls" style="display:flex;gap:6px;padding:8px 12px;flex-wrap:wrap;">'
-    +'<button id="btn-start-'+idx+'" onclick="startMission('+idx+')">▶ Send on Mission</button>'
-    +'<button id="btn-recall-'+idx+'" onclick="recallMission('+idx+')">⏹ Recall</button>'
-    +'</div>';
-  return '<div class="aide-section expanded" id="aide-section-'+idx+'">'+header+spritesRow+bodyTop+partyList+controls+'</div>';
+  return '<div class="aide-section expanded" id="aide-section-'+idx+'">'+header+spritesRow+bodyTop+partyList+'</div>';
 }
 
 // v0.40 — EXP Share toggle button. Styled ON like Change Nature (accent border/text), OFF like
@@ -7555,7 +7592,7 @@ function buildExpShareButtonHtml(aide,idx){
   const style=aide.expShareActive
     ?'border-color:var(--accent);color:var(--accent);'
     :'border-color:#555;color:#777;';
-  return '<button onclick="toggleExpShare('+idx+')" style="font-size:10px;padding:5px 8px;flex-shrink:0;'+style+'">Exp Share: '+(aide.expShareActive?'ON':'OFF')+'</button>';
+  return '<button onclick="toggleExpShare('+idx+')" style="'+style+'">Exp Share: '+(aide.expShareActive?'ON':'OFF')+'</button>';
 }
 function toggleExpShare(idx){
   const aide=state.aides[idx]; if(!aide) return;
@@ -9435,7 +9472,7 @@ const SAVE_KEY='pokeprof_save';
 // batch-evolve prompt, offline friendship parity, dual-root family breeding, Ditto
 // breeding-placeholder fix, Family IV Inheritance pool fix) is a bug fix or UI/logic-only, no
 // additional schema impact.
-const SAVE_VERSION=43; // v0.58 — Hoenn and the two new Bell Tower places: every place next to a visited one is discovered once (links added after the visit); no new fields. Previously 42: v0.56.7 — research pages gain completeLogged; pages already complete added once to the kept-forever list (milestone code 'r', time 0). Previously 41: v0.56.4 — Custom log toggles (logCustomFilters.toggles, migrated from categories) + kept-forever state.logMilestones; log entries gain kind/t. Previously 40: v0.56 — Route 10 North ↔ Power Plant now needs Surf: one-time move of any aide stranded at/heading to the Power Plant without Surf; no new fields. Previously 39: v0.54 — per-aide badgeOrder (first-8 badge row) + Sevii Transit Hub removal cleanup. Previously 38: v0.52 — one-time cleanup: HM Fly (removed from items.js) taken out of every aide's bag and refunded; no new fields. Previously 37: v0.51 — storage moved to per-record IndexedDB, no new fields. Previously 36: v0.49 — shinyCap + shinyCapOverrides. Previously 35: v0.48 — state.visitedLocations (Wander unexplored priority). Previously 34: v0.47 — one-time research cleanup (Same-Method Multi-Branch Completeness) + Shedinja backfill; no new fields. Previously 33: v0.45.5 — state.locationEncounterLog re-keyed from bare dexId to dexId+'|'+(formName||'') (see migrateLocationEncounterLogKeys(), "Wild Encounter Form Resolution" in DESIGN.md)
+const SAVE_VERSION=44; // v0.59 — hidden halves: Union Cave - 1FS folds into Union Cave 1F, and a dungeon already crossed has its real path revealed; no new fields. Previously 43: v0.58 — Hoenn and the two new Bell Tower places: every place next to a visited one is discovered once (links added after the visit); no new fields. Previously 42: v0.56.7 — research pages gain completeLogged; pages already complete added once to the kept-forever list (milestone code 'r', time 0). Previously 41: v0.56.4 — Custom log toggles (logCustomFilters.toggles, migrated from categories) + kept-forever state.logMilestones; log entries gain kind/t. Previously 40: v0.56 — Route 10 North ↔ Power Plant now needs Surf: one-time move of any aide stranded at/heading to the Power Plant without Surf; no new fields. Previously 39: v0.54 — per-aide badgeOrder (first-8 badge row) + Sevii Transit Hub removal cleanup. Previously 38: v0.52 — one-time cleanup: HM Fly (removed from items.js) taken out of every aide's bag and refunded; no new fields. Previously 37: v0.51 — storage moved to per-record IndexedDB, no new fields. Previously 36: v0.49 — shinyCap + shinyCapOverrides. Previously 35: v0.48 — state.visitedLocations (Wander unexplored priority). Previously 34: v0.47 — one-time research cleanup (Same-Method Multi-Branch Completeness) + Shedinja backfill; no new fields. Previously 33: v0.45.5 — state.locationEncounterLog re-keyed from bare dexId to dexId+'|'+(formName||'') (see migrateLocationEncounterLogKeys(), "Wild Encounter Form Resolution" in DESIGN.md)
 // v0.45.4 — state.researchLog re-keyed from bare dexId to dexId+'|'+(formName||'') (per-form research identity; see "Research Log — Per-Form Identity" in DESIGN.md)
 let saveTimer=0;
 
@@ -9602,7 +9639,9 @@ async function flushSave(){
         let chars=0;
         m.forEach((v,k)=>{ chars+=v.length; if(_recCache.get(k)!==v) st.put(v,k); });
         _recCache.forEach((v,k)=>{ if(!m.has(k)) st.delete(k); });
-        await idbDone(tx);
+        const done=idbDone(tx);
+        if(tx.commit) tx.commit(); // v0.59 — don't wait for the page: a save on closing could be cut off
+        await done;
         _recCache=m; _lastSaveChars=chars;
       } else {
         const str=JSON.stringify(data);
@@ -10167,13 +10206,13 @@ function loadGame(data){ // v0.51 — takes the parsed save object; storage is r
         if(aide.wipeRecallLocation===PLANT) aide.wipeRecallLocation=null;
       });
     }
-    // ── SAVE_VERSION 43 MIGRATION (v0.58) ── places next to a visited one are discovered on arrival, so a
-    // link added in an update stays hidden until the aide goes back. Reveal them once: the upper parts of
-    // Bell Tower for anyone who has been there, and Hoenn's ports for anyone who has been aboard the S.S.
-    // Aqua or S.S. Anne. Nothing else can change (every older link was already revealed on the visit).
-    if(data.version<43&&typeof CONNECTIONS_DATA!=='undefined'){
-      const been=new Set([...(state.visitedLocations||[]),...state.aides.map(x=>x.currentLocation)]);
-      CONNECTIONS_DATA.forEach(c=>{ if(been.has(c.fromLocationId)&&getLocation(c.toLocationId)) state.discoveredLocations.add(c.toLocationId); });
+    // ── SAVE_VERSION 44 MIGRATION (v0.59) ── DESIGN.md "Hidden Halves" → Saves.
+    if(data.version<44) migrateToRealPaths();
+    // v0.59 — places next to a visited one are discovered on EVERY load (was once, behind save version 43:
+    // a save that ran that step with old data files kept the new places hidden for good). Arriving already
+    // does this, so it adds nothing to an ordinary save. Runs before offline catch-up, for every way in.
+    if(typeof CONNECTIONS_DATA!=='undefined'){
+      new Set([...(state.visitedLocations||[]),...state.aides.map(x=>x.currentLocation)]).forEach(id=>discoverAround(id));
     }
     // v0.45.1 fix — the actual bug: state.formsDiscovered was only ever assigned inside the
     // backfill block below, which is guarded to skip any save that already HAS the field. That
@@ -10748,7 +10787,7 @@ function init(starter='Rattata'){
 // discovered (was hardcoded to Pallet Town). Same fields as before.
 function buildNewGameState(startLoc){
   const initDiscovered=new Set([startLoc]);
-  if(typeof CONNECTIONS_DATA!=='undefined'){
+  if(typeof CONNECTIONS_DATA!=='undefined'){ // (no start town has a hidden half or a waypoint-only place next to it)
     (CONNECTIONS_DATA||[]).forEach(c=>{
       if(c.fromLocationId===startLoc) initDiscovered.add(c.toLocationId);
     });
@@ -10829,6 +10868,7 @@ if(!hasSave){
 window._booted=true;
 if(hasSave&&!hasThemeChoice()) adoptSavedTheme(boot.data.state&&boot.data.state.theme); // v0.57.1
 await finishStorageBoot(hasSave?boot.source:'none');
+if(window._saveAfterBoot){ window._saveAfterBoot=false; saveGame(); } // v0.59 — a catch-up that finished before the game was ready
 startGameLoop();
 if(isTransferPending()) showTransferModal(); else checkWhatsNew(hasSave); // v0.57
 requestPersistentStorage(); // v0.57
@@ -10887,11 +10927,44 @@ function getMapNodeStyle(locData){
 // (shop wins on combined heal+shop locations) but WITHOUT the route-blue fallback the map uses —
 // routes/other stay the default idle border in the mission modal, per DESIGN.md "Mission Modal —
 // Location Markers to Match Map".
-function getDestMarkerColor(locData){
-  if(!locData) return null;
-  if(locData.shopTier) return MAP_COLORS.city.stroke;
-  if(locData.heals===true||locData.heals==='TRUE'||locData.heals==='true') return MAP_COLORS.town.stroke;
-  return null;
+// v0.59 — the map rings' shapes too: full shop double, basic shop solid, heals only dotted.
+function getDestMarkerBorder(locData){
+  const kind=getMapPlaceKind(locData);
+  return kind==='full'?'border:3px double '+MAP_COLORS.city.stroke+';':kind==='basic'?'border-color:'+MAP_COLORS.city.stroke+';':kind==='heal'?'border:2px dotted '+MAP_COLORS.town.stroke+';':'';
+}
+// v0.59 — MAP RINGS, LEGEND, REGION NAMES (DESIGN.md "Map Rings and Legend", "Region Names"; approved by
+// Jack from a preview). Full shop: double green ring. Basic shop: green. Heals only: dotted red. Else blue.
+function getMapPlaceKind(l){ if(!l) return 'route'; if(l.shopTier) return l.shopTier==='full'?'full':'basic'; return (l.heals===true||String(l.heals).toLowerCase()==='true')?'heal':'route'; }
+// Big region names, in map squares: [column, row, text, size]. Strongest zoomed right out, gone by 1.7×.
+const MAP_REGION_LABELS={'Kanto':[[116.5,96.6,'KANTO',210]],'Johto':[[95.6,95.4,'JOHTO',230]],'Hoenn':[[72.2,115.4,'HOENN',230]],'Sevii Islands':[[117.6,115.2,'SEVII',165],[117.6,117.9,'ISLANDS',165]]};
+function mapRegionLabelOpacity(k){ return Math.max(0,Math.min(1,(1.7-k)/0.6))*0.92; }
+// Starts open, then stays how the player left it (this device only, not in the save).
+const MAP_LEGEND_KEY='pokeprof_map_legend';
+let mapLegendOpen=(()=>{ try{ return localStorage.getItem(MAP_LEGEND_KEY)!=='closed'; }catch(e){ return true; } })();
+function toggleMapLegend(){
+  mapLegendOpen=!mapLegendOpen;
+  try{ localStorage.setItem(MAP_LEGEND_KEY,mapLegendOpen?'open':'closed'); }catch(e){}
+  renderMapLegend();
+}
+function renderMapLegend(){
+  const box=document.getElementById('map-container'); if(!box) return;
+  let el=document.getElementById('map-legend');
+  if(!el){ el=document.createElement('div'); el.id='map-legend'; box.appendChild(el);
+    el.style.cssText='position:absolute;top:8px;left:8px;z-index:5;background:rgba(10,22,38,0.9);border:1px solid var(--main-border);border-radius:6px;color:#f0f0f0;font-size:10px;line-height:1;'; }
+  const G='#2ecc71',R='#e63946',B='#5dade2',Y='#f4d03f',F='#22406b';
+  const dot=x=>'<svg width="20" height="18" viewBox="-10 -9 20 18">'+x+'</svg>', ln=x=>'<svg width="20" height="18" viewBox="0 0 20 18">'+x+'</svg>';
+  const c=(r,st,w,x)=>'<circle r="'+r+'" fill="'+F+'" stroke="'+st+'" stroke-width="'+w+'"'+(x||'')+'/>';
+  const rows=[
+    [dot('<circle r="7.6" fill="#0a1626" stroke="'+G+'" stroke-width="1.4"/>'+c(4.6,G,1.4)),'Full shop, heals'],
+    [dot(c(5.6,G,1.5)),'Basic shop, heals'],
+    [dot(c(5.6,R,2,' stroke-dasharray="0.1 2.83" stroke-linecap="round"')),'Heals only'],
+    [dot(c(5.6,B,1.5)),'Everywhere else'],
+    [dot(c(5.6,Y,2)),'Selected'],
+    [ln('<path d="M1 9H19" stroke="'+G+'" stroke-width="2.5" stroke-dasharray="3 2"/>'),'Item needed: have it'],
+    [ln('<path d="M1 9H19" stroke="'+R+'" stroke-width="2.5" stroke-dasharray="3 2"/><text x="10" y="12.5" font-size="9" text-anchor="middle">🔒</text>'),'Item needed: missing'],
+    [ln('<path d="M1 9H19" stroke="#2e86c1" stroke-width="2.5" stroke-dasharray="5 3"/>'),'Ferry']];
+  el.innerHTML='<div id="map-legend-title" onclick="toggleMapLegend()" style="padding:8px 10px;cursor:pointer;font-weight:bold;">Legend '+(mapLegendOpen?'▾':'▸')+'</div>'
+    +(mapLegendOpen?'<div style="padding:0 10px 7px 7px;">'+rows.map(r=>'<div style="display:flex;align-items:center;gap:6px;height:18px;">'+r[0]+'<span>'+r[1]+'</span></div>').join('')+'</div>':'');
 }
 // v0.44 — the gym leader's badge for a location, if any: a TRAINERS_DATA row at this locationId,
 // not part of a gauntlet (Elite Four members share a badgeItemId with the Champion but aren't the
@@ -10915,6 +10988,13 @@ let activeMapRegion=null; // transient, not persisted — reset to the default o
 let _mapFitPending=true; // v0.54 — re-fit the view on the next renderMap() (tab entry, region switch, new discovery)
 let _mapLastDiscovered=-1;
 const MAP_ZOOM_MIN=1, MAP_ZOOM_MAX=8, MAP_LABEL_FULL_ZOOM=1.6; // v0.54 — see setupMapZoomPan()
+// v0.59 — how far in you can zoom (Jack: "it can be hard to read"): until place names are about 15 px tall on
+// screen, and never less than MAP_ZOOM_MAX. Set by text size, so a bigger world can't make names smaller.
+const MAP_LABEL_MAX_PX=15;
+function getMapZoomMax(){
+  if(!_mapGeom||!_mapBox||!_mapBox.w||!_mapBox.h) return MAP_ZOOM_MAX;
+  return Math.max(MAP_ZOOM_MAX,MAP_LABEL_MAX_PX/(11*Math.min(_mapBox.w/_mapGeom.gridW,_mapBox.h/_mapGeom.gridH)));
+}
 const mapView={scale:1,tx:0,ty:0}; // v0.54 — current zoom/pan, kept across ordinary redraws
 function getMapRegions(){
   if(typeof LOCATIONS==='undefined') return [];
@@ -10954,7 +11034,7 @@ function renderMapRegionTabs(){
   c.innerHTML=[...regions,MAP_ALL_REGIONS].map(r=>{
     const discovered=isRegionDiscovered(r);
     const active=r===activeMapRegion;
-    const style='flex:1;padding:6px;font-size:10px;text-align:center;border-radius:4px;'
+    const style='flex:1;display:flex;align-items:center;justify-content:center;padding:6px;font-size:10px;text-align:center;border-radius:4px;' // v0.59 — one-line names sit in the middle
       +(discovered?'cursor:pointer;':'cursor:not-allowed;opacity:0.4;')
       +(active?'background:var(--accent);color:#000;font-weight:bold;':'background:var(--main-bg);color:var(--main-text-secondary);');
     return '<div onclick="'+(discovered?"selectMapRegion('"+r+"')":'')+'" style="'+style+'">'+r+'</div>';
@@ -11045,6 +11125,7 @@ function hasMapArt(){ return typeof MAP_ART!=='undefined'&&!!MAP_ART&&Array.isAr
 // with no position and no group (Underground Path 5–8, stood in for by the tunnels) has none.
 let _mapDotIndex=null;
 function getMapDotId(locId){
+  locId=floorOf(locId); // v0.59 — a hidden half is its floor
   if(!_mapDotIndex){
     _mapDotIndex={};
     if(hasMapArt()&&MAP_ART.groups) Object.keys(MAP_ART.groups).forEach(dot=>MAP_ART.groups[dot].floors.forEach(f=>{ _mapDotIndex[f[0]]=dot; }));
@@ -11404,6 +11485,14 @@ function renderMap(){
   function nodeX(k){ return colX(getLocation(k).mapCol); }
   function nodeY(k){ return rowY(getLocation(k).mapRow); }
 
+  // v0.59 — big region names (discovered regions only), put on top once the dots are in
+  { const ng=document.createElementNS('http://www.w3.org/2000/svg','g'); ng.setAttribute('id','map-region-names'); ng.setAttribute('pointer-events','none');
+    Object.keys(MAP_REGION_LABELS).filter(isRegionDiscovered).forEach(r=>MAP_REGION_LABELS[r].forEach(([cx,cy,t,sz])=>{ const e=document.createElementNS('http://www.w3.org/2000/svg','text');
+      e.setAttribute('x',colX(cx)); e.setAttribute('y',rowY(cy)); e.setAttribute('text-anchor','middle'); e.setAttribute('font-size',sz); e.setAttribute('font-weight','bold');
+      e.setAttribute('font-family','Arial, Helvetica, sans-serif'); e.setAttribute('letter-spacing',sz*0.12); e.setAttribute('fill','#ffffff'); e.setAttribute('stroke','#0a1626'); e.setAttribute('stroke-width',sz*0.16); e.setAttribute('stroke-linejoin','round'); e.setAttribute('paint-order','stroke'); e.textContent=t; ng.appendChild(e); }));
+    zoomGroup._names=ng; }
+  renderMapLegend();
+
   // v0.56 — the connection lines, worked out before anything is drawn (the fog follows them too).
   // Each place-to-place link counts once — its first direction in the data decides, as before — and
   // is drawn between the dots its two places belong to. A link inside one dungeon isn't drawn; one a
@@ -11500,7 +11589,7 @@ function renderMap(){
     // v0.56 — a dungeon dot is labelled with the dungeon's name, plus the floor an aide is on.
     let labelText=group?group.label:(locData.mapLabel||locData.name||locId); // v0.58 — mapLabel: a shorter name for the map only
     if(group&&isCurrent){
-      const floors=[...new Set(aidesHere.map(a=>{ const f=group.floors.find(f=>f[0]===a.currentLocation); return f?f[1]:null; }).filter(Boolean))];
+      const floors=[...new Set(aidesHere.map(a=>{ const f=group.floors.find(f=>f[0]===floorOf(a.currentLocation)); return f?f[1]:null; }).filter(Boolean))];
       if(floors.length) labelText+=' · '+floors.join(', ');
     }
 
@@ -11511,7 +11600,15 @@ function renderMap(){
     circle.setAttribute('cx',x); circle.setAttribute('cy',y); circle.setAttribute('r','14');
     circle.setAttribute('fill',isCurrent?'#245a8a':c.fill);
     circle.setAttribute('stroke',isSelected?'#f4d03f':c.stroke);
-    circle.setAttribute('stroke-width',isSelected?'3':'2');
+    circle.setAttribute('stroke-width',isSelected?'3.5':'3'); // v0.59 — rings by kind of place (was 3 / 2)
+    const kind=getMapPlaceKind(locData);
+    if(kind==='heal'&&!isSelected){ circle.setAttribute('stroke-dasharray','0.1 6.27'); circle.setAttribute('stroke-width','4.4'); circle.setAttribute('stroke-linecap','round'); }
+    if(kind==='full'){
+      const o=document.createElementNS('http://www.w3.org/2000/svg','circle');
+      o.setAttribute('cx',x); o.setAttribute('cy',y); o.setAttribute('r','20.5'); o.setAttribute('fill','#0a1626');
+      o.setAttribute('stroke',isSelected?'#f4d03f':c.stroke); o.setAttribute('stroke-width','3');
+      g.appendChild(o);
+    }
     g.appendChild(circle);
 
     aidesHere.forEach((aide,i)=>{
@@ -11524,9 +11621,10 @@ function renderMap(){
     });
 
     const text=document.createElementNS('http://www.w3.org/2000/svg','text');
-    const labelYOffset=((locData.mapCol||0)%2===0)?26:38;
+    const labelYOffset=(((locData.mapCol||0)%2===0)?26:38)+(kind==='full'?7:0);
     text.setAttribute('x',x); text.setAttribute('y',y+labelYOffset);
     text.setAttribute('text-anchor','middle');
+    if(locData.labelSide==='right'){ text.setAttribute('text-anchor','start'); text.setAttribute('x',x+20); text.setAttribute('y',y+4); } // v0.59 — beside the dot, where below it would cover another
     text.setAttribute('font-size','11'); // v0.57 — was 9
     text.setAttribute('font-family','Courier New, monospace');
     text.setAttribute('fill',isCurrent?'#f4d03f':c.label);
@@ -11564,6 +11662,7 @@ function renderMap(){
     zoomGroup.appendChild(g);
   });
 
+  if(zoomGroup._names) zoomGroup.appendChild(zoomGroup._names); // v0.59 — region names on top
   // v0.54 — fit the chosen region's discovered places (All = the whole world, scale 1).
   if(_mapFitPending){
     _mapFitPending=false;
@@ -11588,7 +11687,7 @@ function renderMap(){
 // header, tab bar, and #map-detail below are untouched). Layered on top of renderMap()'s
 // fit-all viewBox via a transform on #map-zoom-group — never replaces that computation.
 // Min zoom = fit-all (scale 1).
-// v0.54 — max 8x (the base view is now the whole world). The view lives in mapView so it survives
+// v0.54 — max 8x (the base view is now the whole world); v0.59 — getMapZoomMax(), by text size. The view lives in mapView so it survives
 // ordinary redraws (an aide arriving, selecting a place); renderMap() re-fits it only on tab entry,
 // a region switch or a new discovery. Below MAP_LABEL_FULL_ZOOM the zoom group gets class
 // "map-far", which hides the .map-label-minor labels (CSS).
@@ -11597,6 +11696,7 @@ function applyMapView(){
   if(!g) return;
   g.setAttribute('transform','translate('+mapView.tx+','+mapView.ty+') scale('+mapView.scale+')');
   g.setAttribute('class',mapView.scale<MAP_LABEL_FULL_ZOOM?'map-far':'');
+  const names=document.getElementById('map-region-names'); if(names) names.setAttribute('opacity',mapRegionLabelOpacity(mapView.scale)); // v0.59
   positionMapArt(); // v0.56.1 — the picture under the SVG moves with it (CSS transform — cheap)
   scheduleMapSharpen(); // …and is redrawn sharp a moment after the view stops
 }
@@ -11623,7 +11723,7 @@ function setupMapZoomPan(){
     const p=clientToSvgPoint(clientX,clientY);
     // p is in current (post-transform) space; solve for new tx,ty so the point under the cursor
     // stays fixed while scale changes.
-    const newScale=Math.min(MAP_ZOOM_MAX,Math.max(MAP_ZOOM_MIN,mapView.scale*factor));
+    const newScale=Math.min(getMapZoomMax(),Math.max(MAP_ZOOM_MIN,mapView.scale*factor));
     if(newScale===mapView.scale) return;
     const worldX=(p.x-mapView.tx)/mapView.scale, worldY=(p.y-mapView.ty)/mapView.scale;
     mapView.tx=p.x-worldX*newScale; mapView.ty=p.y-worldY*newScale;
@@ -11675,7 +11775,7 @@ function setupMapZoomPan(){
       const dx=e.touches[0].clientX-e.touches[1].clientX, dy=e.touches[0].clientY-e.touches[1].clientY;
       const dist=Math.sqrt(dx*dx+dy*dy)||1;
       const midX=(e.touches[0].clientX+e.touches[1].clientX)/2, midY=(e.touches[0].clientY+e.touches[1].clientY)/2;
-      const newScale=Math.min(MAP_ZOOM_MAX,Math.max(MAP_ZOOM_MIN,touchStartScale*(dist/touchStartDist)));
+      const newScale=Math.min(getMapZoomMax(),Math.max(MAP_ZOOM_MIN,touchStartScale*(dist/touchStartDist)));
       const p=clientToSvgPoint(midX,midY);
       const worldX=(p.x-touchStartTx)/touchStartScale, worldY=(p.y-touchStartTy)/touchStartScale;
       mapView.scale=newScale;
@@ -11710,7 +11810,8 @@ function getMissingItemGatesForLocation(locId){
   if(typeof CONNECTIONS_DATA==='undefined') return [];
   const missing=new Set();
   CONNECTIONS_DATA.forEach(conn=>{
-    if(conn.fromLocationId!==locId&&conn.toLocationId!==locId) return;
+    const a=floorOf(conn.fromLocationId), b=floorOf(conn.toLocationId); // v0.59 — either half of the floor
+    if(a===b||(a!==locId&&b!==locId)) return;
     if(!conn.requiresItem) return;
     // v0.53 — a two-item gate lists each item no aide owns yet (v0.45: trainerUnlocks removed, confirmed dead)
     gateItems(conn.requiresItem).forEach(item=>{
@@ -11735,7 +11836,7 @@ function showMapFloorList(dotId){
   let html='<div style="margin-bottom:4px;"><div style="color:var(--main-text);font-size:13px;font-weight:bold;">'+group.label+'</div>'
     +'<div style="color:var(--main-text-muted);font-size:10px;">'+((locData&&locData.region)||'Kanto')+' · '+countText+'</div></div>';
   found.forEach(([floorId,floorLabel])=>{
-    const here=state.aides.filter(a=>a.currentLocation===floorId);
+    const here=state.aides.filter(a=>floorOf(a.currentLocation)===floorId);
     const right=here.length
       ?'<span style="color:#f4d03f;font-size:11px;">'+here.map(a=>a.emoji+' '+a.name).join(', ')+' here</span>'
       :'<span style="color:var(--main-text-muted);">›</span>';
@@ -11786,7 +11887,7 @@ function showMapDetail(locId,asFloor){
 
   const heals=locData&&(locData.heals===true||locData.heals==='TRUE'||locData.heals==='true');
   const shop=locData&&locData.shopTier;
-  const aidesHere=state.aides.filter(a=>a.currentLocation===locId);
+  const aidesHere=state.aides.filter(a=>floorOf(a.currentLocation)===locId); // v0.59 — either half
   const hereLabel=aidesHere.length?('📍 '+aidesHere.map(a=>a.emoji+' '+a.name).join(', ')+' here'):'';
 
   // v0.43 — one line per currently-missing item gate on a connection touching this node.
@@ -11829,6 +11930,41 @@ function showMapDetail(locId,asFloor){
     (isDaycareLocation(locId)?buildDaycareHtml():'')+encHtml; // v0.55 — every Day Care shows the shared panel
 
   detail.style.display='block';
+}
+
+// v0.59 — the direct links that became longer, real paths: [one end, other end, the places now between them].
+const REAL_PATH_CHANGES=[
+  ['mtMoonB1F','route4',['mtMoonB2F','mtMoonB1FE']],
+  ['icePath','blackthornCity',['icePathB1F','icePathB2F','icePathB3F','icePathB2FE','icePathB1FE','icePath1FE']],
+  ['victoryRoad3F','indigoPlateau',['victoryRoad2FE']],
+  ['hoennVictoryRoadB2F','hoennPokemonLeague',['hoennVictoryRoadB1FW','hoennVictoryRoad1FE']],
+  ['graniteCave1F','graniteCaveStevensRoom',['graniteCaveB1F','graniteCaveB2F','graniteCaveB1FW','graniteCave1FW']],
+  ['pokemonMansion','pokemonMansionB1F',['pokemonMansion2F','pokemonMansion3F','pokemonMansion1FE']],
+  ['meteorFalls1F','meteorFallsStevensCave',['meteorFalls1FBack','meteorFallsB1F','meteorFalls1FN']],
+  ['meteorFallsB1F','meteorFallsB1FBack',['meteorFalls1FBackW','meteorFallsB1FE']],
+  ['shoalCave','shoalCaveLower',['shoalCaveStairs','shoalCaveInner']],
+  ['ceruleanCave2F','ceruleanCaveB1F',['ceruleanCave1FW']],
+  ['mtSilver1F','mtSilver1FTop',['mtSilverMountainside','mtSilver1FN']],
+  ['mtSilver2F','mtSilverTop',['mtSilverMountainside','mtSilver1FN','mtSilver1FTop']],
+  ['unionCave','unionCaveB1F',['unionCave1FS']],
+  ['unionCaveB2F','unionCave1FS',['unionCaveB1F']],
+  ['ruinsOfAlph','unionCave',['unionCaveB1FN']],
+  // Route 46 up to Route 45 is closed: the two real ways to Blackthorn instead.
+  ['route46','route45',['darkCaveW','darkCaveE','route44','icePath','icePathB1F','icePathB2F','icePathB3F','icePathB2FE','icePathB1FE','icePath1FE']]
+];
+// Once per save from before v0.59: fold Union Cave's second 1F entry into the first, and reveal the floors
+// between two places the player has already been to (or the far one would drop off the mission list).
+function migrateToRealPaths(){
+  const OLD='unionCave1FS', NEW='unionCave', log=state.locationEncounterLog||{}, prefs=state.locationMethodPrefs||{};
+  if(log[OLD]){
+    const to=log[NEW]=log[NEW]||{};
+    Object.keys(log[OLD]).forEach(k=>{ const a=to[k]||{}, b=log[OLD][k]||{}; to[k]={...b,...a,seen:(a.seen||0)+(b.seen||0),caught:(a.caught||0)+(b.caught||0)}; });
+    delete log[OLD];
+  }
+  if(prefs[OLD]){ if(!prefs[NEW]) prefs[NEW]=prefs[OLD]; delete prefs[OLD]; }
+  if(state.visitedLocations&&state.visitedLocations.has(OLD)) state.visitedLocations.add(NEW);
+  const been=new Set([...(state.visitedLocations||[]),...state.aides.map(a=>a.currentLocation)]);
+  REAL_PATH_CHANGES.forEach(([a,b,between])=>{ if(been.has(a)&&been.has(b)) between.forEach(id=>{ state.discoveredLocations.add(id); state.discoveredLocations.add(floorOf(id)); }); });
 }
 
 // ── LOCATION HELPERS ──

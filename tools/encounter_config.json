@@ -3434,45 +3434,6 @@
     }
    ]
   },
-  "unionCave1FS": {
-   "region": "Johto",
-   "sources": {
-    "gsc": [
-     "UNION_CAVE_1F"
-    ],
-    "hgss": [
-     "D25R0101"
-    ]
-   },
-   "extras": true,
-   "tables": [
-    {
-     "method": "cave",
-     "requiresItem": null,
-     "kind": "land"
-    },
-    {
-     "method": "surf",
-     "requiresItem": "hm-surf",
-     "kind": "surf"
-    },
-    {
-     "method": "fish",
-     "requiresItem": "oldRod",
-     "kind": "old"
-    },
-    {
-     "method": "fish",
-     "requiresItem": "goodRod",
-     "kind": "good"
-    },
-    {
-     "method": "fish",
-     "requiresItem": "superRod",
-     "kind": "super"
-    }
-   ]
-  },
   "unionCaveB1F": {
    "region": "Johto",
    "sources": {

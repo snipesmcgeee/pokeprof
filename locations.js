@@ -1,6 +1,6 @@
 // PokeProf — Locations Database
 // Auto-generated: 9/26/2026, 9:06:20 PM
-// Entries: 373
+// Entries: 392
 
 const LOCATIONS = [
   {
@@ -196,7 +196,19 @@ const LOCATIONS = [
     "region": "Kanto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 8,
+    "travelTime": 7,
+    "mapCol": null,
+    "mapRow": null,
+    "defaultEncounterMethod": "cave"
+  },
+  {
+    "locationId": "mtMoonB1FE",
+    "partOf": "mtMoonB1F",
+    "name": "Mt. Moon - B1F",
+    "region": "Kanto",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 1,
     "mapCol": null,
     "mapRow": null,
     "defaultEncounterMethod": "cave"
@@ -207,7 +219,7 @@ const LOCATIONS = [
     "region": "Kanto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 20,
+    "travelTime": 25,
     "mapCol": null,
     "mapRow": null,
     "defaultEncounterMethod": "cave"
@@ -257,6 +269,18 @@ const LOCATIONS = [
     "defaultEncounterMethod": "cave"
   },
   {
+    "locationId": "ceruleanCave1FW",
+    "partOf": "ceruleanCave",
+    "name": "Cerulean Cave",
+    "region": "Kanto",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 1,
+    "mapCol": null,
+    "mapRow": null,
+    "defaultEncounterMethod": "cave"
+  },
+  {
     "locationId": "ceruleanCave2F",
     "name": "Cerulean Cave - 2F",
     "region": "Kanto",
@@ -298,7 +322,8 @@ const LOCATIONS = [
     "travelTime": 2,
     "mapCol": null,
     "mapRow": null,
-    "defaultEncounterMethod": "grass"
+    "defaultEncounterMethod": "grass",
+    "waypointOnly": true
   },
   {
     "locationId": "undergroundPath6",
@@ -309,7 +334,8 @@ const LOCATIONS = [
     "travelTime": 2,
     "mapCol": null,
     "mapRow": null,
-    "defaultEncounterMethod": "grass"
+    "defaultEncounterMethod": "grass",
+    "waypointOnly": true
   },
   {
     "locationId": "route6",
@@ -573,7 +599,8 @@ const LOCATIONS = [
     "travelTime": 2,
     "mapCol": null,
     "mapRow": null,
-    "defaultEncounterMethod": "grass"
+    "defaultEncounterMethod": "grass",
+    "waypointOnly": true
   },
   {
     "locationId": "undergroundPath7",
@@ -584,7 +611,8 @@ const LOCATIONS = [
     "travelTime": 2,
     "mapCol": null,
     "mapRow": null,
-    "defaultEncounterMethod": "grass"
+    "defaultEncounterMethod": "grass",
+    "waypointOnly": true
   },
   {
     "locationId": "route7",
@@ -700,7 +728,7 @@ const LOCATIONS = [
     "locationId": "silphCo9F",
     "name": "Silph Co - 9F",
     "region": "Kanto",
-    "heals": false,
+    "heals": true,
     "shopTier": null,
     "travelTime": 1,
     "mapCol": null,
@@ -1010,9 +1038,21 @@ const LOCATIONS = [
     "region": "Kanto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 11,
+    "travelTime": 4,
     "mapCol": 110,
     "mapRow": 103,
+    "defaultEncounterMethod": "cave"
+  },
+  {
+    "locationId": "pokemonMansion1FE",
+    "partOf": "pokemonMansion",
+    "name": "Pokemon Mansion",
+    "region": "Kanto",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 4,
+    "mapCol": null,
+    "mapRow": null,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -1032,7 +1072,7 @@ const LOCATIONS = [
     "region": "Kanto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 11,
+    "travelTime": 8,
     "mapCol": null,
     "mapRow": null,
     "defaultEncounterMethod": "cave"
@@ -1043,7 +1083,7 @@ const LOCATIONS = [
     "region": "Kanto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 7,
+    "travelTime": 2,
     "mapCol": null,
     "mapRow": null,
     "defaultEncounterMethod": "cave"
@@ -1076,7 +1116,19 @@ const LOCATIONS = [
     "region": "Kanto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 21,
+    "travelTime": 18,
+    "mapCol": null,
+    "mapRow": null,
+    "defaultEncounterMethod": "cave"
+  },
+  {
+    "locationId": "victoryRoad2FE",
+    "partOf": "victoryRoad2F",
+    "name": "Victory Road - 2F",
+    "region": "Kanto",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 3,
     "mapCol": null,
     "mapRow": null,
     "defaultEncounterMethod": "cave"
@@ -1162,7 +1214,7 @@ const LOCATIONS = [
     "locationId": "kindleRoad",
     "name": "Kindle Road",
     "region": "Sevii Islands",
-    "heals": false,
+    "heals": true,
     "shopTier": null,
     "travelTime": 14,
     "mapCol": 111,
@@ -1591,7 +1643,7 @@ const LOCATIONS = [
     "locationId": "trainerTower",
     "name": "Trainer Tower",
     "region": "Sevii Islands",
-    "heals": false,
+    "heals": true,
     "shopTier": null,
     "travelTime": 3,
     "mapCol": 112,
@@ -1614,7 +1666,7 @@ const LOCATIONS = [
     "locationId": "seavaultCanyon",
     "name": "Sevault Canyon",
     "region": "Sevii Islands",
-    "heals": false,
+    "heals": true,
     "shopTier": null,
     "travelTime": 13,
     "mapCol": 113,
@@ -1737,7 +1789,7 @@ const LOCATIONS = [
     "region": "Johto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 4,
+    "travelTime": 6,
     "mapCol": null,
     "mapRow": null,
     "defaultEncounterMethod": "cave"
@@ -1792,7 +1844,19 @@ const LOCATIONS = [
     "region": "Johto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 1,
+    "travelTime": 2,
+    "mapCol": null,
+    "mapRow": null,
+    "defaultEncounterMethod": "cave"
+  },
+  {
+    "locationId": "icePathB2FE",
+    "partOf": "icePathB2F",
+    "name": "Ice Path - B2F",
+    "region": "Johto",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 3,
     "mapCol": null,
     "mapRow": null,
     "defaultEncounterMethod": "cave"
@@ -1847,7 +1911,19 @@ const LOCATIONS = [
     "region": "Johto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 8,
+    "travelTime": 12,
+    "mapCol": null,
+    "mapRow": null,
+    "defaultEncounterMethod": "cave"
+  },
+  {
+    "locationId": "icePathB1FE",
+    "partOf": "icePathB1F",
+    "name": "Ice Path - B1F",
+    "region": "Johto",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 7,
     "mapCol": null,
     "mapRow": null,
     "defaultEncounterMethod": "cave"
@@ -1924,9 +2000,21 @@ const LOCATIONS = [
     "region": "Johto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 16,
+    "travelTime": 28,
     "mapCol": 103.75,
     "mapRow": 89.5,
+    "defaultEncounterMethod": "cave"
+  },
+  {
+    "locationId": "icePath1FE",
+    "partOf": "icePath",
+    "name": "Ice Path 1F",
+    "region": "Johto",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 4,
+    "mapCol": null,
+    "mapRow": null,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -1946,7 +2034,7 @@ const LOCATIONS = [
     "region": "Johto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 4,
+    "travelTime": 1,
     "mapCol": null,
     "mapRow": null,
     "defaultEncounterMethod": "grass"
@@ -2035,7 +2123,7 @@ const LOCATIONS = [
     "region": "Johto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 7,
+    "travelTime": 8,
     "mapCol": null,
     "mapRow": null,
     "defaultEncounterMethod": "cave"
@@ -2145,7 +2233,7 @@ const LOCATIONS = [
     "region": "Johto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 5,
+    "travelTime": 13,
     "mapCol": null,
     "mapRow": null,
     "defaultEncounterMethod": "cave"
@@ -2156,7 +2244,7 @@ const LOCATIONS = [
     "region": "Johto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 9,
+    "travelTime": 5,
     "mapCol": null,
     "mapRow": null,
     "defaultEncounterMethod": "cave"
@@ -2201,7 +2289,7 @@ const LOCATIONS = [
     "region": "Johto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 10,
+    "travelTime": 36,
     "mapCol": null,
     "mapRow": null,
     "defaultEncounterMethod": "cave"
@@ -2212,7 +2300,19 @@ const LOCATIONS = [
     "region": "Johto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 13,
+    "travelTime": 5,
+    "mapCol": null,
+    "mapRow": null,
+    "defaultEncounterMethod": "cave"
+  },
+  {
+    "locationId": "mtSilver1FN",
+    "partOf": "mtSilver1F",
+    "name": "Mt. Silver - 1F",
+    "region": "Johto",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 12,
     "mapCol": null,
     "mapRow": null,
     "defaultEncounterMethod": "cave"
@@ -2223,7 +2323,7 @@ const LOCATIONS = [
     "region": "Johto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 5,
+    "travelTime": 1,
     "mapCol": null,
     "mapRow": null,
     "defaultEncounterMethod": "cave"
@@ -2267,7 +2367,7 @@ const LOCATIONS = [
     "region": "Johto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 5,
+    "travelTime": 1,
     "mapCol": null,
     "mapRow": null,
     "defaultEncounterMethod": "cave"
@@ -2322,7 +2422,7 @@ const LOCATIONS = [
     "region": "Johto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 4,
+    "travelTime": 9,
     "mapCol": null,
     "mapRow": null,
     "defaultEncounterMethod": "cave"
@@ -2399,7 +2499,7 @@ const LOCATIONS = [
     "region": "Johto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 3,
+    "travelTime": 2,
     "mapCol": null,
     "mapRow": null,
     "defaultEncounterMethod": "cave"
@@ -2417,13 +2517,25 @@ const LOCATIONS = [
   },
   {
     "locationId": "unionCave",
-    "name": "Union Cave",
+    "name": "Union Cave 1F",
     "region": "Johto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 11,
+    "travelTime": 6,
     "mapCol": 97,
     "mapRow": 101.25,
+    "defaultEncounterMethod": "cave"
+  },
+  {
+    "locationId": "unionCave1FS",
+    "partOf": "unionCave",
+    "name": "Union Cave 1F",
+    "region": "Johto",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 6,
+    "mapCol": null,
+    "mapRow": null,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -2454,7 +2566,7 @@ const LOCATIONS = [
     "region": "Johto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 2,
+    "travelTime": 3,
     "mapCol": 80,
     "mapRow": 94.5,
     "defaultEncounterMethod": "grass"
@@ -2476,7 +2588,7 @@ const LOCATIONS = [
     "region": "Johto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 3,
+    "travelTime": 4,
     "mapCol": 82,
     "mapRow": 96.75,
     "defaultEncounterMethod": "grass"
@@ -2487,7 +2599,7 @@ const LOCATIONS = [
     "region": "Johto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 3,
+    "travelTime": 1,
     "mapCol": 83,
     "mapRow": 99,
     "defaultEncounterMethod": "cave"
@@ -2498,7 +2610,7 @@ const LOCATIONS = [
     "region": "Johto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 3,
+    "travelTime": 2,
     "mapCol": null,
     "mapRow": null,
     "defaultEncounterMethod": "cave"
@@ -2559,6 +2671,18 @@ const LOCATIONS = [
     "defaultEncounterMethod": "cave"
   },
   {
+    "locationId": "unionCaveB1FN",
+    "partOf": "unionCaveB1F",
+    "name": "Union Cave - B1F",
+    "region": "Johto",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 8,
+    "mapCol": null,
+    "mapRow": null,
+    "defaultEncounterMethod": "cave"
+  },
+  {
     "locationId": "tohjoFalls",
     "name": "Tohjo Falls",
     "region": "Johto",
@@ -2608,7 +2732,7 @@ const LOCATIONS = [
     "region": "Johto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 5,
+    "travelTime": 6,
     "mapCol": 83,
     "mapRow": 97.75,
     "defaultEncounterMethod": "grass"
@@ -2619,7 +2743,7 @@ const LOCATIONS = [
     "region": "Johto",
     "heals": false,
     "shopTier": null,
-    "travelTime": 4,
+    "travelTime": 2,
     "mapCol": 84,
     "mapRow": 98.75,
     "defaultEncounterMethod": "surf"
@@ -2788,17 +2912,6 @@ const LOCATIONS = [
     "mapCol": 95.75,
     "mapRow": 102.5,
     "defaultEncounterMethod": "grass"
-  },
-  {
-    "locationId": "unionCave1FS",
-    "name": "Union Cave - 1FS",
-    "region": "Johto",
-    "heals": false,
-    "shopTier": null,
-    "travelTime": 10,
-    "mapCol": null,
-    "mapRow": null,
-    "defaultEncounterMethod": "cave"
   },
   {
     "locationId": "littlerootTown",
@@ -3440,6 +3553,18 @@ const LOCATIONS = [
     "defaultEncounterMethod": "cave"
   },
   {
+    "locationId": "graniteCave1FW",
+    "partOf": "graniteCave1F",
+    "name": "Granite Cave 1F",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 7,
+    "mapCol": null,
+    "mapRow": null,
+    "defaultEncounterMethod": "cave"
+  },
+  {
     "locationId": "graniteCaveB1F",
     "name": "Granite Cave - B1F",
     "region": "Hoenn",
@@ -3451,12 +3576,24 @@ const LOCATIONS = [
     "defaultEncounterMethod": "cave"
   },
   {
+    "locationId": "graniteCaveB1FW",
+    "partOf": "graniteCaveB1F",
+    "name": "Granite Cave - B1F",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 8,
+    "mapCol": null,
+    "mapRow": null,
+    "defaultEncounterMethod": "cave"
+  },
+  {
     "locationId": "graniteCaveB2F",
     "name": "Granite Cave - B2F",
     "region": "Hoenn",
     "heals": false,
     "shopTier": null,
-    "travelTime": 5,
+    "travelTime": 12,
     "mapCol": null,
     "mapRow": null,
     "defaultEncounterMethod": "cave"
@@ -3561,6 +3698,18 @@ const LOCATIONS = [
     "defaultEncounterMethod": "cave"
   },
   {
+    "locationId": "meteorFalls1FN",
+    "partOf": "meteorFalls1F",
+    "name": "Meteor Falls 1F",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 1,
+    "mapCol": null,
+    "mapRow": null,
+    "defaultEncounterMethod": "cave"
+  },
+  {
     "locationId": "meteorFalls1FBack",
     "name": "Meteor Falls - 1F Back",
     "region": "Hoenn",
@@ -3572,12 +3721,36 @@ const LOCATIONS = [
     "defaultEncounterMethod": "cave"
   },
   {
+    "locationId": "meteorFalls1FBackW",
+    "partOf": "meteorFalls1FBack",
+    "name": "Meteor Falls - 1F Back",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 8,
+    "mapCol": null,
+    "mapRow": null,
+    "defaultEncounterMethod": "cave"
+  },
+  {
     "locationId": "meteorFallsB1F",
     "name": "Meteor Falls - B1F",
     "region": "Hoenn",
     "heals": false,
     "shopTier": null,
     "travelTime": 6,
+    "mapCol": null,
+    "mapRow": null,
+    "defaultEncounterMethod": "cave"
+  },
+  {
+    "locationId": "meteorFallsB1FE",
+    "partOf": "meteorFallsB1F",
+    "name": "Meteor Falls - B1F",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 5,
     "mapCol": null,
     "mapRow": null,
     "defaultEncounterMethod": "cave"
@@ -3737,6 +3910,19 @@ const LOCATIONS = [
     "defaultEncounterMethod": "grass"
   },
   {
+    "locationId": "hoennSafariGate",
+    "name": "Safari Zone Gate (Hoenn)",
+    "region": "Hoenn",
+    "heals": true,
+    "shopTier": null,
+    "travelTime": 1,
+    "mapCol": 85.5,
+    "mapRow": 111.5,
+    "defaultEncounterMethod": "grass",
+    "mapLabel": "Safari Gate",
+    "labelSide": "right"
+  },
+  {
     "locationId": "hoennSafariArea1",
     "name": "Safari Zone (Hoenn) - Area 1",
     "mapLabel": "Safari 1",
@@ -3744,8 +3930,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 4,
-    "mapCol": 86,
-    "mapRow": 111,
+    "mapCol": 86.5,
+    "mapRow": 110.5,
     "defaultEncounterMethod": "grass"
   },
   {
@@ -3756,8 +3942,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 3,
-    "mapCol": 85,
-    "mapRow": 111,
+    "mapCol": 85.5,
+    "mapRow": 110.5,
     "defaultEncounterMethod": "grass"
   },
   {
@@ -3768,8 +3954,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 3,
-    "mapCol": 85,
-    "mapRow": 110,
+    "mapCol": 85.5,
+    "mapRow": 109.5,
     "defaultEncounterMethod": "grass"
   },
   {
@@ -3780,8 +3966,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 2,
-    "mapCol": 86,
-    "mapRow": 110,
+    "mapCol": 86.5,
+    "mapRow": 109.5,
     "defaultEncounterMethod": "grass"
   },
   {
@@ -3792,8 +3978,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 2,
-    "mapCol": 87,
-    "mapRow": 111,
+    "mapCol": 87.5,
+    "mapRow": 110.5,
     "defaultEncounterMethod": "grass"
   },
   {
@@ -3804,8 +3990,8 @@ const LOCATIONS = [
     "heals": false,
     "shopTier": null,
     "travelTime": 2,
-    "mapCol": 87,
-    "mapRow": 110,
+    "mapCol": 87.5,
+    "mapRow": 109.5,
     "defaultEncounterMethod": "grass"
   },
   {
@@ -3836,13 +4022,37 @@ const LOCATIONS = [
     "region": "Hoenn",
     "heals": false,
     "shopTier": null,
-    "travelTime": 10,
+    "travelTime": 16,
     "mapCol": 93,
     "mapRow": 109,
     "defaultEncounterMethod": "cave"
   },
   {
+    "locationId": "shoalCaveInner",
+    "partOf": "shoalCave",
+    "name": "Shoal Cave",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 17,
+    "mapCol": null,
+    "mapRow": null,
+    "defaultEncounterMethod": "cave"
+  },
+  {
     "locationId": "shoalCaveLower",
+    "name": "Shoal Cave - Lower Rooms",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 6,
+    "mapCol": null,
+    "mapRow": null,
+    "defaultEncounterMethod": "cave"
+  },
+  {
+    "locationId": "shoalCaveStairs",
+    "partOf": "shoalCaveLower",
     "name": "Shoal Cave - Lower Rooms",
     "region": "Hoenn",
     "heals": false,
@@ -3968,7 +4178,7 @@ const LOCATIONS = [
     "region": "Hoenn",
     "heals": false,
     "shopTier": null,
-    "travelTime": 4,
+    "travelTime": 10,
     "mapCol": null,
     "mapRow": null,
     "defaultEncounterMethod": "cave"
@@ -4001,9 +4211,21 @@ const LOCATIONS = [
     "region": "Hoenn",
     "heals": false,
     "shopTier": null,
-    "travelTime": 10,
+    "travelTime": 9,
     "mapCol": 97.5,
     "mapRow": 117.5,
+    "defaultEncounterMethod": "cave"
+  },
+  {
+    "locationId": "hoennVictoryRoad1FE",
+    "partOf": "hoennVictoryRoad1F",
+    "name": "Victory Road (Hoenn) 1F",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 12,
+    "mapCol": null,
+    "mapRow": null,
     "defaultEncounterMethod": "cave"
   },
   {
@@ -4012,7 +4234,19 @@ const LOCATIONS = [
     "region": "Hoenn",
     "heals": false,
     "shopTier": null,
-    "travelTime": 4,
+    "travelTime": 14,
+    "mapCol": null,
+    "mapRow": null,
+    "defaultEncounterMethod": "cave"
+  },
+  {
+    "locationId": "hoennVictoryRoadB1FW",
+    "partOf": "hoennVictoryRoadB1F",
+    "name": "Victory Road (Hoenn) - B1F",
+    "region": "Hoenn",
+    "heals": false,
+    "shopTier": null,
+    "travelTime": 5,
     "mapCol": null,
     "mapRow": null,
     "defaultEncounterMethod": "cave"
@@ -4023,7 +4257,7 @@ const LOCATIONS = [
     "region": "Hoenn",
     "heals": false,
     "shopTier": null,
-    "travelTime": 7,
+    "travelTime": 13,
     "mapCol": null,
     "mapRow": null,
     "defaultEncounterMethod": "cave"

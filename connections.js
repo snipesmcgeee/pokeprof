@@ -1,6 +1,6 @@
 // PokeProf — Connections Database
 // Auto-generated: 9/26/2026, 9:06:20 PM
-// Connections: 862
+// Connections: 899
 
 // Flat array with full data (used for requiresItem checks)
 const CONNECTIONS_DATA = [
@@ -185,18 +185,6 @@ const CONNECTIONS_DATA = [
     "travelTime": null
   },
   {
-    "fromLocationId": "mtMoonB1F",
-    "toLocationId": "route4",
-    "requiresItem": null,
-    "travelTime": null
-  },
-  {
-    "fromLocationId": "route4",
-    "toLocationId": "mtMoonB1F",
-    "requiresItem": null,
-    "travelTime": null
-  },
-  {
     "fromLocationId": "route4",
     "toLocationId": "ceruleanCity",
     "requiresItem": null,
@@ -253,18 +241,6 @@ const CONNECTIONS_DATA = [
   {
     "fromLocationId": "ceruleanCave2F",
     "toLocationId": "ceruleanCave",
-    "requiresItem": null,
-    "travelTime": null
-  },
-  {
-    "fromLocationId": "ceruleanCave2F",
-    "toLocationId": "ceruleanCaveB1F",
-    "requiresItem": null,
-    "travelTime": null
-  },
-  {
-    "fromLocationId": "ceruleanCaveB1F",
-    "toLocationId": "ceruleanCave2F",
     "requiresItem": null,
     "travelTime": null
   },
@@ -1218,18 +1194,6 @@ const CONNECTIONS_DATA = [
   },
   {
     "fromLocationId": "pokemonMansion",
-    "toLocationId": "pokemonMansionB1F",
-    "requiresItem": null,
-    "travelTime": null
-  },
-  {
-    "fromLocationId": "pokemonMansionB1F",
-    "toLocationId": "pokemonMansion",
-    "requiresItem": null,
-    "travelTime": null
-  },
-  {
-    "fromLocationId": "pokemonMansion",
     "toLocationId": "pokemonMansion2F",
     "requiresItem": null,
     "travelTime": null
@@ -1297,18 +1261,6 @@ const CONNECTIONS_DATA = [
   {
     "fromLocationId": "victoryRoad3F",
     "toLocationId": "victoryRoad2F",
-    "requiresItem": null,
-    "travelTime": null
-  },
-  {
-    "fromLocationId": "victoryRoad3F",
-    "toLocationId": "indigoPlateau",
-    "requiresItem": "hm-strength",
-    "travelTime": null
-  },
-  {
-    "fromLocationId": "indigoPlateau",
-    "toLocationId": "victoryRoad3F",
     "requiresItem": null,
     "travelTime": null
   },
@@ -2045,27 +1997,23 @@ const CONNECTIONS_DATA = [
     "travelTime": null
   },
   {
-    "fromLocationId": "mtSilver1FTop",
-    "toLocationId": "mtSilver1F",
-    "requiresItem": "hm-rockClimb",
-    "travelTime": null
-  },
-  {
-    "fromLocationId": "mtSilver1F",
-    "toLocationId": "mtSilver1FTop",
-    "requiresItem": "hm-rockClimb",
-    "travelTime": null
-  },
-  {
     "fromLocationId": "mtSilver2F",
     "toLocationId": "mtSilver1F",
-    "requiresItem": null,
+    "requiresItem": [
+      "hm-surf",
+      "hm-waterfall",
+      "hm-rockClimb"
+    ],
     "travelTime": null
   },
   {
     "fromLocationId": "mtSilver1F",
     "toLocationId": "mtSilver2F",
-    "requiresItem": null,
+    "requiresItem": [
+      "hm-surf",
+      "hm-waterfall",
+      "hm-rockClimb"
+    ],
     "travelTime": null
   },
   {
@@ -2101,23 +2049,11 @@ const CONNECTIONS_DATA = [
   {
     "fromLocationId": "mtSilverTop",
     "toLocationId": "mtSilver1FTop",
-    "requiresItem": "hm-rockClimb",
-    "travelTime": null
-  },
-  {
-    "fromLocationId": "mtSilver1FTop",
-    "toLocationId": "mtSilverTop",
-    "requiresItem": "hm-rockClimb",
-    "travelTime": null
-  },
-  {
-    "fromLocationId": "mtSilverTop",
-    "toLocationId": "mtSilver2F",
     "requiresItem": null,
     "travelTime": null
   },
   {
-    "fromLocationId": "mtSilver2F",
+    "fromLocationId": "mtSilver1FTop",
     "toLocationId": "mtSilverTop",
     "requiresItem": null,
     "travelTime": null
@@ -2369,12 +2305,6 @@ const CONNECTIONS_DATA = [
     "travelTime": null
   },
   {
-    "fromLocationId": "route46",
-    "toLocationId": "route45",
-    "requiresItem": null,
-    "travelTime": null
-  },
-  {
     "fromLocationId": "route40",
     "toLocationId": "route41",
     "requiresItem": "hm-surf",
@@ -2411,18 +2341,6 @@ const CONNECTIONS_DATA = [
     "travelTime": null
   },
   {
-    "fromLocationId": "ruinsOfAlph",
-    "toLocationId": "unionCave",
-    "requiresItem": "hm-surf",
-    "travelTime": null
-  },
-  {
-    "fromLocationId": "unionCave",
-    "toLocationId": "ruinsOfAlph",
-    "requiresItem": "hm-surf",
-    "travelTime": null
-  },
-  {
     "fromLocationId": "route32",
     "toLocationId": "unionCave",
     "requiresItem": null,
@@ -2443,18 +2361,6 @@ const CONNECTIONS_DATA = [
   {
     "fromLocationId": "cherrygroveCity",
     "toLocationId": "route30",
-    "requiresItem": null,
-    "travelTime": null
-  },
-  {
-    "fromLocationId": "unionCave",
-    "toLocationId": "unionCaveB1F",
-    "requiresItem": null,
-    "travelTime": null
-  },
-  {
-    "fromLocationId": "unionCaveB1F",
-    "toLocationId": "unionCave",
     "requiresItem": null,
     "travelTime": null
   },
@@ -2558,18 +2464,6 @@ const CONNECTIONS_DATA = [
     "fromLocationId": "azaleaTown",
     "toLocationId": "slowpokeWell",
     "requiresItem": null,
-    "travelTime": null
-  },
-  {
-    "fromLocationId": "unionCaveB2F",
-    "toLocationId": "unionCave1FS",
-    "requiresItem": "hm-surf",
-    "travelTime": null
-  },
-  {
-    "fromLocationId": "unionCave1FS",
-    "toLocationId": "unionCaveB2F",
-    "requiresItem": "hm-surf",
     "travelTime": null
   },
   {
@@ -2768,18 +2662,6 @@ const CONNECTIONS_DATA = [
     "fromLocationId": "icePath",
     "toLocationId": "route44",
     "requiresItem": null,
-    "travelTime": null
-  },
-  {
-    "fromLocationId": "icePath",
-    "toLocationId": "blackthornCity",
-    "requiresItem": "hm-strength",
-    "travelTime": null
-  },
-  {
-    "fromLocationId": "blackthornCity",
-    "toLocationId": "icePath",
-    "requiresItem": "hm-strength",
     "travelTime": null
   },
   {
@@ -3812,18 +3694,6 @@ const CONNECTIONS_DATA = [
     "travelTime": null
   },
   {
-    "fromLocationId": "graniteCave1F",
-    "toLocationId": "graniteCaveStevensRoom",
-    "requiresItem": null,
-    "travelTime": null
-  },
-  {
-    "fromLocationId": "graniteCaveStevensRoom",
-    "toLocationId": "graniteCave1F",
-    "requiresItem": null,
-    "travelTime": null
-  },
-  {
     "fromLocationId": "dewfordTown",
     "toLocationId": "route107",
     "requiresItem": "hm-surf",
@@ -4076,33 +3946,6 @@ const CONNECTIONS_DATA = [
     "fromLocationId": "meteorFallsB1F",
     "toLocationId": "meteorFalls1FBack",
     "requiresItem": null,
-    "travelTime": null
-  },
-  {
-    "fromLocationId": "meteorFallsB1F",
-    "toLocationId": "meteorFallsB1FBack",
-    "requiresItem": "hm-surf",
-    "travelTime": null
-  },
-  {
-    "fromLocationId": "meteorFallsB1FBack",
-    "toLocationId": "meteorFallsB1F",
-    "requiresItem": "hm-surf",
-    "travelTime": null
-  },
-  {
-    "fromLocationId": "meteorFalls1F",
-    "toLocationId": "meteorFallsStevensCave",
-    "requiresItem": [
-      "hm-surf",
-      "hm-waterfall"
-    ],
-    "travelTime": null
-  },
-  {
-    "fromLocationId": "meteorFallsStevensCave",
-    "toLocationId": "meteorFalls1F",
-    "requiresItem": "hm-surf",
     "travelTime": null
   },
   {
@@ -4457,18 +4300,6 @@ const CONNECTIONS_DATA = [
     "travelTime": null
   },
   {
-    "fromLocationId": "route121",
-    "toLocationId": "hoennSafariArea1",
-    "requiresItem": "hoennSafariPass",
-    "travelTime": null
-  },
-  {
-    "fromLocationId": "hoennSafariArea1",
-    "toLocationId": "route121",
-    "requiresItem": null,
-    "travelTime": null
-  },
-  {
     "fromLocationId": "hoennSafariArea1",
     "toLocationId": "hoennSafariArea2",
     "requiresItem": null,
@@ -4721,12 +4552,6 @@ const CONNECTIONS_DATA = [
     "travelTime": null
   },
   {
-    "fromLocationId": "shoalCave",
-    "toLocationId": "shoalCaveLower",
-    "requiresItem": null,
-    "travelTime": null
-  },
-  {
     "fromLocationId": "shoalCaveLower",
     "toLocationId": "shoalCave",
     "requiresItem": null,
@@ -4910,18 +4735,6 @@ const CONNECTIONS_DATA = [
     "fromLocationId": "hoennVictoryRoadB2F",
     "toLocationId": "hoennVictoryRoadB1F",
     "requiresItem": "hm-flash",
-    "travelTime": null
-  },
-  {
-    "fromLocationId": "hoennVictoryRoadB2F",
-    "toLocationId": "hoennPokemonLeague",
-    "requiresItem": null,
-    "travelTime": null
-  },
-  {
-    "fromLocationId": "hoennPokemonLeague",
-    "toLocationId": "hoennVictoryRoadB2F",
-    "requiresItem": null,
     "travelTime": null
   },
   {
@@ -5226,6 +5039,423 @@ const CONNECTIONS_DATA = [
     "toLocationId": "route111S",
     "requiresItem": null,
     "travelTime": null
+  },
+  {
+    "fromLocationId": "mtMoonB2F",
+    "toLocationId": "mtMoonB1FE",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "mtMoonB1FE",
+    "toLocationId": "mtMoonB2F",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "mtMoonB1FE",
+    "toLocationId": "route4",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "route4",
+    "toLocationId": "mtMoonB1FE",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "icePathB3F",
+    "toLocationId": "icePathB2FE",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "icePathB2FE",
+    "toLocationId": "icePathB3F",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "icePathB2FE",
+    "toLocationId": "icePathB1FE",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "icePathB1FE",
+    "toLocationId": "icePathB2FE",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "icePathB1FE",
+    "toLocationId": "icePath1FE",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "icePath1FE",
+    "toLocationId": "icePathB1FE",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "icePath1FE",
+    "toLocationId": "blackthornCity",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "blackthornCity",
+    "toLocationId": "icePath1FE",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "victoryRoad3F",
+    "toLocationId": "victoryRoad2FE",
+    "requiresItem": "hm-strength",
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "victoryRoad2FE",
+    "toLocationId": "victoryRoad3F",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "victoryRoad2FE",
+    "toLocationId": "indigoPlateau",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "indigoPlateau",
+    "toLocationId": "victoryRoad2FE",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "hoennVictoryRoadB2F",
+    "toLocationId": "hoennVictoryRoadB1FW",
+    "requiresItem": "hm-flash",
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "hoennVictoryRoadB1FW",
+    "toLocationId": "hoennVictoryRoadB2F",
+    "requiresItem": "hm-flash",
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "hoennVictoryRoadB1FW",
+    "toLocationId": "hoennVictoryRoad1FE",
+    "requiresItem": "hm-strength",
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "hoennVictoryRoad1FE",
+    "toLocationId": "hoennVictoryRoadB1FW",
+    "requiresItem": [
+      "hm-strength",
+      "hm-flash"
+    ],
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "hoennVictoryRoad1FE",
+    "toLocationId": "hoennPokemonLeague",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "hoennPokemonLeague",
+    "toLocationId": "hoennVictoryRoad1FE",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "graniteCaveB2F",
+    "toLocationId": "graniteCaveB1FW",
+    "requiresItem": "hm-flash",
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "graniteCaveB1FW",
+    "toLocationId": "graniteCaveB2F",
+    "requiresItem": "hm-flash",
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "graniteCaveB1FW",
+    "toLocationId": "graniteCave1FW",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "graniteCave1FW",
+    "toLocationId": "graniteCaveB1FW",
+    "requiresItem": "hm-flash",
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "graniteCave1FW",
+    "toLocationId": "graniteCaveStevensRoom",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "graniteCaveStevensRoom",
+    "toLocationId": "graniteCave1FW",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "graniteCave1FW",
+    "toLocationId": "graniteCave1F",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "pokemonMansion3F",
+    "toLocationId": "pokemonMansion1FE",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "pokemonMansion1FE",
+    "toLocationId": "pokemonMansionB1F",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "pokemonMansionB1F",
+    "toLocationId": "pokemonMansion1FE",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "pokemonMansion1FE",
+    "toLocationId": "cinnabarIsland",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "meteorFallsB1F",
+    "toLocationId": "meteorFalls1FN",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "meteorFalls1FN",
+    "toLocationId": "meteorFallsB1F",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "meteorFalls1FN",
+    "toLocationId": "meteorFallsStevensCave",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "meteorFallsStevensCave",
+    "toLocationId": "meteorFalls1FN",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "meteorFallsB1F",
+    "toLocationId": "meteorFalls1FBackW",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "meteorFalls1FBackW",
+    "toLocationId": "meteorFallsB1FE",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "meteorFallsB1FE",
+    "toLocationId": "meteorFalls1FBackW",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "meteorFallsB1FE",
+    "toLocationId": "meteorFallsB1FBack",
+    "requiresItem": "hm-surf",
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "meteorFallsB1FBack",
+    "toLocationId": "meteorFallsB1FE",
+    "requiresItem": "hm-surf",
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "meteorFalls1FBackW",
+    "toLocationId": "meteorFalls1FBack",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "shoalCave",
+    "toLocationId": "shoalCaveStairs",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "shoalCaveStairs",
+    "toLocationId": "shoalCave",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "shoalCaveStairs",
+    "toLocationId": "shoalCaveInner",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "shoalCaveInner",
+    "toLocationId": "shoalCaveStairs",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "shoalCaveInner",
+    "toLocationId": "shoalCaveLower",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "shoalCaveLower",
+    "toLocationId": "shoalCaveInner",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "ceruleanCave2F",
+    "toLocationId": "ceruleanCave1FW",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "ceruleanCave1FW",
+    "toLocationId": "ceruleanCave2F",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "ceruleanCave1FW",
+    "toLocationId": "ceruleanCaveB1F",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "ceruleanCaveB1F",
+    "toLocationId": "ceruleanCave1FW",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "mtSilverMountainside",
+    "toLocationId": "mtSilver1FN",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "mtSilver1FN",
+    "toLocationId": "mtSilverMountainside",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "mtSilver1FN",
+    "toLocationId": "mtSilver1FTop",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "mtSilver1FTop",
+    "toLocationId": "mtSilver1FN",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "unionCave",
+    "toLocationId": "unionCave1FS",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "unionCave1FS",
+    "toLocationId": "unionCave",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "unionCave1FS",
+    "toLocationId": "unionCaveB1F",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "unionCaveB1F",
+    "toLocationId": "unionCave1FS",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "unionCave",
+    "toLocationId": "unionCaveB1FN",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "unionCaveB1FN",
+    "toLocationId": "unionCave",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "unionCaveB1FN",
+    "toLocationId": "ruinsOfAlph",
+    "requiresItem": "hm-surf",
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "ruinsOfAlph",
+    "toLocationId": "unionCaveB1FN",
+    "requiresItem": "hm-surf",
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "route121",
+    "toLocationId": "hoennSafariGate",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "hoennSafariGate",
+    "toLocationId": "route121",
+    "requiresItem": null,
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "hoennSafariGate",
+    "toLocationId": "hoennSafariArea1",
+    "requiresItem": "hoennSafariPass",
+    "travelTime": null
+  },
+  {
+    "fromLocationId": "hoennSafariArea1",
+    "toLocationId": "hoennSafariGate",
+    "requiresItem": null,
+    "travelTime": null
   }
 ];
 
@@ -5289,15 +5519,15 @@ const CONNECTIONS = {
   ],
   "mtMoonB1F": [
     "mtMoon",
-    "mtMoonB2F",
-    "route4"
+    "mtMoonB2F"
   ],
   "mtMoonB2F": [
-    "mtMoonB1F"
+    "mtMoonB1F",
+    "mtMoonB1FE"
   ],
   "route4": [
-    "mtMoonB1F",
-    "ceruleanCity"
+    "ceruleanCity",
+    "mtMoonB1FE"
   ],
   "ceruleanCity": [
     "route4",
@@ -5319,10 +5549,10 @@ const CONNECTIONS = {
   ],
   "ceruleanCave2F": [
     "ceruleanCave",
-    "ceruleanCaveB1F"
+    "ceruleanCave1FW"
   ],
   "ceruleanCaveB1F": [
-    "ceruleanCave2F"
+    "ceruleanCave1FW"
   ],
   "route9": [
     "ceruleanCity",
@@ -5630,18 +5860,18 @@ const CONNECTIONS = {
   ],
   "pokemonMansion": [
     "cinnabarIsland",
-    "pokemonMansionB1F",
     "pokemonMansion2F"
   ],
   "pokemonMansionB1F": [
-    "pokemonMansion"
+    "pokemonMansion1FE"
   ],
   "pokemonMansion2F": [
     "pokemonMansion",
     "pokemonMansion3F"
   ],
   "pokemonMansion3F": [
-    "pokemonMansion2F"
+    "pokemonMansion2F",
+    "pokemonMansion1FE"
   ],
   "route23": [
     "route22",
@@ -5659,10 +5889,10 @@ const CONNECTIONS = {
   ],
   "victoryRoad3F": [
     "victoryRoad2F",
-    "indigoPlateau"
+    "victoryRoad2FE"
   ],
   "indigoPlateau": [
-    "victoryRoad3F"
+    "victoryRoad2FE"
   ],
   "gameCorner": [
     "celadonCity"
@@ -5940,11 +6170,10 @@ const CONNECTIONS = {
   "blackthornCity": [
     "dragonsDen",
     "route45",
-    "icePath"
+    "icePath1FE"
   ],
   "mtSilver1F": [
     "mtSilver",
-    "mtSilver1FTop",
     "mtSilver2F",
     "mtSilver3F",
     "mtSilverMountainside"
@@ -5954,22 +6183,21 @@ const CONNECTIONS = {
     "route28"
   ],
   "mtSilver1FTop": [
-    "mtSilver1F",
-    "mtSilverTop"
+    "mtSilverTop",
+    "mtSilver1FN"
   ],
   "mtSilver2F": [
-    "mtSilver1F",
-    "mtSilverTop"
+    "mtSilver1F"
   ],
   "mtSilver3F": [
     "mtSilver1F"
   ],
   "mtSilverMountainside": [
-    "mtSilver1F"
+    "mtSilver1F",
+    "mtSilver1FN"
   ],
   "mtSilverTop": [
     "mtSilver1FTop",
-    "mtSilver2F",
     "mtSilver4F"
   ],
   "mtSilver4F": [
@@ -6056,8 +6284,8 @@ const CONNECTIONS = {
   ],
   "ruinsOfAlph": [
     "route36",
-    "unionCave",
-    "route32"
+    "route32",
+    "unionCaveB1FN"
   ],
   "route31": [
     "violetCity",
@@ -6074,7 +6302,6 @@ const CONNECTIONS = {
     "cherrygroveCity"
   ],
   "route46": [
-    "route45",
     "route29"
   ],
   "route41": [
@@ -6096,17 +6323,17 @@ const CONNECTIONS = {
     "goldenrodGameCorner"
   ],
   "unionCave": [
-    "ruinsOfAlph",
     "route32",
-    "unionCaveB1F"
+    "unionCave1FS",
+    "unionCaveB1FN"
   ],
   "cherrygroveCity": [
     "route30",
     "route29"
   ],
   "unionCaveB1F": [
-    "unionCave",
-    "unionCaveB2F"
+    "unionCaveB2F",
+    "unionCave1FS"
   ],
   "route29": [
     "route46",
@@ -6143,8 +6370,7 @@ const CONNECTIONS = {
     "azaleaTown"
   ],
   "unionCaveB2F": [
-    "unionCaveB1F",
-    "unionCave1FS"
+    "unionCaveB1F"
   ],
   "tohjoFalls": [
     "route27"
@@ -6160,8 +6386,9 @@ const CONNECTIONS = {
     "route33"
   ],
   "unionCave1FS": [
-    "unionCaveB2F",
-    "route33"
+    "route33",
+    "unionCave",
+    "unionCaveB1F"
   ],
   "newBarkTown": [
     "route29",
@@ -6179,7 +6406,8 @@ const CONNECTIONS = {
     "mtMortar"
   ],
   "icePathB3F": [
-    "icePathB2F"
+    "icePathB2F",
+    "icePathB2FE"
   ],
   "icePathB2F": [
     "icePathB3F",
@@ -6199,8 +6427,7 @@ const CONNECTIONS = {
   ],
   "icePath": [
     "icePathB1F",
-    "route44",
-    "blackthornCity"
+    "route44"
   ],
   "route44": [
     "mahoganyTown",
@@ -6414,7 +6641,7 @@ const CONNECTIONS = {
     "hoennVictoryRoad1F"
   ],
   "hoennPokemonLeague": [
-    "hoennVictoryRoadB2F"
+    "hoennVictoryRoad1FE"
   ],
   "route101": [
     "littlerootTown",
@@ -6534,9 +6761,9 @@ const CONNECTIONS = {
   ],
   "route121": [
     "route120",
-    "hoennSafariArea1",
     "route122",
-    "lilycoveCity"
+    "lilycoveCity",
+    "hoennSafariGate"
   ],
   "route122": [
     "route121",
@@ -6611,18 +6838,18 @@ const CONNECTIONS = {
   ],
   "graniteCave1F": [
     "route106",
-    "graniteCaveB1F",
-    "graniteCaveStevensRoom"
+    "graniteCaveB1F"
   ],
   "graniteCaveB1F": [
     "graniteCave1F",
     "graniteCaveB2F"
   ],
   "graniteCaveB2F": [
-    "graniteCaveB1F"
+    "graniteCaveB1F",
+    "graniteCaveB1FW"
   ],
   "graniteCaveStevensRoom": [
-    "graniteCave1F"
+    "graniteCave1FW"
   ],
   "fieryPath": [
     "route112S",
@@ -6655,8 +6882,7 @@ const CONNECTIONS = {
   "meteorFalls1F": [
     "route115",
     "route114",
-    "meteorFalls1FBack",
-    "meteorFallsStevensCave"
+    "meteorFalls1FBack"
   ],
   "meteorFalls1FBack": [
     "meteorFalls1F",
@@ -6664,13 +6890,14 @@ const CONNECTIONS = {
   ],
   "meteorFallsB1F": [
     "meteorFalls1FBack",
-    "meteorFallsB1FBack"
+    "meteorFalls1FN",
+    "meteorFalls1FBackW"
   ],
   "meteorFallsB1FBack": [
-    "meteorFallsB1F"
+    "meteorFallsB1FE"
   ],
   "meteorFallsStevensCave": [
-    "meteorFalls1F"
+    "meteorFalls1FN"
   ],
   "desertRuins": [
     "route111Desert"
@@ -6714,10 +6941,10 @@ const CONNECTIONS = {
     "mtPyreExterior"
   ],
   "hoennSafariArea1": [
-    "route121",
     "hoennSafariArea2",
     "hoennSafariArea4",
-    "hoennSafariArea5"
+    "hoennSafariArea5",
+    "hoennSafariGate"
   ],
   "hoennSafariArea2": [
     "hoennSafariArea1",
@@ -6744,11 +6971,12 @@ const CONNECTIONS = {
   ],
   "shoalCave": [
     "route125",
-    "shoalCaveLower"
+    "shoalCaveStairs"
   ],
   "shoalCaveLower": [
     "shoalCave",
-    "shoalCaveIce"
+    "shoalCaveIce",
+    "shoalCaveInner"
   ],
   "shoalCaveIce": [
     "shoalCaveLower"
@@ -6806,7 +7034,7 @@ const CONNECTIONS = {
   ],
   "hoennVictoryRoadB2F": [
     "hoennVictoryRoadB1F",
-    "hoennPokemonLeague"
+    "hoennVictoryRoadB1FW"
   ],
   "battleResort": [
     "sSTidal",
@@ -6838,6 +7066,83 @@ const CONNECTIONS = {
   ],
   "trainerHill": [
     "route111S"
+  ],
+  "mtMoonB1FE": [
+    "mtMoonB2F",
+    "route4"
+  ],
+  "icePathB2FE": [
+    "icePathB3F",
+    "icePathB1FE"
+  ],
+  "icePathB1FE": [
+    "icePathB2FE",
+    "icePath1FE"
+  ],
+  "icePath1FE": [
+    "icePathB1FE",
+    "blackthornCity"
+  ],
+  "victoryRoad2FE": [
+    "victoryRoad3F",
+    "indigoPlateau"
+  ],
+  "hoennVictoryRoadB1FW": [
+    "hoennVictoryRoadB2F",
+    "hoennVictoryRoad1FE"
+  ],
+  "hoennVictoryRoad1FE": [
+    "hoennVictoryRoadB1FW",
+    "hoennPokemonLeague"
+  ],
+  "graniteCaveB1FW": [
+    "graniteCaveB2F",
+    "graniteCave1FW"
+  ],
+  "graniteCave1FW": [
+    "graniteCaveB1FW",
+    "graniteCaveStevensRoom",
+    "graniteCave1F"
+  ],
+  "pokemonMansion1FE": [
+    "pokemonMansionB1F",
+    "cinnabarIsland"
+  ],
+  "meteorFalls1FN": [
+    "meteorFallsB1F",
+    "meteorFallsStevensCave"
+  ],
+  "meteorFalls1FBackW": [
+    "meteorFallsB1FE",
+    "meteorFalls1FBack"
+  ],
+  "meteorFallsB1FE": [
+    "meteorFalls1FBackW",
+    "meteorFallsB1FBack"
+  ],
+  "shoalCaveStairs": [
+    "shoalCave",
+    "shoalCaveInner"
+  ],
+  "shoalCaveInner": [
+    "shoalCaveStairs",
+    "shoalCaveLower"
+  ],
+  "ceruleanCave1FW": [
+    "ceruleanCave2F",
+    "ceruleanCaveB1F"
+  ],
+  "mtSilver1FN": [
+    "mtSilverMountainside",
+    "mtSilver1FTop"
+  ],
+  "unionCaveB1FN": [
+    "unionCave",
+    "ruinsOfAlph"
+  ],
+  "hoennSafariGate": [
+    "route121",
+    "hoennSafariArea1"
   ]
 };
 

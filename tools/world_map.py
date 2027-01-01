@@ -153,7 +153,7 @@ HPOS = {'route115':(1.5,5.5),'meteorFalls1F':(1.5,3.5),'route114':(3,2),'desertU
 'route101':(6.5,13.5),'littlerootTown':(6.5,14.5),'route103':(8,11),'route110':(11,11),'newMauvilleEntrance':(12,10),'slateportCity':(11,14),'route109':(11,16.5),'route108':(9.5,18),'abandonedShip':(9.5,17),
 'route107':(6.5,18),'dewfordTown':(4,18),'route106':(3,17),'graniteCave1F':(2,18),'route105':(1.5,15.5),'islandCave':(.5,14.5),
 'route118':(15.5,7.5),'route119':(15.5,3.5),'fortreeCity':(18.5,.5),'route120':(20,2),'ancientTomb':(19,3),'scorchedSlab':(21,1),'route121':(23,5),
-'hoennSafariArea1':(24,4),'hoennSafariArea2':(23,4),'hoennSafariArea3':(23,3),'hoennSafariArea4':(24,3),'hoennSafariArea5':(25,4),'hoennSafariArea6':(25,3),
+'hoennSafariGate':(23.5,4.5),'hoennSafariArea1':(24.5,3.5),'hoennSafariArea2':(23.5,3.5),'hoennSafariArea3':(23.5,2.5),'hoennSafariArea4':(24.5,2.5),'hoennSafariArea5':(25.5,3.5),'hoennSafariArea6':(25.5,2.5),
 'route122':(23,6),'mtPyre1F':(24,6),'route123':(21.5,7.5),'lilycoveCity':(26,5),'aquaHideout':(27,4),'route124':(29,5),'route125':(31,3),'shoalCave':(31,2),'mossdeepCity':(33,5),
 'route126':(29,8),'sootopolisCity':(29,9.5),'caveOfOriginEntrance':(30,9.5),'route127':(33,8),'route128':(33,12),'seafloorCavernEntrance':(31.5,12),'everGrandeCity':(35.5,12),'hoennVictoryRoad1F':(35.5,10.5),'hoennPokemonLeague':(35.5,9),
 'route129':(33,14),'route130':(30,14),'mirageIsland':(30,15),'route131':(27.5,14),'skyPillar1F':(27.5,13),'pacifidlogTown':(25,14),'route132':(22,14),'route133':(18.5,14),'route134':(14.5,14),'sealedChamber':(14.5,15),
@@ -169,7 +169,7 @@ HLINKS = [('littlerootTown', 'route101'), ('route101', 'oldaleTown'), ('oldaleTo
  ('route112S', 'fieryPath'), ('fieryPath', 'route112N'), ('route112S', 'mtChimney'), ('mtChimney', 'jaggedPass'), ('jaggedPass', 'route112S'),
  ('jaggedPass', 'magmaHideout'), ('route110', 'hoennAlteringCave'), ('route111S', 'trainerHill'), ('route112S', 'lavaridgeTown'), ('route113', 'fallarborTown'), ('fallarborTown', 'route114'), ('route114', 'desertUnderpass'),
  ('mauvilleCity', 'route118'), ('route118', 'route119'), ('route118', 'route123'), ('route119', 'fortreeCity'), ('fortreeCity', 'route120'), ('route120', 'ancientTomb'),
- ('route120', 'scorchedSlab'), ('route120', 'route121'), ('route121', 'hoennSafariArea1'), ('hoennSafariArea1', 'hoennSafariArea2'),
+ ('route120', 'scorchedSlab'), ('route120', 'route121'), ('route121', 'hoennSafariGate'), ('hoennSafariGate', 'hoennSafariArea1'), ('hoennSafariArea1', 'hoennSafariArea2'),
  ('hoennSafariArea2', 'hoennSafariArea3'), ('hoennSafariArea1', 'hoennSafariArea4'), ('hoennSafariArea1', 'hoennSafariArea5'), ('hoennSafariArea5', 'hoennSafariArea6'),
  ('route121', 'route122'), ('route122', 'route123'), ('route122', 'mtPyre1F'), ('route121', 'lilycoveCity'), ('lilycoveCity', 'aquaHideout'),
  ('lilycoveCity', 'route124'), ('route124', 'mossdeepCity'), ('route124', 'route125'), ('route124', 'route126'), ('mossdeepCity', 'route125'),
@@ -179,7 +179,7 @@ HLINKS = [('littlerootTown', 'route101'), ('route101', 'oldaleTown'), ('oldaleTo
  ('route131', 'skyPillar1F'), ('route131', 'pacifidlogTown'), ('pacifidlogTown', 'route132'), ('route132', 'route133'), ('route133', 'route134'),
  ('route134', 'sealedChamber'), ('sSTidal', 'slateportCity'), ('battleResort', 'artisanCave'), ('battleResort', 'pokemonDaycareBattleResort')]
 HSEA = ['abandonedShip', 'route105', 'route106', 'route107', 'route108', 'route122', 'route124', 'route125', 'route126', 'route127', 'route128', 'route129', 'route130', 'route131', 'route132', 'route133', 'route134', 'sSTidal', 'seafloorCavernEntrance', 'sealedChamber']
-HHEALS = ['battleResort', 'dewfordTown', 'everGrandeCity', 'fallarborTown', 'fortreeCity', 'hoennPokemonLeague', 'lavaridgeTown', 'lilycoveCity', 'littlerootTown', 'mauvilleCity', 'mossdeepCity', 'oldaleTown', 'pacifidlogTown', 'petalburgCity', 'pokemonDaycareBattleResort', 'pokemonDaycareHoenn', 'route111N', 'route119', 'rustboroCity', 'sSTidal', 'slateportCity', 'sootopolisCity', 'verdanturfTown']
+HHEALS = ['battleResort', 'dewfordTown', 'everGrandeCity', 'fallarborTown', 'fortreeCity', 'hoennPokemonLeague', 'hoennSafariGate', 'lavaridgeTown', 'lilycoveCity', 'littlerootTown', 'mauvilleCity', 'mossdeepCity', 'oldaleTown', 'pacifidlogTown', 'petalburgCity', 'pokemonDaycareBattleResort', 'pokemonDaycareHoenn', 'route111N', 'route119', 'rustboroCity', 'sSTidal', 'slateportCity', 'sootopolisCity', 'verdanturfTown']
 HLANES = [[(12, 15), (12.5, 15.5), (12.5, 16.5), (23, 16.5), (23.5, 16), (23.5, 12), (26.25, 9.25), (26.25, 7.5), (27.5, 6.25), (28, 5.75), (28, -1.5)], [(23, 16.5), (25, 16.5)], [(27.5, 6.25), (26.9, 5.65)]]
 def hoenn_shapes(shape, chaikin):
     P = lambda k: HPOS[k]

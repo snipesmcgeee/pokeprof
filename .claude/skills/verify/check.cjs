@@ -20,8 +20,10 @@ function checkFiles(){
   report(!!save&&save===docSave,'Save version matches DESIGN.md',`code ${save}, doc ${docSave}`);
 
   const want=['pokedex','encounters','locations','connections','mapart','typechart','evotree','items','trainers','info'];
-  const have=[...html.slice(0,html.indexOf('</head>')).matchAll(/<script src="([^"]+)\.js">/g)].map(m=>m[1]).filter(n=>want.includes(n));
+  const found=[...html.slice(0,html.indexOf('</head>')).matchAll(/<script src="([^"?]+)\.js(?:\?v=([^"]*))?">/g)].filter(m=>want.includes(m[1]));
+  const have=found.map(m=>m[1]), tags=found.map(m=>m[2]||'none').filter(v=>v!==ver); // v0.59 — every data file's address carries this version, or a new page can run on old data
   report(want.join()===have.join(),'Data files all load, in order',have.length+' of '+want.length);
+  report(!tags.length,'Every data file address carries this version',tags.length?'found '+[...new Set(tags)].join(', ')+', want '+ver:ver);
 
   const base=git('show','origin/main:pokeprof.html');
   const changed=(git('diff','--name-only','origin/main')||'').split('\n').filter(Boolean);

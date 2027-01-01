@@ -263,15 +263,16 @@ def victory_road():
     two=solve('2F',(1,9),(34,9),(2,19),b1,gone=[fallen])[0]
     for (x,y),k in keep.items(): M.c[y*M.w+x]=k
     three=solve('3F',(34,9),(32,18),(7,7),{(12,12),(12,13)},gone=[(33,18)])[0]+2     # then push the second boulder down the hole
-    two+=solve('2F',(34,19),(36,17),(14,19),b2,boulder=fallen)[0]; hop=solve('3F',(39,17),(37,10),others=[])[0]; last=solve('2F',(38,9),(48,12),others=[])[0]
-    first=(one,two+last,three+hop)
-    later=(31,62,10)                                                  # shortest walk with every barrier open
+    two+=solve('2F',(34,19),(36,17),(14,19),b2,boulder=fallen)[0]; hop=solve('3F',(39,17),(37,10),others=[])[0]   # then 2F's far side to the exit, 13 steps: its own hidden half (v0.59)
+    first=(one,two,three+hop)
+    later=(31,49,10)                                                  # shortest walk with every barrier open
     return first,later
 # ------------------------------------------------------------------ results
 # Set by hand, with the reason. Steps are for the walk you need to get through, floor by floor.
 FIXED=dict(
  ceruleanCave=21,ceruleanCave2F=14,ceruleanCaveB1F=20,              # 1F 67 land + 47 Surf to the right ladder, 2F 69, B1F to its far end
- mtMoon=19,mtMoonB1F=8,mtMoonB2F=20,                                # 1F 95, B1F 35 + 7, B2F 124 (dead end in our links)
+ mtMoon=19,mtMoonB1F=7,mtMoonB2F=25,route4=6,                       # 1F 95, B1F 34, B2F 124 right through (v0.59); Route 4 from B1F's far side, a hidden half
+ victoryRoad2FE=3,mtMoonB1FE=1,                                     # hidden halves (v0.59): 13 and 6 steps. tools/floor_paths.py --doors shows them
  seafoamIslandsW=4,seafoamIslandsB1FW=6,seafoamIslandsB2FW=4,seafoamIslandsB3FW=3,seafoamIslandsB4F=4,   # 20, 31, 19, 16, 22: ladders, not holes
  seafoamIslandsB3FE=10,seafoamIslandsB2FE=1,seafoamIslandsB1FE=2,seafoamIslandsE=1,                      # 41 + 9 Surf, 5, 10, 7
  route17=8,                                                         # Cycling Road: 160 plain steps, no Surf beside it

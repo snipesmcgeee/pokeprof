@@ -237,6 +237,18 @@ const DISCORD_URL = "https://discord.gg/xhjmHmxDZd";
 // Shown once after an update and under Info > What's New. Same wording as the Discord patch notes.
 const WHATS_NEW = [
   {
+    "version": "0.59",
+    "items": [
+      "Dungeons now follow the games' real paths, floor by floor",
+      "Safari Zone Gate added in Hoenn, and four more places now heal",
+      "Map: legend, region names, clearer shop and healing markers, closer zoom",
+      "Mission buttons moved to the top of the trainer card, with bigger sprites",
+      "Regional forms now show the right sprite and type in gym battles",
+      "Long offline breaks now catch up on more encounters and save right away",
+      "New locations not showing after an update, fixed"
+    ]
+  },
+  {
     "version": "0.58",
     "items": [
       "Hoenn added as a region",

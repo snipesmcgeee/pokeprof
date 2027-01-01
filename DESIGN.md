@@ -652,8 +652,8 @@ that section, rather than left as a second source of truth.
 - **Rule (Jack): a place heals if the games have a Pokémon Center, a PC or a bed to rest in there.** That's why the Day Cares heal: they have a PC, not a Pokémon Center. Towns always heal.
 - **Checked against the games' own files (Dec 31, 2026)** for every region: FireRed, Emerald, Crystal and HeartGold/SoulSilver. Hoenn follows the rule everywhere once the Safari Zone Gate is in. The Omega Ruby/Alpha Sapphire-only places (Battle Resort) couldn't be checked.
 - **Also counts: anything that heals the team every time you visit.** Pokémon Tower 5F already heals for the purified zone, which is neither a PC nor a bed. One-time story heals don't count (Lance in Team Rocket HQ, Mr. Pokémon's house on Route 30, Professor Birch on Route 101).
-- **PROPOSED, waiting for Jack — four places that should heal and don't:** Kindle Road (Ember Spa), Sevault Canyon (the house with the dancing Chansey), Trainer Tower (nurse and PC in the lobby), Silph Co 9F (a woman lets you take a nap).
-- **PROPOSED, Jack's call — National Park:** in Crystal both of its gate houses have a usable PC. They're between the Park and Routes 35 and 36, not in it.
+- **Four places start healing (approved by Jack, Dec 31, 2026):** `kindleRoad` (Ember Spa), `seavaultCanyon` (the house with the dancing Chansey), `trainerTower` (nurse and PC in the lobby), `silphCo9F` (a woman lets you take a nap). Ember Spa is a building on Kindle Road with no wild Pokémon and no spot on the games' Town Map, so its heal goes on Kindle Road, like a route's Pokémon Center.
+- **National Park doesn't heal (Jack, Dec 31, 2026):** in Crystal both of its gate houses have a usable PC, but they're between the Park and Routes 35 and 36, not in it.
 - **No place heals that shouldn't.**
 
 ### Mission Modal Destinations (SETTLED)

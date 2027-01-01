@@ -244,8 +244,8 @@ const WHATS_NEW = [
       "Map: legend, region names, clearer shop and healing markers, closer zoom",
       "Mission buttons moved to the top of the trainer card, with bigger sprites",
       "Regional forms now show the right sprite and type in gym battles",
-      "Long breaks now catch up on more encounters and save right away",
-      "New places not showing after an update, fixed"
+      "Long offline breaks now catch up on more encounters and save right away",
+      "New locations not showing after an update, fixed"
     ]
   },
   {

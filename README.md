@@ -18,6 +18,7 @@ The game saves in your browser, on your device. To back it up, open **Info > Sav
 | `locations.js`, `connections.js`, `mapart.js` | Places, paths and the map drawing (`mapart.js` is generated) |
 | `encounters.js` | Wild Pokémon. Generated: edit `tools/encounter_config.json`, then run `python3 tools/encounter_builder.py` |
 | `items.js`, `trainers.js`, `info.js` | Items, gyms, and the Info and What's New text |
+| `sw.js` | Lets the game open without internet |
 | `firestore.rules` | Cloud save permissions |
 
 Pictures live in a separate repo, [`pokeprof-assets`](https://github.com/snipesmcgeee/pokeprof-assets).

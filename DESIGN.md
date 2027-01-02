@@ -32,6 +32,8 @@ Filing rules:
    is how this document got to 2,191 lines.
 5. **Scripts (v0.58, Jack):** a script that makes a number or a file we use is saved in `tools/` the same day, with how to run it at the top. Never only in a scratch folder.
 6. **Jack's corrections:** when he corrects something an earlier decision already covered, add or sharpen the rule here in the same pull request.
+7. **Running lists (v0.60, Jack):** while a version is being planned, never ask whether the list is final or whether there's anything else. He says when it's ready.
+8. **Build size (v0.60, Jack):** a version can be any size. Never suggest smaller batches or moving something to a later version because there is a lot in it.
 
 ---
 
@@ -162,6 +164,10 @@ proceeds; new entries are appended in the version order they were fixed.
 - Regional and other forms showed the regular sprite, and fought with the regular types, in gym and League battles — fixed v0.59, see Move-Picker, Battle-Math, and Display Fixes
 - A slow start used up the offline catch-up limit, and a reload right after opening threw the result away — fixed v0.59, see Offline Catch-Up
 - Several dungeons could be crossed without their lower floors or the walk back up (Mt. Moon, Ice Path, Granite Cave, Pokémon Mansion, Meteor Falls, Shoal Cave, Hoenn's Victory Road, Mt. Silver) — fixed v0.59, see Split Floors
+- Two aides gave every Pokémon double friendship for time away — fixed v0.60, see Offline Friendship Tick Parity
+- Your Pokédex showed buttons, and for Alolan Raichu-style catches the card itself, of forms never seen (103 species in today's regions) — fixed v0.60, see Only Forms You've Seen
+- While one aide's battle was being watched, the other aide didn't get its town heals — fixed v0.60, see Picking Your Own Moves
+- Mega Zygarde showed the base picture, and a Mega with no pre-evolution (Zygarde, Darkrai) drew itself in the Evolution Chain — fixed v0.60
 
 ---
 
@@ -183,7 +189,7 @@ There is no survival element. Aides do not need food, sleep, or anything like th
 ## Code Style & Commenting (SETTLED)
 
 - **No version-stamp comments in code** — do not write comments like `// v0.16 fix #6:` or `// Change #3:` inside `pokeprof.html`. Version history belongs in git commit messages, not inline.
-- **Useful comments only** — comments should explain *why* something non-obvious works the way it does, or warn against removing something that looks unnecessary. Example of a good comment: `// Re-link party entries to canonical dex objects — do not remove, JSON parse breaks references`
+- **Useful comments only** — v0.60 trimmed the old ones (799 KB → 554 KB, same code token for token). Comments should explain *why* something non-obvious works the way it does, or warn against removing something that looks unnecessary. Example of a good comment: `// Re-link party entries to canonical dex objects — do not remove, JSON parse breaks references`
 - **Where version history lives:**
   - What changed and when → git commit messages
   - Why something works the way it does → inline comments (sparingly)
@@ -204,7 +210,7 @@ There is no survival element. Aides do not need food, sleep, or anything like th
   - `evotree.js` — evolution branches
   - `typechart.js` — type effectiveness
   - `info.js` — Info-menu topic/section content (v0.43)
-- Dev tools: `tools/encounter_builder.py` + `tools/encounter_config.json` (v0.52 — builds `encounters.js`, see "Wild Encounter Table Rules"), `converter.html` (Excel → JS — retired v0.52, **removed v0.57**), `fetcher.html` (PokéAPI sprite/data fetcher), `tools/map_build.py` (v0.56 — builds `mapart.js`, see Map System → World Map Look), `tools/travel_times.py` (measures travel times from the games' maps, see Measured Travel Times; never writes a game file), `tools/world_map.py` (draws the whole-world picture, and with `--game` makes the new land in `mapart.js`'s format, see World Map Look → World Plan; never writes a game file itself), `MoveFetcher.html` (cross-game learnset fetcher — see "MoveFetcher.html — Cross-Game Learnset Tool" under Trainer Battle System), **for building regions (v0.58, see New Region Playbook):** `tools/region_data.py` (places, links, ships, items), `tools/gym_builder.py` + `tools/gym_config.json` (teams), `tools/region_check.cjs` (is a region finished?), `tools/region_pictures.py` (badges, ribbons, portraits), `tools/phone_shots.py` (screens at phone size), `tools/map_speed.py` (map against the live one), `tools/balance_run.cjs`; `FullFetcher.html` (exists, out of scope for now — see below)
+- Dev tools: `tools/encounter_builder.py` + `tools/encounter_config.json` (v0.52 — builds `encounters.js`, see "Wild Encounter Table Rules"), `converter.html` (Excel → JS — retired v0.52, **removed v0.57**), `fetcher.html` (PokéAPI sprite/data fetcher), `tools/map_build.py` (v0.56 — builds `mapart.js`, see Map System → World Map Look), `tools/travel_times.py` (measures travel times from the games' maps, see Measured Travel Times; never writes a game file), `tools/world_map.py` (draws the whole-world picture, and with `--game` makes the new land in `mapart.js`'s format, see World Map Look → World Plan; never writes a game file itself), `MoveFetcher.html` (cross-game learnset fetcher — see "MoveFetcher.html — Cross-Game Learnset Tool" under Trainer Battle System), **for building regions (v0.58, see New Region Playbook):** `tools/region_data.py` (places, links, ships, items), `tools/gym_builder.py` + `tools/gym_config.json` (teams), `tools/region_check.cjs` (is a region finished?), `tools/region_pictures.py` (badges, ribbons, portraits), `tools/phone_shots.py` (screens at phone size), `tools/map_speed.py` (map against the live one), `tools/balance_run.cjs`, `tools/gym_trainers.py` (the trainers before each leader, v0.60); `tools/trim_comments.cjs` (v0.60 — takes comments that only tell history out of `pokeprof.html`, keeps the warnings, and proves the code is the same); `FullFetcher.html` (exists, out of scope for now — see below)
 - **Regression Suite (`tests/regression.cjs`, Dec 2026, Jack):** starts the real `pokeprof.html` and checks past fixes and settled rules. Run it once before every pull request that touches the game or its data, on top of the quick check (`.claude/skills/verify/`), never instead of it: `NODE_PATH=/tmp/pokeprof-verify/node_modules node tests/regression.cjs .` (same two libraries as the quick check; takes seconds). Every line must say PASS.
 - **Balance run (`tools/balance_run.cjs`, v0.58, Jack):** simulated players start in Kanto, Johto or Hoenn and go for the badges, League and Red; prints how many got there and the median hours. Run it on the live version and the new one when travel times, wild tables, links, money or gyms change: `NODE_PATH=/tmp/pokeprof-verify/node_modules node tools/balance_run.cjs . Hoenn 16 500`. It takes minutes, so ask Jack first.
   - **Every version adds its own tests** — one per change or bug fix, named with the version. A bug-fix test must fail on the version before the fix. Never loosen a test to make it pass; if a settled rule changes, change this document first, then the test.
@@ -230,16 +236,16 @@ There is no survival element. Aides do not need food, sleep, or anything like th
 - All 10 data files are loaded via **relative path `<script src="filename.js?v=VERSION">` tags in `<head>`** — no CDN, no absolute URLs. **v0.59:** the `?v=` part must equal `GAME_VERSION` on all 10 (see Page and Files Match below).
 - They must appear in this order, before the closing `</head>` tag:
   ```html
-  <script src="pokedex.js?v=0.59"></script>
-  <script src="encounters.js?v=0.59"></script>
-  <script src="locations.js?v=0.59"></script>
-  <script src="connections.js?v=0.59"></script>
-  <script src="mapart.js?v=0.59"></script>
-  <script src="typechart.js?v=0.59"></script>
-  <script src="evotree.js?v=0.59"></script>
-  <script src="items.js?v=0.59"></script>
-  <script src="trainers.js?v=0.59"></script>
-  <script src="info.js?v=0.59"></script>
+  <script src="pokedex.js?v=0.60"></script>
+  <script src="encounters.js?v=0.60"></script>
+  <script src="locations.js?v=0.60"></script>
+  <script src="connections.js?v=0.60"></script>
+  <script src="mapart.js?v=0.60"></script>
+  <script src="typechart.js?v=0.60"></script>
+  <script src="evotree.js?v=0.60"></script>
+  <script src="items.js?v=0.60"></script>
+  <script src="trainers.js?v=0.60"></script>
+  <script src="info.js?v=0.60"></script>
   ```
   *(`trainers.js` corrected into this list v0.43 — it was already present in the live `pokeprof.html` `<head>` but had been missing from this doc's listing.)*
 - **v0.56:** `mapart.js` joins the list, right after `connections.js`. It is the one file the game survives without — the map falls back to the plain dots-and-lines look — but it must still be included.
@@ -265,7 +271,7 @@ There is no survival element. Aides do not need food, sleep, or anything like th
 - Increment the version on every deployed change, data files included (see Page and Files Match After an Update)
 - **Release order (v0.59, Jack):** build → tests and checks → **Jack OKs the full What's New wording** → push and pull request. He approves the wording once, at the end, not line by line while the list is being built.
 - `SAVE_VERSION` in `pokeprof.html` must be incremented whenever `state` structure changes
-- **Current save version: 44** (v0.59; was 43 from v0.58, 42 from v0.56.7, 41 from v0.56.4, 40 from v0.56, 39 from v0.54). *(This line had drifted three times — it read 39 while the code was on 41 since v0.56.4; corrected v0.56.7. Before that — it read 36 while the code was on 38 since v0.52; corrected v0.53. Earlier it read "31 … v0.45.4 requires 32" while the code was already on 33; corrected v0.47.)*
+- **Current save version: 45** (v0.60; was 44 from v0.59, 43 from v0.58, 42 from v0.56.7, 41 from v0.56.4, 40 from v0.56, 39 from v0.54). *(This line had drifted three times — it read 39 while the code was on 41 since v0.56.4; corrected v0.56.7. Before that — it read 36 while the code was on 38 since v0.52; corrected v0.53. Earlier it read "31 … v0.45.4 requires 32" while the code was already on 33; corrected v0.47.)*
 
 ### SAVE_VERSION History
 
@@ -315,6 +321,7 @@ in that row's Change column are independent of each other.
 | v0.56.4 | 40→41 | `state.logMilestones` (kept-forever log list); `logCustomFilters.toggles`; log entries gain `kind` and `t` | Gated on `data.version<41`: `toggles` built from the old `categories` (a group that was on starts with all its toggles on); `logMilestones` starts empty — no backfill (Jack). **Load gate:** 40 added to `loadGame()`'s explicit list of accepted versions — every bump must add the previous version there, or every save from the version before is refused | — |
 | v0.56.7 | 41→42 | Research pages gain `completeLogged` (the "📗 fully researched" line has been written for this page); new kept-forever milestone code `r` | Gated on `data.version<42`: every page already complete (`isDexPageComplete()`) gets `completeLogged:true` and one `['r', name, 0]` milestone row, added in Pokédex order (dex #, then `compareFormNames()`). Time 0 shows "(before v0.56.7)" and sorts below everything with a time. Not added to Condensed or Full. Every later load runs a sweep: any complete page still without `completeLogged` (e.g. completed by a load-time research migration) is logged normally. **Load gate:** 41 added to `loadGame()`'s explicit list of accepted versions | After every research migration (they can complete or reopen pages) and before offline catch-up |
 | v0.59 | 43→44 | No new fields. `unionCave1FS` becomes a hidden half; 18 hidden halves and the Safari Zone Gate are new places; ten direct links are replaced by longer paths | Gated on `data.version<44`: `unionCave1FS` records fold into `unionCave`; for each replaced link with both ends visited, the places on its new path are discovered (Hidden Halves → Saves) | Before the every-load reveal |
+| v0.60 | 44→45 | `p.holder` holds the aide's `id` instead of its name; new per-aide `gymTrainers` (`{trainerId: how many of that gym's trainers are beaten}`) | Gated on `data.version<45`: every Pokémon's `holder` is set again from the parties themselves (in a party → that aide's `id`, else `null`), so a wrong name can't survive. `gymTrainers` missing → `{}` | After the aide wrap, before the time-away catch-up |
 | v0.58 | 42→43 | No new fields. Hoenn, its ships and Bell Tower's two upper places are new links on places a save has already visited | Gated on `data.version<43`: every place next to a visited one is discovered once (discovery only runs on arrival, so an aide parked at Olivine or Ecruteak would never see the new places). **Load gate is now a range:** `loadGame()` accepts any version from 11 to `SAVE_VERSION`. The old hand-kept list had to gain the previous version on every bump, and v0.58 nearly shipped without 42 on it, which would have refused every current save (caught by the regression suite, same trap as v0.45.5) | After `visitedLocations` is restored. **v0.59:** the discovery step no longer checks the version and runs on every load (Discovery) |
 | v0.49 | 35→36 | `shinyCap` (default 6), `shinyCapOverrides` (`{}`) | Defaulted on load; no sweep of existing shinies | — |
 | v0.48 | 34→35 | `state.visitedLocations` (array of locationIds, like `discoveredLocations`) — powers Wander's unexplored priority | Gated on `data.version<35`: backfill from every aide's `currentLocation`/`lastHealLocation`/`missionOrigin`, every `locationEncounterLog` key, and every discovered location whose neighbours are all discovered. New games start with the starting location. | Independent of the 34 cleanup; runs after the state object is assembled |
@@ -504,7 +511,7 @@ that section, rather than left as a second source of truth.
 - **A save that is there but won't load is never treated as "no save".** Up to v0.56.8, `bootGame()` started a new game whenever `loadGame()` returned false (damaged save, a save from a newer version, or any bug in the load code) and `finishStorageBoot('none')` then cleared the real records. Proven by tests on v0.56.8. Now boot stops with the notice above and `_booted` stays false, which blocks every write. A brought-in save that won't load is dropped, so the next start uses the one that was there.
 - **Persistent storage.** Ask once per page load with `navigator.storage.persist()` where it exists, after the save has loaded. Save & Cloud shows whether it was granted. It lowers the risk; it is not a promise from the browser.
 - **Backup reminder.** For players not signed in: a small dismissible line when the last Export is more than 14 days old, or there has never been one, and the save has 100+ catches. Dismissing hides it for 14 days. Dates are device-local.
-- **Home Screen install.** `manifest.webmanifest` (standalone, `start_url` = `pokeprof.html`, `scope` = `/` so Google's hand-back page at `/__/auth/` stays inside the app), an Apple touch icon, and 192/512 px icons (Jack's pick, Dec 2026: a gold magnifying glass with a walnut handle and a Poké Ball as its lens, on dark navy). The browser tab uses `icon-tab.png`, the same design cropped tighter so it reads at 16 px. No service worker: the game still needs a connection to start.
+- **Home Screen install.** `manifest.webmanifest` (standalone, `start_url` = `pokeprof.html`, `scope` = `/` so Google's hand-back page at `/__/auth/` stays inside the app), an Apple touch icon, and 192/512 px icons (Jack's pick, Dec 2026: a gold magnifying glass with a walnut handle and a Poké Ball as its lens, on dark navy). The browser tab uses `icon-tab.png`, the same design cropped tighter so it reads at 16 px. v0.60: it also opens without internet (Playing Without Internet).
 - **Home Screen App Edges (v0.57.1).** Only in the iPhone/iPad Home Screen app: `navigator.standalone` sets the class `ios-app` on `<html>` before the first paint, and `ios-round` on tall screens (rounded corners). Browsers are unchanged.
   - **Top:** iOS 26 and later blur the top of an installed web app, down to about 40 px below the status bar, unless a solid bar more than 10 px tall is fixed there. `#ios-top-bar` is that bar (12 px, header color; don't go to 10 px or less). It overlaps the header's own top padding; the page started 4 px lower in v0.57.1, and since v0.57.2 the player sets it. **Confirmed on Jack's iPhone (Dec 29, 2026): blur gone**, even though only our inner panels scroll; that was with a 14 px bar and a 14 px gap, which he found a little too much. Don't add an `apple-mobile-web-app-status-bar-style` tag: `black-translucent` keeps the blur whatever the page does, and changing it needs a reinstall.
   - **Bottom:** everything stops short of the screen's bottom edge, in the header color, clear of the corners and swipe bar. The Info button and the crash notice move with it. Was 34 px, then 22 px; since v0.57.2 the player sets it.
@@ -522,6 +529,15 @@ that section, rather than left as a second source of truth.
   - An existing player whose device already uploaded to that account counts as settled and isn't asked.
   - One account holds one cloud save. Two games (a real one and a test one) on the same account still overwrite each other; the panel says so.
 - No SAVE_VERSION change: every record here is device-local.
+
+### Playing Without Internet (v0.60, Jack)
+- **`sw.js`** (a service worker in the repo root) lets the game open without a connection: the page, the 10 data files, the icons and the pictures are kept on the device. Everything already worked from local data once it was open.
+- **The internet always comes first.** With a connection, the page and the data files are fetched from the site every time, skipping the browser's own 10-minute copy. The kept copy is used only when the site can't be reached, or hasn't answered in 6 seconds. This must never bring back the old-files problem (Page and Files Match After an Update).
+- **A kept version is always whole.** After the game has started, the page asks `sw.js` to keep this version. The files go into a cache named for the version, the page itself last; only then are older versions deleted. So a new page is never kept with old files, and a download that breaks off leaves the old version working.
+- **Pictures** never change under the same name (Images), so they're kept the first time they're seen and then read from the device. The rest (about 3 MB) are fetched a few at a time, starting 20 seconds after the game opens, and not when the browser asks to save data.
+- **Cloud save waits.** Without a connection nothing is tried or reported; when it comes back, sign-in and the daily backup pick up by themselves. `sw.js` never touches Google or Firebase addresses, or anything outside this site.
+- **Turning it off** in an emergency: publish an `sw.js` that deletes its caches and unregisters itself. Deleting the file isn't enough.
+- **Not testable here:** the iPhone Home Screen app. Jack checks it after the merge: open it once online, wait a minute, airplane mode, open again.
 
 ---
 
@@ -854,6 +870,7 @@ Each destination button's idle border color is derived the same way `getMapNodeS
 - Friendship advances offline via the same rolling `state._friendshipTick` counter live `gameTick()` uses, incremented per offline-loop iteration by that iteration's elapsed time (10s/30s, matching `ENC_INTERVAL_OPEN`/`CLOSED`) — firing +1 friendship per currently-alive party member at each 180-crossing, evaluated at the correct point in simulated time (mirroring live: friendship before that interval's heal/encounter resolution). Any trailing leftover time (loop exits early via `OFFLINE_LOOP_CAP`, or a final partial interval) folds into the same counter using final HP state — same accepted tradeoff the encounter loop already has for that edge case. Another Live/Offline Parity instance — this one is more subtle than a missing call, since a naive single bulk pre-check (gating once on HP evaluated before any offline simulation ran) silently mis-splits friendship between party members who faint/heal at different points in a long offline gap.
 - **Accepted granularity difference:** offline advances in 10s/30s chunks rather than live's exact 1-second ticks — intentional, offline can't simulate every second at scale.
 - No SAVE_VERSION impact — reuses the existing `state._friendshipTick` field.
+- **v0.60 — once per aide, not once for everyone.** Each aide's catch-up run advanced a shared counter and raised every aide's party, so two aides gave double friendship for time away (240 instead of 120 in 6 hours). Each run now keeps its own counter, starting from `state._friendshipTick`, and raises only its own party. The shared counter moves on once, at the end.
 
 ---
 
@@ -2451,6 +2468,11 @@ Read-only "Research Pairs" section on the Day Care screen — sprite row (reusin
   - **Per-Species Cap dropdown** (Your Pokédex only, hidden in Official mode — this setting only governs your own roster).
 - No SAVE_VERSION impact.
 
+### Only Forms You've Seen (v0.60, Jack)
+- **Your Pokédex never shows a form you haven't seen:** not as a form button, not as the picture or card a list opens. Owning only Alolan Raichu opens Alolan Raichu. The Living Dex already worked this way.
+- **Seen** = `isFormSeen(dexId, formName)`: in the research log, in `formsDiscovered`, or held. `shownForm(dexId)` is the base form if seen, else the first seen form in the data's order; the Grid, Species Cards, Families, the Day Care picker and Species Detail all use it.
+- The Official Pokédex shows every form. Mega, Gmax and other battle forms are buttons at the top of the page there, never in the Evolution Chain (Jack).
+
 ### "Hide Fully Researched" Toggle (SETTLED — v0.45.7, NEW)
 - New button in the top-controls bar, next to "Avoid Capped" — that bar sits above all three Pokédex tabs already, so one button covers all of them.
 - **Active/inactive styling** (no ON/OFF text-swap, unlike its neighbor).
@@ -2950,6 +2972,7 @@ Two structural gaps existed once `use-move`/`in-party` became real, functional m
 - Display-only. No SAVE_VERSION impact — `highlightFormName` is passed straight from the existing in-page-only `dexSelectedFormName`.
 
 ### Temporary- and Cosmetic-Nature Forms Excluded from Chain Fan-Out (SETTLED — v0.45.6, NEW)
+- **v0.60 (Jack):** a Temporary form (Mega, Gmax, Eternamax…) never gets a chain line, not even on its own page: the base form's line shows. A Cosmetic form (an Unown letter) still does on its own page.
 - **Bug this replaces:** a species' evolution-chain lines were previously generated from *every* `formName` present in `pokedex.js` for that dexId, with no distinction between a real alternate species (Hisuian, Alolan) and either a same-individual cosmetic/battle form (Mega, Gmax, Deoxys forms, Rotom appliances) or a large same-tier cosmetic set (Unown's 28 letters). Because only a handful of species currently have a Mega/Gmax row filled in at all, the Temporary case produced an arbitrary-looking result — Mewtwo and Lapras showing an extra Mega/Gmax line, most other Mega/Gmax-capable species showing nothing. The Cosmetic case produced the opposite problem — a real fan-out, just an unreadably large one (28 lines under Unown on both the Family Card and, pre-"Two Rendering Modes" above, Species Detail too).
 - **New rule:** line generation uses a new, narrower helper, `formGetsOwnChainLine()` — true only for the exact `formNature==="Permanent"`; the base/null form always qualifies regardless. Both `formNature:"Temporary"` (Mega, Gmax, Deoxys, Rotom, etc.) **and** `formNature:"Cosmetic"` (Unown's letters, future Pikachu costumes) are excluded from line generation entirely in overview mode — no row, no placeholder, no count badge, nothing shown for them. This is deliberately narrower than `isPermanentFormNature()` (used everywhere else — cap/dex/catch — which treats Cosmetic as Permanent); the two helpers exist specifically because chain display and cap/dex membership are different concerns for a Cosmetic form.
 - **Cosmetic forms remain fully viewable — just not fanned out.** A Cosmetic form's own single-node line still renders correctly when the player is actually viewing it on Species Detail (see "Two Rendering Modes" above, focused-mode one-off inclusion) — Unown's existing 28-tab form-tab switcher (v0.45) is unaffected and remains the way to browse between letters. Excluding Cosmetic forms only removes them from the *unrequested* fan-out on the Family Card (and from Species Detail's own chain box when a *different* form of the same species is what's on screen).
@@ -3006,7 +3029,7 @@ Two structural gaps existed once `use-move`/`in-party` became real, functional m
 - Switching tabs re-renders stats/type/flavor/sprite via `getPokemonEntry(dexId, formName)`; caught-individuals list filters to the selected form tab.
 - Evolution chain nodes gain a `data-formname` attribute alongside the existing `data-dexid`; `familyChainNodeClick()` now also sets `dexSelectedFormName`, so tapping an alt-form node navigates with the correct tab pre-selected.
 - **Correction (v0.45.5 — this line was stale):** originally documented here as "research/ability/evolution data stays combined per dex # regardless of form tab (intentionally dexId-keyed, not form-keyed)." That was superseded by v0.45.4's Research Log — Per-Form Identity work and never updated to match — research/evolution data on this page is genuinely per-form-tab today (`getResearchKey(dexSelectedDexId, dexSelectedFormName)`, confirmed live in code), not combined. See "Research Log — Per-Form Identity" under Research & Pokédex for the actual current behavior.
-- Default landing form via the main grid: base/null. No SAVE_VERSION impact.
+- Default landing form via the main grid: base/null; in Your Pokédex the first form seen (v0.60, Only Forms You've Seen). No SAVE_VERSION impact.
 
 ### Form-Tab Button Wrapping (SETTLED — v0.45.6, NEW)
 - The form-tab row (`renderDexDetail()`) used `display:flex` with `flex:1` on each button and no `flex-wrap` — fine for 2–4 forms, but a species with many forms (Unown's 28, Pikachu's cap/costume set) can't shrink buttons below their minimum content width, so the row overflowed the card's right edge instead of laying out within it.
@@ -3101,6 +3124,12 @@ Two structural gaps existed once `use-move`/`in-party` became real, functional m
 - **Legend:** top left of the map, over it. Rows: Full shop, heals · Basic shop, heals · Heals only · Everywhere else · Selected · Item needed: have it (dashed green line) · Item needed: missing (dashed red line and lock) · Ferry (dashed blue line).
 - Tapping "Legend" closes or opens it. **It starts open and then stays how the player left it,** saved on the device, not in the save file.
 - Like every map color, these are fixed, never theme colors.
+
+### Aide Pins and Jump Buttons (v0.60, Jack)
+- **Pins:** each aide is a colored pin pointing at its dot, with its emoji inside: 34 px at every zoom, drawn over the map (`#map-pins`), not in it. Two aides on one dot stand side by side. Pins don't take taps, so the dot under one still works.
+- **Colors** (fixed, like every map color): `#ff9f43` orange for the first aide, `#ff6bd6` pink for the second; the next ones are in `AIDE_PIN_COLORS`.
+- **Jump buttons:** one round 42 px button per aide, side by side at the top right, same colors. A tap centers the map on that aide, zoomed in enough to read names, or the current zoom if that's closer.
+- They replace the small emoji inside the dot. An aide on a hidden half or a floor shows at the place's dot, as before.
 
 ### Fixed Palette Restoration (SETTLED — v0.36, reverses part of v0.35 theming)
 - `MAP_COLORS` and all map rendering colors are fixed constants, joining type colors, HP bars, success-green, and currency-gold — see "Fixed Constants" list in Theming System.
@@ -3395,7 +3424,7 @@ Positions are the rough outlines in the tool; real coasts vary by about a square
 - **Shiny-aware `spriteUrl` resolution (SETTLED — v0.43):** `getSpriteUrl()`'s early-return path for a populated `entry.spriteUrl` must still branch on `isShiny` — `return isShiny?entry.spriteUrl.replace('/pokemon/','/pokemon/shiny/'):entry.spriteUrl;` — rather than returning the stored URL unconditionally. Dormant until `spriteURL` values are populated in the data, but required before shiny form sprites can ever work correctly; this is the only read site of `entry.spriteUrl` in the codebase.
 
 ### Images — Our Own Copy (SETTLED — v0.57, NEW)
-- 2,710 Pokémon sprites (normal and shiny), 24 gym badges, 4 trophy ribbons and 45 trainer portraits (36 until v0.59) load from our own copy, not other people's sites. Not kept in this repo: the Claude Project that syncs it holds 2.0 MB (about 1.5 used since v0.58).
+- 2,710 Pokémon sprites (normal and shiny), 24 gym badges, 4 trophy ribbons and 45 trainer portraits (36 until v0.59) load from our own copy, not other people's sites. Not kept in this repo: the Claude Project that syncs it holds 2.0 MB. (Measured Jan 2, 2027: v0.59 used 1.81 of it, not the 1.5 this line used to say; v0.60 cuts about 0.3 by trimming old comments and packing `encounters.js`. Syncing only `DESIGN.md` would be enough, since Claude works from the repo.)
 - **Repo (approved Dec 26, 2026):** a separate repo, `pokeprof-assets`, served by GitHub Pages at `snipesmcgeee.github.io/pokeprof-assets/`. Not `snipesmcgeee.github.io`: a copyright takedown on GitHub hits a whole repo, and that one also holds the landing page and the Google sign-in helper.
 - Sprites, badges and the ribbon: copied from the PokéAPI sprites repo at a pinned commit. The hand-set `spriteUrl` values keep pointing at the same pictures at the new address, and shiny still swaps `/pokemon/` for `/pokemon/shiny/`.
 - Kanto portraits (13): FireRed's own trainer pictures from pret's `pokefirered` (already the encounter source), background made transparent. Same art as today's.
@@ -3408,6 +3437,7 @@ Positions are the rough outlines in the tool; real coasts vary by about a square
 ### Data Pipeline (SETTLED — v0.52, Excel retired)
 - **The data files on GitHub `main` are the source of truth** (`pokedex.js`, `evotree.js`, `encounters.js`, `locations.js`, `connections.js`, `items.js`, `trainers.js`, `typechart.js`, `info.js`). Claude edits them directly and delivers changes by pull request; Jack merges. Data fixes go through the normal versioned workflow, same as code.
 - **Excel and `converter.html` are retired.** `converter.html` was deleted in v0.57.
+- **`encounters.js` is one short list per row (v0.60):** `[place, dex number, min level, max level, rate, method, item needed, form]`, with empty ends left off. The file turns them into the same `ENCOUNTERS` objects as before when it loads, so the game code didn't change. 870 KB → about 200. Tools read `ENCOUNTER_ROWS`.
 - **`encounters.js` is never hand-edited:** it is generated by `tools/encounter_builder.py` from the games' own data plus `tools/encounter_config.json` (see "Wild Encounter Table Rules"). Change the config and re-run; `--check` confirms the file matches a fresh build. A region marked `"planned": true` in the config is skipped; `--planned FILE` builds it into a separate file for checking (Hoenn, Dec 2026).
 - The other data files keep the converter's formatting (2-space JSON objects, header comment with an entry count) so diffs stay readable; update the `// Entries:` count when rows are added or removed.
 - **`pokedex.js` and `trainers.js` are one row a line, without empty fields (v0.58).** A missing field means empty. Two are always written, because the code tests them for `null`: `formName` (both files) and `gauntletOrder` (`trainers.js`). Leaving those out breaks gyms, forms and the Avoid Capped setting; a regression test checks for them. Why: with Hoenn the repo came to 2.07 MB against the 2.0 MB the Claude Project that syncs it can hold, and 2.5 MB of files was empty fields (now about 1.5 MB). Turn a fetcher's output into this style before replacing either file.
@@ -3425,6 +3455,9 @@ Positions are the rough outlines in the tool; real coasts vary by about a square
 - `loadGame()` updates a held Pokémon's stored ability when the only difference from its species' ability is capitals or punctuation.
 - **Forms added:** Dudunsparce Three-Segment (Permanent, obtainable: 1 in 100, or by nickname) and Zygarde 10% (Permanent, not obtainable yet).
 - **No Totem forms (Jack, Dec 2026).** Totems don't belong in the game. The 11 Totem rows were removed; don't add them back from PokéAPI.
+- **Gmax and Eternamax weight is unknown (v0.60).** The games and the official site show "????.? lbs." for them. PokéAPI gives 1,000 kg for the 34 Gmax forms and 0 for Eternamax, which are fillers. The rows have no `weightKg`; the page shows "???" for a Gmax or Eternamax form without one. Don't copy the fillers back.
+- **Mega abilities nobody has published (v0.60, checked Jan 2, 2027).** Mega Darkrai, Mega Zygarde, both Mega Magearnas and Mega Zeraora come from Legends: Z-A, which has no abilities, and aren't in Pokémon Champions yet. Sites that list one are guessing or repeating a leak. The Official Pokédex says "Not revealed yet"; fill them in when a game does.
+- **Mega Zygarde's picture** (`pokemon/10301.png`) was missing until v0.60.
 - Look-only forms (Burmy, Shellos, Vivillon, Alcremie and so on) are added with the region that has them.
 
 ### Data Corruption Incident — `pokedex.js` dexId 659–784 (v0.39)
@@ -3468,10 +3501,16 @@ and move-assignment rules layered on top of this shared engine.
 - **Implementation Note:** self-KO moves (Self-Destruct/Explosion at 200+/250, Final Gambit at the user's current HP) must not be allowed to inflate a slot's TM-upgrade ceiling — the battle system abstracts moves to type+category+power only, with no way to represent a self-KO drawback, so including them in the raw aggregation lets any species able to learn one push that slot's cap far past what the formula is balanced for. 120 was chosen because mainline's strongest non-drawback moves top out around 110–120.
 
 ### Bulk TM Upgrade (SETTLED — v0.26)
+- *v0.60: the dropdown and the confirm dialog are replaced by the shared picker (Choosing How Many TMs, below). The amounts are unchanged.*
 - The single "⬆ Upgrade (1 TM)" action is replaced with a quantity dropdown + upgrade button in `openMoveSlot()`.
 - Dropdown range: 1 up to `min(TMs owned, TMs needed to reach the slot's cap)`, where TMs-to-cap = `Math.max(1,Math.ceil((cap - slot.power) / 5))` — `ceil`, not `floor`: guarantees the max offered quantity actually reaches the cap even when the gap isn't a multiple of 5, consistent with "use everything I have on this slot" being the common case below.
 - **Defaults to the max useful amount**, not 1 — the common case is "use everything I have on this slot," and the dropdown can be lowered from there if a smaller amount is wanted.
 - Confirm dialog scales with the selected quantity (e.g. "Use 6 TMs to upgrade Electric Special from 40 to 70?"), and applies all selected TMs in a single action — one `state.professorBag['tm']` decrement, one power update.
+
+### Choosing How Many TMs (v0.60, Jack)
+- Adding, changing and upgrading a move share one picker (`showTMPicker()`): − / + / **Max**, the power it will end at, Back, and a button that does it. No second confirmation.
+- **Add / Change:** the first TM teaches the move at power 40, every further one adds 5. Starts at 1. **Upgrade:** 5 per TM. Starts at Max, as before.
+- Max is what reaches the move's cap, or the TMs owned. Power never goes over the cap.
 
 ### Move UI
 - 4 rounded-rectangle slots at the bottom of each party card — 💥 (Physical) or 🌀 (Special) + type icon + power number, read-only on the card itself.
@@ -3596,15 +3635,49 @@ A dedicated per-aide flag, `aide.wipeRecallLocation`, is set **only** by an actu
 **Implementation Note:** when a fix needs to detect one *specific* transition (here: "did an aide just wipe, versus arrive normally"), reusing an existing multi-purpose location field is not equivalent to a dedicated flag scoped to that transition — two earlier attempts each reused a field with unrelated update semantics (`aide.missionOrigin`, then `aide.lastHealLocation`) and each failed differently: the first left every new city unprotected until a manual re-dispatch, the second over-corrected and blocked gym battles almost everywhere, since that field updates on every heal-location arrival, not just wipes. Verified via 15,000-tick simulation instrumentation: 2 genuine gym battles fired during ordinary idle play, 7 rolls correctly blocked in the post-wipe window.
 
 ### Watched Gym Battle — Aide Card Trigger (SETTLED — v0.29, NEW)
+- *v0.60 changed the screen, the order of things and who you meet first: where Gym Trainers or Picking Your Own Moves (below) says something else, they win.*
 - A "Battle Gym" button is always visible on the aide card whenever the aide's current location is a gym (any of the 8 regular gyms, or Indigo Plateau once accessible) — no readiness/level gating, always tappable.
 - Tapping it opens a **team-order prompt**: a draggable list of the player's current party sprites/icons, letting them set active lineup before the battle begins.
 - The battle then plays back **turn-by-turn at ~0.5 seconds per move, mandatory, no skip option.**
 - **This is the only path that can earn a badge on first win.**
 - **Battle screen layout (mainline-style):** opponent's active Pokémon sprite + name + level + HP bar at the top, player's active Pokémon sprite + name + level + HP bar at the bottom, sprites swap immediately on faint as the next non-fainted teammate cycles in. A compact move/damage text line appears each turn (e.g. "Weedle used Bug Physical — 12 dmg!"), advancing at the playback pace. The opposing trainer's name + portrait (via new `TRAINER_SPRITE_MAP`, see "Aide Panel — Badge Sprite Display") is shown **briefly at the start only**, then gives way to the Pokémon sprites for the rest of the fight. Sprites correctly reflect `isShiny`, same as every other sprite call site in the file. **Implementation Note:** a derived/snapshot copy of a Pokémon (here, `playerSnapshot`, built fresh for this screen) doesn't automatically carry every field the real party object has — `isShiny` was missing from an earlier version of the snapshot mapping, so shiny sprites silently rendered as non-shiny here even though the rest of the file already handled `isShiny` correctly. Any new per-battle snapshot needs to be checked against the real object's full field set, not assumed complete.
-- **Blocking flow:** once triggered, the player stays on-screen through team order → playback → result. No leaving mid-battle, for single fights and each gauntlet leg alike.
+- **Blocking flow:** once a fight starts, the player stays on-screen through team order → playback → result. No leaving mid-battle, for single fights and each gauntlet leg alike.
 - **Indigo Plateau gauntlet (tier 9 and tier 10) specifics:** between each of the 5 legs, team order can be reshuffled and healing items may be used (existing `getWeakestEffectivePotion()` inter-battle auto-heal logic, unchanged). No-heal-*within*-a-leg and full-reset-on-loss-resets-to-leg-1 rules are unchanged — this only opens a management window *between* legs.
 - **Indigo Plateau tier 9** (the original Elite Four/Champion clear) is always watched via this button — never offline, regardless of badge status. **Indigo Plateau tier 10** (postgame rebattle) can also be watched via this button, but isn't required to be — see the mission-modal grind path above for the offline alternative.
 - **Immediate post-battle heal (v0.44.2):** both `finishWatchedBattle()` and the automatic gym-battle resolution path call the existing party-heal logic immediately once a battle concludes (win or lose), rather than waiting for the next tick's heal check. **Implementation Note:** `startWatchedGymBattle()` refuses to start (with a "team needs to heal first" message) if the party has no conscious Pokémon, and `runWatchedBattleLeg()`'s empty-team early-exit calls `showBattleScreen()` (or an equivalent minimal result render) before `finishWatchedBattle()` as a backstop, so `#battle-result-area` always exists and the Close button is always reachable. A plain `let` module-level variable used as a UI-visibility flag (here, `watchedBattle`, checked by `updateBattleGymButton()`) is never part of `state` and never saved — if the only code path that clears it (`closeWatchedBattle()`, tied to the Close button) is guarded behind a DOM element that might not exist (an early-exit branch that skips rendering), the flag can get stuck indefinitely with no way to clear it except a full page reload. Any such flag needs either a guaranteed clear path independent of rendering, or to be recomputed from real state rather than held as an independent boolean.
+
+### Gym Trainers (v0.60, Jack)
+- **Who:** up to 4 of the gym's own trainers stand before the leader, with their real class, name and picture, in the game's order. Kanto from FireRed, Johto from HeartGold, Hoenn from Emerald. Olivine has none, as in the games, so Jasmine fights alone.
+- **Data:** `GYM_TRAINERS` in `trainers.js` (`trainerId` → `[class, name, picture]`), written by `tools/gym_trainers.py` from the games' files. A gym with more than 4 keeps the highest levels; on a tie, a class that isn't in yet, then the game's order. Pictures: `pokeprof-assets/trainers/gym/`.
+- **Teams are worked out in the game, never stored** (`buildGymTrainerTeam()`), from the leader's team at the tier the aide faces:
+
+| Tier | Team size |
+|---|---|
+| 1–2 | 1 |
+| 3–4 | 1, 2, 1, 2 |
+| 5–8 | 2, and 3 for the last trainer |
+| 10 (a badge still missing after the League) | 3 |
+
+  - **Pokémon:** the leader's own, without the ace from tier 3 up, plus the ones the leader has a tier lower. Each trainer starts at a different one. Moves are that Pokémon's in the leader's team.
+  - **Levels:** the leader's highest level minus 5, and 1 lower per extra Pokémon in the team. The real games' strongest gym trainers sit 1 to 7 under the leader.
+- **Only until that aide has the badge.** Rematches are the leader alone.
+- **Beaten trainers stay beaten,** per aide, saved in `aide.gymTrainers`. The entry is dropped when the badge is won.
+- **Free full heal before each fight.** Every regular gym is in a town that heals. Watched: a "Heal (free)" button between fights. Idle and away: automatic. Red and Steven aren't in towns and keep the potion rule.
+- **Idle and away:** one gym battle is the whole run: every trainer still standing, then the leader, in one go. It stops only on a loss or the badge, so Wander or a mission can never leave a gym halfway. After a loss, the next try starts at the first trainer still standing. Only the leader counts in the welcome-back wins; losing to a trainer counts as a loss.
+- **Watched:** Battle Gym opens the gym's list: the trainers with ✓ Beaten, Next and how many Pokémon they have, the leader, the party with health, and Heal, Battle, Team order, Leave. Leaving keeps what's beaten.
+- No TMs or money from gym trainers; EXP as in every battle.
+
+### Picking Your Own Moves (v0.60, Jack — optional)
+- A switch, **I pick the moves**, on the gym's list and on the team order screen. Off by default, kept on this device (`localStorage['pokeprof_pick_moves']`), works in every watched battle: gyms, Leagues, Red, Steven. Idle and away fights are always automatic.
+- **A turn:** pick a move or switch. The faster Pokémon goes first (same speed rule as always). Switching uses the turn: the enemy attacks the one coming in. When yours faints you choose the next one, which is free.
+- **Same rules as the computer:** damage, crits, and no move three turns in a row. The resting move shows "rest 1 turn". If it's the only move, it can be used.
+- **Move buttons:** type color, 💥 or 🌀 with the power, the type, and the exact multiplier against the Pokémon facing it (×0, ×0.25, ×0.5, ×1, ×2, ×4).
+- **Auto** lets the computer finish this one fight, after a confirmation: "You can't take it back until the next trainer."
+- **One battle screen for both ways:** the enemy's team as Poké Balls (empty circle = fainted) at the top right, the log line with the multiplier when it isn't ×1, and our whole team with health along the bottom, the one fighting outlined.
+- **Switch screen:** each Pokémon's health and its four moves, fainted ones last and greyed.
+- **A watched fight counts only when it ends.** HP, EXP and the win are applied together at the end, so closing the game mid-fight means the fight didn't happen. Before v0.60 the HP and EXP were applied before the playback.
+- **That aide waits** while its fight is on screen: no encounters, no walking. The other aide carries on, heals included. Coming back after less than 10 minutes, the fight is still there; after longer, a fight being picked is dropped (didn't happen), one playing by itself is finished, and the time away is caught up as usual.
+- **Implementation Note:** every watched path must end in `closeWatchedBattle()`, or `watchedBattle` stays set, the Battle Gym button stays hidden and the aide never moves again.
 
 ### Loss / Retry Behavior (SETTLED — wording revised v0.30)
 - Regular gym battles: auto-retry, no gameplay penalty — behavior unchanged.
@@ -3619,7 +3692,7 @@ A dedicated per-aide flag, `aide.wipeRecallLocation`, is set **only** by an actu
 ### Inter-Battle Healing
 - Reuses existing `getWeakestEffectivePotion()` auto-heal logic unchanged (smallest potion that heals without waste, no HP threshold), pulling from `state.professorBag`.
 - Fires **only before each battle instance starts** (including before each of the 5 gauntlet legs) if not at full HP. Never mid-battle — individual battles remain single-tick resolutions with no interruption point, consistent with existing wild-encounter behavior.
-- `checkLocationHeal()` (the passive per-tick heal at any `heals:true` location) is guarded with `if(watchedBattle) return;` — suppresses the passive heal only while a gym/gauntlet encounter is actively in progress. **Implementation Note:** a location-based passive heal must be suppressed during any active watched battle, or it silently bypasses battle-specific healing rules — Indigo Plateau is itself a heal location, so without this guard the passive tick-heal fully healed the party for free throughout Elite Four/Champion gauntlets, including between legs, defeating the "items only, no free heal" gauntlet rule above. Normal in-town heal-on-arrival/heal-on-tick behavior is unaffected everywhere else.
+- `checkLocationHeal()` (the passive per-tick heal at any `heals:true` location) is guarded with `if(isAideFighting(idx)) return;` (v0.60; it used to stop every aide's heals) — suppresses the passive heal only while a gym/gauntlet encounter is actively in progress. **Implementation Note:** a location-based passive heal must be suppressed during any active watched battle, or it silently bypasses battle-specific healing rules — Indigo Plateau is itself a heal location, so without this guard the passive tick-heal fully healed the party for free throughout Elite Four/Champion gauntlets, including between legs, defeating the "items only, no free heal" gauntlet rule above. Normal in-town heal-on-arrival/heal-on-tick behavior is unaffected everywhere else.
 
 ### Gauntlet Full-Heal (SETTLED — v0.36)
 - **Scope:** Elite Four/Champion gauntlet only (tier 9 and tier 10). Regular gym battles keep the original single-application logic.
@@ -3725,8 +3798,8 @@ Work on one branch named for the version. **Any script that makes a number or a 
 9. **Dots.** Whole or half squares, links straight or at 45°, 1 square apart, no line over another dot. If a name covers something, use `labelSide` before moving dots. Place the region's big name (Region Names).
 10. **Data.** Put places, links, ships, lanes and items in a region file, then `python3 tools/region_data.py add FILE --dry` and without `--dry`. `export Hoenn FILE` writes a worked example. Remove `planned`, run `encounter_builder.py`.
 11. **Map build.** `python3 tools/map_build.py` (dungeon groups, tunnels, bounds), then `--ships` for sailing times. Changing the land can change old sailings too.
-12. **Gyms.** Add the region to `tools/gym_config.json`; `python3 tools/gym_builder.py REGION` prints teams and rule problems; `--write` once Jack has approved the teams.
-13. **Pictures.** `python3 tools/region_pictures.py` into a branch of `pokeprof-assets`. Look at `check.png`.
+12. **Gyms.** The trainers before each leader: add the region's gyms to `tools/gym_trainers.py` and run it (v0.60, Gym Trainers). Add the region to `tools/gym_config.json`; `python3 tools/gym_builder.py REGION` prints teams and rule problems; `--write` once Jack has approved the teams.
+13. **Pictures.** `python3 tools/region_pictures.py` into a branch of `pokeprof-assets`, plus one per gym trainer class in `trainers/gym/`. Look at `check.png`.
 14. **Game code** (`pokeprof.html`): `GAME_VERSION` and the same version in all 10 data file addresses; `SAVE_VERSION` + 1, so an old page refuses a save with places it doesn't know (no discovery step: it runs on every load since v0.59, and looks through hidden halves); `START_REGIONS` and its button; `DAYCARE_LOCATION_IDS`; `ENC_METHOD_NAMES` if there's a new method; `BADGE_SPRITE_MAP`, `TRAINER_SPRITE_MAP`; `objectiveProgressHtml()` for the boss. Badge counts, region buttons, the badge pop-up and the mission region list follow the data by themselves.
 15. **Texts:** `info.js` (Objectives: League, Every Badge, the boss; start towns; Day Cares; encounter types; `WHATS_NEW`), `README.md`, `privacy.html` if anything about data changes.
 16. **Tests.** Update tests that count things (badges, places, trip lengths) and add the region's own: gym list, trip lengths, trophies, start, an older save opening.
@@ -4252,13 +4325,15 @@ Carl Oak is migrated into slot 0 (not special-cased separately from the new hire
 
 **`SAVE_VERSION` bump required**, with a migration: existing saves' singular `state.party`/`state.trainerBag`/`state.currentLocation`/etc. get wrapped into `state.aides[0]` (Carl Oak, name/emoji preserved as `"Carl Oak"`/🧑‍🔬 — his existing emoji, not drawn from the new hire palette) on first load post-upgrade. **v0.39.3 — a second migration step**, since `dex` moved back out of `aides[]`: every aide's pre-existing `dex` array (not just `aides[0]`'s) is merged into the new shared `state.dex`, so a save where Faraday had already caught something doesn't lose it. Verified via a hand-crafted fake v26 two-aide save with a real individual in each aide's box.
 
+**Who holds a Pokémon is stored by aide `id` (v0.60).** `p.holder` is the aide's `id`, or `null`. It used to be the name, and 35 places compared names, so a renamed aide would have lost its party's log lines, party evolutions and level checks. Use `holderAide(p)`, `holderId(p)` (for logs, `'general'` when nobody) and `holderName(p)` (for showing); never compare names.
+
 ### Hiring
 - New Lab shop item, Professor-side purchase (`professorBag`), **$100**, `itemCategory` new value (e.g. `aide-hire`), **max 1 purchasable ever**. Precedent for a hard purchase cap needs establishing during implementation — no existing item currently enforces "buy once only," this will be new logic, not a reuse of an existing pattern.
 - Purchasing immediately creates the second aide: fixed name **"M. Faraday"** (not player-editable), blank-slate `party: []` (player assigns from box manually — no starter given, unlike Carl Oak's `Rattata` at game init), blank `trainerBag` (starts with zero badges/items, same as a fresh aide would), starting `currentLocation: 'palletTown'`. **v0.55 (Jack): starts where it was bought** — the shop is the hiring aide's current location (any full shop: Pallet, Celadon, Goldenrod, New Bark), which is also Faraday's first heal spot.
 - At purchase time, player picks Faraday's `emoji` from a fixed palette grid: gender-presentation × skin-tone head emoji (e.g. 👨🏻👨🏽👨🏿👩🏻👩🏽👩🏿🧑🏻🧑🏽🧑🏿 — ~9-12 options). This picker is Faraday-specific; Carl Oak's emoji is not reassignable through it.
 
 ### Map
-Each aide renders its own emoji marker at its own `currentLocation`. Same-location collision: small fixed pixel offset (e.g. ~8px left/right of the node's true position) rather than a stacked counter-badge — chosen because it generalizes cleanly to 3+ aides at one node (fan out further) without needing a redesign later.
+*v0.60: colored pins over the map instead (Aide Pins and Jump Buttons).* Each aide renders its own emoji marker at its own `currentLocation`. Same-location collision: small fixed pixel offset (e.g. ~8px left/right of the node's true position) rather than a stacked counter-badge — chosen because it generalizes cleanly to 3+ aides at one node (fan out further) without needing a redesign later.
 
 ### Party/roster screen
 Per-aide collapsible sections. **Fixed order, not reorderable:** Carl Oak always first (slot 0), Faraday second, any future aide appended after in hire order. Collapsed state still shows name, party, and badges — collapse is purely visual density control, never hides status info. Start/Recall mission control requires expanding that aide's section (not exposed in the collapsed view).
@@ -4290,7 +4365,7 @@ Triggered by real-play reports (a `checkSpeciesCap` crash, a cross-aide level-ca
 - **v0.39.2 — the battle engine is now fully aide-parameterized, live AND offline/TurboMode.** `runWildEncounterLoop()`/`runWildEncounterLoopSilent()`, `runGymEncounter()`/`runGymEncounterSilent()`, `runOneGymBattle()`/`runOneGymBattleSilent()`, `awardGymWin()`/`awardGymWinSilent()`, `healPartyBeforeGymBattle()`/`healPartyFullBeforeGauntletLeg()`, `awardPerKOExp()`, `catchPokemon()` — all now accept an aide index (default 0, so every pre-existing call site stays correct). **`processOfflineTime()` was previously entirely single-aide-only** (confirmed during this pass — closing and reopening the app, or any TurboMode catch-up, only ever simulated Carl Oak) — rewritten into a per-aide `processAideOfflineTime(idx,...)`, called once per aide with its own full simulation budget (each aide's own `remaining`/`nextIn`/2000-iteration cap, not split between them). A second aide now genuinely earns their own badges, both live and offline.
 - **Per-species cap (`checkSpeciesCap`) is global across all aides' boxes combined, not per-aide** — this was already the stated design intent in the function's own pre-existing doc comment ("regardless of aide count"), now actually implemented: `sweepSpeciesToCap()`/`checkSpeciesCap()`/`removePokemonFromBoxAndParty()` all operate on `state.aides.flatMap(a=>a.dex)`. A wild caught by Faraday can donate IVs to (or trigger release of) an individual sitting in Carl Oak's box, and vice versa.
 - **v0.39.2 — alternating collision priority, resolving the v0.39.1 "simultaneous encounters" flag.** If 2+ aides both roll a brand-new encounter in the same tick, they're processed in alternating order — first collision Carl-first, next collision Faraday-first, flipping only on a genuine collision (not every tick). Implemented via a single shared `aidePriorityFlip` toggle used by both `gameTick()` and `processOfflineTime()`, so the same fairness applies live, backgrounded, and under TurboMode (TurboMode is this same loop on a shorter interval, not a separate code path — confirmed, not assumed). **Confirmed by Jack as accepted, not a gap:** whichever aide processes second in a colliding tick still has its `#enc-body` text overwritten by whichever went first. Jack's framing — the log/encounter feed is conceptually "the Professor's Ledger," a single shared record, not per-aide attribution that needs preserving — means this is the correct final design, not a placeholder awaiting a two-modal fix.
-- **Friendship ticking (`advanceFriendshipTicks()`) is a single shared global timer, not per-aide** — when it fires, it ticks every aide's party together. This was already gameTick()'s design (documented in the v0.39.1 entry above); `processOfflineTime()` is now consistent with it rather than trying to give each aide their own independent friendship clock, which would have meant sequentially-run offline loops fighting over a counter that was never designed to be split.
+- *v0.60: time away now counts once per aide; the shared counter made it double (Offline Friendship Tick Parity).* **Friendship ticking (`advanceFriendshipTicks()`) is a single shared global timer, not per-aide** — when it fires, it ticks every aide's party together. This was already gameTick()'s design (documented in the v0.39.1 entry above); `processOfflineTime()` is now consistent with it rather than trying to give each aide their own independent friendship clock, which would have meant sequentially-run offline loops fighting over a counter that was never designed to be split.
 - **`watchedBattle`** (the full-screen watched-battle flow, gym or gauntlet) stays a single global variable with an `aideIndex` field added, rather than becoming a per-aide array — deliberate: the player can only watch one battle at a time regardless of aide count, so blocking a second aide's gym-trigger button while one is in progress is correct behavior, not a limitation.
 - **Still explicitly out of scope, unrelated to battle resolution:** Daycare/breeding, Pokédex rendering (`renderDex*`), nickname/nature/move-editing modals, and item-usage-target pickers are still hardcoded to `aides[0]` by default-param fallback. None of these block a second aide from fighting, earning badges, or catching Pokémon — they're player-driven UI interactions the player would trigger while looking at a specific Pokémon, and converting all of them was judged lower priority than the battle-engine fix Jack explicitly asked for. Confirmed via `grep` that ~50 functions still reference `state.aides[0]` in this category — a bounded, known backlog, not a hidden gap.
 - **Two data-loss-adjacent bugs found during v0.39.1 implementation:** (1) `saveGame()` initially still wrote the pre-v26 flat single-aide shape even after `state.aides[]` existed — would have silently discarded any hired aide's entire save on every autosave; found via an actual save→reload round-trip test, not just "does gameTick throw." (2) `loadGame()`'s tail section referenced old singular `#btn-start`/`#btn-recall` DOM elements (removed during the Party-tab restructure), throwing and getting silently swallowed by `loadGame()`'s own try/catch — a fully valid, correctly-migrated save would still report "load failed." Both fixed, covered by regression tests.
@@ -4363,6 +4438,7 @@ Every item shipped in these versions has been relocated to its topical section �
 | v0.57.2 | 1 | Save Protection → Home Screen App Edges (spacing setting, blur bar switch, tighter defaults). Display screen no longer says colors are device-only. No SAVE_VERSION change. |
 | v0.58 | 15 | Hoenn Region (built), Hoenn Gyms, League and Steven (new), Measured Travel Times (built), Ships (two sailings changed, seven added), Mission Modal — Region Picker (new), Method Enum (`dive`), World Map Look + World Plan (new land, bounds, edges, speed), Day Care Network (five), Start Region Choice (Hoenn), New Region Checklist, Johto Region (Bell Tower split), SAVE_VERSION History (43, load gate is a range), Balance run, "Vermilion City" spelling, Outstanding Data Tasks. |
 | v0.59 (list approved by Jack Dec 31, 2026; built the same day) | 16 | 1 Page and Files Match After an Update (new) · 2 Discovery (every load), Migration-Wipe Gating (exception) · 3 this document: Versioning (release order), New Region Playbook, Road to v1.0, Future Goals · 4 What's New (wording approved at the end) · 5 Map Rings and Legend (new), Mission Modal — Location Markers · 6 Images — Our Own Copy (9 portraits; `pokeprof-assets`, merged first) · 7 Region Names (new) · 8 Move-Picker, Battle-Math, and Display Fixes · 9 Hoenn → Safari Zone Gate (new), Label Positioning (`labelSide`) · 10 Healing Spots (new) · 11 Offline Catch-Up, Local Save · 12 Full World Map (region buttons, LOG label) · 13 Full World Map (zoom limit) · 14 Split Floors (new: real paths in 12 dungeons, every HeartGold/SoulSilver estimate measured), Hidden Halves and Waypoint-Only Places (new) · 15–16 Aide Panel (buttons on top, bigger sprites), EXP Share. SAVE_VERSION 44. |
+| v0.60 (list approved by Jack Jan 2, 2027; built the same day) | 17 | 1 Only Forms You've Seen (new), Per-Form Species Detail Navigation · 2 Picking Your Own Moves (new), Watched Gym Battle · 3 Gym Trainers (new), New Region Playbook (steps 12, 13) · 4 Playing Without Internet (new, `sw.js`), Save Protection · 5 Offline Friendship Tick Parity · 6 Data Pipeline (`encounters.js` packed), Code Style (comments trimmed) · 7 Aide Roster (holder by `id`) · 8 Pokédex Compared with PokéAPI (Gmax weight, unpublished Mega abilities, Mega Zygarde), Evolution Chain (no battle forms) · 9 Choosing How Many TMs (new) · 10 Aide Pins and Jump Buttons (new) · also Document Maintenance Rules 7–8, Future Goals (sorted backlog). SAVE_VERSION 45. |
 
 
 *Note: the v0.45.7 row above shipped to players as **v0.46** (renamed at the last moment before release; there is no live v0.45.7).*
@@ -4373,18 +4449,17 @@ Every item shipped in these versions has been relocated to its topical section �
 
 ## Things That Are Future Goals (Do Not Implement Yet)
 
-- ~~Manual/interactive trainer battle mode~~ — **resolved v0.29** (playback variant chosen — see "Watched Gym Battle — Aide Card Trigger"; true player-controlled move selection remains undone/not implemented).
-- Gauntlet-style sub-trainers within regular gyms (mainline-game precedent) — deferred from v0.25.
-- Trainer innate abilities / type affinities
-- New trainer recruitment mechanics
-- ~~Item selling UI~~ — **built v0.57** (Shop UI → Selling Items).
-- ~~Shinydex completion tracking UI~~ — **resolved v0.57** (Living Dex ✨ bar).
-- ~~Per-species dex completion tracking UI~~ — **partially resolved v0.31** (🔬 grid icon only on the Pokédex overview; no dedicated tracking screen).
-- Distribution charts for height/weight on species detail page (backlog, Jack, Dec 30, 2026)
-- Opening the game without internet (backlog, Jack, Dec 30, 2026). It means keeping the game's files on the device, so it must not bring back the old-files problem (Page and Files Match); wait until v0.59's fix has proven itself live.
-- ~~`swarm` and `honey` encounter methods~~ — **purposely left out (Dec 2026, Jack)**; see Encounter Methods → Method Enum.
-- ~~**`hasLab` boolean field on location data**~~ — **resolved v0.44.** Pallet Town's `shopTier` changed to `'full'` directly (see "Pallet Town → Full Shop; Aide Hiring Relocated to Key Items" under Shop UI); the Hire Second Aide button was removed and its purchase relocated into the generic shop's Key Items category, gated by the existing `state.aides.length>1` check instead of a hardcoded `currentLocation==='palletTown'` check.
-- ~~Aide-aware Pokédex rendering, and nickname/nature/move editing~~ — **resolved.** Tested in v0.57 with a Pokémon held by the second aide: nickname, nature, moves and party evolution all work.
+**The backlog, in Jack's order (Jan 2, 2027).** Everything here waits until he picks it.
+
+1. **Aide system — v0.61.** Renaming an aide, changing its look, reordering, more aides, skills and perks, letting one go or benching it (badges belong to the aide). **Open questions (Jack decides):** how a new aide joins (current idea: recruit one in each region's lab town), how the map shows paths for more than two (idea: only the selected aide's).
+2. **Regions:** Sinnoh, Unova, Kalos, Alola, Galar, Paldea, then Other (Hisui). DLC areas are part of their region.
+3. **Mega Evolution and Gmax** as something a Pokémon can do, with its icons. (Their pages in the Official Pokédex are done, v0.60.)
+4. **Trainer Tower, Battle Frontier, Battle Resort, Trainer Hill** — long term, built as one shared system.
+5. **Pokéathlon Dome minigames** — long term.
+
+**Dropped by Jack:** height and weight charts (Pokémon have no sizes of their own; maybe if a fan asks; the official height and weight stay as they are), sound, contests.
+
+**Done since the old list:** watched battles v0.29, selling v0.57, Shinydex v0.57, gym trainers, picking your own moves and playing without internet v0.60. `swarm` and `honey` are purposely left out (Encounter Methods → Method Enum).
 
 ---
 
@@ -4435,7 +4510,7 @@ Every item shipped in these versions has been relocated to its topical section �
 
 **Regions (Jack, Dec 2026; Hoenn moved ahead of 1.0 on Dec 29, 2026):** Hoenn came in **v0.58, before 1.0**, together with the new land for the whole map. Sinnoh comes after 1.0. Unlike Johto, Hoenn's gyms and League came in the same version (Jack, Dec 29, 2026). Kyogre, Groudon and Rayquaza were held for it, and the S.S. Aqua lane already leaves room for it. Details: Hoenn Region.
 
-**After 1.0 — everything else:** Battle Frontier, Trainer Tower and Pokéathlon Dome features, more than two aides, trainer recruitment and abilities, gym sub-trainers, player-controlled battles, Mega/Gmax, sound, Sinnoh, height and weight charts, opening without internet (confirmed as backlog by Jack, Dec 30, 2026). Big region names are in v0.59.
+**Everything else:** see the backlog under Things That Are Future Goals.
 
 ## Outstanding Data Tasks
 
@@ -4445,7 +4520,6 @@ Every item shipped in these versions has been relocated to its topical section �
 
 - **Radio / swarm / Headbutt extras — trimmed v0.57** (Johto Region → Radio, Swarm and Headbutt Homes).
 - **Map look — built v0.56** for Kanto, Johto and Sevii (Map System → World Map Look). Big region names: v0.59 (Region Names). The all-regions world is there as the World Plan; the regions in the game use it since v0.58.
-- **Backlog: Pokéathlon Dome minigames (Dec 2026, Jack).** Not scoped yet; after 1.0. v0.57 adds a "coming later" note.
 - **Pokédex regen — replaced by the v0.57 comparison** (Data Architecture → Pokédex Compared with PokéAPI).
 
 *Cleaned up v0.54 (the list had also been pasted twice):* Charjabug's evolution (already `use-item` + Thunder Stone in the data), the six Sevii places with `region: null` (already tagged), and Unown's 28 sprites (already set) were done in earlier data passes; Unown's last two `formNature` rows (Y, Z) moved from `"Permanent"` to `"Cosmetic"` in v0.54, so all 28 are Cosmetic.

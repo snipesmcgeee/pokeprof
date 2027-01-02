@@ -58,8 +58,8 @@ def export(region, path):
 def add(path, dry):
     R = json.load(open(path, encoding='utf-8')); bad = []
     ls, L, la, lb = load('locations.js', 'LOCATIONS'); it, I, ia, ib = load('items.js', 'ITEMS_DATA')
-    E = load('encounters.js', 'ENCOUNTERS')[1]; meth = {}
-    for e in E: meth.setdefault(e['locationId'], set()).add(e['encounterMethod'])
+    meth = {}
+    for e in load('encounters.js', 'ENCOUNTER_ROWS')[1]: meth.setdefault(e[0], set()).add(e[5])
     had = {l['locationId'] for l in L}; new = [p['id'] for p in R['places']]; ids = had | set(new); items = {i['itemId']: i for i in I}
     names = {l['name'] for l in L}; dots = {(l['mapCol'], l['mapRow']): l['name'] for l in L if l['mapCol'] is not None}
     for p in R['places']:

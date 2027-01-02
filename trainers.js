@@ -934,6 +934,34 @@ const TRAINERS_DATA = [
   {"trainerId": "steven", "trainerName": "Steven", "locationId": "meteorFallsStevensCave", "tier": 10, "isGauntlet": false, "gauntletOrder": null, "badgeItemId": "steel-ribbon", "slotIndex": 6, "dexId": 376, "formName": null, "level": 90, "move1Power": 120, "move2Power": 110, "move3Power": 95, "move4Power": 95, "move1Type": "Steel", "move1Category": "Physical", "move2Type": "Psychic", "move2Category": "Special", "move3Type": "Ground", "move3Category": "Physical", "move4Type": "Rock", "move4Category": "Physical", "requiresChampion": true}
 ];
 
+// The trainers before each gym leader, in order: [class, name, picture]. Made by tools/gym_trainers.py.
+const GYM_TRAINERS = {
+  "brock": [["Camper", "Liam", "kanto-camper"]],
+  "misty": [["Picnicker", "Diana", "kanto-picnicker"], ["Swimmer", "Luis", "kanto-swimmer-m"]],
+  "ltSurge": [["Sailor", "Dwayne", "kanto-sailor"], ["Engineer", "Baily", "kanto-engineer"], ["Gentleman", "Tucker", "kanto-gentleman"]],
+  "erika": [["Lass", "Kay", "kanto-lass"], ["Picnicker", "Tina", "kanto-picnicker"], ["Beauty", "Tamia", "kanto-beauty"], ["Beauty", "Lori", "kanto-beauty"]],
+  "koga": [["Tamer", "Phil", "kanto-tamer"], ["Juggler", "Shawn", "kanto-juggler"], ["Juggler", "Kayden", "kanto-juggler"], ["Juggler", "Nate", "kanto-juggler"]],
+  "sabrina": [["Psychic", "Tyron", "kanto-psychic-m"], ["Psychic", "Preston", "kanto-psychic-m"], ["Channeler", "Amanda", "kanto-channeler"], ["Channeler", "Stacy", "kanto-channeler"]],
+  "blaine": [["Super Nerd", "Derek", "kanto-super-nerd"], ["Super Nerd", "Zac", "kanto-super-nerd"], ["Burglar", "Ramon", "kanto-burglar"], ["Burglar", "Dusty", "kanto-burglar"]],
+  "giovanni": [["Tamer", "Jason", "kanto-tamer"], ["Black Belt", "Atsushi", "kanto-black-belt"], ["Black Belt", "Kiyo", "kanto-black-belt"], ["Cooltrainer", "Samuel", "kanto-cooltrainer-m"]],
+  "falkner": [["Bird Keeper", "Abe", "johto-bird-keeper"], ["Bird Keeper", "Rod", "johto-bird-keeper"]],
+  "bugsy": [["Bug Catcher", "Al", "johto-bug-catcher"], ["Bug Catcher", "Benny", "johto-bug-catcher"], ["Twins", "Amy & Mimi", "johto-twins"], ["Bug Catcher", "Josh", "johto-bug-catcher"]],
+  "whitney": [["Lass", "Cathy", "johto-lass"], ["Lass", "Carrie", "johto-lass"], ["Beauty", "Victoria", "johto-beauty"], ["Beauty", "Samantha", "johto-beauty"]],
+  "morty": [["Medium", "Georgina", "johto-medium"], ["Medium", "Grace", "johto-medium"], ["Medium", "Edith", "johto-medium"], ["Medium", "Martha", "johto-medium"]],
+  "chuck": [["Black Belt", "Yoshi", "johto-black-belt"], ["Black Belt", "Lao", "johto-black-belt"], ["Black Belt", "Nob", "johto-black-belt"], ["Black Belt", "Lung", "johto-black-belt"]],
+  "jasmine": [],
+  "pryce": [["Boarder", "Deandre", "johto-boarder"], ["Skier", "Jill", "johto-skier"], ["Skier", "Diana", "johto-skier"], ["Boarder", "Patton", "johto-boarder"]],
+  "clair": [["Ace Trainer", "Lola", "johto-ace-trainer-f"], ["Ace Trainer", "Cody", "johto-ace-trainer-m"], ["Ace Trainer", "Fran", "johto-ace-trainer-f"], ["Ace Trainer", "Mike", "johto-ace-trainer-m"]],
+  "roxanne": [["Youngster", "Josh", "hoenn-youngster"], ["Youngster", "Tommy", "hoenn-youngster"], ["Hiker", "Marc", "hoenn-hiker"]],
+  "brawly": [["Black Belt", "Takao", "hoenn-black-belt"], ["Battle Girl", "Jocelyn", "hoenn-battle-girl"], ["Battle Girl", "Laura", "hoenn-battle-girl"], ["Sailor", "Brenden", "hoenn-sailor"]],
+  "wattson": [["Guitarist", "Kirk", "hoenn-guitarist"], ["Youngster", "Ben", "hoenn-youngster"], ["Battle Girl", "Vivian", "hoenn-battle-girl"], ["Bug Maniac", "Angelo", "hoenn-bug-maniac"]],
+  "flannery": [["Kindler", "Cole", "hoenn-kindler"], ["Battle Girl", "Danielle", "hoenn-battle-girl"], ["Cooltrainer", "Gerald", "hoenn-cooltrainer-m"], ["Hiker", "Eli", "hoenn-hiker"]],
+  "norman": [["Cooltrainer", "Randall", "hoenn-cooltrainer-m"], ["Cooltrainer", "Parker", "hoenn-cooltrainer-m"], ["Cooltrainer", "George", "hoenn-cooltrainer-m"], ["Cooltrainer", "Mary", "hoenn-cooltrainer-f"]],
+  "winona": [["Bird Keeper", "Edwardo", "hoenn-bird-keeper"], ["Camper", "Flint", "hoenn-camper"], ["Bird Keeper", "Humberto", "hoenn-bird-keeper"], ["Bird Keeper", "Darius", "hoenn-bird-keeper"]],
+  "tateAndLiza": [["Psychic", "Preston", "hoenn-psychic-m"], ["Psychic", "Hannah", "hoenn-psychic-f"], ["Hex Maniac", "Sylvia", "hoenn-hex-maniac"], ["Gentleman", "Nate", "hoenn-gentleman"]],
+  "juan": [["Lass", "Andrea", "hoenn-lass"], ["Lady", "Brianna", "hoenn-lady"], ["Beauty", "Connie", "hoenn-beauty"], ["Beauty", "Bridget", "hoenn-beauty"]]
+};
+
 // Returns the roster (array of slot entries) for a trainer at a given tier.
 // Pass gauntletOrder (1-5) to get one leg of the Indigo Plateau tier-9 gauntlet.
 function getTrainerRoster(trainerId, tier, gauntletOrder) {

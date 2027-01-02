@@ -4,7 +4,8 @@
   python3 tools/phone_shots.py OUT.png [REGION] [--assets ../pokeprof-assets] [--only map,badges]
 
 Screens: start (region choice), new (What's New), objectives, missions, regions (its region list), map, close (the
-map zoomed in on the region's middle), badges, battle (the region's last gym leader). Every place is discovered and
+map zoomed in on the region's middle), badges, battle (the region's last gym leader), gym (a gym's list of trainers),
+pick (picking the moves in it). Every place is discovered and
 every item held. Pictures come from a local copy of the pokeprof-assets repo (--assets), so pictures that aren't live
 yet show too; without it they stay blank. Prints page errors and missing pictures. Needs playwright and pillow.
 """
@@ -28,6 +29,8 @@ SCREENS = {
     'badges': (CLEAR + "showBadgesModal(0)", 1),
     'battle': (CLEAR + "(()=>{const t=TRAINERS_DATA.filter(t=>!t.isGauntlet&&!t.requiresChampion&&getLocation(t.locationId).region==='%s').pop(); if(!t) return; const a=state.aides[0]; a.currentLocation=t.locationId; startWatchedGymBattle(t.trainerId,0); const b=[...document.querySelectorAll('#teamorder-modal button')].find(x=>/begin/i.test(x.textContent)); b&&b.click();})()" % REGION, .5),
 }
+GYM = CLEAR + "(()=>{ closeWatchedBattle(); const t=TRAINERS_DATA.find(t=>gymTrainersOf(t.trainerId).length&&getLocation(t.locationId).region==='%s'); if(!t) return; const a=state.aides[0]; delete a.trainerBag[t.badgeItemId]; a.currentLocation=t.locationId; localStorage.setItem('pokeprof_pick_moves','1'); startWatchedGymBattle(t.trainerId,0); PLAY })()" % REGION
+SCREENS['gym'] = (GYM.replace('PLAY', ''), 1); SCREENS['pick'] = (GYM.replace('PLAY', 'runWatchedBattleLeg()'), 3)
 want = opt.get('--only', ','.join(SCREENS)).split(','); miss, err, pics = set(), [], []
 def route(r):
     u = r.request.url

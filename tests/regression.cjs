@@ -38,7 +38,7 @@ function pageTests(){
   const add=(dexId,level,opt)=>{
     opt=opt||{};
     const e=getPokemonEntry(dexId,opt.form||null);
-    const p=makePokemon(e.name,level,opt.gender||'M',opt.party?a.name:null,dexId,opt.form||null);
+    const p=makePokemon(e.name,level,opt.gender||'M',opt.party?a.id:null,dexId,opt.form||null);
     if(opt.friendship!=null) p.friendship=opt.friendship;
     if(opt.shiny) p.isShiny=true;
     state.dex.push(p); if(opt.party) a.party.push(p);
@@ -47,7 +47,7 @@ function pageTests(){
   const strong=()=>add(150,95,{party:true,gender:'—'});
   const reset=()=>{ // a clean, everything-open world before each test
     Math.random=realRandom;
-    state.aides.length=1; state.dex.length=0; state.dex.push(starter); a.party=[]; a.trainerBag={};
+    state.aides.length=1; state.dex.length=0; state.dex.push(starter); a.party=[]; a.trainerBag={}; a.gymTrainers={};
     state.professorBag={}; state.locationEncounterLog={}; state.locationMethodPrefs={}; state.researchLog={}; state.dexHistory={};
     state.speciesCap=6; state.shinyCap=6; state.speciesCapOverrides={}; state.shinyCapOverrides={}; state.avoidCappedSpecies=false;
     LOCATIONS.forEach(l=>{ state.discoveredLocations.add(l.locationId); state.visitedLocations.add(l.locationId); });
@@ -221,7 +221,7 @@ function pageTests(){
     const other=[...new Set(urls)].filter(u=>!u.startsWith('https://snipesmcgeee.github.io/pokeprof-assets/')); return same(other,[]);
   });
   test('v0.57 no Totems; Dudunsparce is Three-Segment 1 time in 100, or always when nicknamed for it',()=>{
-    const totems=POKEDEX_DATA.filter(e=>/totem/i.test(e.formName||'')).length, got=(nick,n)=>{ const s=new Set(); for(let i=0;i<n;i++){ const p=add(206,30); p.nickname=nick; p.holder=a.name; a.party=[p]; p.equippedMoves=[{type:'Normal',category:'Physical',power:150},null,null,null]; checkEvolution(p); s.add(p.pokedexId+'|'+(p.formName||'')); } return [...s].sort().join(); };
+    const totems=POKEDEX_DATA.filter(e=>/totem/i.test(e.formName||'')).length, got=(nick,n)=>{ const s=new Set(); for(let i=0;i<n;i++){ const p=add(206,30); p.nickname=nick; p.holder=a.id; a.party=[p]; p.equippedMoves=[{type:'Normal',category:'Physical',power:150},null,null,null]; checkEvolution(p); s.add(p.pokedexId+'|'+(p.formName||'')); } return [...s].sort().join(); };
     const real=Math.random, pick=r=>{ Math.random=()=>r; try{ const x=selectEvolutionBranch({pokedexId:206},getEvolutions(206)); return x.toFormName; }finally{ Math.random=real; } }, evens=['Silcoon','Cascoon'].map((n,i)=>{ Math.random=()=>i?0.51:0.49; try{ return getPokemonEntry(selectEvolutionBranch({pokedexId:265},getEvolutions(265)).toDexId).name===n; }finally{ Math.random=real; } });
     return same([totems,[pick(0),pick(0.9899),pick(0.9901),pick(0.9999),...evens],got('Three-Segment',12),got('Dudunsparce',12),getObtainableForms().has('982|Three-Segment'),getPokemonEntry(718,'10%').ability1],[0,[null,null,'Three-Segment','Three-Segment',true,true],'982|Three-Segment','982|',true,'Aura Break']);
   });
@@ -247,9 +247,9 @@ function pageTests(){
   test('v0.57 locked paths carry a lock, open ones don\'t',()=>{ activeMapRegion=MAP_ALL_REGIONS; switchTab('map'); const open=document.querySelectorAll('.map-lock').length; a.trainerBag={}; renderMap(); const one=document.querySelectorAll('.map-lock').length; state.aides.push(makeAide('faraday','M. Faraday','F','route1')); renderMap(); return (open===0&&one>10&&document.querySelectorAll('.map-lock').length===one*2)||[open,one].join(); });
   test('v0.57 a species seen at a place it has left is still listed',()=>{ state.locationEncounterLog.route30={'399|':{seen:4,caught:1}}; switchTab('map'); showMapDetail('route30'); const m=$('map-detail-content').textContent; dexMode='your'; return (/No longer found here/.test(m)&&/4 seen/.test(m)&&/no longer found here/.test(buildEncounteredAtHtml(399,null)))||m.slice(-160); });
   test('v0.57 the second aide\'s Pokémon: nickname, nature, moves and party evolution',()=>{
-    const f2=makeAide('faraday','M. Faraday','F','route1'); state.aides.push(f2); a.party=[]; const p=add(1,10); p.holder=f2.name; f2.party=[p]; state.professorBag={natureMint:1,tm:3}; const x=[];
-    showPokemonDetail(p.id); $('nickname-input').value='Zed'; saveNickname(p.id); x.push(p.nickname); confirmNatureChange(p.id,p.nature==='Bold'?'Calm':'Bold'); x.push(/Bold|Calm/.test(p.nature)); p.equippedMoves=[{type:'Grass',category:'Special',power:40},null,null,null]; confirmMoveAction(p.id,0,'upgrade',null,null,2); x.push(p.equippedMoves[0].power); confirmMoveAction(p.id,1,'add','Normal','Physical'); x.push(p.equippedMoves[1].type,state.professorBag.tm||0);
-    const m=add(458,20); m.holder=f2.name; const rem=add(223,20); rem.holder=f2.name; f2.party=[p,m,rem]; checkEvolution(m); x.push(m.pokedexId); closeAll(); switchTab('party'); x.push($('aide-roster').textContent.includes('Zed')); return same(x,['Zed',true,50,'Normal',0,226,true]);
+    const f2=makeAide('faraday','M. Faraday','F','route1'); state.aides.push(f2); a.party=[]; const p=add(1,10); p.holder=f2.id; f2.party=[p]; state.professorBag={natureMint:1,tm:3}; const x=[];
+    showPokemonDetail(p.id); $('nickname-input').value='Zed'; saveNickname(p.id); x.push(p.nickname); confirmNatureChange(p.id,p.nature==='Bold'?'Calm':'Bold'); x.push(/Bold|Calm/.test(p.nature)); p.equippedMoves=[{type:'Grass',category:'Special',power:40},null,null,null]; openMoveSlot(p.id,0); showTMPicker(p.id,0,'upgrade'); setTMPick(2); confirmTMPick(); x.push(p.equippedMoves[0].power); openMoveSlot(p.id,1); showTMPicker(p.id,1,'add','Normal','Physical'); confirmTMPick(); x.push(p.equippedMoves[1].type,state.professorBag.tm||0);
+    const m=add(458,20); m.holder=f2.id; const rem=add(223,20); rem.holder=f2.id; f2.party=[p,m,rem]; checkEvolution(m); x.push(m.pokedexId); closeAll(); switchTab('party'); x.push($('aide-roster').textContent.includes('Zed')); return same(x,['Zed',true,50,'Normal',0,226,true]);
   });
   test('v0.57 the crash log counts repeats, keeps 20, and skips network errors',()=>{
     localStorage.removeItem('pokeprof_error_log'); const fire=m=>window.dispatchEvent(Object.assign(new Event('error'),{error:new Error(m),message:m})); for(let i=0;i<5;i++) fire('same'); const x=[PokeProfCrash.read().length,PokeProfCrash.read()[0].n,document.querySelectorAll('#crash-notice').length]; $('crash-notice').remove(); fire('Failed to fetch'); fire('again'); x.push(PokeProfCrash.read().length,!!$('crash-notice')); for(let i=0;i<30;i++) fire('e'+i); x.push(PokeProfCrash.read().length); localStorage.removeItem('pokeprof_error_log'); return same(x,[1,5,1,2,false,20]);
@@ -321,10 +321,89 @@ function pageTests(){
     collapsedAides.delete(0); const open=look(); collapsedAides.add(0); const shut=look(); collapsedAides.delete(0); renderParty(); const btn='Send on Mission|Recall|Exp Share: '+(a.expShareActive?'ON':'OFF'); return same([open,shut],[[btn,true,true,1],[btn,true,null,1]]);
   });
 
+  // ── v0.60 ──
+  const instant=f=>{ const st=window.setTimeout, q=[]; window.setTimeout=(g,ms)=>{ q.push(g); return 0; }; const run=()=>{ for(let n=0;q.length&&n<20000;n++) q.shift()(); }; try{ return f(run); }finally{ window.setTimeout=st; closeWatchedBattle(); localStorage.removeItem('pokeprof_pick_moves'); } };
+  const dexCell=n=>[...document.querySelectorAll('#dex-list div')].find(d=>d.onclick&&d.textContent.startsWith('#'+n+' ')), formBtns=()=>[...document.querySelectorAll('#dex-list button')].filter(b=>/selectDexForm/.test(b.getAttribute('onclick')||'')).map(b=>b.textContent);
+  test('v0.60 Your Pokédex only shows forms you have seen: the list, the card and the buttons',()=>{
+    state.formsDiscovered={}; const q=add(26,20,{form:'Alolan'}); state.dexHistory={26:1}; recordFormDiscovered(26,'Alolan'); recordNewSpecies(26,'Raichu','Alolan'); dexMode='your'; dexLivingDex=false; dexResearchFilter='off'; dexView='grid'; switchTab('dex');
+    const c=dexCell(26), r=[c.querySelector('img').src===getSpriteUrl(26,'',false,'Alolan')]; c.click(); r.push(dexSelectedFormName,formBtns()); dexSelectedFormName=null; renderDex(); r.push(dexSelectedFormName);
+    dexSelectedFamily=getPokemonEntry(26).familyId; dexView='species'; renderDex(); r.push(/Raichu \(Alolan\)/.test($('dex-list').textContent)); dexMode='official'; dexSelectedDexId=26; dexSelectedFormName=null; dexView='detail'; renderDex(); r.push(formBtns().length>1,dexSelectedFormName);
+    add(26,20); recordNewSpecies(26,'Raichu',null); dexMode='your'; dexView='grid'; renderDex(); dexCell(26).click(); r.push(dexSelectedFormName,formBtns().length); return same(r,[true,'Alolan',[],'Alolan',true,true,null,null,2]);
+  });
+  test('v0.60 Growlithe and the other species with an unmet regional form show no buttons for it',()=>{ state.formsDiscovered={}; add(58,10); state.dexHistory={58:1}; recordNewSpecies(58,'Growlithe',null); dexMode='your'; dexSelectedDexId=58; dexSelectedFormName=null; dexView='detail'; switchTab('dex'); return same(formBtns(),[]); });
+  test('v0.60 time away gives each aide its own friendship, once',()=>{
+    const b=makeAide('faraday','M. Faraday','F','palletTown'); state.aides.push(b); const p=strong(), q=add(151,95); q.holder=b.id; b.party=[q]; state._friendshipTick=0; processOfflineTime(6*3600); const two=[p.friendship,q.friendship]; state.aides.length=1; p.friendship=0; state._friendshipTick=100; processOfflineTime(3600); return same([two,p.friendship,state._friendshipTick],[[120,120],20,100]);
+  });
+  test('v0.60 Pokémon belong to an aide by id: a renamed aide keeps its party, log lines and party evolutions',()=>{
+    const p=add(458,20,{party:true}), rem=add(223,20,{party:true}); a.party=[p,rem]; const was=a.name; a.name='Zelda'; try{ checkEvolution(p); const line=state.log[0]; switchTab('party'); showPokemonDetail(p.id); const card=$('poke-modal').textContent; $('poke-modal').remove(); assignToAide(add(1,5).id,0); return same([p.pokedexId,line.aideId,/Holder: Zelda/.test(card),a.party[a.party.length-1].holder],[226,a.id,true,'carl-oak']); }finally{ a.name=was; }
+  });
+  test('v0.60 TMs: choose how many for a new move, up to the cap or what you own; Back uses none',()=>{
+    const p=add(150,30), slot=getAvailableMoveSlots(getPokemonEntry(150)).filter(s=>s.powerCap>=100)[0], r=[]; p.equippedMoves=[null,null,null,null]; state.professorBag={tm:9}; showPokemonDetail(p.id); openMoveSlot(p.id,0); showTMPicker(p.id,0,'add',slot.type,slot.category); r.push($('tm-pick-power').textContent); setTMPick(99); r.push($('tm-pick-n').textContent,$('tm-pick-power').textContent); openMoveSlot(p.id,0); r.push(state.professorBag.tm,p.equippedMoves[0]);
+    showTMPicker(p.id,0,'add',slot.type,slot.category); setTMPick(3); confirmTMPick(); r.push(state.professorBag.tm,p.equippedMoves[0].power); state.professorBag.tm=500; openMoveSlot(p.id,0); showTMPicker(p.id,0,'upgrade'); confirmTMPick(); r.push(p.equippedMoves[0].power===slot.powerCap,500-state.professorBag.tm===(slot.powerCap-50)/5);
+    openMoveSlot(p.id,0); showTMPicker(p.id,0,'change',slot.type,slot.category==='Physical'?'Special':'Physical'); setTMPick(2); confirmTMPick(); r.push(p.equippedMoves[0].power); closeAll(); return same(r,['New move at power 40','9','New move at power 80',9,null,6,50,true,true,45]);
+  });
+  test('v0.60 Gmax and Eternamax weight is ???; unpublished Mega abilities say so; battle forms stay out of the chain',()=>{
+    dexMode='official'; dexView='detail'; switchTab('dex'); const page=(d,f)=>{ dexSelectedDexId=d; dexSelectedFormName=f; renderDex(); return $('dex-list').textContent; }, g=POKEDEX_DATA.filter(p=>/g?max$/i.test(p.formName||'')), m=[[491,'Mega'],[718,'Mega'],[801,'Mega'],[801,'Original mega'],[807,'Mega']];
+    const chain=()=>[...document.querySelectorAll('#dex-list [data-dexid]')].map(n=>n.dataset.formname).filter(Boolean); page(718,'Mega'); const z=chain(); page(6,'Gmax'); return same([g.length,g.filter(p=>!/⚖️ \?\?\?/.test(page(p.dexId,p.formName))).length,m.filter(([d,f])=>!/Not revealed yet/.test(page(d,f))).length,/Not revealed/.test(page(150,'Mega x')),z,chain(),/10301/.test(getSpriteUrl(718,'',false,'Mega'))],[35,0,0,false,[],[],true]);
+  });
+  test('v0.60 the packed wild Pokémon file gives whole rows',()=>all(ENCOUNTERS,e=>Object.keys(e).join()!=='locationId,dexId,minLevel,maxLevel,encounterRate,encounterMethod,requiresItem,formName'||!(e.minLevel<=e.maxLevel)||!(e.encounterRate>0)||!e.encounterMethod||e.requiresItem===undefined||e.formName===undefined));
+
+  // Gym trainers
+  const gyms=[...new Set(TRAINERS_DATA.filter(t=>isTownGym(t.trainerId)).map(t=>t.trainerId))], crew=()=>{ for(let i=0;i<5;i++) strong(); a.party.forEach(p=>{ p.equippedMoves=[{type:'Psychic',category:'Special',power:120},{type:'Fire',category:'Special',power:120},{type:'Ice',category:'Special',power:120},null]; }); };
+  test('v0.60 every gym has its trainers, 4 at most, each with a picture; Jasmine has none',()=>same([gyms.length,gyms.filter(g=>!Array.isArray(GYM_TRAINERS[g])),gyms.filter(g=>!gymTrainersOf(g).length),Object.keys(GYM_TRAINERS).filter(g=>!gyms.includes(g)),Object.values(GYM_TRAINERS).flat().filter(t=>t.length!==3||!/^(kanto|johto|hoenn)-[a-z-]+$/.test(t[2])).length,Math.max(...Object.values(GYM_TRAINERS).map(x=>x.length))],[24,[],['jasmine'],[],0,4]));
+  test('v0.60 gym trainers\' teams: 1 to 3 of the gym\'s own, under the leader\'s level, every tier',()=>{
+    const bad=[]; gyms.forEach(g=>[1,2,3,4,5,6,7,8,10].forEach(t=>{ const lead=buildEnemyTeam(g,t), top=Math.max(...lead.map(x=>x.level)), types=new Set([...lead,...(t>1&&t<9?buildEnemyTeam(g,t-1):[])].map(x=>x.pokedexId)); gymTrainersOf(g).forEach((_,i)=>{ const team=buildGymTrainerTeam(g,t,i), want=t<3?1:t<5?1+i%2:t>8||i===gymTrainersOf(g).length-1?3:2; if(team.length!==want||team.some(x=>x.level!==top-4-want||!types.has(x.pokedexId)||!(x.maxHP>0)||!x.equippedMoves.some(Boolean))) bad.push(g+t+'/'+i); }); })); return all(bad,()=>true);
+  });
+  test('v0.60 an idle gym battle is the whole gym: every trainer, then the leader, then only the leader',()=>{
+    crew(); a.currentLocation=a.missionDestination='celadonCity'; a.party.forEach(p=>{ p.currentHP=1; }); const order=[], real=runTrainerBattle; runTrainerBattle=function(p,e){ order.push(e[0].id.replace(/-\d+$/,'')+(p.every(x=>x.currentHP===x.maxHP)?'':' hurt')); return real.apply(this,arguments); };
+    try{ runGymEncounter('erika',1,0); const first=order.splice(0), left=JSON.stringify(a.gymTrainers); runGymEncounter('erika',2,0); return same([first,left,hasGymBadge('erika',a.trainerBag),order],[['enemy-erika-1-t0','enemy-erika-1-t1','enemy-erika-1-t2','enemy-erika-1-t3','enemy-erika-1-0'],'{}',true,['enemy-erika-2-0']]); }finally{ runTrainerBattle=real; }
+  });
+  ['live','away'].forEach(how=>test('v0.60 a lost idle gym ('+how+') keeps the beaten trainers, and the next try starts after them',()=>{
+    strong(); a.currentLocation=a.missionDestination='celadonCity'; const order=[], real=runTrainerBattle; let lose=3; runTrainerBattle=function(p,e){ order.push(e[0].id.split('-')[3]); const w=--lose?'player':'enemy'; (w==='player'?e:p).forEach(x=>{ x.currentHP=0; }); return {winner:w,log:[]}; }; const sum={gymWins:0,gymLosses:0}, go=()=>how==='live'?runGymEncounter('erika',1,0):runGymEncounterSilent('erika',1,sum,0);
+    try{ go(); const kept=a.gymTrainers.erika, badge=hasGymBadge('erika',a.trainerBag), save=buildSaveObject().state.aides[0].gymTrainers.erika; lose=99; go(); return same([kept,badge,save,order,hasGymBadge('erika',a.trainerBag),how==='live'||[sum.gymWins,sum.gymLosses].join()],[2,false,2,['t0','t1','t2','t2','t3','0'],true,how==='live'||'1,1']); }finally{ runTrainerBattle=real; }
+  }));
+  test('v0.60 beaten trainers are kept per aide',()=>{ const b=makeAide('faraday','M. Faraday','F','celadonCity'); state.aides.push(b); markGymTrainerBeaten(a,'erika',1); return same([nextGymTrainer(a,'erika'),nextGymTrainer(b,'erika'),nextGymTrainer(a,'jasmine')],[2,0,-1]); });
+  test('v0.60 Red keeps the potion rule: no free heal away from a town',()=>{ const p=strong(); p.currentHP=1; state.professorBag={}; healBeforeGymFight('red',0); const r=[p.currentHP]; healBeforeGymFight('erika',0); r.push(p.currentHP===p.maxHP); return same(r,[1,true]); });
+
+  // Watched battles
+  test('v0.60 the gym list: beaten, next, leader, free heal; winning brings you back, the last win gives the badge',()=>instant(run=>{
+    crew(); a.currentLocation=a.missionDestination='vermillionCity'; a.party[0].currentHP=1; startWatchedGymBattle('ltSurge',0); const rows=()=>[...document.querySelectorAll('.gymlist-row')].map(x=>x.textContent.replace(/^🧑/,'')), r=[rows()]; $('gymlist-modal').querySelector('button').click(); r.push(a.party[0].currentHP===a.party[0].maxHP);
+    runWatchedBattleLeg(); run(); r.push(/Sailor Dwayne is beaten/.test($('battle-result-area').textContent)); $('battle-result-area').querySelector('button').click(); r.push(rows().slice(0,2)); closeWatchedBattle(); startWatchedGymBattle('ltSurge',0); r.push(rows()[0]); for(let i=0;i<3;i++){ runWatchedBattleLeg(); run(); if(i<2) $('battle-result-area').querySelector('button').click(); } r.push(/Victory/.test($('battle-result-area').textContent),hasGymBadge('ltSurge',a.trainerBag),watchedBattle!==null); $('battle-result-area').querySelector('button').click(); r.push(watchedBattle); startWatchedGymBattle('ltSurge',0); r.push(!!$('teamorder-modal'),!!$('gymlist-modal'));
+    return same(r,[['Sailor DwayneNext · 1 Pokémon','Engineer Baily1 Pokémon','Gentleman Tucker1 Pokémon','Lt. SurgeLeader · 2 Pokémon'],true,true,['Sailor Dwayne✓ Beaten','Engineer BailyNext · 1 Pokémon'],'Sailor Dwayne✓ Beaten',true,true,true,null,true,false]);
+  }));
+  const pickFight=(team,foe)=>{ localStorage.setItem('pokeprof_pick_moves','1'); a.currentLocation='vermillionCity'; watchedBattle={trainerId:'ltSurge',tier:1,isGauntlet:false,leg:1,aideIndex:0,list:true,trainer:0,screen:null}; const f=makeFight(partyForBattle(a),foe); showBattleScreen(f); return f; };
+  const tank=(id,o)=>Object.assign({id,pokedexId:101,level:50,currentHP:9999,maxHP:9999,stats:{atk:5,def:400,spatk:5,spdef:400,spd:1},equippedMoves:[{type:'Electric',category:'Special',power:40},null,null,null]},o||{});
+  test('v0.60 you pick the move; three in a row rests it; the real party waits for the end',()=>instant(run=>{
+    const p=strong(); p.equippedMoves=[{type:'Psychic',category:'Special',power:90},{type:'Ground',category:'Physical',power:40},null,null]; const f=pickFight(a,[tank('e1')]); run(); const r=[watchedBattle.screen.view,[...document.querySelectorAll('.battle-move')].map(b=>b.textContent)];
+    pickBattleMove(0); run(); pickBattleMove(0); run(); r.push([...document.querySelectorAll('.battle-move')].map(b=>b.disabled+b.textContent.slice(-11))); const n=f.log.length; pickBattleMove(0); r.push(f.log.length===n); pickBattleMove(1); run(); r.push(f.log.filter(x=>x.attacker===p.id).map(x=>x.move.type),document.querySelectorAll('.battle-move')[0].disabled,f.p.currentHP<p.maxHP,p.currentHP===p.maxHP);
+    return same(r,['moves',['🌀 90Psychic×1','💥 40Ground×2'],['truerest 1 turn','false 40Ground×2'],true,['Psychic','Psychic','Ground'],false,true,true]);
+  }));
+  test('v0.60 switching uses the turn; after a faint the next one is your choice and free',()=>instant(run=>{
+    const p=strong(), q=strong(), z=strong(); const f=pickFight(a,[tank('e1')]); run(); setBattleView('switch'); const rows=document.querySelectorAll('.battle-switch-row').length, chips=$('battle-modal').textContent.includes('Uses your turn'); pickBattleSwitch(q.id); run(); const r=[rows,chips,f.p.id===q.id,f.log.map(x=>x.send?'send':x.attacker)];
+    f.p.currentHP=1; f.e.stats.spatk=900; f.e.stats.spd=999; f.p.equippedMoves=[{type:'Normal',category:'Physical',power:40},null,null,null]; pickBattleMove(0); run(); const n=f.log.length; r.push(watchedBattle.screen.view,/Who's next/.test($('battle-modal').textContent)); pickBattleSwitch(q.id); r.push(watchedBattle.screen.view); pickBattleSwitch(z.id); run(); r.push(f.log.length-n,f.p.id===z.id,watchedBattle.screen.view); return same(r,[2,true,true,['send','e1'],'send',true,'send',1,true,'moves']);
+  }));
+  test('v0.60 Auto asks first, then finishes this fight; everything lands together at the end',()=>instant(run=>{
+    const p=strong(); p.level=50; recalcStats(p); p.currentHP=p.maxHP; const e0=p.exp; const foe=buildGymTrainerTeam('ltSurge',1,0); const f=pickFight(a,foe); run(); askBattleAuto(true); const r=[/Let Auto finish this fight/.test($('battle-modal').textContent)]; askBattleAuto(false); r.push(watchedBattle.screen.view,p.exp===e0); askBattleAuto(true); confirmBattleAuto(); run(); r.push(watchedBattle.screen.view,p.exp>e0,a.gymTrainers.ltSurge,[...document.querySelectorAll('.battle-balls svg')].length); return same(r,[true,'moves',true,'done',true,1,1]);
+  }));
+  test('v0.60 closing mid-fight means it didn\'t happen; the fighting aide waits, the other carries on',()=>instant(run=>{
+    const p=strong(), b=makeAide('faraday','M. Faraday','F','route1'), q=add(151,95); q.holder=b.id; b.party=[q]; state.aides.push(b); pickFight(a,[tank('e1')]); run(); pickBattleMove(0); run(); const saved=buildSaveObject().state; a.nextEncounterIn=b.nextEncounterIn=50; for(let i=0;i<5;i++) gameTick(); const r=[saved.aides[0].party[0].currentHP===p.maxHP,JSON.stringify(saved.aides[0].gymTrainers||{}),a.nextEncounterIn,b.nextEncounterIn]; b.currentLocation='viridianCity'; q.currentHP=1; checkLocationHeal(1); r.push(q.currentHP===q.maxHP);
+    endWatchedBattleAfterAway(300); r.push(!!watchedBattle); const at=a.currentLocation; processOfflineTime(300); r.push(a.currentLocation===at); endWatchedBattleAfterAway(900); r.push(watchedBattle,!!$('battle-modal')); return same(r,[true,'{}',50,45,true,true,true,null,false]);
+  }));
+  test('v0.60 a long time away lets the computer\'s own fight count before the catch-up',()=>instant(()=>{ crew(); a.currentLocation='vermillionCity'; startWatchedGymBattle('ltSurge',0); runWatchedBattleLeg(); endWatchedBattleAfterAway(3600); return same([a.gymTrainers.ltSurge,watchedBattle],[1,null]); }));
+  test('v0.60 picking moves works in a League and keeps its rules: a lost leg resets it',()=>instant(run=>{
+    const p=strong(); localStorage.setItem('pokeprof_pick_moves','1'); getAllGymBadgeIds().slice(0,8).forEach(x=>{ a.trainerBag[x]=1; }); a.currentLocation='indigoPlateau'; startWatchedGymBattle('eliteFourChampion',0); const r=[!!$('teamorder-modal').querySelector('.pick-moves-row')]; confirmTeamOrder(); run(); r.push(watchedBattle.screen.view,watchedBattle.screen.f.enemy.length); watchedBattle.screen.f.p.currentHP=1; watchedBattle.screen.f.enemy.forEach(x=>{ x.stats.spd=999; x.currentHP=x.maxHP=9999; }); pickBattleMove(0); run(); r.push(/Lost at leg 1\/5/.test($('battle-result-area').textContent),p.currentHP); return same(r,[true,'moves',5,true,0]);
+  }));
+
+  // Map
+  test('v0.60 a colored pin and a jump button for each aide; jumping centers the map on it',()=>{
+    state.aides.push(makeAide('faraday','M. Faraday','F','mtMoonB1F')); a.currentLocation='goldenrodCity'; activeMapRegion='Johto'; switchTab('map'); const g=getLocation('goldenrodCity'), m=getLocation('mtMoon'), pins=[...document.querySelectorAll('.map-pin')].map(p=>[+p.dataset.col,+p.dataset.row,p.textContent]), btn=document.querySelectorAll('#map-jump button'); mapView.scale=3; btn[1].click(); const G=_mapGeom, x=mapView.tx+mapView.scale*((m.mapCol-G.minCol)*G.CELL+G.PAD), y=mapView.ty+mapView.scale*((m.mapRow-G.minRow)*G.CELL+G.PAD);
+    return same([pins,btn.length,Math.abs(x-G.gridW/2)<0.01,Math.abs(y-G.gridH/2)<0.01,activeMapRegion,[...document.querySelectorAll('#map-svg text')].filter(t=>t.textContent===a.emoji).length],[[[g.mapCol,g.mapRow,a.emoji],[m.mapCol,m.mapRow,'F']],2,true,true,'Kanto',0]);
+  });
+
   // ── Set up a save for the reload test ──
   reset(); switchTab('party');
   const f=makeAide('faraday','M. Faraday','👩🏽','route1'); state.aides.push(f);
-  const p1=add(6,40,{party:true}), p2=add(26,33,{form:'Alolan',friendship:77}); p2.holder=f.name; f.party=[p2]; p2.nickname='Zap';
+  const p1=add(6,40,{party:true}), p2=add(26,33,{form:'Alolan',friendship:77}); p2.holder=f.id; f.party=[p2]; p2.nickname='Zap';
   recordFormDiscovered(26,'Alolan'); state.locationEncounterLog={route1:{'26|Alolan':{seen:3,caught:1}}}; state.professorBag={'ultra-ball':7}; dexCatchesSort='friendship'; dexCatchesSortDir='desc';
   return JSON.stringify(out);
 }
@@ -368,13 +447,30 @@ async function startupTests(results){
   });
   await check('v0.58 an older save sees what was added next to places it has been, and nothing else',async()=>{
     const idb=new IDBFactory(); let w=await openGame(idb); await w.eval(`(async()=>{ state.discoveredLocations=new Set(['ecruteakCity','bellTower','olivineCity','sSAqua','route1']); state.visitedLocations=new Set(['bellTower','sSAqua']); state.aides[0].currentLocation='olivineCity'; const b=buildSaveObject; buildSaveObject=function(){ const o=b.apply(this,arguments); o.version=42; return o; }; await saveGame(); })()`); w.close();
-    w=await openGame(idb); const d=JSON.parse(w.eval("JSON.stringify(['bellTower4F','bellTowerTop','sSTidal','lilycoveCity','slateportCity'].map(x=>state.discoveredLocations.has(x)))")), v=w.eval('buildSaveObject().version'); w.close(); return same([d,v],[[true,false,true,true,false],44]);
+    w=await openGame(idb); const d=JSON.parse(w.eval("JSON.stringify(['bellTower4F','bellTowerTop','sSTidal','lilycoveCity','slateportCity'].map(x=>state.discoveredLocations.has(x)))")), v=w.eval('buildSaveObject().version'); w.close(); return same([d,v],[[true,false,true,true,false],45]);
   });
   const oldSave=async(ver,setup)=>{ const idb=new IDBFactory(), w=await openGame(idb); await w.eval(`(async()=>{ ${setup}; const b=buildSaveObject; buildSaveObject=function(){ const o=b.apply(this,arguments); o.version=${ver}; return o; }; await saveGame(); })()`); w.close(); return idb; };
   await check('v0.59 a save that crossed the old shortcuts can still reach all of it, and isn\'t shown anything else',async()=>{
     const ends="['mtMoonB1F','route4','icePath','blackthornCity','route44','victoryRoad3F','indigoPlateau','hoennVictoryRoadB2F','hoennPokemonLeague','graniteCave1F','graniteCaveStevensRoom','pokemonMansion','pokemonMansionB1F','meteorFalls1F','meteorFallsStevensCave','shoalCave','shoalCaveLower','ceruleanCave2F','ceruleanCaveB1F','mtSilver1F','mtSilver1FTop','unionCave1FS','unionCaveB2F']";
     const idb=await oldSave(43,`state.discoveredLocations=new Set(${ends}); state.visitedLocations=new Set(${ends})`), w=await openGame(idb);
-    const r=JSON.parse(w.eval("(()=>{ const all={}; CONNECTIONS_DATA.forEach(c=>gateItems(c.requiresItem).forEach(i=>all[i]=1)); const ok=(x,y)=>buildTravelPath(x,y,all).length>0; return JSON.stringify([[['mtMoonB1F','route4'],['icePath','blackthornCity'],['victoryRoad3F','indigoPlateau'],['hoennVictoryRoadB2F','hoennPokemonLeague'],['graniteCave1F','graniteCaveStevensRoom'],['pokemonMansion','pokemonMansionB1F'],['meteorFalls1F','meteorFallsStevensCave'],['shoalCave','shoalCaveLower'],['ceruleanCave2F','ceruleanCaveB1F'],['mtSilver1F','mtSilver1FTop'],['unionCaveB2F','unionCave']].filter(([x,y])=>!ok(x,y)),state.discoveredLocations.has('newBarkTown'),buildSaveObject().version]); })()")); w.close(); return same(r,[[],false,44]);
+    const r=JSON.parse(w.eval("(()=>{ const all={}; CONNECTIONS_DATA.forEach(c=>gateItems(c.requiresItem).forEach(i=>all[i]=1)); const ok=(x,y)=>buildTravelPath(x,y,all).length>0; return JSON.stringify([[['mtMoonB1F','route4'],['icePath','blackthornCity'],['victoryRoad3F','indigoPlateau'],['hoennVictoryRoadB2F','hoennPokemonLeague'],['graniteCave1F','graniteCaveStevensRoom'],['pokemonMansion','pokemonMansionB1F'],['meteorFalls1F','meteorFallsStevensCave'],['shoalCave','shoalCaveLower'],['ceruleanCave2F','ceruleanCaveB1F'],['mtSilver1F','mtSilver1FTop'],['unionCaveB2F','unionCave']].filter(([x,y])=>!ok(x,y)),state.discoveredLocations.has('newBarkTown'),buildSaveObject().version]); })()")); w.close(); return same(r,[[],false,45]);
+  });
+  await check('v0.60 an older save: holders become aide ids, from the parties themselves',async()=>{
+    const idb=await oldSave(44,"const b2=makeAide('faraday','M. Faraday','F','route1'); state.aides.push(b2); const p=makePokemon('Mew',50,'—','M. Faraday',151,null), lost=makePokemon('Mew',50,'—','Nobody',151,null); state.dex.push(p,lost); b2.party=[p]; state.dex[0].holder='Carl Oak'; state.aides.forEach(x=>delete x.gymTrainers)"), w=await openGame(idb);
+    const r=JSON.parse(w.eval("JSON.stringify([state.dex.map(p=>p.holder||null),state.aides.map(x=>x.gymTrainers),buildSaveObject().version])")); w.close(); return same(r,[['carl-oak','faraday',null],[{},{}],45]);
+  });
+  await check('v0.60 beaten gym trainers survive a reload, for both aides',async()=>{ const idb=new IDBFactory(); let w=await openGame(idb); await w.eval("(async()=>{ state.aides.push(makeAide('faraday','M. Faraday','F','route1')); state.aides[0].gymTrainers={erika:2}; state.aides[1].gymTrainers={brock:1}; await saveGame(); })()"); w.close(); w=await openGame(idb); const r=JSON.parse(w.eval("JSON.stringify(state.aides.map(x=>x.gymTrainers))")); w.close(); return same(r,[{erika:2},{brock:1}]); });
+  await check('v0.60 without internet: the site comes first, a kept version is whole, Google is never touched',async()=>{
+    const code=require('fs').readFileSync(path.join(root,'sw.js'),'utf8'), B='https://x.io/pokeprof/', store=new Map(), on={}, bad=new Set(); let online=true, ver='1';
+    const res=(body,ok=true)=>({ok,body,clone(){ return res(body,ok); },text:async()=>body}), url=u=>String(u&&u.url||u);
+    const cacheOf=n=>{ if(!store.has(n)) store.set(n,new Map()); const m=store.get(n); return {match:async u=>m.get(url(u))||undefined,put:async(u,r)=>{ m.set(url(u),r); },addAll:async us=>{ const rs=[]; for(const u of us){ const r=await net(u); if(!r.ok) throw new Error('bad '+u); rs.push([u,r]); } rs.forEach(([u,r])=>m.set(u,r)); }}; };
+    const net=async u=>{ if(!online) throw new Error('offline'); return bad.has(url(u))?res('broken',false):res(url(u)===B+'pokeprof.html'?"const GAME_VERSION = '"+ver+"'":'v'+ver+' '+url(u)); };
+    const self={registration:{scope:B},location:{origin:'https://x.io'},addEventListener:(k,f)=>{ on[k]=f; },skipWaiting(){},clients:{claim(){}}}, caches={open:async n=>cacheOf(n),keys:async()=>[...store.keys()],delete:async n=>store.delete(n)};
+    new Function('self','caches','fetch','URL','setTimeout',code)(self,caches,net,URL,()=>0);
+    const keep=async v=>{ let p; on.message({data:{keep:v,files:['pokedex.js?v='+v]},waitUntil:x=>{ p=x; }}); await p; }, ask=async u=>{ let p=null; on.fetch({request:{method:'GET',url:u},respondWith:x=>{ p=x; }}); if(!p) return 'untouched'; try{ return (await p).body; }catch(e){ return 'failed'; } };
+    const out=[], page=B+'pokeprof.html'; await keep('1'); online=false; out.push(await ask(page+'?a=1'),await ask(B+'pokedex.js?v=1')); online=true; ver='2'; out.push(await ask(page)); bad.add(B+'pokedex.js?v=2'); await keep('2'); online=false; out.push(await ask(page)); online=true; bad.clear(); await keep('2'); online=false; out.push(await ask(page),await ask(B+'pokedex.js?v=2'),[...store.keys()].filter(k=>/game/.test(k)).length,await ask('https://www.gstatic.com/firebasejs/x.js'),await ask('https://x.io/__/auth/handler'));
+    online=true; await ask('https://x.io/pokeprof-assets/a.png'); online=false; out.push(await ask('https://x.io/pokeprof-assets/a.png'),await ask('https://x.io/pokeprof-assets/b.png')); const g=v=>"const GAME_VERSION = '"+v+"'";
+    return same(out,[g(1),'v1 '+B+'pokedex.js?v=1',g(2),g(1),g(2),'v2 '+B+'pokedex.js?v=2',1,'untouched','untouched','v2 https://x.io/pokeprof-assets/a.png','failed']);
   });
   await check('v0.59 Union Cave - 1FS\'s records move into Union Cave 1F, once',async()=>{
     const idb=await oldSave(43,"state.aides[0].currentLocation=state.aides[0].missionDestination='unionCave1FS'; state.visitedLocations.add('unionCave1FS'); state.locationEncounterLog={unionCave:{'41|':{seen:5,caught:2}},unionCave1FS:{'41|':{seen:3,caught:1},'74|':{seen:1,caught:0}}}; state.locationMethodPrefs={unionCave1FS:{methods:['surf'],weights:{surf:1},knownMethods:['cave','surf']}}"), out=[];
@@ -385,7 +481,7 @@ async function startupTests(results){
     const idb=await oldSave(44,"state.visitedLocations=new Set(['lilycoveCity','mtMoonB2F','route5']); state.discoveredLocations=new Set(['lilycoveCity','mtMoonB2F','route5']); state.aides[0].currentLocation='lilycoveCity'"), w=await openGame(idb); const r=JSON.parse(w.eval("JSON.stringify(['sSTidal','route121','route4','mtMoonB1FE','route6','route122'].map(x=>state.discoveredLocations.has(x)))")); w.close(); return same(r,[true,true,true,true,true,false]);
   });
   await check('v0.59 a catch-up is saved at once, so reloading right after opening keeps it',async()=>{
-    const idb=new IDBFactory(); let w=await openGame(idb); await w.eval("(async()=>{ const p=makePokemon('Mewtwo',90,'—',state.aides[0].name,150,null); state.dex.push(p); state.aides[0].party=[p]; state.aides[0].currentLocation=state.aides[0].missionDestination='route1'; state.totalSightings=0; const b=buildSaveObject; buildSaveObject=function(){ const o=b.apply(this,arguments); o.savedAt=Date.now()-6*3600e3; if(o.state) o.state.lastSaved=o.savedAt; return o; }; await saveGame(); })()"); w.close();
+    const idb=new IDBFactory(); let w=await openGame(idb); await w.eval("(async()=>{ const p=makePokemon('Mewtwo',90,'—',state.aides[0].id,150,null); state.dex.push(p); state.aides[0].party=[p]; state.aides[0].currentLocation=state.aides[0].missionDestination='route1'; state.totalSightings=0; const b=buildSaveObject; buildSaveObject=function(){ const o=b.apply(this,arguments); o.savedAt=Date.now()-6*3600e3; if(o.state) o.state.lastSaved=o.savedAt; return o; }; await saveGame(); })()"); w.close();
     w=await openGame(idb); for(let i=0;i<60&&w.eval('!!_offlineJob');i++) await sleep(50); await sleep(150); const n=w.eval('state.totalSightings'); w.close(); w=await openGame(idb); for(let i=0;i<20;i++) await sleep(20); const m=w.eval('state.totalSightings'); w.close(); return n>300&&m>=n&&m<n+20||'first open '+n+', after the reload '+m;
   });
   await check('v0.59 the catch-up limit is 10 seconds of working time, not of waiting',async()=>{

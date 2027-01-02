@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>PokeProf</title>
-<!-- v0.57 — installable to the Home Screen (manifest.webmanifest). No service worker. -->
+<!-- v0.57 — installable to the Home Screen (manifest.webmanifest); opens without internet through sw.js. -->
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-tab.png">
@@ -87,16 +87,16 @@ window.PokeProfCrash=(function(){
   return {read,record,report,box};
 })();
 </script>
-<script src="pokedex.js?v=0.59"></script>
-<script src="encounters.js?v=0.59"></script>
-<script src="locations.js?v=0.59"></script>
-<script src="connections.js?v=0.59"></script>
-<script src="mapart.js?v=0.59"></script>
-<script src="typechart.js?v=0.59"></script>
-<script src="evotree.js?v=0.59"></script>
-<script src="items.js?v=0.59"></script>
-<script src="trainers.js?v=0.59"></script>
-<script src="info.js?v=0.59"></script>
+<script src="pokedex.js?v=0.60"></script>
+<script src="encounters.js?v=0.60"></script>
+<script src="locations.js?v=0.60"></script>
+<script src="connections.js?v=0.60"></script>
+<script src="mapart.js?v=0.60"></script>
+<script src="typechart.js?v=0.60"></script>
+<script src="evotree.js?v=0.60"></script>
+<script src="items.js?v=0.60"></script>
+<script src="trainers.js?v=0.60"></script>
+<script src="info.js?v=0.60"></script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
@@ -788,7 +788,7 @@ function buildRouteTable(locationId,trainerBag=state.aides[0].trainerBag){
 
 const ENC_INTERVAL_OPEN = 10;
 const ENC_INTERVAL_CLOSED = 30;
-const GAME_VERSION = '0.59';
+const GAME_VERSION = '0.60';
 const FRIENDSHIP_THRESHOLD = 220;
 const LEVEL_RULEOUT_THRESHOLD = 65;
 const MOVE_POWER_CAP = 120;
@@ -878,17 +878,17 @@ function useItemFromBag(itemId, pokemon){
     const heal=parseInt(item.effectValue)||20;
     const healed=Math.min(heal,pokemon.maxHP-pokemon.currentHP);
     pokemon.currentHP=Math.min(pokemon.maxHP,pokemon.currentHP+heal);
-    addLog(item.name+' used on '+getDisplayName(pokemon)+': +'+healed+' HP ('+pokemon.currentHP+'/'+pokemon.maxHP+')','info','itemUsage',(state.aides.find(a=>a.name===pokemon.holder)||{}).id||'general');
+    addLog(item.name+' used on '+getDisplayName(pokemon)+': +'+healed+' HP ('+pokemon.currentHP+'/'+pokemon.maxHP+')','info','itemUsage',holderId(pokemon));
   } else if(item.effect==='heal-hp-full'){
     const healed=pokemon.maxHP-pokemon.currentHP;
     pokemon.currentHP=pokemon.maxHP;
-    addLog(item.name+' used on '+getDisplayName(pokemon)+': +'+healed+' HP (full)','info','itemUsage',(state.aides.find(a=>a.name===pokemon.holder)||{}).id||'general');
+    addLog(item.name+' used on '+getDisplayName(pokemon)+': +'+healed+' HP (full)','info','itemUsage',holderId(pokemon));
   } else if(item.effect==='revive-half'){
     pokemon.currentHP=Math.floor(pokemon.maxHP/2);
-    addLog(item.name+' used: '+getDisplayName(pokemon)+' revived to '+pokemon.currentHP+' HP','info','itemUsage',(state.aides.find(a=>a.name===pokemon.holder)||{}).id||'general');
+    addLog(item.name+' used: '+getDisplayName(pokemon)+' revived to '+pokemon.currentHP+' HP','info','itemUsage',holderId(pokemon));
   } else if(item.effect==='revive-full'){
     pokemon.currentHP=pokemon.maxHP;
-    addLog(item.name+' used: '+getDisplayName(pokemon)+' fully revived','info','itemUsage',(state.aides.find(a=>a.name===pokemon.holder)||{}).id||'general');
+    addLog(item.name+' used: '+getDisplayName(pokemon)+' fully revived','info','itemUsage',holderId(pokemon));
   }
   state.professorBag[itemId]--;
   if(state.professorBag[itemId]<=0) delete state.professorBag[itemId];
@@ -908,6 +908,7 @@ function makeAide(id,name,emoji,startLocation){
     trainerBag:{},
     gymProgress:{},
     badgeOrder:[],
+    gymTrainers:{},
     lastHealLocation:startLocation,
     wanderMode:false, wanderMetric:'encounters',
     expShareActive:false,
@@ -943,6 +944,11 @@ let state={
   logCustomFilters:{categories:{},aides:{},toggles:{}},
   logMilestones:[]
 };
+
+// p.holder is the aide's id, never its name (names can change).
+function holderAide(p){ return (p&&p.holder&&state.aides.find(a=>a.id===p.holder))||null; }
+function holderId(p){ const a=holderAide(p); return a?a.id:'general'; }
+function holderName(p){ const a=holderAide(p); return a?a.name:''; }
 
 // ── MAKE POKEMON ──
 // Needed for the CheatN cheat code's form picker to actually spawn the chosen form rather than always the
@@ -1441,53 +1447,67 @@ function getBattleSpeed(p){
   return calcStat(entry?entry.baseSpd:0,p.level);
 }
 
-// A move can't be used a 3rd consecutive turn in a row — history is a {catchId:[last two move keys]} map the
-// caller owns and resets (delete history[catchId]) whenever that Pokemon switches out and back in.
+const moveKey=m=>m.type+'|'+m.category;
+// A move can't be used a 3rd consecutive turn in a row — history is a {id:[last two move keys]} map the caller owns
+// and resets (delete history[id]) whenever that Pokemon switches out. The only move a Pokemon has never rests.
+function restingMoveKey(p,history){
+  const recent=(history&&history[p.id])||[];
+  const key=(recent.length===2&&recent[0]===recent[1])?recent[0]:null;
+  return key&&(p.equippedMoves||[]).some(m=>m&&moveKey(m)!==key)?key:null;
+}
 function selectAIMove(attacker,defender,history){
   const moves=(attacker.equippedMoves||[]).filter(m=>m);
   if(!moves.length) return null;
   const scored=moves.map(m=>({move:m,dmg:calcBattleDamage(attacker,defender,m)}));
   scored.sort((a,b)=>b.dmg-a.dmg);
-  const moveKey=m=>m.type+'|'+m.category;
-  const recent=(history&&history[attacker.id])||[];
-  const banned=(recent.length===2&&recent[0]===recent[1])?recent[0]:null;
-  const pick=scored.find(s=>moveKey(s.move)!==banned)||scored[0];
-  return pick.move;
+  const resting=restingMoveKey(attacker,history);
+  return (scored.find(s=>moveKey(s.move)!==resting)||scored[0]).move;
 }
 
-function runBattleTurn(attacker,defender,history){
-  const move=selectAIMove(attacker,defender,history);
-  if(!move) return {damage:0,move:null,isCrit:false};
-  const baseDmg=calcBattleDamage(attacker,defender,move);
-  const {damage:dmg,isCrit}=applyCrit(baseDmg);
-  defender.currentHP=Math.max(0,defender.currentHP-dmg);
-  if(!history[attacker.id]) history[attacker.id]=[];
-  history[attacker.id].push(move.type+'|'+move.category);
-  if(history[attacker.id].length>2) history[attacker.id].shift();
-  return {damage:dmg,move,isCrit};
-}
-
-// Multi-Pokemon gauntlet: speed-based turn order (random tie-break), auto-cycles to the next non-fainted
-// teammate on either side, ends when a full team of up to 6 is fainted.
-function runTrainerBattle(playerTeam,enemyTeam){
-  const history={};
-  let playerActive=playerTeam.find(p=>p.currentHP>0);
-  let enemyActive=enemyTeam.find(p=>p.currentHP>0);
-  const log=[];
-  while(playerActive&&enemyActive){
-    const pFirst=getBattleSpeed(playerActive)>getBattleSpeed(enemyActive)||
-      (getBattleSpeed(playerActive)===getBattleSpeed(enemyActive)&&Math.random()<0.5);
-    const order=pFirst?[[playerActive,enemyActive],[enemyActive,playerActive]]:[[enemyActive,playerActive],[playerActive,enemyActive]];
-    for(const [atk,def] of order){
-      if(atk.currentHP<=0||def.currentHP<=0) continue;
-      const result=runBattleTurn(atk,def,history);
-      log.push({attacker:atk.id,defender:def.id,damage:result.damage,move:result.move,isCrit:result.isCrit});
-      if(def.currentHP<=0) log.push({faint:def.id});
-    }
-    if(playerActive.currentHP<=0){ delete history[playerActive.id]; playerActive=playerTeam.find(p=>p.currentHP>0); }
-    if(enemyActive.currentHP<=0){ delete history[enemyActive.id]; enemyActive=enemyTeam.find(p=>p.currentHP>0); }
+// ── One trainer battle, a turn at a time ──
+// The computer's battles and the ones the player picks moves in run on the same functions. f.p / f.e are the two
+// Pokemon out now; null means that side has nobody left.
+const isUp=p=>p.currentHP>0;
+function makeFight(player,enemy){ return {player,enemy,p:player.find(isUp)||null,e:enemy.find(isUp)||null,history:{},log:[]}; }
+function fightAttack(f,atk,def,move){
+  move=move||selectAIMove(atk,def,f.history);
+  let damage=0, isCrit=false;
+  if(move){
+    const hit=applyCrit(calcBattleDamage(atk,def,move)); damage=hit.damage; isCrit=hit.isCrit;
+    def.currentHP=Math.max(0,def.currentHP-damage);
+    const h=f.history[atk.id]||(f.history[atk.id]=[]);
+    h.push(moveKey(move)); if(h.length>2) h.shift();
   }
-  return {winner:playerTeam.some(p=>p.currentHP>0)?'player':'enemy',log};
+  f.log.push({attacker:atk.id,defender:def.id,damage,move,isCrit});
+  if(!isUp(def)) f.log.push({faint:def.id});
+}
+function fightSend(f,side,next){ // side 'p' or 'e'
+  if(f[side]) delete f.history[f[side].id];
+  f[side]=next||null;
+  if(next) f.log.push({send:next.id});
+}
+// Speed decides who goes first, a coin on a tie. playerMove: the move the player picked, or null for the computer's.
+function fightTurn(f,playerMove){
+  const p=f.p, e=f.e, ps=getBattleSpeed(p), es=getBattleSpeed(e);
+  const order=(ps>es||(ps===es&&Math.random()<0.5))?[[p,e],[e,p]]:[[e,p],[p,e]];
+  for(const [atk,def] of order){
+    if(!isUp(atk)||!isUp(def)) continue;
+    fightAttack(f,atk,def,atk===p?playerMove:null);
+  }
+  if(!isUp(e)) fightSend(f,'e',f.enemy.find(isUp));
+}
+function fightSwitch(f,next){ fightSend(f,'p',next); fightAttack(f,f.e,f.p,null); } // switching is the turn
+function fightWinner(f){ return !f.player.some(isUp)?'enemy':!f.enemy.some(isUp)?'player':null; }
+function fightToEnd(f){
+  while(!fightWinner(f)){
+    if(!isUp(f.p)) fightSend(f,'p',f.player.find(isUp));
+    fightTurn(f,null);
+  }
+}
+function runTrainerBattle(playerTeam,enemyTeam){
+  const f=makeFight(playerTeam,enemyTeam);
+  if(f.p&&f.e) fightToEnd(f);
+  return {winner:playerTeam.some(isUp)?'player':'enemy',log:f.log};
 }
 
 // ── GYM / TRAINER BATTLE SYSTEM — Triggers, Badges, Level Cap ──
@@ -1558,25 +1578,67 @@ function getEnemyIVForTier(tier){
   if(tier===9) return 25;
   return 20;
 }
+function makeEnemy(slot,level,iv,id){
+  const s=getPokemonEntry(slot.dexId);
+  const maxHP=calcMaxHP(null,level,slot.dexId,iv);
+  const stats=s?{
+    atk:calcStat(s.baseAtk,level,iv), def:calcStat(s.baseDef,level,iv),
+    spatk:calcStat(s.baseSpatk,level,iv), spdef:calcStat(s.baseSpdef,level,iv),
+    spd:calcStat(s.baseSpd,level,iv)
+  }:{atk:0,def:0,spatk:0,spdef:0,spd:0};
+  const moves=[1,2,3,4].map(n=>{
+    const type=slot['move'+n+'Type'],cat=slot['move'+n+'Category'],pow=slot['move'+n+'Power'];
+    return (type&&cat&&pow)?{type,category:cat,power:pow}:null;
+  });
+  return {id,pokedexId:slot.dexId,level,currentHP:maxHP,maxHP,stats,equippedMoves:moves};
+}
 function buildEnemyTeam(trainerId,tier,gauntletOrder){
   if(typeof getTrainerRoster!=='function') return [];
-  const roster=getTrainerRoster(trainerId,tier,gauntletOrder);
-  const iv=getEnemyIVForTier(tier);
-  return roster.map(slot=>{
-    const s=getPokemonEntry(slot.dexId);
-    const maxHP=calcMaxHP(null,slot.level,slot.dexId,iv);
-    const stats=s?{
-      atk:calcStat(s.baseAtk,slot.level,iv), def:calcStat(s.baseDef,slot.level,iv),
-      spatk:calcStat(s.baseSpatk,slot.level,iv), spdef:calcStat(s.baseSpdef,slot.level,iv),
-      spd:calcStat(s.baseSpd,slot.level,iv)
-    }:{atk:0,def:0,spatk:0,spdef:0,spd:0};
-    const moves=[1,2,3,4].map(n=>{
-      const type=slot['move'+n+'Type'],cat=slot['move'+n+'Category'],pow=slot['move'+n+'Power'];
-      return (type&&cat&&pow)?{type,category:cat,power:pow}:null;
-    });
-    return {id:'enemy-'+trainerId+'-'+tier+'-'+(gauntletOrder||0)+'-'+slot.slotIndex,
-      pokedexId:slot.dexId,level:slot.level,currentHP:maxHP,maxHP,stats,equippedMoves:moves};
-  });
+  return getTrainerRoster(trainerId,tier,gauntletOrder).map(slot=>
+    makeEnemy(slot,slot.level,getEnemyIVForTier(tier),'enemy-'+trainerId+'-'+tier+'-'+(gauntletOrder||0)+'-'+slot.slotIndex));
+}
+
+// ── GYM TRAINERS ── who stands before the leader until this aide has the badge (DESIGN.md "Gym Trainers").
+function gymTrainersOf(trainerId){ return (typeof GYM_TRAINERS!=='undefined'&&GYM_TRAINERS[trainerId])||[]; }
+function gymTrainerName(t){ return t[0]+' '+t[1]; }
+// The first one still standing, or -1 when it's the leader's turn.
+function nextGymTrainer(aide,trainerId){
+  if(hasGymBadge(trainerId,aide.trainerBag)) return -1;
+  const beaten=(aide.gymTrainers&&aide.gymTrainers[trainerId])||0;
+  return beaten<gymTrainersOf(trainerId).length?beaten:-1;
+}
+function markGymTrainerBeaten(aide,trainerId,i){
+  if(!aide.gymTrainers) aide.gymTrainers={};
+  aide.gymTrainers[trainerId]=Math.max(aide.gymTrainers[trainerId]||0,i+1);
+}
+function gymTrainerTeamSize(tier,i,count){ return tier<=2?1:tier<=4?1+i%2:tier>8||i===count-1?3:2; }
+function buildGymTrainerTeam(trainerId,tier,i){
+  const lead=getTrainerRoster(trainerId,tier); if(!lead.length) return [];
+  const pool=tier>=3?lead.slice(0,-1):lead.slice();
+  if(tier>1&&tier<=8) getTrainerRoster(trainerId,tier-1).forEach(r=>{ if(!lead.some(x=>x.dexId===r.dexId)) pool.push(r); });
+  const size=gymTrainerTeamSize(tier,i,gymTrainersOf(trainerId).length);
+  const level=Math.max(...lead.map(r=>r.level))-4-size;
+  return Array.from({length:size},(_,j)=>makeEnemy(pool[(i+j)%pool.length],level,getEnemyIVForTier(tier),'enemy-'+trainerId+'-'+tier+'-t'+i+'-'+(j+1)));
+}
+function isTownGym(trainerId){ return !isIndigoTrainer(trainerId)&&!requiresChampionTrainer(trainerId); }
+// Every regular gym is in a town that heals, so it's free there. Red and Steven aren't: potions, as always.
+function healBeforeGymFight(trainerId,idx){
+  if(isTownGym(trainerId)) state.aides[idx].party.forEach(p=>{ p.currentHP=p.maxHP; });
+  else healPartyBeforeGymBattle(idx);
+}
+// The whole gym in one go: every trainer still standing, then the leader. Stops at the first loss. `fight` is
+// runOneGymBattle() or its silent twin; the result's `trainer` is who won against us, if it wasn't the leader.
+function runGymRun(trainerId,tier,idx,fight,onBeaten){
+  const aide=state.aides[idx];
+  for(let i=nextGymTrainer(aide,trainerId);i>=0;i=nextGymTrainer(aide,trainerId)){
+    healBeforeGymFight(trainerId,idx);
+    const result=fight(buildGymTrainerTeam(trainerId,tier,i),idx);
+    if(result.winner!=='player') return Object.assign(result,{trainer:gymTrainersOf(trainerId)[i]});
+    markGymTrainerBeaten(aide,trainerId,i);
+    if(onBeaten) onBeaten(gymTrainersOf(trainerId)[i]);
+  }
+  healBeforeGymFight(trainerId,idx);
+  return fight(buildEnemyTeam(trainerId,tier),idx);
 }
 
 function recordBadgeEarned(aide,badgeId){
@@ -1599,6 +1661,7 @@ function awardGymWin(trainerId,tier,idx=0){
   if(!alreadyEarned){
     aide.trainerBag[badgeId]=(aide.trainerBag[badgeId]||0)+1;
     recordBadgeEarned(aide,badgeId);
+    if(aide.gymTrainers) delete aide.gymTrainers[trainerId]; // rematches are the leader alone
     const badgeItem=getItem(badgeId);
     const icon=trophy?'🏆':'🎖';
     const badgeMsg=icon+' '+aide.name+' earned: '+(badgeItem?badgeItem.name:badgeId)+'!';
@@ -1672,20 +1735,27 @@ function awardPerKOExp(result,enemyTeam,silent,idx=0,totals=null){
   });
 }
 
-function runOneGymBattle(enemyTeam,idx=0){
-  const aide=state.aides[idx];
-  const playerTeam=aide.party.filter(p=>p.currentHP>0).map(p=>({id:p.id,pokedexId:p.pokedexId,formName:p.formName||null,level:p.level,currentHP:p.currentHP,maxHP:p.maxHP,stats:p.stats,equippedMoves:p.equippedMoves||[]}));
-  if(!playerTeam.length||!enemyTeam.length) return {winner:'enemy',log:[]};
-  const result=runTrainerBattle(playerTeam,enemyTeam);
+// A battle copies the party and only touches the real one when it's over.
+function partyForBattle(aide){
+  return aide.party.map(p=>({id:p.id,pokedexId:p.pokedexId,species:p.species,nickname:p.nickname||null,formName:p.formName||null,isShiny:p.isShiny||false,level:p.level,currentHP:p.currentHP,maxHP:p.maxHP,stats:p.stats,equippedMoves:p.equippedMoves||[]}));
+}
+function applyGymBattle(playerTeam,enemyTeam,result,idx,silent){
   playerTeam.forEach(pt=>{
-    const real=aide.party.find(p=>p.id===pt.id);
+    const real=state.aides[idx].party.find(p=>p.id===pt.id);
     if(real) real.currentHP=pt.currentHP;
   });
-  const expTotals={};
-  awardPerKOExp(result,enemyTeam,false,idx,expTotals);
-  emitExpSummary(expTotals,idx);
+  const expTotals=silent?null:{};
+  awardPerKOExp(result,enemyTeam,silent,idx,expTotals);
+  if(!silent) emitExpSummary(expTotals,idx);
+}
+function runOneGymBattle(enemyTeam,idx=0,silent=false){
+  const playerTeam=partyForBattle(state.aides[idx]);
+  if(!playerTeam.some(isUp)||!enemyTeam.length) return {winner:'enemy',log:[]};
+  const result=runTrainerBattle(playerTeam,enemyTeam);
+  applyGymBattle(playerTeam,enemyTeam,result,idx,silent);
   return result;
 }
+function runOneGymBattleSilent(enemyTeam,idx=0){ return runOneGymBattle(enemyTeam,idx,true); }
 
 function runGymEncounter(trainerId,tier,idx=0){
   const aide=state.aides[idx];
@@ -1694,15 +1764,13 @@ function runGymEncounter(trainerId,tier,idx=0){
   const gymName=locData?locData.name:trainerId;
 
   if(!isGauntlet){
-    healPartyBeforeGymBattle(idx);
-    const enemyTeam=buildEnemyTeam(trainerId,tier);
-    const result=runOneGymBattle(enemyTeam,idx);
+    const result=runGymRun(trainerId,tier,idx,runOneGymBattle,t=>addLog('⚔ '+aide.name+' beat '+gymTrainerName(t)+' in the '+gymName+' gym.','win','gymBadges',aide.id));
     if(result.winner==='player'){
       addLog('⚔ '+aide.name+' defeated '+gymName+' (Tier '+tier+')!','win','gymBadges',aide.id);
       awardGymWin(trainerId,tier,idx);
       document.getElementById('enc-body').textContent='Won gym battle at '+gymName+' (Tier '+tier+')!';
     } else {
-      addLog('⚔ '+aide.name+' lost to '+gymName+' (Tier '+tier+'). Try again.','fail','gymBadges',aide.id,'gymLoss');
+      addLog('⚔ '+aide.name+' lost to '+(result.trainer?gymTrainerName(result.trainer)+' in the '+gymName+' gym':gymName)+' (Tier '+tier+'). Try again.','fail','gymBadges',aide.id,'gymLoss');
       document.getElementById('enc-body').textContent='Lost gym battle at '+gymName+'.';
     }
     aide.currentEncounter=null;
@@ -1739,19 +1807,6 @@ function runGymEncounter(trainerId,tier,idx=0){
   requestSave(); /* v0.51 batched */
 }
 
-function runOneGymBattleSilent(enemyTeam,idx=0){
-  const aide=state.aides[idx];
-  const playerTeam=aide.party.filter(p=>p.currentHP>0).map(p=>({id:p.id,pokedexId:p.pokedexId,formName:p.formName||null,level:p.level,currentHP:p.currentHP,maxHP:p.maxHP,stats:p.stats,equippedMoves:p.equippedMoves||[]}));
-  if(!playerTeam.length||!enemyTeam.length) return {winner:'enemy',log:[]};
-  const result=runTrainerBattle(playerTeam,enemyTeam);
-  playerTeam.forEach(pt=>{
-    const real=aide.party.find(p=>p.id===pt.id);
-    if(real) real.currentHP=pt.currentHP;
-  });
-  awardPerKOExp(result,enemyTeam,true,idx);
-  return result;
-}
-
 function awardGymWinSilent(trainerId,tier,summary,idx=0){
   const aide=state.aides[idx];
   if(!aide.gymProgress) aide.gymProgress={};
@@ -1765,6 +1820,7 @@ function awardGymWinSilent(trainerId,tier,summary,idx=0){
   if(!alreadyEarned){
     aide.trainerBag[badgeId]=(aide.trainerBag[badgeId]||0)+1;
     recordBadgeEarned(aide,badgeId);
+    if(aide.gymTrainers) delete aide.gymTrainers[trainerId]; // rematches are the leader alone
     summary.badgesEarned=(summary.badgesEarned||0)+1;
     // Offline stays silent in the Full log, but the kept-forever list still records it (same wording as
     // awardGymWin()), so a badge earned while away is never missing from it.
@@ -1781,8 +1837,7 @@ function awardGymWinSilent(trainerId,tier,summary,idx=0){
 function runGymEncounterSilent(trainerId,tier,summary,idx=0){
   const isGauntlet=isIndigoTrainer(trainerId)&&(tier===9||tier===10);
   if(!isGauntlet){
-    healPartyBeforeGymBattle(idx);
-    const result=runOneGymBattleSilent(buildEnemyTeam(trainerId,tier),idx);
+    const result=runGymRun(trainerId,tier,idx,runOneGymBattleSilent);
     if(result.winner==='player'){ summary.gymWins++; awardGymWinSilent(trainerId,tier,summary,idx); }
     else { summary.gymLosses++; return wanderAfterGymLoss(idx,true); }
     return false;
@@ -1838,16 +1893,40 @@ const TRAINER_SPRITE_MAP={
   'Wallace':ASSET_BASE+'trainers/wallace.png',
   'Steven':ASSET_BASE+'trainers/steven.png'
 };
-function getTrainerPortraitHtml(trainerName){
-  const url=TRAINER_SPRITE_MAP[trainerName];
+function gymTrainerPicUrl(t){ return ASSET_BASE+'trainers/gym/'+t[2]+'.png'; }
+function getTrainerPortraitHtml(url,size=56){
+  const none='<span style="font-size:'+Math.round(size*0.7)+'px;">🧑</span>';
   return url
-    ?'<img alt="" src="'+url+'" style="width:56px;height:56px;image-rendering:pixelated;border-radius:6px;" onerror="this.outerHTML=\'<span style=&quot;font-size:40px;&quot;>🧑</span>\'">'
-    :'<span style="font-size:40px;">🧑</span>';
+    ?'<img alt="" src="'+url+'" style="width:'+size+'px;height:'+size+'px;object-fit:contain;image-rendering:pixelated;border-radius:6px;flex-shrink:0;" onerror="this.outerHTML=\''+none.replace(/"/g,'&quot;')+'\'">'
+    :none;
 }
 
-// Transient in-flight battle state — never persisted meaningfully (battle is atomic/blocking, nothing survives
-// an app close mid-battle, no SAVE_VERSION impact).
-let watchedBattle=null; // {trainerId,tier,isGauntlet,leg}
+// Transient, never saved: a watched fight counts only when it ends, so closing the game means it didn't happen.
+// trainer: index of the gym trainer being fought, -1 for the leader. list: came from the gym's list of trainers.
+let watchedBattle=null; // {trainerId,tier,isGauntlet,leg,aideIndex,list,trainer,screen}
+// The fighting aide waits: no encounters or walking, or its real party would change under the fight.
+function isAideFighting(idx){ return !!watchedBattle&&(watchedBattle.aideIndex||0)===idx; }
+const WATCH_KEEP_SECS=600;
+// Back after a long time away: a fight being picked is dropped, one the computer plays is finished first. Must run
+// before the catch-up, which needs the aide free.
+function endWatchedBattleAfterAway(secsAway){
+  if(!watchedBattle||secsAway<WATCH_KEEP_SECS) return;
+  const b=watchedBattle.screen;
+  if(b&&b.auto&&b.view!=='done') endWatchedFight(b);
+  closeWatchedBattle();
+}
+// Device-local: whether the player picks the moves in watched battles.
+const PICK_MOVES_KEY='pokeprof_pick_moves';
+function picksMoves(){ try{ return localStorage.getItem(PICK_MOVES_KEY)==='1'; }catch(e){ return false; } }
+function togglePickMoves(){
+  try{ localStorage.setItem(PICK_MOVES_KEY,picksMoves()?'0':'1'); }catch(e){}
+  document.querySelectorAll('.pick-moves-row').forEach(el=>{ el.outerHTML=pickMovesRowHtml(); });
+}
+function pickMovesRowHtml(){
+  const on=picksMoves();
+  return '<div class="pick-moves-row" role="switch" tabindex="0" aria-checked="'+on+'" onclick="togglePickMoves()" style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding:6px 0;font-size:11px;color:var(--main-text);cursor:pointer;"><span>I pick the moves</span>'
+    +'<span style="background:'+(on?'#2ecc71':'#555')+';border-radius:10px;width:36px;height:20px;position:relative;flex-shrink:0;"><i style="position:absolute;'+(on?'right':'left')+':2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff;"></i></span></div>';
+}
 
 function updateBattleGymButton(idx=0){
   const aide=state.aides[idx];
@@ -1864,7 +1943,7 @@ function updateBattleGymButton(idx=0){
 }
 
 function startWatchedGymBattle(trainerId,aideIndex=0){
-  if(watchedBattle) return; // already mid-flow
+  if(watchedBattle||_offlineJob) return; // already mid-flow, or still catching up on time away
   if(!getLeadPokemon(aideIndex)){
     addLog('Your whole team has fainted — heal up before challenging a gym.','fail','gymBadges',state.aides[aideIndex].id);
     return;
@@ -1872,8 +1951,51 @@ function startWatchedGymBattle(trainerId,aideIndex=0){
   const tier=getForcedTier(trainerId,state.aides[aideIndex].trainerBag);
   if(tier==null) return;
   const isGauntlet=isIndigoTrainer(trainerId)&&(tier===9||tier===10);
-  watchedBattle={trainerId,tier,isGauntlet,leg:1,aideIndex};
-  showTeamOrderModal();
+  const list=!isGauntlet&&isTownGym(trainerId)&&gymTrainersOf(trainerId).length>0&&!hasGymBadge(trainerId,state.aides[aideIndex].trainerBag);
+  watchedBattle={trainerId,tier,isGauntlet,leg:1,aideIndex,list,trainer:-1,screen:null};
+  if(list) showGymList(); else showTeamOrderModal();
+}
+
+// ── The gym's list: its trainers, the leader, and the party between fights ──
+function hpBarHtml(pct){ return '<div style="background:var(--main-bg);border-radius:3px;height:8px;margin:3px 0;overflow:hidden;"><div style="height:100%;width:'+pct+'%;background:'+(pct>50?'#2ecc71':pct>20?'#f4d03f':'#e63946')+';transition:width 0.3s;"></div></div>'; }
+function hpPct(hp,max){ return Math.max(0,Math.min(100,hp/max*100)); }
+function battleBenchHtml(team,hpOf,activeId){
+  return '<div style="display:flex;gap:4px;justify-content:center;">'+team.map(p=>'<div style="flex:1 1 0;max-width:54px;text-align:center;border-radius:5px;'+(p.id===activeId?'outline:1px solid #f4d03f;':'')+'opacity:'+(hpOf(p)>0?'1':'0.35')+';"><img alt="" src="'+getSpriteUrl(p.pokedexId,'',p.isShiny||false,p.formName)+'" style="width:40px;height:40px;image-rendering:pixelated;" onerror="this.style.visibility=\'hidden\'">'+hpBarHtml(hpPct(hpOf(p),p.maxHP))+'</div>').join('')+'</div>';
+}
+function showGymList(){
+  ['gymlist-modal','battle-modal','teamorder-modal'].forEach(id=>{ const m=document.getElementById(id); if(m) m.remove(); });
+  const modal=document.createElement('div');
+  modal.id='gymlist-modal';
+  modal.style.cssText='position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.9);z-index:1200;display:flex;align-items:center;justify-content:center;padding:16px;';
+  document.body.appendChild(modal);
+  renderGymList();
+}
+function renderGymList(){
+  const modal=document.getElementById('gymlist-modal'), w=watchedBattle; if(!modal||!w) return;
+  const aide=state.aides[w.aideIndex], next=nextGymTrainer(aide,w.trainerId), trainers=gymTrainersOf(w.trainerId);
+  const loc=getLocation(aide.currentLocation), leader=getTrainerDisplayName(w.trainerId);
+  const row=(pic,name,note,done,isNext)=>'<div class="gymlist-row" style="display:flex;align-items:center;gap:10px;background:var(--main-bg);border:1px solid '+(isNext?'#f4d03f':'transparent')+';border-radius:6px;padding:5px 8px;margin-bottom:5px;opacity:'+(done?'0.5':'1')+';">'+getTrainerPortraitHtml(pic,44)
+    +'<div style="flex:1;"><div style="color:#fff;font-size:12px;">'+name+'</div><div style="color:'+(done?'#2ecc71':isNext?'#f4d03f':'var(--main-text-secondary)')+';font-size:10px;margin-top:2px;">'+note+'</div></div></div>';
+  const size=n=>n+' Pokémon';
+  const rows=trainers.map((t,i)=>{
+    const done=next<0||i<next, isNext=i===next;
+    return row(gymTrainerPicUrl(t),gymTrainerName(t),done?'✓ Beaten':(isNext?'Next · ':'')+size(buildGymTrainerTeam(w.trainerId,w.tier,i).length),done,isNext);
+  }).join('')+row(TRAINER_SPRITE_MAP[leader],leader,(next<0?'Next · ':'')+'Leader · '+size(buildEnemyTeam(w.trainerId,w.tier).length),false,next<0);
+  const hurt=aide.party.some(p=>p.currentHP<p.maxHP), canFight=aide.party.some(isUp);
+  modal.innerHTML='<div style="background:var(--main-panel);border:1px solid var(--accent);border-radius:8px;padding:14px;width:100%;max-width:340px;font-family:\'Courier New\',monospace;max-height:90vh;max-height:90dvh;overflow-y:auto;overscroll-behavior:contain;">'
+    +'<div style="color:var(--accent);font-size:13px;font-weight:bold;">⚔ '+(loc?loc.name:'')+' Gym · Tier '+w.tier+'</div>'
+    +'<div style="color:var(--main-text-muted);font-size:10px;margin:3px 0 10px;">Beaten trainers stay beaten.</div>'
+    +rows
+    +'<div style="margin:12px 0 8px;">'+battleBenchHtml(aide.party,p=>p.currentHP,null)+'</div>'
+    +'<div style="display:flex;gap:8px;"><button '+(hurt?'':'disabled')+' onclick="healInGym()" style="flex:1;padding:10px 6px;">💊 Heal (free)</button><button '+(canFight?'':'disabled')+' onclick="runWatchedBattleLeg()" class="primary" style="flex:1;padding:10px 6px;">⚔ Battle</button></div>'
+    +'<div style="display:flex;gap:8px;margin-top:8px;"><button onclick="showTeamOrderModal()" style="flex:1;padding:10px 6px;">☰ Team order</button><button onclick="closeWatchedBattle()" style="flex:1;padding:10px 6px;">Leave</button></div>'
+    +pickMovesRowHtml()
+    +'</div>';
+}
+function healInGym(){
+  if(!watchedBattle) return;
+  healBeforeGymFight(watchedBattle.trainerId,watchedBattle.aideIndex);
+  renderGymList();
 }
 
 // ── Team Order Prompt ──
@@ -1902,7 +2024,8 @@ function renderTeamOrderModal(){
     '<div style="color:var(--accent);font-size:13px;font-weight:bold;margin-bottom:4px;">⚔ Set Team Order'+legNote+'</div>'+
     '<div style="color:var(--main-text-muted);font-size:10px;margin-bottom:10px;">Drag to reorder — lead Pokémon battles first.</div>'+
     '<div id="teamorder-list">'+rows+'</div>'+
-    '<button onclick="confirmTeamOrder()" class="primary" style="width:100%;margin-top:8px;">▶ Begin Battle</button>'+
+    '<button onclick="confirmTeamOrder()" class="primary" style="width:100%;margin-top:8px;">'+(watchedBattle.list?'✔ Done':'▶ Begin Battle')+'</button>'+
+    (watchedBattle.list?'':pickMovesRowHtml())+
     '</div>';
   enableDragReorder(document.getElementById('teamorder-list'));
 }
@@ -1951,150 +2074,178 @@ function confirmTeamOrder(){
   const reordered=ids.map(id=>byId[id]).filter(Boolean);
   aide.party.length=0; reordered.forEach(p=>aide.party.push(p));
   const modal=document.getElementById('teamorder-modal'); if(modal) modal.remove();
-  runWatchedBattleLeg();
+  if(watchedBattle.list) renderGymList(); else runWatchedBattleLeg();
 }
 
-// ── Battle Resolution + Playback ──
+// ── The fight on screen ──
 function runWatchedBattleLeg(){
-  if(!watchedBattle) return;
-  const idx=watchedBattle.aideIndex||0;
-  const aide=state.aides[idx];
-  if(watchedBattle.isGauntlet) healPartyFullBeforeGauntletLeg(idx);
-  else healPartyBeforeGymBattle(idx);
-  const enemyTeam=buildEnemyTeam(watchedBattle.trainerId,watchedBattle.tier,watchedBattle.isGauntlet?watchedBattle.leg:undefined);
-  const playerSnapshot=aide.party.filter(p=>p.currentHP>0).map(p=>({id:p.id,pokedexId:p.pokedexId,formName:p.formName||null,level:p.level,maxHP:p.maxHP,startHP:p.currentHP,isShiny:p.isShiny||false}));
-  if(!playerSnapshot.length||!enemyTeam.length){
-    showBattleScreen(playerSnapshot,enemyTeam,{winner:'enemy',log:[]});
-    return;
-  }
-  const result=runOneGymBattle(enemyTeam,idx);
-  showBattleScreen(playerSnapshot,enemyTeam,result);
+  const w=watchedBattle; if(!w) return;
+  const idx=w.aideIndex||0, aide=state.aides[idx];
+  if(w.isGauntlet) healPartyFullBeforeGauntletLeg(idx);
+  else if(!w.list) healBeforeGymFight(w.trainerId,idx); // the list has its own Heal button
+  w.trainer=w.list?nextGymTrainer(aide,w.trainerId):-1;
+  const enemyTeam=w.trainer>=0?buildGymTrainerTeam(w.trainerId,w.tier,w.trainer):buildEnemyTeam(w.trainerId,w.tier,w.isGauntlet?w.leg:undefined);
+  showBattleScreen(makeFight(partyForBattle(aide),enemyTeam));
 }
-
 function getTrainerDisplayName(trainerId,leg){
   if(typeof getTrainerRoster!=='function') return trainerId;
   const roster=getTrainerRoster(trainerId,watchedBattle.tier,leg);
   return (roster&&roster[0]&&roster[0].trainerName)||trainerId;
 }
-
-function showBattleScreen(playerTeamSnapshot,enemyTeam,result){
-  const existing=document.getElementById('battle-modal'); if(existing) existing.remove();
+// What's drawn runs behind the fight itself: `hp`, `pId` and `eId` follow the log one entry at a time, while f is
+// already at the end of the turn (or of the whole battle on Auto).
+function showBattleScreen(f){
+  const w=watchedBattle;
+  ['battle-modal','gymlist-modal'].forEach(id=>{ const m=document.getElementById(id); if(m) m.remove(); });
+  const foe=w.trainer>=0?gymTrainersOf(w.trainerId)[w.trainer]:null;
+  const name=foe?gymTrainerName(foe):getTrainerDisplayName(w.trainerId,w.isGauntlet?w.leg:undefined);
+  const b=w.screen={f,name,pic:foe?gymTrainerPicUrl(foe):TRAINER_SPRITE_MAP[name],hp:{},pId:f.p&&f.p.id,eId:f.e&&f.e.id,shown:0,auto:!picksMoves(),view:'intro',line:'',ask:false};
+  [...f.player,...f.enemy].forEach(p=>{ b.hp[p.id]=p.currentHP; });
   const modal=document.createElement('div');
   modal.id='battle-modal';
-  modal.style.cssText='position:fixed;top:0;left:0;width:100%;height:100%;background:var(--main-bg);z-index:1300;display:flex;align-items:center;justify-content:center;padding:16px;';
+  modal.style.cssText='position:fixed;top:0;left:0;width:100%;height:100%;background:var(--main-bg);z-index:1300;display:flex;align-items:center;justify-content:center;padding:12px;';
   document.body.appendChild(modal);
-
-  const trainerName=getTrainerDisplayName(watchedBattle.trainerId,watchedBattle.isGauntlet?watchedBattle.leg:undefined);
-
-  const playerHP={}; playerTeamSnapshot.forEach(p=>playerHP[p.id]=p.startHP);
-  const enemyHP={}; enemyTeam.forEach(e=>enemyHP[e.id]=e.maxHP);
-  let curPlayerIdx=0, curEnemyIdx=0;
-
-  function renderBattleFrame(showTrainerIntro){
-    const p=playerTeamSnapshot[curPlayerIdx], en=enemyTeam[curEnemyIdx];
-    const pEntry=p?getPokemonEntry(p.pokedexId,p.formName):null, enEntry=en?getPokemonEntry(en.pokedexId):null;
-    const pHP=p?Math.max(0,playerHP[p.id]):0, enHP=en?Math.max(0,enemyHP[en.id]):0;
-    const pPct=p?Math.max(0,Math.min(100,(pHP/p.maxHP)*100)):0;
-    const enPct=en?Math.max(0,Math.min(100,(enHP/en.maxHP)*100)):0;
-    const barColor=pct=>pct>50?'#2ecc71':pct>20?'#f4d03f':'#e63946';
-    modal.innerHTML='<div style="background:var(--main-panel);border:1px solid var(--accent);border-radius:8px;padding:16px;width:100%;max-width:340px;max-height:90vh;max-height:90dvh;overflow-y:auto;overscroll-behavior:contain;font-family:\'Courier New\',monospace;">'+
-      (showTrainerIntro?
-        '<div style="text-align:center;padding:20px 0;">'+getTrainerPortraitHtml(trainerName)+'<div style="color:var(--accent);font-size:13px;font-weight:bold;margin-top:8px;">'+trainerName+'</div></div>'
-        :
-        '<div style="margin-bottom:10px;">'+
-          '<div style="color:var(--main-text);font-size:11px;">'+(enEntry?enEntry.name:'???')+' Lv'+(en?en.level:'?')+'</div>'+
-          '<div style="background:var(--main-bg);border-radius:3px;height:8px;margin:3px 0;overflow:hidden;"><div style="height:100%;width:'+enPct+'%;background:'+barColor(enPct)+';transition:width 0.3s;"></div></div>'+
-          '<img alt="" src="'+(en?getSpriteUrl(en.pokedexId,'',en.isShiny||false,en.formName):'')+'" style="width:80px;height:80px;image-rendering:pixelated;display:block;margin:4px auto;" onerror="this.style.display=\'none\'">'+
-        '</div>'+
-        '<div id="battle-log-line" style="color:#f4d03f;font-size:11px;min-height:16px;text-align:center;margin:6px 0;"></div>'+
-        '<div style="margin-top:10px;">'+
-          '<img alt="" src="'+(p?getSpriteUrl(p.pokedexId,'',p.isShiny||false,p.formName):'')+'" style="width:80px;height:80px;image-rendering:pixelated;display:block;margin:4px auto;transform:scaleX(-1);" onerror="this.style.display=\'none\'">'+
-          '<div style="background:var(--main-bg);border-radius:3px;height:8px;margin:3px 0;overflow:hidden;"><div style="height:100%;width:'+pPct+'%;background:'+barColor(pPct)+';transition:width 0.3s;"></div></div>'+
-          '<div style="color:var(--main-text);font-size:11px;">'+(pEntry?pEntry.name:'???')+' Lv'+(p?p.level:'?')+'</div>'+
-        '</div>'
-      )+
-      '<div id="battle-result-area" style="margin-top:12px;"></div>'+
-    '</div>';
-  }
-
-  renderBattleFrame(true);
-  setTimeout(()=>{
-    renderBattleFrame(false);
-    playBattleLog(result.log,0,playerTeamSnapshot,enemyTeam,playerHP,enemyHP,
-      idx=>{curPlayerIdx=idx;}, idx=>{curEnemyIdx=idx;}, renderBattleFrame,
-      ()=>finishWatchedBattle(result));
-  },1400); // "shown briefly" — trainer portrait intro, then battle sprites take over
+  renderBattleScreen();
+  setTimeout(()=>{ if(isBattleScreen(b)){ b.view='play'; playBattle(b); } },1400); // the trainer's picture, shown briefly
 }
-
-// Purely visual — never re-derives HP/winner, only depletes the local playback HP trackers to match what the
-// engine already decided.
-function playBattleLog(log,i,playerTeam,enemyTeam,playerHP,enemyHP,setPIdx,setEIdx,renderFrame,onDone){
-  if(i>=log.length){ onDone(); return; }
-  const entry=log[i];
-  let lineText='';
-  if(entry.faint!==undefined){
-    const pIdx=playerTeam.findIndex(p=>p.id===entry.faint);
-    if(pIdx>=0){
-      const nextIdx=playerTeam.findIndex((p,ix)=>ix>pIdx&&playerHP[p.id]>0);
-      if(nextIdx>=0) setPIdx(nextIdx);
-    }
-    const eIdx=enemyTeam.findIndex(e=>e.id===entry.faint);
-    if(eIdx>=0){
-      const nextIdx=enemyTeam.findIndex((e,ix)=>ix>eIdx&&enemyHP[e.id]>0);
-      if(nextIdx>=0) setEIdx(nextIdx);
-    }
-    lineText='💥 Fainted!';
-  } else if(entry.move){
-    const isPlayerAttacker=playerTeam.some(p=>p.id===entry.attacker);
-    const attackerObj=isPlayerAttacker?playerTeam.find(p=>p.id===entry.attacker):enemyTeam.find(e=>e.id===entry.attacker);
-    const atkEntry=attackerObj?getPokemonEntry(attackerObj.pokedexId,attackerObj.formName):null;
-    const isPlayerDefender=playerTeam.some(p=>p.id===entry.defender);
-    if(isPlayerDefender) playerHP[entry.defender]=Math.max(0,playerHP[entry.defender]-entry.damage);
-    else enemyHP[entry.defender]=Math.max(0,enemyHP[entry.defender]-entry.damage);
-    lineText=(entry.isCrit?'A critical hit! ':'')+(atkEntry?atkEntry.name:'???')+' used '+entry.move.type+' '+entry.move.category+' — '+fmtNum(entry.damage)+' dmg!';
+function isBattleScreen(b){ return !!watchedBattle&&watchedBattle.screen===b&&b.view!=='done'; }
+function battleName(p){ const e=getPokemonEntry(p.pokedexId,p.formName); return p.nickname||getDisplayName({species:e?e.name:'???',formName:p.formName||null}); }
+function battleMult(move,def){ const e=getPokemonEntry(def.pokedexId,def.formName); return e?getTypeEffectiveness(move.type,e.type1,e.type2):1; }
+function playBattle(b){
+  if(!isBattleScreen(b)) return;
+  const f=b.f, all=[...f.player,...f.enemy], find=id=>all.find(p=>p.id===id);
+  if(b.shown>=f.log.length){ nextInBattle(b); return; }
+  const e=f.log[b.shown++];
+  let wait=500;
+  if(e.send!==undefined){
+    if(f.player.some(p=>p.id===e.send)) b.pId=e.send; else b.eId=e.send;
+    b.line=battleName(find(e.send))+' was sent out!'; wait=250;
+  } else if(e.faint!==undefined) b.line=battleName(find(e.faint))+' fainted!';
+  else if(e.move){
+    const def=find(e.defender), m=battleMult(e.move,def);
+    b.hp[def.id]=Math.max(0,b.hp[def.id]-e.damage);
+    b.line=(e.isCrit?'Critical hit! ':'')+battleName(find(e.attacker))+' used '+e.move.type+' '+moveEmoji(e.move)+' — '+fmtNum(e.damage)+' dmg!'+(m===1?'':' ×'+m);
   }
-  renderFrame(false);
-  const lineEl=document.getElementById('battle-log-line');
-  if(lineEl) lineEl.textContent=lineText;
-  setTimeout(()=>playBattleLog(log,i+1,playerTeam,enemyTeam,playerHP,enemyHP,setPIdx,setEIdx,renderFrame,onDone),500);
+  renderBattleScreen();
+  setTimeout(()=>playBattle(b),wait);
 }
+// Everything so far has been shown: the fight is over, or it's someone's turn to choose.
+function nextInBattle(b){
+  const f=b.f;
+  if(!f.p||!f.e||fightWinner(f)){ endWatchedFight(b); return; }
+  if(b.auto){ fightToEnd(f); playBattle(b); return; }
+  b.view=isUp(f.p)?'moves':'send';
+  renderBattleScreen();
+}
+function pickBattleMove(i){
+  const b=watchedBattle&&watchedBattle.screen; if(!b||b.view!=='moves') return;
+  const move=b.f.p.equippedMoves[i]; if(!move||moveKey(move)===restingMoveKey(b.f.p,b.f.history)) return;
+  b.view='play'; fightTurn(b.f,move); playBattle(b);
+}
+function pickBattleSwitch(id){
+  const b=watchedBattle&&watchedBattle.screen; if(!b||(b.view!=='switch'&&b.view!=='send')) return;
+  const next=b.f.player.find(p=>p.id===id); if(!next||!isUp(next)||next===b.f.p) return;
+  if(b.view==='send') fightSend(b.f,'p',next); else fightSwitch(b.f,next); // after a faint it's free
+  b.view='play'; playBattle(b);
+}
+function setBattleView(view){ const b=watchedBattle&&watchedBattle.screen; if(b&&(b.view==='moves'||b.view==='switch')){ b.view=view; renderBattleScreen(); } }
+function askBattleAuto(on){ const b=watchedBattle&&watchedBattle.screen; if(b&&b.view==='moves'){ b.ask=on; renderBattleScreen(); } }
+function confirmBattleAuto(){ const b=watchedBattle&&watchedBattle.screen; if(!b||b.view!=='moves') return; b.ask=false; b.auto=true; b.view='play'; playBattle(b); }
 
-function finishWatchedBattle(result){
-  const resultArea=document.getElementById('battle-result-area');
-  const won=result.winner==='player';
-  if(!won){
-    if(watchedBattle.isGauntlet){
-      addLog('⚔ Lost the Elite Four/Champion gauntlet at leg '+watchedBattle.leg+'/5 — attempt reset.','fail','gymBadges',state.aides[watchedBattle.aideIndex||0].id,'gymLoss');
-      if(resultArea) resultArea.innerHTML='<div style="color:var(--c-danger);font-size:12px;text-align:center;">Lost at leg '+watchedBattle.leg+'/5. Attempt reset.</div><button onclick="closeWatchedBattle()" style="width:100%;margin-top:8px;">Close</button>';
-    } else {
-      addLog('⚔ Lost a gym battle. Try again.','fail','gymBadges',state.aides[watchedBattle.aideIndex||0].id,'gymLoss');
-      if(resultArea) resultArea.innerHTML='<div style="color:var(--c-danger);font-size:12px;text-align:center;">Defeated. Try again.</div><button onclick="closeWatchedBattle()" style="width:100%;margin-top:8px;">Close</button>';
-    }
-    saveGame();
+const BATTLE_BALL='<svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#fff" stroke="#111" stroke-width="1.5"/><path d="M1 8a7 7 0 0 1 14 0z" fill="#e63946" stroke="#111" stroke-width="1.5"/><circle cx="8" cy="8" r="2.3" fill="#fff" stroke="#111" stroke-width="1.5"/></svg>';
+const BATTLE_BALL_EMPTY='<svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="none" stroke="#6f8fb0" stroke-width="1.5"/></svg>';
+function renderBattleScreen(){
+  const modal=document.getElementById('battle-modal'), b=watchedBattle&&watchedBattle.screen; if(!modal||!b) return;
+  const box='background:var(--main-panel);border:1px solid var(--accent);border-radius:8px;padding:14px;width:100%;max-width:356px;max-height:94vh;max-height:94dvh;overflow-y:auto;overscroll-behavior:contain;font-family:\'Courier New\',monospace;';
+  if(b.view==='intro'){
+    modal.innerHTML='<div style="'+box+'"><div style="text-align:center;padding:20px 0;">'+getTrainerPortraitHtml(b.pic,72)+'<div style="color:var(--accent);font-size:13px;font-weight:bold;margin-top:8px;">'+b.name+'</div></div></div>';
     return;
   }
-  if(watchedBattle.isGauntlet&&watchedBattle.leg<5){
-    addLog('⚔ Gauntlet leg '+watchedBattle.leg+'/5 defeated!','win','gymBadges',state.aides[watchedBattle.aideIndex||0].id);
-    watchedBattle.leg++;
+  if(b.view==='switch'||b.view==='send'){ modal.innerHTML='<div style="'+box+'">'+battleSwitchHtml(b)+'</div>'; return; }
+  const p=b.f.player.find(x=>x.id===b.pId), en=b.f.enemy.find(x=>x.id===b.eId);
+  const sprite=(x,flip)=>'<img alt="" src="'+(x?getSpriteUrl(x.pokedexId,'',x.isShiny||false,x.formName):'')+'" style="width:88px;height:88px;image-rendering:pixelated;display:block;margin:2px auto;'+(flip?'transform:scaleX(-1);':'')+'" onerror="this.style.visibility=\'hidden\'">';
+  const title=x=>x?battleName(x)+' Lv'+x.level:'???';
+  modal.innerHTML='<div style="'+box+'">'
+    +'<div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--main-text-secondary);margin-bottom:8px;"><span>'+b.name+'</span><span class="battle-balls" role="img" aria-label="'+b.f.enemy.filter(x=>b.hp[x.id]>0).length+' of '+b.f.enemy.length+' left" style="display:flex;gap:3px;">'+b.f.enemy.map(x=>b.hp[x.id]>0?BATTLE_BALL:BATTLE_BALL_EMPTY).join('')+'</span></div>'
+    +'<div style="color:var(--main-text);font-size:11px;">'+title(en)+'</div>'+hpBarHtml(en?hpPct(b.hp[en.id],en.maxHP):0)+sprite(en)
+    +'<div id="battle-log-line" style="color:#f4d03f;font-size:11px;min-height:28px;display:flex;align-items:center;justify-content:center;text-align:center;margin:4px 0;">'+b.line+'</div>'
+    +sprite(p,true)+hpBarHtml(p?hpPct(b.hp[p.id],p.maxHP):0)
+    +'<div style="display:flex;justify-content:space-between;color:var(--main-text);font-size:11px;"><span>'+title(p)+'</span><span>'+(p?b.hp[p.id]+'/'+p.maxHP:'')+'</span></div>'
+    +(b.view==='done'?'':battleMovesHtml(b,p,en))
+    +'<div id="battle-result-area" style="margin-top:12px;">'+(b.result||'')+'</div>'
+    +'<div style="border-top:1px solid var(--main-border);padding-top:8px;margin-top:4px;">'+battleBenchHtml(b.f.player,x=>b.hp[x.id],b.pId)+'</div>'
+    +'</div>'+(b.ask?'<div style="position:absolute;inset:0;background:rgba(0,0,0,0.7);display:flex;align-items:center;justify-content:center;padding:24px;"><div style="background:var(--main-panel);border:1px solid var(--accent);border-radius:8px;padding:16px;width:100%;max-width:300px;max-height:90vh;max-height:90dvh;overflow-y:auto;font-family:\'Courier New\',monospace;"><div style="color:#fff;font-size:13px;font-weight:bold;">Let Auto finish this fight?</div><div style="color:var(--main-text-secondary);font-size:11px;margin:8px 0 14px;line-height:1.5;">You can\'t take it back until the next trainer.</div><div style="display:flex;gap:8px;"><button onclick="askBattleAuto(false)" style="flex:1;padding:10px 6px;">Cancel</button><button onclick="confirmBattleAuto()" style="flex:1;padding:10px 6px;border-color:#2ecc71;color:#2ecc71;">▶ Auto</button></div></div></div>':'');
+}
+// Between turns the buttons stay where they are, greyed out, so nothing jumps.
+function battleMovesHtml(b,p,en){
+  if(b.auto||!p||!en) return '';
+  const mine=b.view==='moves', resting=mine?restingMoveKey(b.f.p,b.f.history):null;
+  const canSwitch=b.f.player.some(x=>isUp(x)&&x!==b.f.p);
+  const btn=(m,i)=>{
+    if(!m) return '';
+    const rests=resting===moveKey(m), off=!mine||rests;
+    return '<button class="battle-move" '+(off?'disabled':'')+' onclick="pickBattleMove('+i+')" style="flex:1 1 46%;min-height:48px;background:'+(TYPE_COLORS[m.type]||'#444')+';border:none;border-radius:8px;padding:8px 10px;color:#fff;font-weight:bold;opacity:'+(rests?'0.35':mine?'1':'0.6')+';display:flex;justify-content:space-between;align-items:center;text-align:left;text-transform:none;letter-spacing:0;text-shadow:0 1px 2px rgba(0,0,0,0.5);"><span style="font-size:13px;">'+moveEmoji(m)+' '+m.power+'<br><span style="font-size:10px;">'+m.type+'</span></span><span style="font-size:'+(rests?10:15)+'px;">'+(rests?'rest 1 turn':'×'+battleMult(m,en))+'</span></button>';
+  };
+  return '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;">'+(p.equippedMoves||[]).map(btn).join('')+'</div>'
+    +'<div style="display:flex;gap:8px;margin-top:8px;"><button '+(mine&&canSwitch?'':'disabled')+' onclick="setBattleView(\'switch\')" style="flex:1;padding:10px 6px;">⇄ Switch</button><button '+(mine?'':'disabled')+' onclick="askBattleAuto(true)" style="flex:1;padding:10px 6px;">▶ Auto</button></div>';
+}
+function battleSwitchHtml(b){
+  const free=b.view==='send', out=b.f.p;
+  const chip=m=>m?'<div style="flex:1;background:'+(TYPE_COLORS[m.type]||'#444')+';border-radius:5px;padding:4px 1px;text-align:center;font-size:9.5px;color:#fff;font-weight:bold;">'+moveEmoji(m)+' '+m.power+'</div>':'<div style="flex:1;border:1px dashed var(--main-border);border-radius:5px;"></div>';
+  const rows=b.f.player.filter(x=>x!==out).sort((x,y)=>isUp(y)-isUp(x)).map(x=>'<div class="battle-switch-row" '+(isUp(x)?'role="button" tabindex="0" onclick="pickBattleSwitch('+x.id+')"':'aria-disabled="true"')+' style="display:flex;align-items:center;gap:8px;background:var(--main-bg);border-radius:6px;padding:6px 8px;margin-bottom:6px;opacity:'+(isUp(x)?'1;cursor:pointer':'0.35')+';"><img alt="" src="'+getSpriteUrl(x.pokedexId,'',x.isShiny,x.formName)+'" style="width:44px;height:44px;image-rendering:pixelated;" onerror="this.style.visibility=\'hidden\'"><div style="flex:1;min-width:0;"><div style="display:flex;justify-content:space-between;color:#fff;font-size:11px;"><span>'+battleName(x)+' Lv'+x.level+'</span><span>'+(isUp(x)?x.currentHP+'/'+x.maxHP:'Fainted')+'</span></div>'+hpBarHtml(hpPct(x.currentHP,x.maxHP))+'<div style="display:flex;gap:4px;margin-top:5px;">'+[0,1,2,3].map(i=>chip((x.equippedMoves||[])[i])).join('')+'</div></div></div>').join('');
+  return '<div style="color:var(--accent);font-size:13px;font-weight:bold;">'+(free?'Who\'s next?':'⇄ Switch to…')+'</div>'
+    +'<div style="color:var(--main-text-muted);font-size:10px;margin:3px 0 10px;">'+(free?battleName(out)+' fainted. Sending out the next one is free.':'Uses your turn. '+battleName(b.f.e)+' will attack.')+'</div>'
+    +rows+(free?'':'<div style="margin-top:8px;"><button onclick="setBattleView(\'moves\')" style="width:100%;padding:10px 6px;">◀ Back</button></div>');
+}
+
+// The one place a watched fight touches the real party: its HP, EXP and win are applied here, together.
+function endWatchedFight(b){
+  const f=b.f, w=watchedBattle, idx=w.aideIndex||0, aide=state.aides[idx];
+  if(f.p&&f.e) fightToEnd(f);
+  const won=f.enemy.length>0&&f.player.some(isUp), result={winner:won?'player':'enemy',log:f.log};
+  b.view='done';
+  f.player.concat(f.enemy).forEach(p=>{ b.hp[p.id]=p.currentHP; });
+  applyGymBattle(f.player,f.enemy,result,idx,false);
+  finishWatchedBattle(won,idx,aide,b);
+  renderBattleScreen();
+  saveGame();
+}
+function finishWatchedBattle(won,idx,aide,b){
+  const w=watchedBattle, locData=getLocation(aide.currentLocation), gymName=locData?locData.name:w.trainerId;
+  const show=(text,color,label,action)=>{ b.result='<div style="color:'+color+';font-size:12px;text-align:center;">'+text+'</div><button onclick="'+action+'" '+(won?'class="primary" ':'')+'style="width:100%;margin-top:8px;">'+label+'</button>'; };
+  if(!won){
+    if(w.isGauntlet){
+      addLog('⚔ Lost the Elite Four/Champion gauntlet at leg '+w.leg+'/5 — attempt reset.','fail','gymBadges',aide.id,'gymLoss');
+      show('Lost at leg '+w.leg+'/5. Attempt reset.','var(--c-danger)','Close','closeWatchedBattle()');
+    } else {
+      addLog('⚔ '+aide.name+' lost to '+b.name+'. Try again.','fail','gymBadges',aide.id,'gymLoss');
+      show('Defeated. Try again.'+(w.list&&w.trainer!==0?'<br>Beaten trainers stay beaten.':''),'var(--c-danger)','Close','closeWatchedBattle()');
+    }
+    return;
+  }
+  if(w.trainer>=0){
+    markGymTrainerBeaten(aide,w.trainerId,w.trainer);
+    addLog('⚔ '+aide.name+' beat '+b.name+' in the '+gymName+' gym.','win','gymBadges',aide.id);
+    show('✔ '+b.name+' is beaten!','#2ecc71','Continue','showGymList()');
+    return;
+  }
+  if(w.isGauntlet&&w.leg<5){
+    addLog('⚔ Gauntlet leg '+w.leg+'/5 defeated!','win','gymBadges',aide.id);
+    w.leg++;
     const modal=document.getElementById('battle-modal'); if(modal) modal.remove();
     showTeamOrderModal(); // reorder + auto-heal before the next leg
     return;
   }
-  const idx=watchedBattle.aideIndex||0;
-  const locData=typeof LOCATIONS!=='undefined'?getLocation(state.aides[idx].currentLocation):null;
-  const gymName=locData?locData.name:watchedBattle.trainerId;
-  if(watchedBattle.isGauntlet){
-    addLog('🏆 Elite Four and Champion defeated!','evolve','gymBadges',state.aides[watchedBattle.aideIndex||0].id,'champion');
-    logMilestone('e','🏆 Elite Four and Champion defeated!',state.aides[watchedBattle.aideIndex||0].id);
-  } else {
-    addLog('⚔ Defeated '+gymName+' (Tier '+watchedBattle.tier+')!','win','gymBadges',state.aides[watchedBattle.aideIndex||0].id);
-  }
-  awardGymWin(watchedBattle.trainerId,watchedBattle.tier,idx);
-  if(resultArea) resultArea.innerHTML='<div style="color:#2ecc71;font-size:12px;text-align:center;">🏆 Victory!</div><button onclick="closeWatchedBattle()" class="primary" style="width:100%;margin-top:8px;">Continue</button>';
-  saveGame();
+  if(w.isGauntlet){
+    addLog('🏆 Elite Four and Champion defeated!','evolve','gymBadges',aide.id,'champion');
+    logMilestone('e','🏆 Elite Four and Champion defeated!',aide.id);
+  } else addLog('⚔ Defeated '+gymName+' (Tier '+w.tier+')!','win','gymBadges',aide.id);
+  awardGymWin(w.trainerId,w.tier,idx);
+  show('🏆 Victory!','#2ecc71','Continue','closeWatchedBattle()');
 }
+// Every path out of a watched battle must end here, or the aide never moves again.
 function closeWatchedBattle(){
-  const modal=document.getElementById('battle-modal'); if(modal) modal.remove();
+  ['battle-modal','gymlist-modal','teamorder-modal'].forEach(id=>{ const m=document.getElementById(id); if(m) m.remove(); });
   const aideIndex=watchedBattle?(watchedBattle.aideIndex||0):0;
   watchedBattle=null;
   checkLocationHeal(aideIndex);
@@ -2352,6 +2503,17 @@ function isFormDiscovered(dexId,formName){
   return !!(state.formsDiscovered&&state.formsDiscovered[dexId+'|'+(formName||'')]);
 }
 function isSpeciesKnown(dexId,formName){ return !!state.researchLog[getResearchKey(dexId,formName)]; }
+function isFormSeen(dexId,formName){
+  return isSpeciesKnown(dexId,formName)||isFormDiscovered(dexId,formName)
+    ||state.dex.some(p=>p.pokedexId===dexId&&(p.formName||null)===(formName||null));
+}
+// The form a list shows and opens in Your Pokédex: the base form if seen, else the first seen form.
+function shownForm(dexId){
+  const forms=getFormsForDexId(dexId);
+  if(forms.length<2||(forms.includes(null)&&isFormSeen(dexId,null))) return forms.includes(null)?null:forms[0];
+  const seen=forms.find(f=>isFormSeen(dexId,f));
+  return seen!==undefined?seen:(forms.includes(null)?null:forms[0]);
+}
 
 function applySpeciesSwap(p,newEntry){
   const om=p.maxHP;
@@ -2463,13 +2625,13 @@ function applyItemEvolution(catchId,intoId,toFormName){
   if(p.evolveBlocked){ addLog('Evolution is blocked for this Pokémon.','fail','systemErrors','general'); return; }
   const nickLock=getNicknameEvolveLock(p);
   if(nickLock&&(nickLock.toDexId!==intoId||(nickLock.toFormName||null)!==toFormName)){
-    addLog(getDisplayName(p)+' is nickname-locked to a different evolution.','fail','systemErrors',(state.aides.find(a=>a.name===p.holder)||{}).id||'general'); return;
+    addLog(getDisplayName(p)+' is nickname-locked to a different evolution.','fail','systemErrors',holderId(p)); return;
   }
   const r=state.researchLog[getResearchKey(p.pokedexId,p.formName)];
   if(!r||!r.confirmedBranches||!r.confirmedBranches.length) return;
   const nonManual=['level','friendship','friendship-day','friendship-night','use-move','in-party'];
   const branch=r.confirmedBranches.find(b=>b.intoId===intoId&&(b.toFormName||null)===toFormName&&!nonManual.includes(b.method));
-  if(!branch){ addLog('That evolution is not available.','fail','systemErrors',(state.aides.find(a=>a.name===p.holder)||{}).id||'general'); return; }
+  if(!branch){ addLog('That evolution is not available.','fail','systemErrors',holderId(p)); return; }
   const methodName=branch.method;
   const itemEntry=typeof ITEMS_DATA!=='undefined'?ITEMS_DATA.find(i=>i.name===methodName):null;
   if(!itemEntry){ addLog('Item not found in database: '+methodName,'fail','systemErrors','general'); return; }
@@ -2481,7 +2643,7 @@ function applyItemEvolution(catchId,intoId,toFormName){
   if(state.professorBag[itemId]<=0) delete state.professorBag[itemId];
   const old=getDisplayName(p);
   applySpeciesSwap(p,newEntry);
-  addLog(old+' #'+fmtNum(p.id)+' evolved into '+getDisplayName(p)+' using '+methodName+'!','evolve','evolutions',(state.aides.find(a=>a.name===p.holder)||{}).id||'general');
+  addLog(old+' #'+fmtNum(p.id)+' evolved into '+getDisplayName(p)+' using '+methodName+'!','evolve','evolutions',holderId(p));
   document.getElementById('enc-body').textContent=old+' evolved into '+getDisplayName(p)+'!';
   saveGame(); render();
   const m=document.getElementById('poke-modal'); if(m) m.remove();
@@ -2551,7 +2713,7 @@ function checkEvolution(p){
       const old=getDisplayName(p); const prevDexId=p.pokedexId; const prevFormName=p.formName||null;
       applySpeciesSwap(p,newEntry);
       recordEvolution(prevDexId,newEntry.dexId,'level',p.level,null,prevFormName);
-      addLog(old+' #'+fmtNum(p.id)+' evolved into '+getDisplayName(p)+'!','evolve','evolutions',(state.aides.find(a=>a.name===p.holder)||{}).id||'general');
+      addLog(old+' #'+fmtNum(p.id)+' evolved into '+getDisplayName(p)+'!','evolve','evolutions',holderId(p));
       document.getElementById('enc-body').textContent=old+' evolved into '+getDisplayName(p)+'!';
       maybeCreateShedFriend(prevDexId,p);
       return;
@@ -2563,7 +2725,7 @@ function checkEvolution(p){
       const old=getDisplayName(p); const prevDexId=p.pokedexId; const prevFormName=p.formName||null;
       applySpeciesSwap(p,newEntry);
       recordEvolution(prevDexId,newEntry.dexId,s.evolveMethod,p.level,null,prevFormName);
-      addLog(old+' #'+fmtNum(p.id)+' evolved into '+getDisplayName(p)+'!','evolve','evolutions',(state.aides.find(a=>a.name===p.holder)||{}).id||'general');
+      addLog(old+' #'+fmtNum(p.id)+' evolved into '+getDisplayName(p)+'!','evolve','evolutions',holderId(p));
       document.getElementById('enc-body').textContent=old+' evolved into '+getDisplayName(p)+'!';
       maybeCreateShedFriend(prevDexId,p);
       return;
@@ -2575,20 +2737,20 @@ function checkEvolution(p){
       const old=getDisplayName(p); const prevDexId=p.pokedexId; const prevFormName=p.formName||null;
       applySpeciesSwap(p,newEntry);
       recordEvolution(prevDexId,newEntry.dexId,'use-move',p.level,null,prevFormName);
-      addLog(old+' #'+fmtNum(p.id)+' evolved into '+getDisplayName(p)+'!','evolve','evolutions',(state.aides.find(a=>a.name===p.holder)||{}).id||'general');
+      addLog(old+' #'+fmtNum(p.id)+' evolved into '+getDisplayName(p)+'!','evolve','evolutions',holderId(p));
       document.getElementById('enc-body').textContent=old+' evolved into '+getDisplayName(p)+'!';
       maybeCreateShedFriend(prevDexId,p);
       return;
     }
   }
   // In-party evolution (single-target): is the required party-mate species active?
-  if(s&&s.evolveMethod==='in-party'&&s.evolvesIntoId&&hasPartyMate(s.evolveItem,(state.aides.find(a=>a.name===p.holder)||state.aides[0]).party)){
+  if(s&&s.evolveMethod==='in-party'&&s.evolvesIntoId&&hasPartyMate(s.evolveItem,(holderAide(p)||state.aides[0]).party)){
     const newEntry=getPokemonEntry(s.evolvesIntoId);
     if(newEntry){
       const old=getDisplayName(p); const prevDexId=p.pokedexId; const prevFormName=p.formName||null;
       applySpeciesSwap(p,newEntry);
       recordEvolution(prevDexId,newEntry.dexId,'in-party',p.level,null,prevFormName);
-      addLog(old+' #'+fmtNum(p.id)+' evolved into '+getDisplayName(p)+'!','evolve','evolutions',(state.aides.find(a=>a.name===p.holder)||{}).id||'general');
+      addLog(old+' #'+fmtNum(p.id)+' evolved into '+getDisplayName(p)+'!','evolve','evolutions',holderId(p));
       document.getElementById('enc-body').textContent=old+' evolved into '+getDisplayName(p)+'!';
       maybeCreateShedFriend(prevDexId,p);
       return;
@@ -2606,7 +2768,7 @@ function checkEvolution(p){
       // Plain Friendship added (Alolan Meowth -> Alolan Persian could never evolve).
       if(/^friendship/.test(b.evolveMethod)) return isFriendshipMethodMet(b.evolveMethod,p);
       if(b.evolveMethod==='use-move') return hasQualifyingMove(p,b.evolveItem);
-      if(b.evolveMethod==='in-party') return hasPartyMate(b.evolveItem,(state.aides.find(a=>a.name===p.holder)||state.aides[0]).party);
+      if(b.evolveMethod==='in-party') return hasPartyMate(b.evolveItem,(holderAide(p)||state.aides[0]).party);
       return false;
     });
     // Does NOT make it fire early — it must still be present in the naturally-qualifying list above.
@@ -2619,7 +2781,7 @@ function checkEvolution(p){
         const old=getDisplayName(p); const prevDexId=p.pokedexId; const prevFormName=p.formName||null;
         applySpeciesSwap(p,newEntry);
         recordEvolution(prevDexId,newEntry.dexId,branch.evolveMethod,p.level,branch.toFormName,prevFormName);
-        addLog(old+' #'+fmtNum(p.id)+' evolved into '+getDisplayName(p)+'!','evolve','evolutions',(state.aides.find(a=>a.name===p.holder)||{}).id||'general');
+        addLog(old+' #'+fmtNum(p.id)+' evolved into '+getDisplayName(p)+'!','evolve','evolutions',holderId(p));
         document.getElementById('enc-body').textContent=old+' evolved into '+getDisplayName(p)+'!';
         maybeCreateShedFriend(prevDexId,p);
       }
@@ -2638,11 +2800,11 @@ function maybeCreateShedFriend(prevDexId,evolvedPokemon){
   if(typeof EVO_TREE==='undefined') return;
   const shedBranch=EVO_TREE.find(e=>e.fromDexId===prevDexId&&e.evolveMethod==='shed'&&e.toDexId);
   if(!shedBranch) return;
-  const aide=state.aides.find(a=>a.name===evolvedPokemon.holder)||state.aides[0];
+  const aide=holderAide(evolvedPokemon)||state.aides[0];
   if(!aide||aide.party.length>=6) return; // no free slot — no error, no log spam, just no Shedinja this time (matches real-game behavior)
   const newEntry=getPokemonEntry(shedBranch.toDexId,shedBranch.toFormName||null);
   if(!newEntry) return;
-  const shedFriend=makePokemon(newEntry.name,evolvedPokemon.level,evolvedPokemon.gender,aide.name,shedBranch.toDexId,shedBranch.toFormName||null);
+  const shedFriend=makePokemon(newEntry.name,evolvedPokemon.level,evolvedPokemon.gender,aide.id,shedBranch.toDexId,shedBranch.toFormName||null);
   shedFriend.level=evolvedPokemon.level;
   shedFriend.ivs=JSON.parse(JSON.stringify(evolvedPokemon.ivs));
   recalcStats(shedFriend);
@@ -2656,7 +2818,7 @@ function maybeCreateShedFriend(prevDexId,evolvedPokemon){
   recordCapture(shedFriend.pokedexId,shedFriend.species,shedFriend.formName);
   recordAbilityObserved(shedFriend.pokedexId,shedFriend.ability,shedFriend.formName);
   recordGenderObserved(shedFriend.pokedexId,shedFriend.gender,shedFriend.formName);
-  addLog('✨ '+getDisplayName(shedFriend)+' #'+fmtNum(shedFriend.id)+' emerged from the discarded shell!','evolve','evolutions',(state.aides.find(a=>a.name===shedFriend.holder)||{}).id||'general');
+  addLog('✨ '+getDisplayName(shedFriend)+' #'+fmtNum(shedFriend.id)+' emerged from the discarded shell!','evolve','evolutions',holderId(shedFriend));
 }
 
 function applyExpBatched(pokemon,amount,idx,totals){
@@ -2670,7 +2832,7 @@ function applyExpBatched(pokemon,amount,idx,totals){
       pokemon.level++;
       const om=pokemon.maxHP; recalcStats(pokemon);
       pokemon.currentHP=Math.min(pokemon.maxHP,pokemon.currentHP+(pokemon.maxHP-om));
-      addLog(getDisplayName(pokemon)+' #'+fmtNum(pokemon.id)+' -> Lv'+pokemon.level+'!','evolve','levelExp',(state.aides.find(a=>a.name===pokemon.holder)||{}).id||'general','levelUp');
+      addLog(getDisplayName(pokemon)+' #'+fmtNum(pokemon.id)+' -> Lv'+pokemon.level+'!','evolve','levelExp',holderId(pokemon),'levelUp');
       checkEvolution(pokemon); requestSave(); /* v0.51 batched */
       checkMethodRuleOut(pokemon.pokedexId,pokemon.level,pokemon.friendship,pokemon.formName);
     } else break;
@@ -2700,7 +2862,7 @@ function distributeExp(pokemon,amount,idx,silent,totals){
 
 function giveExp(pokemon,amount,idx=0){
   pokemon.exp+=amount;
-  addLog(getDisplayName(pokemon)+' #'+fmtNum(pokemon.id)+' +'+fmtNum(amount)+' EXP','exp','levelExp',(state.aides.find(a=>a.name===pokemon.holder)||{}).id||'general');
+  addLog(getDisplayName(pokemon)+' #'+fmtNum(pokemon.id)+' +'+fmtNum(amount)+' EXP','exp','levelExp',holderId(pokemon));
   let levelled=false;
   while(true){
     const s=getPokemonEntry(pokemon.pokedexId,pokemon.formName)||SPECIES[pokemon.species+'|'+(pokemon.formName||'')]||SPECIES[pokemon.species];
@@ -2710,7 +2872,7 @@ function giveExp(pokemon,amount,idx=0){
       pokemon.level++; levelled=true;
       const om=pokemon.maxHP; recalcStats(pokemon);
       pokemon.currentHP=Math.min(pokemon.maxHP,pokemon.currentHP+(pokemon.maxHP-om));
-      addLog(getDisplayName(pokemon)+' #'+fmtNum(pokemon.id)+' -> Lv'+pokemon.level+'!','evolve','levelExp',(state.aides.find(a=>a.name===pokemon.holder)||{}).id||'general','levelUp');
+      addLog(getDisplayName(pokemon)+' #'+fmtNum(pokemon.id)+' -> Lv'+pokemon.level+'!','evolve','levelExp',holderId(pokemon),'levelUp');
       checkEvolution(pokemon); requestSave(); /* v0.51 batched */
       checkMethodRuleOut(pokemon.pokedexId,pokemon.level,pokemon.friendship,pokemon.formName);
     } else break;
@@ -2754,7 +2916,7 @@ function applyEvolutionSilent(p){
   if(s&&s.evolveMethod==='use-move'&&s.evolvesIntoId&&hasQualifyingMove(p,s.evolveItem)){
     if(tryApply(s.evolvesIntoId,'use-move')) return;
   }
-  if(s&&s.evolveMethod==='in-party'&&s.evolvesIntoId&&hasPartyMate(s.evolveItem,(state.aides.find(a=>a.name===p.holder)||state.aides[0]).party)){
+  if(s&&s.evolveMethod==='in-party'&&s.evolvesIntoId&&hasPartyMate(s.evolveItem,(holderAide(p)||state.aides[0]).party)){
     if(tryApply(s.evolvesIntoId,'in-party')) return;
   }
   if(typeof EVO_TREE!=='undefined'){
@@ -2770,7 +2932,7 @@ function applyEvolutionSilent(p){
       // Plain Friendship added (Alolan Meowth -> Alolan Persian could never evolve).
       if(/^friendship/.test(b.evolveMethod)) return isFriendshipMethodMet(b.evolveMethod,p);
       if(b.evolveMethod==='use-move') return hasQualifyingMove(p,b.evolveItem);
-      if(b.evolveMethod==='in-party') return hasPartyMate(b.evolveItem,(state.aides.find(a=>a.name===p.holder)||state.aides[0]).party);
+      if(b.evolveMethod==='in-party') return hasPartyMate(b.evolveItem,(holderAide(p)||state.aides[0]).party);
       return false;
     });
     const nickLock=getNicknameEvolveLock(p);
@@ -2783,15 +2945,8 @@ function applyEvolutionSilent(p){
 }
 
 // ── OFFLINE PROCESSING ──
-function advanceFriendshipTicks(seconds){
-  if(seconds<=0) return;
-  state._friendshipTick=(state._friendshipTick||0)+seconds;
-  while(state._friendshipTick>=180){
-    state._friendshipTick-=180;
-    state.aides.forEach(aide=>{
-      aide.party.forEach(p=>{ if(p.currentHP>0){ p.friendship=(p.friendship||0)+1; checkMethodRuleOut(p.pokedexId,p.level,p.friendship,p.formName); } });
-    });
-  }
+function tickPartyFriendship(aide){
+  aide.party.forEach(p=>{ if(p.currentHP>0){ p.friendship=(p.friendship||0)+1; checkMethodRuleOut(p.pokedexId,p.level,p.friendship,p.formName); } });
 }
 // Module-level, not part of `state` (a missed rotation on reload is harmless, doesn't need to persist).
 let aidePriorityFlip=false;
@@ -2826,6 +2981,7 @@ function stepOfflineCatchUp(job,deadline){
 }
 function finishOfflineCatchUp(job){
   job.runs.forEach(r=>r.finish());
+  state._friendshipTick=((state._friendshipTick||0)+job.secsAway)%180;
   job.summary.awaySecs=job.secsAway;
   job.summary.coveredSecs=Math.min(...job.runs.map(r=>r.done?job.secsAway:r.simulated()));
   return job.summary;
@@ -2898,8 +3054,13 @@ function formatAwayDuration(secs){
 }
 
 function makeAideOfflineRun(idx,secsAway,summary){
+  if(isAideFighting(idx)) return {done:true,simulated(){ return secsAway; },step(){},finish(){}}; // a short look away mid-fight
   const aide=state.aides[idx];
   let remaining=secsAway, nextIn=aide.nextEncounterIn;
+  // Each run counts for its own aide only, from the same starting point. finishOfflineCatchUp() moves the shared
+  // counter on once.
+  let friendTick=state._friendshipTick||0;
+  const advanceFriendship=secs=>{ friendTick+=secs; while(friendTick>=180){ friendTick-=180; tickPartyFriendship(aide); } };
   const run={done:remaining<nextIn, simulated(){ return secsAway-remaining; }, step, finish};
   return run;
   function step(maxIter){
@@ -2907,7 +3068,7 @@ function makeAideOfflineRun(idx,secsAway,summary){
   while(n<maxIter&&remaining>=nextIn){
     n++;
     const consumed=nextIn;
-    advanceFriendshipTicks(consumed);
+    advanceFriendship(consumed);
     remaining-=nextIn; nextIn=getEncounterInterval(false,true); summary.encounters++;
     evaluateWanderTarget(idx);
     {
@@ -2997,7 +3158,7 @@ function makeAideOfflineRun(idx,secsAway,summary){
   if(remaining<nextIn) run.done=true;
   }
   function finish(){
-  if(remaining>0) advanceFriendshipTicks(remaining);
+  if(remaining>0) advanceFriendship(remaining);
   aide.nextEncounterIn=Math.max(1,nextIn-remaining);
   }
 }
@@ -3269,7 +3430,7 @@ function checkSpeciesCap(individual,idx=0){
     recalcStats(recipient);
     recipient.currentHP=recipient.maxHP;
     removePokemonFromBoxAndParty(releaseTarget.id);
-    addLog(getDisplayName(recipient)+' #'+fmtNum(recipient.id)+' inherited superior IVs from the released '+getDisplayName(releaseTarget)+'!','evolve','roster',(state.aides.find(a=>a.name===recipient.holder)||{}).id||'general','ivInherit');
+    addLog(getDisplayName(recipient)+' #'+fmtNum(recipient.id)+' inherited superior IVs from the released '+getDisplayName(releaseTarget)+'!','evolve','roster',holderId(recipient),'ivInherit');
     return;
   }
   removePokemonFromBoxAndParty(releaseTarget.id);
@@ -3402,7 +3563,7 @@ function isHealLocation(locId){
 }
 
 function checkLocationHeal(idx=0){
-  if(watchedBattle) return;
+  if(isAideFighting(idx)) return;
   const aide=state.aides[idx];
   const locData=typeof LOCATIONS!=='undefined'?getLocation(aide.currentLocation):null;
   if(locData&&(locData.heals==='TRUE'||locData.heals===true||locData.heals==='true')){
@@ -3654,9 +3815,7 @@ function gameTick(){
   state._friendshipTick=(state._friendshipTick||0)+1;
   if(state._friendshipTick>=180){
     state._friendshipTick=0;
-    state.aides.forEach(aide=>{
-      aide.party.forEach(p=>{ if(p.currentHP>0){ p.friendship=(p.friendship||0)+1; checkMethodRuleOut(p.pokedexId,p.level,p.friendship,p.formName); } });
-    });
+    state.aides.forEach(tickPartyFriendship);
   }
 
   const colliding=state.aides.filter(a=>!a.currentEncounter&&a.nextEncounterIn<=0);
@@ -3666,6 +3825,7 @@ function gameTick(){
     if(aidePriorityFlip) order=order.slice().reverse();
   }
   order.forEach(idx=>{
+    if(isAideFighting(idx)) return;
     evaluateWanderTarget(idx); // no-ops immediately if this aide's wanderMode is false
     processAideTick(idx);
   });
@@ -4699,7 +4859,7 @@ function autoEvolvePartySingle(itemId,elig){
   const fromDexId=p.pokedexId, preLevel=p.level, old=getDisplayName(p), fromFormName=p.formName||null;
   recordEvolution(fromDexId,branch.toDexId,itemName,preLevel,branch.toFormName,fromFormName);
   applySpeciesSwap(p,toEntry);
-  addLog(old+' #'+fmtNum(p.id)+' evolved into '+getDisplayName(p)+' using '+itemName+'!','evolve','evolutions',(state.aides.find(a=>a.name===p.holder)||{}).id||'general');
+  addLog(old+' #'+fmtNum(p.id)+' evolved into '+getDisplayName(p)+' using '+itemName+'!','evolve','evolutions',holderId(p));
   saveGame(); render();
 }
 let itemReservations={};
@@ -4764,7 +4924,7 @@ function confirmBatchEvolve(itemId,maxQty){
     const fromDexId=p.pokedexId, preLevel=p.level, old=getDisplayName(p), fromFormName=p.formName||null;
     recordEvolution(fromDexId,intoId,itemName,preLevel,toFormName,fromFormName);
     applySpeciesSwap(p,toEntry);
-    addLog(old+' #'+fmtNum(p.id)+' evolved into '+getDisplayName(p)+' using '+itemName+'!','evolve','evolutions',(state.aides.find(a=>a.name===p.holder)||{}).id||'general');
+    addLog(old+' #'+fmtNum(p.id)+' evolved into '+getDisplayName(p)+' using '+itemName+'!','evolve','evolutions',holderId(p));
   });
   delete itemReservations[itemId];
   const modal=document.getElementById('batch-evolve-modal'); if(modal) modal.remove();
@@ -4874,7 +5034,7 @@ function assignDaycarePair(slotIndex,idA,idB){
   const hatchMinutes=getHatchMinutes(resultDexId);
   [pA,pB].forEach(p=>{
     if(p.holder){
-      const owner=state.aides.find(a=>a.name===p.holder);
+      const owner=holderAide(p);
       if(owner) owner.party=owner.party.filter(x=>x.id!==p.id);
       p.holder=null;
     }
@@ -5202,7 +5362,7 @@ function getDaycarePartnersFor(pA){
   });
 }
 function daycareFamilyBoxHtml(g,onclickJs,isSelected){
-  const sprite=getSpriteUrl(g.face.dexId,g.face.name,false,null);
+  const sprite=getSpriteUrl(g.face.dexId,g.face.name,false,shownForm(g.face.dexId));
   return '<div class="daycare-fam-box" onclick="'+onclickJs+'" title="'+g.face.name+'" style="position:relative;display:flex;flex-direction:column;align-items:center;min-width:0;background:var(--main-bg);border-radius:4px;padding:2px 1px 3px;cursor:pointer;border:2px solid '+(isSelected?'var(--accent)':'transparent')+';">'+
     '<img alt="" src="'+sprite+'" style="width:44px;height:44px;image-rendering:pixelated;" onerror="this.style.visibility=\'hidden\'">'+
     '<div style="font-size:8px;color:var(--main-text-secondary);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">'+g.face.name+'</div>'+
@@ -5348,7 +5508,7 @@ function assignToAide(catchId,idx=0){
     const raise=countRegularBadges(aide.trainerBag)>=8?'the Elite Four is defeated':'more badges are earned';
     addLog(getDisplayName(p)+' #'+fmtNum(p.id)+' is above '+aide.name+"'s level cap (Lv"+getLevelCap(aide.trainerBag)+') — cannot assign until '+raise+'.','fail','roster',aide.id); return;
   }
-  p.holder=aide.name;
+  p.holder=aide.id;
   aide.party.push(p);
   addLog(getDisplayName(p)+' #'+fmtNum(p.id)+' assigned to '+aide.name+'.','info','roster',aide.id,'assigned');
   saveGame(); render();
@@ -5369,13 +5529,13 @@ function unassignPokemon(catchId){
 }
 
 function revivePokemon(catchId){
-  if(state.funds<20){ addLog('Not enough funds to revive!','fail','itemUsage',(state.aides.find(a=>a.name===p.holder)||{}).id||'general'); return; }
+  if(state.funds<20){ addLog('Not enough funds to revive!','fail','itemUsage',holderId(p)); return; }
   const p=state.dex.find(x=>x.id===catchId); if(!p) return;
   state.funds=Math.round((state.funds-20)*100)/100;
   p.currentHP=p.maxHP;
   saveGame(); render();
   const m=document.getElementById('poke-modal'); if(m) m.remove();
-  addLog('💊 '+getDisplayName(p)+' #'+fmtNum(p.id)+' revived!','info','itemUsage',(state.aides.find(a=>a.name===p.holder)||{}).id||'general');
+  addLog('💊 '+getDisplayName(p)+' #'+fmtNum(p.id)+' revived!','info','itemUsage',holderId(p));
 }
 
 function buildStatTableHtml(p){
@@ -5451,7 +5611,7 @@ function showPokemonDetail(catchId){
     +((entry&&entry.heightM)||(entry&&entry.weightKg)?'<div>'+(entry&&entry.heightM?'Height: <span style="color:#fff">'+(metersToFeetStr(entry.heightM)||entry.heightM+'m')+'</span>':'')+((entry&&entry.heightM&&entry&&entry.weightKg)?' &nbsp;·&nbsp; ':'')+(entry&&entry.weightKg?'Weight: <span style="color:#fff">'+(kgToLbsStr(entry.weightKg)||entry.weightKg+'kg')+'</span>':'')+'</div>':'')
     +buildStatTableHtml(p)
     +'<div>HP: <span style="color:#fff">'+p.currentHP+'/'+p.maxHP+'</span></div>'
-    +'<div>Holder: <span style="color:#2ecc71">'+(p.breeding?'🥚 At Day Care':(p.holder||'Unassigned'))+'</span></div>'
+    +'<div>Holder: <span style="color:#2ecc71">'+(p.breeding?'🥚 At Day Care':(holderName(p)||'Unassigned'))+'</span></div>'
     +badgeHtml
     +'</div>'
     +nicknameHtml+evolveBlockHtml+movesHtml
@@ -5468,7 +5628,7 @@ function showPokemonDetail(catchId){
 function buildCardReleaseHtml(p){
   if(!p||p.id===1) return '';
   if(p.holder||p.breeding){
-    const where=p.breeding?'At the Day Care':'In '+p.holder+'\'s party';
+    const where=p.breeding?'At the Day Care':'In '+holderName(p)+'\'s party';
     return '<div style="margin-top:22px;text-align:center;font-size:10px;color:var(--main-text-muted);">'+where+' — return it to the box to release.</div>';
   }
   return '<button onclick="releaseFromCard('+p.id+')" style="width:100%;margin-top:22px;padding:8px;font-size:11px;border-color:var(--c-danger);color:var(--c-danger);">🗑 Release</button>';
@@ -5557,10 +5717,10 @@ function performCheatReplace(catchId,targetDexId,formName,isShiny=false){
   recordFormDiscovered(replacement.pokedexId,replacement.formName);
   recordNewSpecies(replacement.pokedexId,replacement.species,replacement.formName);
   if(holder){
-    const owner=state.aides.find(a=>a.name===holder);
+    const owner=holderAide(replacement);
     if(owner) owner.party.push(replacement);
   }
-  addLog('🎩 Cheat activated: released and replaced with '+(isShiny?'✨ SHINY ':'')+getDisplayName(replacement)+' #'+fmtNum(replacement.id)+' (Lv'+level+')!','evolve','roster',(state.aides.find(a=>a.name===replacement.holder)||{}).id||'general');
+  addLog('🎩 Cheat activated: released and replaced with '+(isShiny?'✨ SHINY ':'')+getDisplayName(replacement)+' #'+fmtNum(replacement.id)+' (Lv'+level+')!','evolve','roster',holderId(replacement));
   const shinyModal=document.getElementById('cheat-shiny-modal'); if(shinyModal) shinyModal.remove();
   const formModal=document.getElementById('cheat-form-modal'); if(formModal) formModal.remove();
   const pokeModal=document.getElementById('poke-modal'); if(pokeModal) pokeModal.remove();
@@ -5601,12 +5761,12 @@ function showNatureMintRequiredModal(){
 function confirmNatureChange(catchId,natureName){
   const p=state.dex.find(x=>x.id===catchId); if(!p) return;
   if(!confirm('Change Nature to '+natureName+' ('+natureEffectLabel(natureName)+')? Uses 1 Nature Mint.')) return;
-  if((state.professorBag['natureMint']||0)<1){ addLog('No Nature Mint in Professor\'s bag!','fail','itemUsage',(state.aides.find(a=>a.name===p.holder)||{}).id||'general'); return; }
+  if((state.professorBag['natureMint']||0)<1){ addLog('No Nature Mint in Professor\'s bag!','fail','itemUsage',holderId(p)); return; }
   state.professorBag['natureMint']--;
   if(state.professorBag['natureMint']<=0) delete state.professorBag['natureMint'];
   p.nature=natureName;
   recalcStats(p);
-  addLog(getDisplayName(p)+"'s Nature changed to "+natureName+'.','info','itemUsage',(state.aides.find(a=>a.name===p.holder)||{}).id||'general','natureMint');
+  addLog(getDisplayName(p)+"'s Nature changed to "+natureName+'.','info','itemUsage',holderId(p),'natureMint');
   const modal=document.getElementById('nature-modal'); if(modal) modal.remove();
   saveGame(); render();
   const pokeModal=document.getElementById('poke-modal');
@@ -5621,6 +5781,7 @@ function toggleEvolveBlock(catchId,checked){
 }
 
 // ── TRAINER BATTLE SYSTEM — MOVE UI ──
+function moveEmoji(m){ return m.category==='Physical'?'💥':'🌀'; }
 function getTMCount(){
   return (state.professorBag&&state.professorBag['tm'])||0;
 }
@@ -5664,24 +5825,14 @@ function openMoveSlot(catchId,slotIndex){
   } else {
     const cap=getMoveCap(entry,slot.type,slot.category);
     const atCap=cap!=null&&slot.power>=cap;
-    let qtyPicker='', upgradeOnclick='';
-    if(!atCap){
-      const tmsToCap=cap!=null?Math.max(1,Math.ceil((cap-slot.power)/5)):tmCount;
-      const maxQty=Math.max(1,Math.min(tmCount,tmsToCap));
-      let opts='';
-      for(let n=1;n<=maxQty;n++){ opts+='<option value="'+n+'"'+(n===maxQty?' selected':'')+'>'+n+'</option>'; }
-      qtyPicker='<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;"><span style="color:var(--main-text-secondary);font-size:11px;">TMs to use:</span><select id="tm-qty-select" style="background:var(--main-card);border:1px solid var(--main-border);color:var(--main-text);padding:5px 8px;border-radius:4px;font-family:\'Courier New\',monospace;">'+opts+'</select></div>';
-      upgradeOnclick='confirmMoveAction('+catchId+','+slotIndex+',\'upgrade\',null,null,parseInt(document.getElementById(\'tm-qty-select\').value))';
-    }
     body='<div style="color:#fff;font-size:13px;margin-bottom:10px;">'+slot.type+' '+slot.category+' — Power '+slot.power+(cap?'/'+cap:'')+'</div>'+
-      qtyPicker+
       '<div style="display:flex;gap:8px;">'+
-        '<button '+((tmCount<1||atCap)?'disabled':'')+' onclick="'+upgradeOnclick+'" style="flex:1;'+(atCap?'':'border-color:#2ecc71;color:#2ecc71;')+'">'+(atCap?'Maxed':'⬆ Upgrade')+'</button>'+
+        '<button '+((tmCount<1||atCap)?'disabled':'')+' onclick="showTMPicker('+catchId+','+slotIndex+',\'upgrade\')" style="flex:1;'+(atCap?'':'border-color:#2ecc71;color:#2ecc71;')+'">'+(atCap?'Maxed':'⬆ Upgrade')+'</button>'+
         '<button '+(tmCount<1?'disabled':'')+' onclick="showMoveChangeOptions('+catchId+','+slotIndex+')" style="flex:1;border-color:var(--main-border);color:var(--main-text-secondary);">🔁 Change</button>'+
       '</div>'+
       (tmCount<1?'<div style="color:var(--c-danger);font-size:10px;margin-top:8px;">Need 1 TM</div>':'');
   }
-  modal.innerHTML='<div style="background:var(--main-panel);border:1px solid var(--accent);border-radius:8px;padding:16px;width:100%;max-width:320px;font-family:\'Courier New\',monospace;max-height:85vh;max-height:85dvh;overflow-y:auto;overscroll-behavior:contain;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;"><div style="color:var(--accent);font-size:13px;font-weight:bold;">Move Slot '+(slotIndex+1)+'</div><button onclick="document.getElementById(\'move-modal\').remove()" style="padding:4px 10px;font-size:12px;">✕</button></div><div id="move-modal-body">'+body+'</div></div>';
+  modal.innerHTML='<div style="background:var(--main-panel);border:1px solid var(--accent);border-radius:8px;padding:16px;width:100%;max-width:320px;font-family:\'Courier New\',monospace;max-height:85vh;max-height:85dvh;overflow-y:auto;overscroll-behavior:contain;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;"><div style="color:var(--accent);font-size:13px;font-weight:bold;flex:1;">Move Slot '+(slotIndex+1)+'</div><span style="color:var(--main-text-secondary);font-size:11px;margin-right:10px;">'+fmtNum(tmCount)+' TM'+(tmCount===1?'':'s')+'</span><button onclick="document.getElementById(\'move-modal\').remove()" style="padding:4px 10px;font-size:12px;">✕</button></div><div id="move-modal-body">'+body+'</div></div>';
   modal.onclick=(e)=>{ if(e.target===modal) modal.remove(); };
   document.body.appendChild(modal);
 }
@@ -5703,40 +5854,56 @@ function buildMovePickerHtml(catchId,slotIndex,mode){
   return '<div style="display:flex;flex-direction:column;gap:6px;max-height:280px;overflow-y:auto;">'+options.map(o=>{
     const color=TYPE_COLORS[o.type]||'#444';
     const emoji=o.category==='Physical'?'💥':'🌀';
-    return '<button '+(tmCount<1?'disabled':'')+' onclick="confirmMoveAction('+catchId+','+slotIndex+',\''+mode+'\',\''+o.type+'\',\''+o.category+'\')" style="text-align:left;background:'+color+';color:#fff;border:none;padding:8px 10px;">'+emoji+' '+o.type+' '+o.category+' (cap '+o.powerCap+')</button>';
+    return '<button '+(tmCount<1?'disabled':'')+' onclick="showTMPicker('+catchId+','+slotIndex+',\''+mode+'\',\''+o.type+'\',\''+o.category+'\')" style="text-align:left;background:'+color+';color:#fff;border:none;padding:8px 10px;">'+emoji+' '+o.type+' '+o.category+' (cap '+o.powerCap+')</button>';
   }).join('')+'</div>'+(tmCount<1?'<div style="color:var(--c-danger);font-size:10px;margin-top:6px;">Need 1 TM</div>':'');
 }
 
-// Re-renders poke-modal in place so the player sees the result.
-function confirmMoveAction(catchId,slotIndex,mode,type,category,qty){
+// ── How many TMs ── one picker for adding, changing and upgrading.
+let tmPick=null; // {catchId,slotIndex,mode,type,category,from,cap,max,n}
+// Adding or changing: the first TM teaches the move at power 40, so `from` is 35.
+function tmPickPower(n){ const pw=tmPick.cap!=null?Math.min(tmPick.cap,tmPick.from+5*n):tmPick.from+5*n; return tmPick.mode==='upgrade'?pw:Math.max(40,pw); }
+function showTMPicker(catchId,slotIndex,mode,type,category){
   const p=state.dex.find(x=>x.id===catchId); if(!p) return;
-  const entry=getPokemonEntry(p.pokedexId,p.formName); if(!entry) return;
-  if(getTMCount()<1){ addLog('Need 1 TM.','fail','moveTm',(state.aides.find(a=>a.name===p.holder)||{}).id||'general'); return; }
+  const entry=getPokemonEntry(p.pokedexId,p.formName), slot=(p.equippedMoves||[])[slotIndex];
+  if(mode==='upgrade'){ if(!slot) return; type=slot.type; category=slot.category; }
+  const from=mode==='upgrade'?slot.power:35, cap=getMoveCap(entry,type,category), owned=getTMCount();
+  const max=Math.max(1,Math.min(owned,cap!=null?Math.ceil((cap-from)/5):owned));
+  tmPick={catchId,slotIndex,mode,type,category,from,cap,max,n:mode==='upgrade'?max:1};
+  renderTMPicker();
+}
+function setTMPick(n){ if(!tmPick) return; tmPick.n=Math.max(1,Math.min(tmPick.max,n)); renderTMPicker(); }
+function renderTMPicker(){
+  const body=document.getElementById('move-modal-body'); if(!body||!tmPick) return;
+  const t=tmPick, step='width:48px;padding:10px 0;font-size:16px;', go='border-color:#2ecc71;color:#2ecc71;';
+  body.innerHTML='<div style="background:'+(TYPE_COLORS[t.type]||'#444')+';border-radius:8px;padding:12px;color:#fff;font-weight:bold;font-size:14px;display:flex;justify-content:space-between;"><span>'+moveEmoji(t)+' '+t.type+'</span><span>'+(t.cap!=null?'max '+t.cap:'')+'</span></div>'
+    +'<div style="color:var(--main-text-secondary);font-size:11px;margin:14px 0 8px;">TMs to use</div>'
+    +'<div style="display:flex;gap:8px;align-items:center;">'
+    +'<button '+(t.n<=1?'disabled':'')+' aria-label="One TM less" onclick="setTMPick('+(t.n-1)+')" style="'+step+'">−</button>'
+    +'<div id="tm-pick-n" style="flex:1;text-align:center;color:#fff;font-size:22px;font-weight:bold;">'+t.n+'</div>'
+    +'<button '+(t.n>=t.max?'disabled':'')+' aria-label="One TM more" onclick="setTMPick('+(t.n+1)+')" style="'+step+'">+</button>'
+    +'<button '+(t.n>=t.max?'disabled':'')+' onclick="setTMPick('+t.max+')" style="padding:12px;border-color:#f4d03f;color:#f4d03f;">Max</button></div>'
+    +'<div id="tm-pick-power" style="text-align:center;color:#2ecc71;font-size:13px;margin:14px 0;">'+(t.mode==='upgrade'?'Power '+t.from+' → '+tmPickPower(t.n):'New move at power '+tmPickPower(t.n))+'</div>'
+    +'<div style="display:flex;gap:8px;"><button onclick="openMoveSlot('+t.catchId+','+t.slotIndex+')" style="flex:1;">◀ Back</button>'
+    +'<button '+(getTMCount()<1?'disabled':'')+' onclick="confirmTMPick()" style="flex:1;'+go+'">'+(t.mode==='upgrade'?'⬆ Upgrade':t.mode==='add'?'Add Move':'Change Move')+'</button></div>';
+}
+// Re-renders poke-modal in place so the player sees the result.
+function confirmTMPick(){
+  const t=tmPick; if(!t) return;
+  const p=state.dex.find(x=>x.id===t.catchId); if(!p) return;
+  const n=Math.min(t.n,getTMCount());
+  if(n<1){ addLog('Need 1 TM.','fail','moveTm',holderId(p)); return; }
   if(!p.equippedMoves) p.equippedMoves=[null,null,null,null];
-
-  if(mode==='upgrade'){
-    const slot=p.equippedMoves[slotIndex]; if(!slot) return;
-    const cap=getMoveCap(entry,slot.type,slot.category);
-    if(cap!=null&&slot.power>=cap){ addLog(slot.type+' '+slot.category+' is already maxed.','fail','moveTm',(state.aides.find(a=>a.name===p.holder)||{}).id||'general'); return; }
-    const n=Math.max(1,Math.min(getTMCount(),parseInt(qty)||1));
-    const newPower=slot.power+5*n;
-    if(!confirm('Use '+n+' TM'+(n>1?'s':'')+' to upgrade '+slot.type+' '+slot.category+' from '+slot.power+' to '+newPower+'?')) return;
-    state.professorBag['tm']-=n;
-    if(state.professorBag['tm']<=0) delete state.professorBag['tm'];
-    slot.power=newPower;
-    addLog('Upgraded '+getDisplayName(p)+"'s "+slot.type+' '+slot.category+' to power '+slot.power+' ('+n+' TM'+(n>1?'s':'')+').','info','moveTm',(state.aides.find(a=>a.name===p.holder)||{}).id||'general');
-  } else if(mode==='add'||mode==='change'){
-    if(!type||!category) return;
-    if(!confirm('Use 1 TM to '+(mode==='add'?'add':'change to')+' '+type+' '+category+'?')) return;
-    state.professorBag['tm']--;
-    p.equippedMoves[slotIndex]={type,category,power:40};
-    addLog((mode==='add'?'Added ':'Changed to ')+type+' '+category+' on '+getDisplayName(p)+'.','info','moveTm',(state.aides.find(a=>a.name===p.holder)||{}).id||'general');
-  }
-
+  const power=tmPickPower(n), tms=' ('+fmtNum(n)+' TM'+(n>1?'s':'')+').';
+  state.professorBag['tm']-=n;
+  if(state.professorBag['tm']<=0) delete state.professorBag['tm'];
+  p.equippedMoves[t.slotIndex]={type:t.type,category:t.category,power};
+  addLog(t.mode==='upgrade'?'Upgraded '+getDisplayName(p)+"'s "+t.type+' '+t.category+' to power '+power+tms
+    :(t.mode==='add'?'Added ':'Changed to ')+t.type+' '+t.category+' on '+getDisplayName(p)+' at power '+power+tms,'info','moveTm',holderId(p));
+  tmPick=null;
   saveGame(); render();
   const moveModal=document.getElementById('move-modal'); if(moveModal) moveModal.remove();
   const pokeModal=document.getElementById('poke-modal');
-  if(pokeModal){ pokeModal.remove(); showPokemonDetail(catchId); }
+  if(pokeModal){ pokeModal.remove(); showPokemonDetail(t.catchId); }
 }
 
 // ── BAG DISPLAY ──
@@ -6494,7 +6661,8 @@ function renderEvolutionChainVisual(famId,highlightDexId,highlightFormName){
     // back in as its own one-off candidate line, even though it doesn't qualify for the family-overview fan-out
     // above. Viewing Unown "F" directly still needs to resolve to F's own single-node line, not silently fall
     // through to some other form.
-    if(root.dexId===highlightDexId&&!formNames.includes(highlightFormName)) formNames=[...formNames,highlightFormName];
+    // Mega, Gmax and other battle forms never get a line: the base form's shows instead.
+    if(root.dexId===highlightDexId&&!formNames.includes(highlightFormName)&&isPermanentFormNature(root.dexId,highlightFormName)) formNames=[...formNames,highlightFormName];
     const candidateLines=formNames.length?formNames:[null]; // terminal single-stage species: one base line
     let lines;
     if(highlightDexId===null){
@@ -6538,14 +6706,15 @@ function renderDexPokedexGrid(){
   if(!roster.length){ c.innerHTML='<div style="color:#555;padding:12px;font-size:11px;">'+(dexResearchFilter==='only'?'Nothing fully researched yet.':'Nothing left to research!')+'</div>'; return; }
   const grid=document.createElement('div');
   grid.style.cssText='display:grid;grid-template-columns:repeat(3,1fr);gap:6px;';
-  roster.forEach(entry=>{
-    const dexId=entry.dexId;
+  roster.forEach(base=>{
+    const dexId=base.dexId;
+    const entry=isOfficial?base:getPokemonEntry(dexId,shownForm(dexId));
     const captured=isOfficial||(state.dexHistory[dexId]||0)>0;
-    const seen=isOfficial||isSpeciesKnown(dexId,entry.formName);
+    const seen=isOfficial||isFormSeen(dexId,entry.formName);
     const cell=document.createElement('div');
     cell.style.cssText='display:flex;flex-direction:column;align-items:center;background:var(--main-card);border:1px solid var(--main-border);border-radius:6px;padding:6px;'+((captured||seen)?'cursor:pointer;':'opacity:0.5;');
     if(captured||seen){
-      const sprite=getSpriteUrl(dexId,entry.name,isOfficial&&dexOfficialShinyPreview);
+      const sprite=getSpriteUrl(dexId,entry.name,isOfficial&&dexOfficialShinyPreview,entry.formName);
       const filter=captured?'':'filter:brightness(0);';
       const shinyBadge=buildDexRarityBadgeHtml(dexId,isOfficial,dexOfficialShinyPreview);
       const completeBadge=(!isOfficial&&isDexPageComplete(dexId,entry.formName))?'<span title="Dex page complete" style="font-size:10px;margin-left:2px;">🔬</span>':'';
@@ -6615,7 +6784,7 @@ function renderDexFamilies(){
       const lineDone=relevantMembers.length>0&&relevantMembers.every(m=>!speciesHasOpenResearch(m,isOfficial));
       if(!passesResearchFilter(lineDone)) return;
     }
-    const baseSprite=getSpriteUrl(baseMember.dexId,baseMember.name,isOfficial&&dexOfficialShinyPreview);
+    const baseSprite=getSpriteUrl(baseMember.dexId,baseMember.name,isOfficial&&dexOfficialShinyPreview,isOfficial?baseMember.formName:shownForm(baseMember.dexId));
     const d=document.createElement('div');
     d.className='dex-entry'; d.style.cursor='pointer';
     const detailsLine=isOfficial?(speciesDisplay+' species'):(speciesDisplay+' species · '+fmtNum(totalEverCaught)+' total caught');
@@ -6664,15 +6833,16 @@ function renderDexSpecies(){
     visibleMembers=allMembers.filter(m=>seenDexIds.has(m.dexId));
   }
   if(!visibleMembers.length){ c.innerHTML='<div style="color:#555;padding:12px;font-size:11px;">No species encountered yet.</div>'; return; }
-  visibleMembers.forEach(entry=>{
+  visibleMembers.forEach(member=>{
+    const entry=isOfficial?member:getPokemonEntry(member.dexId,shownForm(member.dexId));
     const liveCount=state.dex.filter(p=>p.pokedexId===entry.dexId).length;
     const historyCount=state.dexHistory[entry.dexId]||0;
     const totalEver=Math.max(historyCount,liveCount);
-    const sprite=getSpriteUrl(entry.dexId,entry.name,isOfficial&&dexOfficialShinyPreview);
+    const sprite=getSpriteUrl(entry.dexId,entry.name,isOfficial&&dexOfficialShinyPreview,entry.formName);
     const d=document.createElement('div');
     d.className='dex-entry'; d.style.cursor='pointer';
     const rightLabel=isOfficial?'▶':(fmtNum(totalEver)+' total ('+fmtNum(liveCount)+' held) ▶');
-    d.innerHTML='<div style="display:flex;align-items:center;gap:10px;"><img alt="" src="'+sprite+'" style="width:40px;height:40px;image-rendering:pixelated;flex-shrink:0;" onerror="this.style.display=\'none\'"><div style="flex:1;"><div class="dex-header"><span class="dex-name">#'+entry.dexId+' '+entry.name+'</span><span class="dex-id">'+rightLabel+'</span></div><div class="dex-details">'+(entry.type1||'???')+(entry.type2?' / '+entry.type2:'')+' · BST '+(entry.bst?fmtNum(entry.bst):'?')+'</div>'+(isOfficial?'':'<div style="color:var(--main-text-muted);font-size:10px;margin-top:2px;">'+getEvolutionDisplayText(entry.dexId,entry.formName)+'</div>')+'</div></div>';
+    d.innerHTML='<div style="display:flex;align-items:center;gap:10px;"><img alt="" src="'+sprite+'" style="width:40px;height:40px;image-rendering:pixelated;flex-shrink:0;" onerror="this.style.display=\'none\'"><div style="flex:1;"><div class="dex-header"><span class="dex-name">#'+entry.dexId+' '+entry.name+(entry.formName?' ('+entry.formName+')':'')+'</span><span class="dex-id">'+rightLabel+'</span></div><div class="dex-details">'+(entry.type1||'???')+(entry.type2?' / '+entry.type2:'')+' · BST '+(entry.bst?fmtNum(entry.bst):'?')+'</div>'+(isOfficial?'':'<div style="color:var(--main-text-muted);font-size:10px;margin-top:2px;">'+getEvolutionDisplayText(entry.dexId,entry.formName)+'</div>')+'</div></div>';
     d.onclick=()=>{ dexSelectedDexId=entry.dexId; dexSelectedFormName=entry.formName||null; dexView='detail'; renderDex(); };
     c.appendChild(d);
   });
@@ -6798,6 +6968,7 @@ function selectDexForm(formName){
 function renderDexDetail(){
   const c=document.getElementById('dex-list'); c.innerHTML='';
   const isOfficial=dexMode==='official';
+  if(!isOfficial&&!isFormSeen(dexSelectedDexId,dexSelectedFormName)) dexSelectedFormName=shownForm(dexSelectedDexId);
   const entry=getPokemonEntry(dexSelectedDexId,dexSelectedFormName);
   const caughtOfSpecies=state.dex.filter(p=>p.pokedexId===dexSelectedDexId&&(p.formName||null)===(dexSelectedFormName||null));
   const allCaughtOfDexId=state.dex.filter(p=>p.pokedexId===dexSelectedDexId);
@@ -6806,8 +6977,8 @@ function renderDexDetail(){
   // the shiny palette.
   const sprite=getSpriteUrl(dexSelectedDexId,entry?entry.name:'',isOfficial&&dexOfficialShinyPreview,dexSelectedFormName);
   const heightDisplay=entry&&entry.heightM?metersToFeetStr(entry.heightM):null;
-  const weightDisplay=entry&&entry.weightKg?kgToLbsStr(entry.weightKg):null;
-  const forms=getFormsForDexId(dexSelectedDexId);
+  const weightDisplay=entry&&entry.weightKg?kgToLbsStr(entry.weightKg):entry&&/g?max$/i.test(entry.formName||'')?'???':null; // the games don't say for Gmax and Eternamax
+  const forms=getFormsForDexId(dexSelectedDexId).filter(f=>isOfficial||isFormSeen(dexSelectedDexId,f));
   let formTabHtml='';
   if(forms.length>1){
     formTabHtml='<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:8px;">'+forms.map(f=>{
@@ -6819,6 +6990,9 @@ function renderDexDetail(){
   const rFlags=state.researchLog[getResearchKey(dexSelectedDexId,dexSelectedFormName)]||{};
   // Official Pokédex always shows the real ability name, never "Unknown."
   let abilityHtml='';
+  if(entry&&isOfficial&&!entry.ability1&&/mega$/i.test(entry.formName||'')){
+    abilityHtml='<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--main-border);"><div style="color:var(--main-text-secondary);font-size:10px;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px;">Abilities</div><div style="font-size:11px;color:var(--main-text-muted);">Not revealed yet</div></div>';
+  }
   if(entry&&(entry.ability1||entry.ability2||entry.hiddenAbility)){
     const obs=rFlags.abilitiesObserved||{};
     const slots=[];
@@ -6903,7 +7077,7 @@ function renderDexDetail(){
     const hpPct=Math.max(0,(p.currentHP/p.maxHP)*100);
     const hpColor=hpPct>50?'#2ecc71':hpPct>20?'#f4d03f':'#e74c3c';
     const catchSprite=getSpriteUrl(p.pokedexId,p.species,p.isShiny||false,p.formName);
-    const statusText=p.breeding?'🥚 At Day Care':(p.holder?'👤 '+p.holder:'📦');
+    const statusText=p.breeding?'🥚 At Day Care':(p.holder?'👤 '+holderName(p):'📦');
     d.innerHTML='<div style="display:flex;align-items:center;gap:8px;"><img alt="" src="'+catchSprite+'" style="width:40px;height:40px;image-rendering:pixelated;flex-shrink:0;" onerror="this.style.display=\'none\'"><div style="flex:1;"><div class="dex-header"><span class="dex-name">'+getDisplayName(p)+' #'+fmtNum(p.id)+(getRarityBadge(p)?'<span class="shiny-badge">'+getRarityBadge(p)+'</span>':'')+'</span><span class="dex-id">'+statusText+'</span></div><div class="dex-details">Lv'+p.level+' · '+p.gender+(p.ability?' · '+p.ability:'')+' · Friendship:'+fmtNum(p.friendship||0)+'</div><div style="background:var(--main-bg);border-radius:2px;height:4px;margin-top:3px;overflow:hidden;"><div style="width:'+hpPct+'%;height:100%;background:'+hpColor+';border-radius:2px;"></div></div></div></div>';
     d.onclick=()=>showPokemonDetail(p.id);
     c.appendChild(d);
@@ -7038,7 +7212,7 @@ function matchesCatchesSearch(p,q){
     ||(p.nickname||'').toLowerCase().includes(q)
     ||String(p.id).includes(q)
     ||String(p.pokedexId||'').includes(q)
-    ||(p.holder||'').toLowerCase().includes(q);
+    ||holderName(p).toLowerCase().includes(q);
 }
 
 function renderDexViewAll(){
@@ -7085,13 +7259,13 @@ function renderDexViewAll(){
   c.dataset.viewAllOrder=order;
 }
 function viewAllRowSig(p){
-  return [p.pokedexId,p.formName,p.species,getDisplayName(p),getRarityBadge(p)||'',p.level,p.gender,p.currentHP,p.maxHP,calcBST(p.species,p.level,p),p.friendship||0,p.holder||'',p.breeding?1:0,p.isShiny?1:0].join('|');
+  return [p.pokedexId,p.formName,p.species,getDisplayName(p),getRarityBadge(p)||'',p.level,p.gender,p.currentHP,p.maxHP,calcBST(p.species,p.level,p),p.friendship||0,holderName(p),p.breeding?1:0,p.isShiny?1:0].join('|');
 }
 function fillViewAllRow(d,p){
     d.className='dex-entry'+((p.holder||p.breeding)?'':' unassigned'); d.style.cursor='pointer';
     const sprite=getSpriteUrl(p.pokedexId,p.species,p.isShiny||false,p.formName);
     const statusIcon=p.breeding?'🥚':(p.holder?'👤':'📦');
-    const statusText=p.breeding?'At Day Care':(p.holder?'Held by: '+p.holder:'Unassigned');
+    const statusText=p.breeding?'At Day Care':(p.holder?'Held by: '+holderName(p):'Unassigned');
     const entry=getPokemonEntry(p.pokedexId,p.formName);
     const typesHtml=entry?(typeBadgeHtml(entry.type1)+typeBadgeHtml(entry.type2)):'';
     d.innerHTML='<div style="display:flex;align-items:center;gap:8px;"><img alt="" src="'+sprite+'" style="width:36px;height:36px;image-rendering:pixelated;flex-shrink:0;" onerror="this.style.display=\'none\'"><div style="flex:1;"><div class="dex-header"><span class="dex-name">#'+(p.pokedexId||'?')+' '+getDisplayName(p)+(getRarityBadge(p)?'<span class="shiny-badge">'+getRarityBadge(p)+'</span>':'')+' '+typesHtml+'(catch #'+fmtNum(p.id)+')</span><span class="dex-id">'+statusIcon+'</span></div><div class="dex-details">Lv'+p.level+' · '+p.gender+' · HP '+p.currentHP+'/'+p.maxHP+' · BST '+fmtNum(calcBST(p.species,p.level,p))+' · Friendship:'+fmtNum(p.friendship||0)+'</div><div class="dex-holder">'+statusText+'</div></div></div>';
@@ -7382,14 +7556,14 @@ function logCaptureRarity(caught,alsoFullLog){
   else if(perfect){ msg='💥 Perfect IV Capture: '+getDisplayName(caught)+' #'+fmtNum(caught.id)+'!'; kind='perfect'; }
   else if(caught.isShiny){ msg='✨ Shiny Capture: '+getDisplayName(caught)+' #'+fmtNum(caught.id)+'!'; kind='shiny'; }
   if(!msg) return;
-  const aideId=(state.aides.find(a=>a.name===caught.holder)||{}).id||'general';
+  const aideId=holderId(caught);
   addSignificantLog(msg,'evolve',kind,aideId);
   if(alsoFullLog) addLog(msg,'evolve','catches',aideId,kind);
 }
 
 // ── SAVE / LOAD / RESET ──
 const SAVE_KEY='pokeprof_save';
-const SAVE_VERSION=44;
+const SAVE_VERSION=45;
 let saveTimer=0;
 
 function buildSaveObject(){
@@ -7851,6 +8025,7 @@ function loadGame(data){
         travelCyclesRemaining:state.travelCyclesRemaining,
         gymProgress:state.gymProgress, lastHealLocation:state.lastHealLocation,
         badgeOrder:Array.isArray(src0.badgeOrder)?src0.badgeOrder:[],
+        gymTrainers:src0.gymTrainers||{},
         wanderMode:state.wanderMode, wanderMetric:state.wanderMetric,
         expShareActive:state.expShareActive,
         researchMode:state.researchMode, researchPair:state.researchPair
@@ -7862,6 +8037,7 @@ function loadGame(data){
       state.aides.forEach(aide=>{
         if(aide.researchMode===undefined) aide.researchMode=false;
         if(aide.researchPair===undefined) aide.researchPair=null;
+        if(!aide.gymTrainers) aide.gymTrainers={};
       });
       state.activeAideIndex=0;
       delete state.party; delete state.trainerBag; delete state.currentLocation;
@@ -7873,6 +8049,11 @@ function loadGame(data){
       state.aides.forEach(aide=>{
         aide.party=aide.party.map(pp=>state.dex.find(d=>d.id===pp.id)||pp);
       });
+    }
+    // ── SAVE_VERSION 45 MIGRATION ── holders by aide id; the parties decide, not the old names.
+    if(data.version<45){
+      state.dex.forEach(p=>{ p.holder=null; });
+      state.aides.forEach(aide=>aide.party.forEach(p=>{ p.holder=aide.id; }));
     }
     // ── SAVE_VERSION 38 MIGRATION ── HM Fly was removed from items.js ──
     // Any aide that bought it gets it taken out of their bag and the 100 it cost refunded, so the bag doesn't
@@ -8315,7 +8496,7 @@ function handleCloudError(e,loud){
   if(loud) renderCloudPanelIfOpen(msg);
 }
 function cloudAutoCheck(){
-  if(!cloudUser||_cloudBusy) return;
+  if(!cloudUser||_cloudBusy||navigator.onLine===false) return;
   if(Date.now()<_cloudPausedUntil||isTransferPending()) return;
   if(!isCloudSettled(cloudUser.uid)){ // the first check failed (offline?): try again, don't upload
     if(!document.getElementById('cloud-newer-modal')) cloudCheckNewer();
@@ -8449,7 +8630,7 @@ const START_REGIONS={
 };
 function init(starter='Rattata'){
   const carl=state.aides[0];
-  const s=makePokemon(starter,5,Math.random()<0.5?'M':'F',carl.name); // Rattata, Sentret and Zigzagoon are all 50/50
+  const s=makePokemon(starter,5,Math.random()<0.5?'M':'F',carl.id); // Rattata, Sentret and Zigzagoon are all 50/50
   carl.party.push(s); state.dex.push(s);
   state.dexHistory[s.pokedexId]=(state.dexHistory[s.pokedexId]||0)+1;
   recordFormDiscovered(s.pokedexId,s.formName);
@@ -8534,6 +8715,7 @@ startGameLoop();
 if(isTransferPending()) showTransferModal(); else checkWhatsNew(hasSave);
 requestPersistentStorage();
 renderBackupReminder();
+keepGameOffline();
 }
 function showBootFailure(err){
   window._bootFailed=true;
@@ -8560,6 +8742,52 @@ async function exportStoredSave(){
     downloadSaveText(raw);
   }catch(e){ alert('Export failed: '+(e&&e.message?e.message:e)); }
 }
+
+// ── PLAYING WITHOUT INTERNET ── sw.js keeps this version on the device (DESIGN.md "Playing Without Internet").
+const PICTURE_CACHE='pokeprof-pictures'; // same name in sw.js
+function canKeepOffline(){ return 'serviceWorker' in navigator&&typeof caches!=='undefined'&&(location.protocol==='https:'||location.hostname==='localhost'); }
+function keepGameOffline(){
+  try{
+    if(!canKeepOffline()) return;
+    navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).then(reg=>{
+      const files=[...document.querySelectorAll('script[src*="?v="]')].map(x=>x.getAttribute('src'));
+      reg.active.postMessage({keep:GAME_VERSION,files});
+    }).catch(()=>{});
+    setTimeout(keepPictures,20000);
+  }catch(e){}
+}
+function allPictureUrls(){
+  const urls=new Set([...Object.values(TRAINER_SPRITE_MAP),...Object.values(BADGE_SPRITE_MAP)]);
+  if(typeof GYM_TRAINERS!=='undefined') Object.values(GYM_TRAINERS).forEach(list=>list.forEach(t=>urls.add(gymTrainerPicUrl(t))));
+  POKEDEX_DATA.forEach(e=>{ urls.add(getSpriteUrl(e.dexId,e.name,false,e.formName)); urls.add(getSpriteUrl(e.dexId,e.name,true,e.formName)); });
+  return [...urls].filter(u=>u&&u.startsWith(ASSET_BASE));
+}
+// A few at a time, only while the game is on screen and online. Picks up where it stopped the next time.
+async function keepPictures(){
+  const DONE_KEY='pokeprof_pictures_kept';
+  try{
+    if(navigator.connection&&navigator.connection.saveData) return;
+    const urls=allPictureUrls();
+    if(localStorage.getItem(DONE_KEY)===String(urls.length)) return;
+    const cache=await caches.open(PICTURE_CACHE), have=new Set((await cache.keys()).map(r=>r.url));
+    const todo=urls.filter(u=>!have.has(new URL(u,location.href).href));
+    let missed=0;
+    const worker=async()=>{
+      while(todo.length){
+        if(document.hidden||navigator.onLine===false){ missed++; return; }
+        const u=todo.pop();
+        try{ const r=await fetch(u); if(r.ok) await cache.put(u,r); else if(r.status!==404) missed++; }catch(e){ missed++; return; }
+      }
+    };
+    await Promise.all([1,2,3,4].map(worker));
+    if(!missed&&!todo.length) localStorage.setItem(DONE_KEY,String(urls.length));
+  }catch(e){}
+}
+window.addEventListener('online',()=>{
+  if(!window._booted) return;
+  _cloudPausedUntil=0;
+  if(getCloudMeta().signedIn&&!_fb) loadFirebase().catch(()=>{}); else cloudAutoCheck();
+});
 
 // ── MAP SYSTEM ──
 const MAP_COLORS = {
@@ -8606,6 +8834,37 @@ function renderMapLegend(){
     [ln('<path d="M1 9H19" stroke="#2e86c1" stroke-width="2.5" stroke-dasharray="5 3"/>'),'Ferry']];
   el.innerHTML='<div id="map-legend-title" onclick="toggleMapLegend()" style="padding:8px 10px;cursor:pointer;font-weight:bold;">Legend '+(mapLegendOpen?'▾':'▸')+'</div>'
     +(mapLegendOpen?'<div style="padding:0 10px 7px 7px;">'+rows.map(r=>'<div style="display:flex;align-items:center;gap:6px;height:18px;">'+r[0]+'<span>'+r[1]+'</span></div>').join('')+'</div>':'');
+}
+// ── AIDE PINS AND JUMP BUTTONS ── drawn over the map at a fixed size, so they're easy to find at any zoom.
+const AIDE_PIN_COLORS=['#ff9f43','#ff6bd6','#4dd0e1','#b388ff','#aed581','#fff176'];
+function aidePinColor(i){ return AIDE_PIN_COLORS[i%AIDE_PIN_COLORS.length]; }
+function renderMapPins(){
+  const box=document.getElementById('map-container'); if(!box) return;
+  const layer=(id,css)=>{ let el=document.getElementById(id); if(!el){ el=document.createElement('div'); el.id=id; el.style.cssText=css; box.appendChild(el); } return el; };
+  const pins=layer('map-pins','position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:4;');
+  const onDot={}; state.aides.forEach((a,i)=>{ const d=getMapDotId(a.currentLocation); if(d) (onDot[d]=onDot[d]||[]).push(i); });
+  pins.innerHTML=state.aides.map((a,i)=>{
+    const d=getMapDotId(a.currentLocation); if(!d) return '';
+    const l=getLocation(d), here=onDot[d], shift=(here.indexOf(i)-(here.length-1)/2)*36, c=aidePinColor(i);
+    return '<div class="map-pin" data-col="'+l.mapCol+'" data-row="'+l.mapRow+'" style="position:absolute;left:0;top:0;width:34px;margin:-43px 0 0 '+(shift-17)+'px;"><div style="width:34px;height:34px;box-sizing:border-box;border-radius:50%;background:#0a1626;border:3px solid '+c+';display:flex;align-items:center;justify-content:center;font-size:19px;line-height:1;box-shadow:0 2px 6px rgba(0,0,0,0.7);">'+a.emoji+'</div><div style="width:0;height:0;margin:-1px auto 0;border:6px solid transparent;border-top:9px solid '+c+';border-bottom:0;'+(shift?'transform:translate('+(shift>0?-10:10)+'px,-4px) rotate('+(shift>0?38:-38)+'deg);':'')+'"></div></div>';
+  }).join('');
+  const jump=layer('map-jump','position:absolute;right:8px;top:8px;display:flex;gap:8px;z-index:5;');
+  jump.innerHTML=state.aides.map((a,i)=>'<button aria-label="Find '+a.name+'" '+(getMapDotId(a.currentLocation)?'':'disabled')+' onclick="jumpToAide('+i+')" style="width:42px;height:42px;box-sizing:border-box;border-radius:50%;background:#0a1626;border:3px solid '+aidePinColor(i)+';display:flex;align-items:center;justify-content:center;font-size:22px;line-height:1;padding:0;">'+a.emoji+'</button>').join('');
+  positionMapPins();
+}
+function positionMapPins(){
+  const F=getMapScreenFrame(); if(!F) return;
+  document.querySelectorAll('#map-pins .map-pin').forEach(el=>{ el.style.transform='translate('+(F.X0+F.perSq*el.dataset.col)+'px,'+(F.Y0+F.perSq*el.dataset.row)+'px)'; });
+}
+const MAP_JUMP_PX=34; // a square this big on screen: place names can be read
+function jumpToAide(i){
+  const aide=state.aides[i], d=aide&&getMapDotId(aide.currentLocation); if(!d||!_mapGeom) return;
+  const l=getLocation(d), G=_mapGeom, F=getMapScreenFrame();
+  if(F&&F.perSq<MAP_JUMP_PX) mapView.scale=Math.min(getMapZoomMax(),mapView.scale*MAP_JUMP_PX/F.perSq);
+  mapView.tx=G.gridW/2-mapView.scale*((l.mapCol-G.minCol)*G.CELL+G.PAD);
+  mapView.ty=G.gridH/2-mapView.scale*((l.mapRow-G.minRow)*G.CELL+G.PAD);
+  if(l.region&&activeMapRegion!==MAP_ALL_REGIONS){ activeMapRegion=l.region; renderMapRegionTabs(); }
+  applyMapView();
 }
 function getGymBadgeItemIdForLocation(locId){
   if(typeof TRAINERS_DATA==='undefined') return null;
@@ -9068,7 +9327,7 @@ function renderMap(){
       e.setAttribute('x',colX(cx)); e.setAttribute('y',rowY(cy)); e.setAttribute('text-anchor','middle'); e.setAttribute('font-size',sz); e.setAttribute('font-weight','bold');
       e.setAttribute('font-family','Arial, Helvetica, sans-serif'); e.setAttribute('letter-spacing',sz*0.12); e.setAttribute('fill','#ffffff'); e.setAttribute('stroke','#0a1626'); e.setAttribute('stroke-width',sz*0.16); e.setAttribute('stroke-linejoin','round'); e.setAttribute('paint-order','stroke'); e.textContent=t; ng.appendChild(e); }));
     zoomGroup._names=ng; }
-  renderMapLegend();
+  renderMapLegend(); renderMapPins();
 
   const lineMap=new Map();
   if(typeof CONNECTIONS_DATA!=='undefined'){
@@ -9174,15 +9433,6 @@ function renderMap(){
     }
     g.appendChild(circle);
 
-    aidesHere.forEach((aide,i)=>{
-      const offset=aidesHere.length>1?(i-(aidesHere.length-1)/2)*8:0;
-      const marker=document.createElementNS('http://www.w3.org/2000/svg','text');
-      marker.setAttribute('x',x+offset); marker.setAttribute('y',y+5);
-      marker.setAttribute('text-anchor','middle'); marker.setAttribute('font-size','12');
-      marker.textContent=aide.emoji;
-      g.appendChild(marker);
-    });
-
     const text=document.createElementNS('http://www.w3.org/2000/svg','text');
     const labelYOffset=(((locData.mapCol||0)%2===0)?26:38)+(kind==='full'?7:0);
     text.setAttribute('x',x); text.setAttribute('y',y+labelYOffset);
@@ -9253,7 +9503,7 @@ function applyMapView(){
   g.setAttribute('transform','translate('+mapView.tx+','+mapView.ty+') scale('+mapView.scale+')');
   g.setAttribute('class',mapView.scale<MAP_LABEL_FULL_ZOOM?'map-far':'');
   const names=document.getElementById('map-region-names'); if(names) names.setAttribute('opacity',mapRegionLabelOpacity(mapView.scale));
-  positionMapArt();
+  positionMapArt(); positionMapPins();
   scheduleMapSharpen(); // …and is redrawn sharp a moment after the view stops
 }
 let _mapZoomSetup=false;
@@ -9265,7 +9515,7 @@ function setupMapZoomPan(){
   // height re-fits the SVG by itself, so the picture under it must follow.
   if(typeof ResizeObserver!=='undefined'){
     const svgEl=document.getElementById('map-svg');
-    if(svgEl) new ResizeObserver(()=>{ measureMapBox(); positionMapArt(); scheduleMapSharpen(); }).observe(svgEl);
+    if(svgEl) new ResizeObserver(()=>{ measureMapBox(); positionMapArt(); positionMapPins(); scheduleMapSharpen(); }).observe(svgEl);
   }
   const container=document.getElementById('map-container');
   if(!container) return;
@@ -9524,7 +9774,7 @@ function startGameLoop(){
   window._autoSaveInterval=setInterval(autoSaveTick,1000);
   window._gameTickInterval=setInterval(gameTick,1000);
   if((()=>{ try{ return !!localStorage.getItem(AUTH_REDIRECT_FLAG_KEY); }catch(e){ return false; } })()) cloudFinishRedirectSignIn();
-  else if(getCloudMeta().signedIn) loadFirebase().catch(()=>{});
+  else if(getCloudMeta().signedIn&&navigator.onLine!==false) loadFirebase().catch(()=>{});
 }
 // Watches pop-ups only (direct children of <body>), never the per-second panel redraws.
 const SYMBOL_BUTTON_NAMES={'✕':'Close','✖':'Close','×':'Close','X':'Close','▲':'Sort ascending','▼':'Sort descending','◀':'Back','ℹ️':'Info'};
@@ -9554,6 +9804,7 @@ document.addEventListener('visibilitychange',()=>{
     if(_hiddenAt){ // research is always active, no missionActive gate needed
       const secsAway=Math.floor((Date.now()-_hiddenAt)/1000);
       if(secsAway>5){
+        endWatchedBattleAfterAway(secsAway);
         runOfflineCatchUp(secsAway,finishOfflineReturn);
       }
     }

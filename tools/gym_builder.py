@@ -106,7 +106,7 @@ def problems(region, cfg, rows, P, dex):
         if e['evolveMethod'] == 'level' and e.get('evolveLevel'): pre.setdefault(e['toDexId'], e['evolveLevel'])
     here = {l['locationId'] for l in load('locations.js', 'LOCATIONS')[1] if l['region'] == region}
     if here:
-        wild = {e['dexId'] for e in load('encounters.js', 'ENCOUNTERS')[1] if e['locationId'] in here}
+        wild = {e[1] for e in load('encounters.js', 'ENCOUNTER_ROWS')[1] if e[0] in here}
         native = {N[i]['familyId'] for i in wild if i in N}
     gyms = {g['id']: g for g in cfg['gyms']}; seen = set()
     for r in rows:

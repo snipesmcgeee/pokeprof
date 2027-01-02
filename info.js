@@ -1,5 +1,5 @@
 // PokeProf — Info Topics
-// Hand-maintained since v0.52 (Excel + converter.html retired); last edited v0.57
+// Hand-maintained since v0.52 (Excel + converter.html retired); last edited v0.60
 // Topics: 12, plus WHATS_NEW (newest first) at the end
 
 const INFO_TOPICS = [
@@ -149,7 +149,15 @@ const INFO_TOPICS = [
       },
       {
         "header": "TMs",
-        "text": "Earned each time a gym is defeated (multiple the first time, 1 thereafter). Can be used to Add, Change, or Upgrade moves."
+        "text": "Earned each time a gym is defeated (multiple the first time, 1 thereafter). Can be used to Add, Change, or Upgrade moves, as many at a time as you choose."
+      },
+      {
+        "header": "Gym Trainers",
+        "text": "Up to 4 trainers stand before each gym leader. Once an Aide beats one, they stay beaten, and healing between fights is free. After the badge is earned, rematches are only the leader."
+      },
+      {
+        "header": "Picking Moves",
+        "text": "Optional: turn on \"I pick the moves\" before a watched battle. Switching Pokemon uses your turn, and a move can't be used three turns in a row. Battles while idle or away are always automatic."
       },
       {
         "header": "Engine",
@@ -236,6 +244,19 @@ const DISCORD_URL = "https://discord.gg/xhjmHmxDZd";
 
 // Shown once after an update and under Info > What's New. Same wording as the Discord patch notes.
 const WHATS_NEW = [
+  {
+    "version": "0.60",
+    "items": [
+      "Gyms now have trainers to beat before the leader",
+      "You can now pick the moves yourself in watched battles (optional)",
+      "New battle screen with your whole team's health",
+      "The game now opens without internet, after opening it online once",
+      "Map: each aide now has a colored pin and a button to find them",
+      "You can now choose how many TMs to use on a new move",
+      "Forms you haven't seen showing in Your Pokédex, fixed",
+      "Double friendship from time away with two aides, fixed"
+    ]
+  },
   {
     "version": "0.59",
     "items": [

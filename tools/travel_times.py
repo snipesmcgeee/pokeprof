@@ -98,7 +98,7 @@ def arr(f,k):
 LOCS={l['locationId']:l for l in arr('locations.js','LOCATIONS')}; NB=collections.defaultdict(set)
 for c in arr('connections.js','CONNECTIONS_DATA'):
     if not c.get('travelTime'): NB[c['fromLocationId']].add(c['toLocationId']); NB[c['toLocationId']].add(c['fromLocationId'])
-WILD={r['locationId'] for r in arr('encounters.js','ENCOUNTERS')}
+WILD={r[0] for r in arr('encounters.js','ENCOUNTER_ROWS')}
 CFG=json.load(open(os.path.join(ROOT,'tools/encounter_config.json'),encoding='utf-8'))['locations']
 MM={i:[m for m in CFG.get(i,{}).get('sources',{}).get('frlg',[])] for i,l in LOCS.items() if l['region']!='Johto'}
 P=lambda *a:['MAP_'+x for x in a]

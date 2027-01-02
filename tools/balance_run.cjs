@@ -29,7 +29,7 @@ function page(maxH){
   const full=(f,t)=>buildTravelPath(f,t,a.trainerBag,true);           // ignores discovery
   const team=()=>{ const c=cap(); const s=p=>{ const e=getPokemonEntry(p.pokedexId,p.formName)||{}; return p.level*3+((e.bst||((e.hp||0)+(e.attack||0)+(e.defense||0)+(e.spAttack||0)+(e.spDefense||0)+(e.speed||0)))||300)/12; };
     const best=[...state.dex].filter(p=>p.level<=c&&!p.breeding).sort((x,y)=>s(y)-s(x)); const pick=[]; best.forEach(p=>{ if(pick.length<6&&pick.filter(q=>q.pokedexId===p.pokedexId).length<1) pick.push(p); }); best.forEach(p=>{ if(pick.length<6&&!pick.includes(p)) pick.push(p); });
-    a.party.forEach(p=>p.holder=null); a.party=pick; pick.forEach(p=>{ p.holder=a.name; p.currentHP=p.maxHP; }); };
+    a.party.forEach(p=>p.holder=null); a.party=pick; pick.forEach(p=>{ p.holder=a.id; p.currentHP=p.maxHP; }); };
   const train=()=>{ // TMs: main move to its cap, then a second and third move
     let n=0; const reserve=badges()<2?60:200; while(state.funds>reserve+25&&n<400){ let done=true;
       for(const p of [...a.party].sort((x,y)=>y.level-x.level)){ const e=getPokemonEntry(p.pokedexId,p.formName); const m=p.equippedMoves; const slots=getAvailableMoveSlots(e); let act=null;
